@@ -4,6 +4,13 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (docs, 2026-12-17)
+- `docs/roadmap.md`: the 50 improvement items with status, a "done when" line and a label for each, so each can become a GitHub issue. It also lists what to do next and the maintainer actions that aren't code.
+- The README's file tree lists every reference file, replacing "[9 more reference files]".
+
+### Changed (specs, 2026-12-17)
+- The accessibility target in `references/modules.md` and `references/caregiver-dashboard.md` is now WCAG 2.2 AA, matching what CI tests.
+
 ### Changed (facts, 2026-12-17)
 - 2027 Medicare costs in `references/aging-services.md`, checked against the CMS fact sheet released 2026-11-17: Part B premium $209.40 a month (was $202.90), Part B deductible $292 (was $283), Part A inpatient deductible $1,776 (was $1,736). The three ledger facts now recheck on 2028-01-01. The 2026 entries were due 2027-01-01 and would have failed CI from that date.
 

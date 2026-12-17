@@ -1,0 +1,104 @@
+# Roadmap
+
+The 50 highest-value improvements identified for this repo, with their status as of **2026-12-17**. Each item says what "done" means, so it can be copied into a GitHub issue.
+
+**Status key:** ✅ done · 🟡 partly done · ⬜ not started · 🔒 needs a decision or access from a maintainer
+
+**Labels** (for issues): `web-app`, `a11y`, `content`, `spec`, `compliance`, `trust`, `gtm`, `repo`.
+
+## Now: what to do next
+
+| # | Item | Why now |
+|---|---|---|
+| 16 | Professional review of the Spanish text | Every Spanish page still says it hasn't been reviewed. |
+| 4 | ZIP → local Area Agency on Aging | The most-asked question; today the app only links to the Eldercare Locator. |
+| 26 | A second state pack | Every non-Missouri visitor gets national programs only. Official state sites must be allowed in the network first. |
+| 36 | Public trust page | Buyers ask for it before pilots. |
+| 23 | Full caregiver dashboard spec | Unblocks items 6 and 8. |
+
+## A. Build the web app
+
+| # | Item | Status | Done when | Label |
+|---|---|---|---|---|
+| 1 | Monorepo scaffold | 🟡 | `apps/web` and `infra/` exist in npm workspaces. Still to add: `apps/api` and `packages/shared-types`. | web-app |
+| 2 | Public "Find Help" navigator (Module 28) | ✅ | Shipped in `apps/web`: no login, no PHI. | web-app |
+| 3 | Guided needs screener | ✅ | 5 steps, "why this matches" and "what to have ready" on each card. | web-app |
+| 4 | ZIP → local AAA lookup | 🟡 | Links to the Eldercare Locator today. Done when a ZIP opens the Locator's results for that ZIP, without copying its data. | web-app |
+| 5 | Printable "My Help Plan" | 🟡 | Print and save-as-PDF work, with "What to have ready" opened. Email is not built; it would need a server and a privacy review. | web-app |
+| 6 | Caregiver dashboard MVP (demo data only) | ⬜ | Resident list, detail and alert inbox per `references/caregiver-dashboard.md`, on synthetic data. Depends on 23. | web-app |
+| 7 | Family portal MVP (Module 26) | ⬜ | Reminders, suggested messages, shared calendar. | web-app |
+| 8 | Demo tenant with synthetic residents | ⬜ | A seed script; no real PHI anywhere in demos or QA. | web-app |
+| 9 | Typed API clients from the specs | ⬜ | OpenAPI generated from `references/mcp-tools.md` and `data-models.md`; CI fails on drift. | web-app |
+| 10 | Feature flags per tenant | ⬜ | Flags stored per tenant, read by the app, covered by tests. | web-app |
+
+## B. Usability and accessibility for older adults
+
+| # | Item | Status | Done when | Label |
+|---|---|---|---|---|
+| 11 | WCAG 2.2 AA target, gated in CI | ✅ | axe runs 2.2 A/AA rules in unit and browser tests; the specs now say 2.2 AA. | a11y |
+| 12 | 18px+ text, text-size control, high contrast, 44px targets | ✅ | Tested, including contrast ratios for every color pair. | a11y |
+| 13 | One task per screen, labeled buttons, Back and Start over | ✅ | Screener is one question per screen with Back and Start over. | a11y |
+| 14 | "Need help now?" on every page | ✅ | 911 and 988 on every page; tested on three phone sizes. | a11y |
+| 15 | Read-aloud button | ⬜ | Plays the page's main text; works with screen readers off and on; no audio autoplay. | a11y |
+| 16 | Language access | 🟡 🔒 | Spanish is complete but unreviewed. Done when a qualified reviewer signs off and `SPANISH_REVIEWED` is `true`. | a11y |
+| 17 | Measurable plain language | ✅ | CI fails above grade 8 on average, 9.5 per longer card, or 25 words per sentence. | a11y |
+| 18 | Forgiving forms | 🟡 | No timeouts or CAPTCHAs; answers kept for the tab session. Still to check: error text on every field. | a11y |
+| 19 | Usability testing with 5–8 older adults per release | ⬜ 🔒 | A script and consent form in `tests/`, and findings logged per release. Needs participants. | a11y |
+| 20 | Old devices and slow networks | 🟡 | Reflow tested at 320px. Still to add: a Lighthouse or bundle-size budget in CI. | a11y |
+
+## C. Content depth (reference specs)
+
+| # | Item | Status | Done when | Label |
+|---|---|---|---|---|
+| 21 | Expand `community-features.md` (22 lines) | ⬜ | Data model, moderation, consent flows, API routes. | spec |
+| 22 | Expand `message-generator.md` and `family-outreach.md` | ⬜ | Prompt templates, tone rules, frequency caps, opt-out, good and bad examples. | spec |
+| 23 | Expand `caregiver-dashboard.md` (34 lines) | ⬜ | Goals, non-goals, user stories, routes, edge cases, test plan. | spec |
+| 24 | Expand `billing.md` (39 lines) | ⬜ | Tiers, pricing basis, trial, dunning, nonprofit/AAA pricing. | spec |
+| 25 | Expand `cicd.md` (34 lines) | 🟡 | Real workflows now exist (web, browser tests, deploy, fact reminder). Done when the spec describes them, plus rollback and PHI-safe previews. | spec |
+| 26 | State program packs | 🟡 🔒 | Missouri is in the app. Done when a template exists and a second state is verified and in the ledger. Needs network access to that state's official sites. | content |
+| 27 | Benefits module (MSP, Extra Help, SNAP, LIHEAP) | 🟡 | Cards exist in the app. Still to add: a reference section with sources and ledger entries for any figures. | content |
+| 28 | Caregiver-support module | 🟡 | Respite and caregiver cards exist. Still to add: "how to talk with a parent about help." | content |
+| 29 | Elder rights and safety module | 🟡 | APS, ombudsman, SMP and the Missouri hotline are in the app. Still to add: scam warning signs, in a non-accusatory voice. | content |
+| 30 | Planning ahead (advance directives, POA, free legal help) | ⬜ | Educational only, with official sources. | content |
+
+## D. Trust, facts and safety
+
+| # | Item | Status | Done when | Label |
+|---|---|---|---|---|
+| 31 | Grow the fact ledger | 🟡 | 15 facts, including every number the app shows. Done when every phone number, dollar figure and deadline in `references/` is in the ledger. | trust |
+| 32 | Scheduled fact recheck | ✅ | `.github/workflows/facts-recheck.yml` opens a reminder issue 30 days ahead, every Monday. | trust |
+| 33 | LLM eval suite | ⬜ | Golden prompts for crisis routing, abuse disclosure, "not a diagnosis" wording; scored in CI. | trust |
+| 34 | Red-team cases | ⬜ | Scam requests, cross-family data requests, medication advice. | trust |
+| 35 | Visible provenance | ✅ | Every program card shows its source link and the "last checked" date. | trust |
+| 36 | Public trust page | 🟡 | The app's About page covers privacy for the navigator. Done when a page covers data use, consent, what AI does and doesn't do, and opting out, for the full platform. | compliance |
+| 37 | HIPAA documentation pack | ⬜ | BAA checklist, data-flow diagram, subprocessors, incident runbook in `docs/compliance/`. | compliance |
+| 38 | Consent UX spec | ⬜ | Screen-by-screen wording for residents, guardians and families, including withdrawal. | compliance |
+
+## E. Features that set it apart
+
+| # | Item | Status | Done when | Label |
+|---|---|---|---|---|
+| 39 | Shift-note quick capture | ⬜ | Voice or chip entry in about 15 seconds per resident. | web-app |
+| 40 | Explainable engagement scores | ⬜ | Each score lists the signals that moved it; never worded as a diagnosis. | web-app |
+| 41 | Alert snooze, assign and escalate | ⬜ | With a full audit trail. | web-app |
+| 42 | AAA referral tracking | ⬜ | Sent → contacted → enrolled → closed, with outcome reports. | web-app |
+| 43 | Memory book | ⬜ | Consent-gated, family-viewable. | web-app |
+| 44 | Integration starters | ⬜ | ICS calendar, read-only EHR stubs, SMS opt-in. | web-app |
+| 45 | Outcomes dashboard (Module 24) | ⬜ | Connection trend, family contacts, referrals completed. | web-app |
+
+## F. GTM and repo experience
+
+| # | Item | Status | Done when | Label |
+|---|---|---|---|---|
+| 46 | Public demo site and 2-minute video | 🟡 🔒 | Hosting is ready in `infra/` but not deployed; needs an AWS account. | gtm |
+| 47 | Persona landing pages | ⬜ | Executive Director, Activities Director, family member, AAA; based on `references/gtm.md`. | gtm |
+| 48 | Case-study and ROI template | ⬜ | A template only; never invented results. | gtm |
+| 49 | Roadmap and issue backlog | 🟡 | This file. Done when each open item is a labeled GitHub issue. | repo |
+| 50 | Repo health | ✅ | README lists every reference file; this roadmap exists. Add screenshots once a site is deployed. | repo |
+
+## Maintainer actions (not code)
+
+- Pin `actions/setup-node` and `actions/download-artifact` to full commit SHAs in `.github/workflows/`.
+- Arrange the Spanish review (item 16) and usability sessions (item 19).
+- Decide on an AWS account for a `dev` deploy (item 46); see `infra/README.md`.
+- Choose the second state (item 26).

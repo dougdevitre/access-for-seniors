@@ -179,10 +179,18 @@ access-for-seniors/
 │   ├── cicd.md                       ← GitHub Actions pipeline
 │   ├── mobile-app.md                 ← React Native / Expo
 │   ├── gtm.md                        ← Positioning, ICP, messaging
-│   └── [9 more reference files]
+│   ├── alerts-system.md              ← Alert types, routing, escalation
+│   ├── analytics.md                  ← Reporting and outcome metrics
+│   ├── caregiver-dashboard.md        ← Staff dashboard views
+│   ├── community-features.md         ← Interest groups, privacy, staff tools
+│   ├── family-outreach.md            ← Family connection features
+│   ├── memory-capture.md             ← Memory types and extraction
+│   ├── message-generator.md          ← Suggested family messages
+│   ├── notifications.md              ← Channels, preferences, quiet hours
+│   └── voice-interface.md            ← Voice companion, persona, safety
 ├── apps/web/                         ← Public navigator web app (React + Vite)
 ├── infra/                            ← AWS CDK hosting for apps/web (S3 + CloudFront)
-├── docs/                             ← Guides and onboarding
+├── docs/                             ← Guides, onboarding and roadmap.md
 ├── tests/                            ← Skill validation tests
 └── scripts/                          ← Build and packaging scripts
 ```

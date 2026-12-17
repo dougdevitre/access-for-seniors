@@ -10,6 +10,7 @@ This folder is for humans working **on** or **with** the skill. The skill runtim
 | Try it out in five minutes | [`quick-start.md`](quick-start.md) |
 | Understand how the pieces fit together | [`architecture.md`](architecture.md) |
 | Look up a term (OAA, AAA, HCBS, BAA…) | [`glossary.md`](glossary.md) |
+| See what's done and what's next | [`roadmap.md`](roadmap.md) |
 | Contribute changes | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Report a security issue | [`../SECURITY.md`](../SECURITY.md) |
 | Propose a new module or reference file | Use an issue template in [`../.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/) |
