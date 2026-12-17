@@ -21,7 +21,7 @@
 
 ## Accessibility
 
-- Target: WCAG 2.1 AA
+- Target: WCAG 2.2 AA
 - Keyboard navigation for all actions
 - Screen reader compatible (ARIA labels)
 - Color-blind safe palette for engagement zones (use icons + color)

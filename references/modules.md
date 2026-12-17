@@ -113,7 +113,7 @@ flowchart TB
 - **Key views:** Resident list (sortable by engagement score), individual resident detail, alert inbox, shift notes, reporting
 - **Tech:** React 18 + Vite + TypeScript, Clerk auth, Tailwind CSS
 - **Real-time:** WebSocket or polling for live alert badges
-- **Accessibility:** WCAG 2.1 AA compliance target
+- **Accessibility:** WCAG 2.2 AA compliance target
 
 ### Module 7: Family Mobile App
 - **Purpose:** iOS/Android app for family members
@@ -269,7 +269,7 @@ flowchart TB
 - **Purpose:** Web-based alternative to mobile app for family members
 - **Capabilities:** Same as Module 7 but browser-based; additional features like video call scheduling
 - **Tech:** React 18 + Vite + Clerk; responsive design for tablet/desktop
-- **Accessibility:** WCAG 2.1 AA; large text mode; high contrast mode
+- **Accessibility:** WCAG 2.2 AA; large text mode; high contrast mode
 
 ### Module 27: Predictive Wellness
 - **Purpose:** ML-based prediction of engagement decline before it happens
