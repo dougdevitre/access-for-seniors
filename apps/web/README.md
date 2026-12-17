@@ -14,6 +14,7 @@ From the repository root (Node 22+):
 npm install          # installs every workspace
 npm run dev          # http://localhost:5173
 npm test             # unit, content guardrails and accessibility tests
+npm run e2e          # browser tests (Playwright; first run: npx playwright install chromium)
 npm run typecheck
 npm run build        # static site in apps/web/dist
 ```
@@ -45,6 +46,12 @@ npm run build        # static site in apps/web/dist
 - A unique `<title>` per page, and `prefers-reduced-motion` is respected.
 - The print stylesheet turns results into a clean "My Help Plan" with the URLs written out.
 - `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
+- Browser tests (`npm run e2e`, Playwright with Chromium) check what jsdom can't, against the production build:
+  - axe with **color contrast on**, on 9 pages, in both languages and both themes.
+  - The crisis bar stays on one row with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5.
+  - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow).
+  - The white focus ring on the crisis bar, and the skip link.
+  - Printing: site chrome hidden, "What to have ready" printed.
 - On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it stays on one row.
 
 ### Spanish (Español)
@@ -80,9 +87,11 @@ apps/web/
 │   │   └── NavigatorContext.tsx
 │   ├── components/           ← Layout, HelpNowBar, DisplaySettings, ProgramCard, ContactLink, Choice
 │   ├── pages/                ← Home, Screener, Results, Programs, HelpNow, About
-│   └── test/
+│   ├── test/
 │       ├── app.test.tsx      ← end-to-end flows + axe scan
 │       └── contrast.test.ts  ← WCAG contrast of every token pair
+├── e2e/                      ← Playwright browser tests (navigator.e2e.ts, helpers.ts)
+├── playwright.config.ts
 ```
 
 ## Content rules (enforced by tests)

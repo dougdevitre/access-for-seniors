@@ -112,7 +112,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
       {group.top.length === 0 ? (
         <p>{t.results.noProgram}</p>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {group.top.map((m) => (
             <ProgramCard key={m.program.id} program={m.program} match={m} headingLevel={3} />
           ))}

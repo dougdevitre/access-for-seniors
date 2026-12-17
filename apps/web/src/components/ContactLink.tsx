@@ -41,7 +41,9 @@ export function ContactLink({ contact: raw, prominent = false }: Props) {
     link = (
       <a className={base} href={contact.value} target="_blank" rel="noopener noreferrer">
         {contact.label}
-        <span className="font-normal"> ({host})</span>
+        {/* Long site names like mealsonwheelsamerica.org can't wrap on their own: at 320px with the
+            largest text they would push the page sideways. */}
+        <span className="font-normal [overflow-wrap:anywhere]"> ({host})</span>
         <span className="sr-only"> {t.contact.newTab}</span>
       </a>
     );

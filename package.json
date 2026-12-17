@@ -15,6 +15,7 @@
     "build": "npm run build -w apps/web",
     "test": "npm run test -w apps/web && npm run test -w infra",
     "typecheck": "npm run typecheck -w apps/web && npm run typecheck -w infra",
-    "synth": "npm run build && npm run synth -w infra"
+    "synth": "npm run build && npm run synth -w infra",
+    "e2e": "npm run e2e -w apps/web"
   }
 }

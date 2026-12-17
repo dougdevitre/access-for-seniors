@@ -5,6 +5,10 @@ All notable changes to Access For Seniors will be documented in this file.
 ## [Unreleased]
 
 ### Added (public navigator web app, 2026-12-17)
+- Browser tests (Playwright, Chromium) in CI: axe with color contrast on, on 9 pages × 2 languages × 2 themes; the crisis bar on three phones; reflow at 320px with the largest text; the focus ring, skip link and print. They found and fixed four issues:
+  - The program filters and long site names (mealsonwheelsamerica.org) made pages scroll sideways at 320px with the largest text.
+  - The A+/A++ buttons' accessible names didn't include their visible text (WCAG 2.5.3).
+  - The skip link didn't move keyboard focus into the main content.
 - `infra/`: an AWS CDK stack for hosting the web app, not yet deployed. It uses a private S3 bucket behind CloudFront (Origin Access Control), HTTPS only, the documented security headers, a CloudFront Function for app routes, and long caching for hashed assets with none for `index.html`. cdk-nag AWS Solutions rules run on every synth; each acknowledgement states its reason. CI synthesizes and tests the stack without AWS credentials.
 - `.github/workflows/web-deploy.yml` and `AccessForSeniorsGithubDeploy-<stage>`: a manual GitHub Actions deploy that uses no stored AWS keys. GitHub's OIDC token buys a 1-hour session on a role that trusts only this repository's `dev` or `prod` environment, with exact matches. That role may only assume the CDK bootstrap roles; with a default bootstrap that is admin in the account, so the README requires one account per stage and a restricted CloudFormation execution policy. Tests and the build run in a separate job that cannot request the OIDC token. The workflow does nothing until the environments and variables are set up (see `infra/README.md`).
 - `apps/web`: a public, no-login aging-services navigator (Module 28) built with React 18, Vite, TypeScript and Tailwind v4, in an npm workspace at the repo root.

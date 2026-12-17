@@ -41,11 +41,12 @@ export function ProgramsPage() {
       <p className="max-w-3xl">{pg.intro}</p>
 
       <div className="no-print flex flex-wrap gap-6 rounded-lg border border-line bg-surface p-4">
-        <div>
+        {/* Native selects are as wide as their longest option; let them shrink to fit a phone. */}
+        <div className="w-full min-w-0 sm:w-auto">
           <label htmlFor="filter-need" className="block font-semibold">
             {pg.topic}
           </label>
-          <select id="filter-need" value={need ?? ""} onChange={(e) => setFilter("need", e.target.value)} className="min-h-12 rounded-lg border-2 border-line bg-surface px-3">
+          <select id="filter-need" value={need ?? ""} onChange={(e) => setFilter("need", e.target.value)} className="min-h-12 w-full max-w-full rounded-lg border-2 border-line bg-surface px-3">
             <option value="">{pg.allTopics}</option>
             {NEEDS.map((n) => (
               <option key={n.id} value={n.id}>
@@ -54,11 +55,11 @@ export function ProgramsPage() {
             ))}
           </select>
         </div>
-        <div>
+        <div className="w-full min-w-0 sm:w-auto">
           <label htmlFor="filter-state" className="block font-semibold">
             {pg.state}
           </label>
-          <select id="filter-state" value={state ?? ""} onChange={(e) => setFilter("state", e.target.value)} className="min-h-12 rounded-lg border-2 border-line bg-surface px-3">
+          <select id="filter-state" value={state ?? ""} onChange={(e) => setFilter("state", e.target.value)} className="min-h-12 w-full max-w-full rounded-lg border-2 border-line bg-surface px-3">
             <option value="">{pg.nationalOnly}</option>
             {STATES.map((s) => (
               <option key={s.code} value={s.code}>
@@ -72,7 +73,7 @@ export function ProgramsPage() {
       <p aria-live="polite" className="font-semibold">
         {pg.showing(list.length)}
       </p>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {list.map((p) => (
           <ProgramCard key={p.id} program={p} headingLevel={2} />
         ))}

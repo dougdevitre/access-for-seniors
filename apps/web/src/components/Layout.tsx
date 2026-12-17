@@ -84,7 +84,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main id="main" ref={mainRef} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 focus:outline-none">
         {children}
       </main>
 

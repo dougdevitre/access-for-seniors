@@ -22,3 +22,7 @@ node_modules/
 # CDK
 cdk.out/
 cdk.context.local.json
+
+# Playwright
+test-results/
+playwright-report/

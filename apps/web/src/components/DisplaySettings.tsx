@@ -44,14 +44,15 @@ export function DisplaySettings() {
             <button
               key={s.value}
               type="button"
-              aria-label={s.label}
               aria-pressed={prefs.textSize === s.value}
               onClick={() => updatePrefs({ textSize: s.value })}
               className={`min-h-11 min-w-11 rounded-md border px-2 font-bold ${
                 prefs.textSize === s.value ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink"
               }`}
             >
+              {/* The name starts with the visible "A+" so voice users can say what they see (WCAG 2.5.3). */}
               {s.sample}
+              <span className="sr-only"> {s.label}</span>
             </button>
           ))}
         </div>
