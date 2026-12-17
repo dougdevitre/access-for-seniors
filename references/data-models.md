@@ -176,7 +176,7 @@ interface Alert {
   resolutionNote?: string;
   notificationsSent: { channel: string; recipient: string; sentAt: string }[];
   restricted?: boolean; // true for abuse_disclosure: designated reporters + supervisor only, never family
-  familyOutreachHold?: { active: boolean; clearedBy?: string; clearedAt?: string; reason?: string }; // active turns false only after holdClearRequest.confirmedBy is set; clearedBy is the confirmer
+  familyOutreachHold?: { active: boolean; clearedBy?: string; clearedAt?: string; reason?: string }; // active turns false only after the hold-clear request has a confirmedBy; clearedBy is the confirmer
   // Caregiver dashboard fields (see caregiver-dashboard.md)
   assignedTo?: string; // caregiverId
   respondBy: string;   // ISO timestamp, from alert type, tier and tenant config

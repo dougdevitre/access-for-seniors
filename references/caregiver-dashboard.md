@@ -174,7 +174,7 @@ interface AlertAdditions {
     confirmedBy?: string;       // second person, required before the alert resolves
   };
   holdClearRequest?: { requestedBy: string; reason: string; at: string; confirmedBy?: string };
-  // familyOutreachHold.active becomes false only once holdClearRequest.confirmedBy is set;
+  // familyOutreachHold.active becomes false only once the hold-clear request has a confirmedBy;
   // familyOutreachHold.clearedBy is the confirmer.
 }
 
