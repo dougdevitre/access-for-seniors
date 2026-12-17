@@ -57,7 +57,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 26 | State program packs | 🟡 🔒 | Missouri is in the app. Done when a template exists and a second state is verified and in the ledger. Needs network access to that state's official sites. | content |
 | 27 | Benefits module (MSP, Extra Help, SNAP, LIHEAP) | 🟡 | Cards exist in the app. Still to add: a reference section with sources and ledger entries for any figures. | content |
 | 28 | Caregiver-support module | 🟡 | Respite and caregiver cards exist. Still to add: "how to talk with a parent about help." | content |
-| 29 | Elder rights and safety module | 🟡 | APS, ombudsman, SMP and the Missouri hotline are in the app. Still to add: scam warning signs, in a non-accusatory voice. | content |
+| 29 | Elder rights and safety module | ✅ | APS, ombudsman, SMP and the Missouri hotline are in the app. Since 2026-12-17 the Urgent help page also has "Signs it may be a scam" and "What you can do", from the CFPB's warning signs, in a voice that describes what a call or message does and never blames the person. A new "Report a scam or fraud" card, in the top three for the safety need, links the National Elder Fraud Hotline (1-833-372-8311, in the ledger), FTC ReportFraud and FBI IC3. | content |
 | 30 | Planning ahead (advance directives, POA, free legal help) | ⬜ | Educational only, with official sources. | content |
 
 ## D. Trust, facts and safety

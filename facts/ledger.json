@@ -326,6 +326,18 @@
       "files": [
         "apps/web/src/data/contacts.ts"
       ]
+    },
+    {
+      "id": "national-elder-fraud-hotline",
+      "claim": "National Elder Fraud Hotline (U.S. Department of Justice, Office for Victims of Crime) 1-833-FRAUD-11 / 1-833-372-8311: free; for fraud against anyone age 60 or older; callers are assigned a case manager",
+      "value": "1-833-372-8311",
+      "source": "https://www.ojp.gov/feature/elder-abuse/overview",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/src/data/contacts.ts",
+        "references/aging-services.md"
+      ]
     }
   ]
 }

@@ -10,7 +10,7 @@ import axe from "axe-core";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "../App";
-import { EMPTY_ANSWERS, type Answers } from "../lib/match";
+import { EMPTY_ANSWERS, matchPrograms, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 
 function renderAt(path: string, initialAnswers?: Answers) {
@@ -71,6 +71,48 @@ describe("crisis help is always one tap away", () => {
     renderAt("/help-now", { ...EMPTY_ANSWERS, state: "TX" });
     expect(screen.queryByRole("link", { name: /1-800-392-0210/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /1-800-677-1116/ }).length).toBeGreaterThan(0);
+  });
+});
+
+describe("scams", () => {
+  it("lists warning signs, steps to take and verified places to report on the urgent help page", async () => {
+    const { container } = renderAt("/help-now");
+    const section = screen.getByRole("region", { name: "Signs it may be a scam" });
+    expect(within(section).getByText(/pay with gift cards, a wire transfer, cryptocurrency/i)).toBeInTheDocument();
+    expect(within(section).getByText(/voices can be faked/i)).toBeInTheDocument();
+    expect(within(section).getByRole("heading", { level: 3, name: "What you can do" })).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /1-833-372-8311/ })).toHaveAttribute("href", "tel:18333728311");
+    expect(within(section).getByRole("link", { name: /federal trade commission/i })).toHaveAttribute("href", "https://reportfraud.ftc.gov");
+    expect(within(section).getByRole("link", { name: /fbi/i })).toHaveAttribute("href", "https://www.ic3.gov");
+    expect(within(section).getByRole("link", { name: /consumer financial protection bureau/i })).toHaveAttribute(
+      "href",
+      "https://www.consumerfinance.gov/ask-cfpb/what-are-some-classic-warning-signs-of-possible-fraud-and-scams-en-2094/",
+    );
+    // Describes what a call or message does; never blames the person who was targeted.
+    expect(section.textContent).not.toMatch(/\b(fell for|gullible|naive|careless|should have known)\b/i);
+    await expectNoAxeViolations(container);
+  });
+
+  it("keeps reporting a scam and Medicare fraud help in the first three cards for the safety need", () => {
+    const top = (state: string | null) =>
+      matchPrograms({ ...EMPTY_ANSWERS, danger: "no", helping: "self", state, needs: ["safety"] })
+        .groups.find((g) => g.need === "safety")!
+        .top.map((m) => m.program.id);
+    // Facility concerns have their own need ("Concerns about care in a facility"), where the ombudsman leads.
+    expect(top(null)).toEqual(["aps", "report-scam", "smp"]);
+    expect(top("TX")).toEqual(["aps", "report-scam", "smp"]);
+    expect(top("MO")).toEqual(["mo-abuse-hotline", "aps", "report-scam"]);
+  });
+
+  it("puts 'Report a scam or fraud' in the help plan for the safety need, in Spanish too", () => {
+    const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["safety"] };
+    const { unmount } = renderAt("/results", answers);
+    expect(screen.getByRole("heading", { level: 3, name: /report a scam or fraud/i })).toBeInTheDocument();
+    unmount();
+    spanish();
+    renderAt("/results", answers);
+    expect(screen.getByRole("heading", { level: 3, name: /denuncie una estafa o un fraude/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /línea nacional contra el fraude/i }).length).toBeGreaterThan(0);
   });
 });
 
