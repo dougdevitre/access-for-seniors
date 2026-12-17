@@ -41,7 +41,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 15 | Read-aloud button | ⬜ | Plays the page's main text; works with screen readers off and on; no audio autoplay. | a11y |
 | 16 | Language access | 🟡 🔒 | Spanish is complete but unreviewed. Done when a qualified reviewer signs off and `SPANISH_REVIEWED` is `true`. | a11y |
 | 17 | Measurable plain language | ✅ | CI fails above grade 8 on average, 9.5 per longer card, or 25 words per sentence. | a11y |
-| 18 | Forgiving forms | 🟡 | No timeouts or CAPTCHAs; answers kept for the tab session. Still to check: error text on every field. | a11y |
+| 18 | Forgiving forms | ✅ | No timeouts or CAPTCHAs; answers kept for the tab session. Only two answers are required (danger, kind of help). Each has error text tied to its question, and the error goes away as soon as it is answered. All other questions can be skipped or answered "not sure". | a11y |
 | 19 | Usability testing with 5–8 older adults per release | ⬜ 🔒 | A script and consent form in `tests/`, and findings logged per release. Needs participants. | a11y |
 | 20 | Old devices and slow networks | ✅ | Reflow tested at 320px. CI fails when the gzipped build exceeds `apps/web/size-budget.json` (JS 110 kB, CSS 8 kB, total 120 kB). | a11y |
 

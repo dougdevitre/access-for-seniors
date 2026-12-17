@@ -135,6 +135,35 @@ describe("screener step changes", () => {
   });
 });
 
+describe("forgiving forms", () => {
+  it("links each required question to its error and clears it once answered", async () => {
+    const user = userEvent.setup();
+    renderAt("/find-help");
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    const danger = screen.getByRole("group", { name: /in danger/i });
+    expect(screen.getByRole("alert")).toHaveTextContent(/choose yes or no/i);
+    expect(danger).toHaveAttribute("aria-invalid", "true");
+    expect(danger).toHaveAttribute("aria-describedby", "step-error");
+    await user.click(screen.getByLabelText(/no, not right now/i));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(danger).not.toHaveAttribute("aria-invalid");
+
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: /continue/i })); // "who" is optional
+    await user.click(screen.getByRole("button", { name: "Skip" })); // state is optional
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/not sure, choose the closest one/i);
+    expect(screen.getByRole("group", { name: /what kind of help/i })).toHaveAttribute("aria-describedby", "step-error");
+    await user.click(screen.getByLabelText(/rides/i));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    // The last step has no required answers: people can go straight to results.
+    await user.click(screen.getByRole("button", { name: /see my results/i }));
+    expect(screen.getByRole("heading", { level: 1, name: /your help plan/i })).toBeInTheDocument();
+  });
+});
+
 describe("results", () => {
   const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["rides", "safety"], medicaid: "no" };
 

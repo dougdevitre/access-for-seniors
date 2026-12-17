@@ -4,6 +4,10 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (web app, 2026-12-17)
+
+- Forgiving forms (roadmap item 18 is done). On the screener, an error now goes away as soon as the missing answer is given, instead of staying until Continue is pressed again. The "kind of help" error now also says: "If you are not sure, choose the closest one. You can change it later." The Spanish version says the same and is part of the Spanish review (item 16). A new test checks that each required question is marked invalid, is linked to its error, and clears once answered, and that every other question can be skipped.
+
 ### Changed (CI, 2026-12-17)
 
 - `validate.yml` now sets `permissions: contents: read` and pins `actions/checkout` and `actions/upload-artifact` to the same commit SHAs the other workflows use. Still to pin everywhere: `actions/setup-node` and `actions/download-artifact`.
