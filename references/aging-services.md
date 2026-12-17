@@ -1,6 +1,6 @@
 # Access For Seniors — Aging Services Navigation
 
-> Last verified: 2026-10-18 against official sources (CMS, ACL, Missouri DHSS/DSS). Figures change each January; confirm before sharing.
+> Last verified: 2026-10-18 against official sources (CMS, ACL, Missouri DHSS/DSS); 2027 Medicare costs verified 2026-12-17 against CMS. Figures change each January; confirm before sharing.
 
 ## Philosophy
 
@@ -30,10 +30,10 @@ The goal: reduce friction between a need and the program that meets it.
 
 ### Medicare — medicare.gov
 
-| Part | Coverage | Cost (2026) |
+| Part | Coverage | Cost (2027, from January 1) |
 |------|----------|------------------|
-| Part A | Hospital, skilled nursing (short-term), hospice, some home health | Usually premium-free; $1,736 inpatient deductible per benefit period |
-| Part B | Doctor visits, outpatient, preventive, DME | $202.90/month standard (higher at higher incomes); $283 yearly deductible |
+| Part A | Hospital, skilled nursing (short-term), hospice, some home health | Usually premium-free; $1,776 inpatient deductible per benefit period |
+| Part B | Doctor visits, outpatient, preventive, DME | $209.40/month standard (higher at higher incomes); $292 yearly deductible |
 | Part C | Medicare Advantage (alternative to A+B, often includes dental/vision/Rx) | Varies |
 | Part D | Prescription drugs | Varies |
 | Medigap | Supplement to fill Original Medicare gaps | Varies |

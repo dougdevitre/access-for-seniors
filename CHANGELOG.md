@@ -4,6 +4,9 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (facts, 2026-12-17)
+- 2027 Medicare costs in `references/aging-services.md`, checked against the CMS fact sheet released 2026-11-17: Part B premium $209.40 a month (was $202.90), Part B deductible $292 (was $283), Part A inpatient deductible $1,776 (was $1,736). The three ledger facts now recheck on 2028-01-01. The 2026 entries were due 2027-01-01 and would have failed CI from that date.
+
 ### Added (public navigator web app, 2026-12-17)
 - A weekly `Fact recheck reminder` workflow. Every Monday it checks `facts/ledger.json` 30 days ahead and opens one GitHub issue with a checklist when a fact is due soon, past due, or drifted, and comments on it when the list changes. It uses only GitHub's own token, no third-party actions, and never edits the ledger. `scripts/check-facts.mjs` gains `--warn-days` and `--report` for this.
 - A plain-language check in CI (`src/data/plain-language.test.ts`). English program cards, needs and interface text must average grade 8 or lower (Flesch–Kincaid), longer cards must stay at 9.5 or lower, and no sentence may pass 25 words. Two changes were needed to pass it, made in English and Spanish: the Medicare sign-up dates (one 47-word sentence) were split into short sentences, and the Missouri Senior & Disability Services card (grade 10.8) was reworded. The three Medicare date facts in `facts/ledger.json` now also track `apps/web/src/data/programs.ts`.

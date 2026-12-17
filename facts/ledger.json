@@ -115,34 +115,34 @@
       ]
     },
     {
-      "id": "medicare-part-b-premium-2026",
-      "claim": "2026 Medicare Part B standard monthly premium $202.90 (2027 figures take effect 2027-01-01; recheck when CMS publishes them)",
-      "value": "$202.90",
-      "source": "https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles",
-      "verified_on": "2026-10-24",
-      "recheck_on": "2027-01-01",
+      "id": "medicare-part-b-premium-2027",
+      "claim": "2027 Medicare Part B standard monthly premium $209.40 (CMS, released 2026-11-17; 2028 figures take effect 2028-01-01)",
+      "value": "$209.40",
+      "source": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+      "verified_on": "2026-12-17",
+      "recheck_on": "2028-01-01",
       "files": [
         "references/aging-services.md"
       ]
     },
     {
-      "id": "medicare-part-b-deductible-2026",
-      "claim": "2026 Medicare Part B annual deductible $283 (recheck for 2027, due 2027-01-01)",
-      "value": "$283",
-      "source": "https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles",
-      "verified_on": "2026-10-24",
-      "recheck_on": "2027-01-01",
+      "id": "medicare-part-b-deductible-2027",
+      "claim": "2027 Medicare Part B annual deductible $292 (recheck for 2028, due 2028-01-01)",
+      "value": "$292",
+      "source": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+      "verified_on": "2026-12-17",
+      "recheck_on": "2028-01-01",
       "files": [
         "references/aging-services.md"
       ]
     },
     {
-      "id": "medicare-part-a-deductible-2026",
-      "claim": "2026 Medicare Part A inpatient hospital deductible $1,736 per benefit period (recheck for 2027, due 2027-01-01)",
-      "value": "$1,736",
-      "source": "https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles",
-      "verified_on": "2026-10-24",
-      "recheck_on": "2027-01-01",
+      "id": "medicare-part-a-deductible-2027",
+      "claim": "2027 Medicare Part A inpatient hospital deductible $1,776 per benefit period (recheck for 2028, due 2028-01-01)",
+      "value": "$1,776",
+      "source": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+      "verified_on": "2026-12-17",
+      "recheck_on": "2028-01-01",
       "files": [
         "references/aging-services.md"
       ]
