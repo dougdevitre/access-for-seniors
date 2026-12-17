@@ -61,6 +61,41 @@ test.describe("reflow: 320px wide with the largest text", () => {
   }
 });
 
+test.describe("Area Agency on Aging finder: 320px, largest text, every result state", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+  for (const lang of LANGS) {
+    for (const highContrast of [false, true]) {
+      test(`${lang}${highContrast ? " high contrast" : ""}: no sideways scrolling and no axe violations`, async ({ page }) => {
+        await seed(page, { lang, textSize: "larger", highContrast, answers: MISSOURI_ANSWERS });
+        await page.goto("/results");
+        const zip = page.locator("#zip");
+        const submit = page.locator("#local-agency ~ form button[type=submit]");
+        const check = async () => {
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+          expect(await axeViolations(page)).toEqual([]);
+        };
+        // Bad ZIP: the error.
+        await zip.fill("123");
+        await submit.click();
+        await expect(page.locator("#zip-error")).toBeVisible();
+        await check();
+        // Crosses the state line: the "which county?" question.
+        await zip.fill("63673");
+        await submit.click();
+        await expect(page.locator("input[name=aaa-county]").first()).toBeVisible();
+        await page.locator("input[name=aaa-county]").first().check();
+        await check();
+        // One county, then "Not your county?" and the county list.
+        await zip.fill("63103");
+        await submit.click();
+        await page.locator("#local-agency ~ div button").click();
+        await page.locator("#county").selectOption({ index: 1 });
+        await check();
+      });
+    }
+  }
+});
+
 test.describe("axe in a real browser, color contrast included", () => {
   for (const highContrast of [false, true]) {
     for (const lang of LANGS) {

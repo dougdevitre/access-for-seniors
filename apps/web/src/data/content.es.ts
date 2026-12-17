@@ -48,6 +48,10 @@ export const CONTACTS_ES: Record<string, ContactText> = {
     note: "Un servicio nacional gratuito que le conecta con ayuda local para personas mayores.",
   },
   "eldercare-locator-web": { label: "Sitio web del Eldercare Locator" },
+  "mo-senior-resource-line": {
+    label: "Llame a la Línea de Recursos para Personas Mayores de Missouri",
+    note: "Marque su código postal cuando se lo pidan, y la llamada pasa a su Area Agency on Aging local.",
+  },
   "dial-211": { label: "Marque 211", note: "Ayuda gratuita para encontrar comida, vivienda, servicios públicos y otros servicios locales." },
   "senior-medicare-patrol": { label: "Llame a la Senior Medicare Patrol (SMP)", note: "Ayuda gratuita con fraude, errores y estafas de Medicare." },
   "ship-web": { label: "Encuentre el Programa Estatal de Asistencia sobre Seguros de Salud (SHIP) de su estado" },

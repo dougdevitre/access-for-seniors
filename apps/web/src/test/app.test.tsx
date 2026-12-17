@@ -164,6 +164,141 @@ describe("forgiving forms", () => {
   });
 });
 
+describe("local Area Agency on Aging (Missouri)", () => {
+  const mo: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", state: "MO", needs: ["food"] };
+  const finder = () => screen.getByRole("region", { name: "Your local Area Agency on Aging" });
+  const find = async (user: ReturnType<typeof userEvent.setup>, zip: string) => {
+    const box = screen.getByLabelText("ZIP code");
+    await user.clear(box);
+    await user.type(box, zip);
+    await user.click(screen.getByRole("button", { name: /find my agency/i }));
+  };
+
+  it("is only shown for a state with a verified pack", () => {
+    const { unmount } = renderAt("/results", mo);
+    expect(screen.getByRole("region", { name: "Your local Area Agency on Aging" })).toBeInTheDocument();
+    unmount();
+    renderAt("/results", { ...mo, state: "TX" });
+    expect(screen.queryByRole("region", { name: "Your local Area Agency on Aging" })).not.toBeInTheDocument();
+  });
+
+  it("shows the most likely county and agency, and lets people choose another county", async () => {
+    const user = userEvent.setup();
+    const { container } = renderAt("/results", mo);
+    await find(user, "63103");
+    expect(await screen.findByText(/63103 is most likely in St. Louis city/)).toBeInTheDocument();
+    expect(within(finder()).getByRole("heading", { level: 3, name: "St. Louis Area Agency on Aging" })).toBeInTheDocument();
+    expect(within(finder()).getByRole("link", { name: /1-877-612-5918/ })).toHaveAttribute("href", "tel:18776125918");
+    expect(within(finder()).getByRole("link", { name: /missouri senior resource line/i })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole("button", { name: /not your county/i }));
+    expect(screen.getByLabelText("Choose your county")).toHaveFocus();
+    await user.selectOptions(screen.getByLabelText("Choose your county"), "Boone County");
+    expect(within(finder()).getByRole("heading", { level: 3, name: "Aging Best" })).toBeInTheDocument();
+    expect(within(finder()).queryByRole("heading", { level: 3, name: "St. Louis Area Agency on Aging" })).not.toBeInTheDocument();
+  });
+
+  it("asks which county when a ZIP crosses agency lines, and never picks one", async () => {
+    const user = userEvent.setup();
+    const { container } = renderAt("/results", mo);
+    await find(user, "63014");
+    const q = await screen.findByRole("group", { name: /63014 crosses county lines/i });
+    expect(within(finder()).queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    await user.click(within(q).getByLabelText("Gasconade County"));
+    expect(within(finder()).getByRole("heading", { level: 3, name: "Aging Best" })).toBeInTheDocument();
+    await user.click(within(q).getByLabelText("Franklin County"));
+    expect(within(finder()).getByRole("heading", { level: 3, name: "Aging Ahead" })).toBeInTheDocument();
+  });
+
+  it("gives the answer directly when every county in the ZIP has the same agency", async () => {
+    const user = userEvent.setup();
+    renderAt("/results", mo);
+    await find(user, "64804");
+    expect(await screen.findByText(/same agency serves all of it/i)).toBeInTheDocument();
+    expect(within(finder()).getByRole("heading", { level: 3, name: "Region X Area Agency on Aging" })).toBeInTheDocument();
+    // ZIP areas only approximate ZIP codes, so this answer can be corrected too.
+    await user.click(screen.getByRole("button", { name: /not your county/i }));
+    expect(screen.getByLabelText("Choose your county")).toHaveFocus();
+  });
+
+  it("offers 'another state' when a ZIP crosses the state line", async () => {
+    const user = userEvent.setup();
+    renderAt("/results", mo);
+    await find(user, "63673");
+    const q = await screen.findByRole("group", { name: /county or state lines/i });
+    await user.click(within(q).getByLabelText("In another state"));
+    expect(within(finder()).getByRole("link", { name: /eldercare locator/i })).toBeInTheDocument();
+  });
+
+  it("is forgiving about typos and shows other ways to find help for an unknown ZIP", async () => {
+    const user = userEvent.setup();
+    renderAt("/results", mo);
+    await find(user, "6310");
+    const box = screen.getByLabelText("ZIP code");
+    expect(screen.getByRole("alert")).toHaveTextContent(/5-digit zip code/i);
+    expect(box).toHaveAttribute("aria-invalid", "true");
+    expect(box).toHaveFocus();
+    await user.type(box, "3");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    await find(user, "90210");
+    expect(await screen.findByText(/couldn't find zip code 90210/i)).toBeInTheDocument();
+    expect(within(finder()).getByRole("link", { name: /1-800-235-5503/ })).toBeInTheDocument();
+    expect(within(finder()).getByRole("link", { name: /1-800-677-1116/ })).toBeInTheDocument();
+
+    await find(user, "63103-1234");
+    expect(await screen.findByText(/63103 is most likely/)).toBeInTheDocument();
+  });
+
+  it("shows the ZIP error in the language now on screen", async () => {
+    const user = userEvent.setup();
+    renderAt("/results", mo);
+    await find(user, "12");
+    expect(screen.getByRole("alert")).toHaveTextContent(/5-digit zip code/i);
+    await user.click(screen.getByRole("button", { name: /ver esta página en español/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/código postal de 5 dígitos/i);
+  });
+
+  it("covers every result state in Spanish", async () => {
+    spanish();
+    const user = userEvent.setup();
+    renderAt("/results", mo);
+    const box = screen.getByLabelText(/código postal/i);
+    const go = async (zip: string) => {
+      await user.clear(box);
+      await user.type(box, zip);
+      await user.click(screen.getByRole("button", { name: /buscar mi agencia/i }));
+    };
+    await go("1");
+    expect(screen.getByRole("alert")).toHaveTextContent(/código postal de 5 dígitos/i);
+    await go("63014");
+    expect(await screen.findByRole("group", { name: /63014 cruza límites de condados\. ¿en qué condado/i })).toBeInTheDocument();
+    await go("63673");
+    const q = await screen.findByRole("group", { name: /cruza límites de condados o estados/i });
+    await user.click(within(q).getByLabelText("En otro estado"));
+    expect(screen.getByText(/fuera de missouri/i)).toBeInTheDocument();
+    await go("64804");
+    expect(await screen.findByText(/la misma agencia atiende toda la zona/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /¿no es su condado\?/i }));
+    expect(screen.getByLabelText("Elija su condado")).toHaveFocus();
+    await go("90210");
+    expect(await screen.findByText(/no encontramos el código postal 90210/i)).toBeInTheDocument();
+  });
+
+  it("works in Spanish", async () => {
+    spanish();
+    const user = userEvent.setup();
+    renderAt("/results", mo);
+    await user.type(screen.getByLabelText(/código postal/i), "65203");
+    await user.click(screen.getByRole("button", { name: /buscar mi agencia/i }));
+    expect(await screen.findByText(/65203 probablemente está en Boone County/)).toBeInTheDocument();
+    const region = screen.getByRole("region", { name: /su agencia local para personas mayores/i });
+    expect(within(region).getByRole("link", { name: /llame a aging best/i })).toBeInTheDocument();
+  });
+});
+
 describe("results", () => {
   const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["rides", "safety"], medicaid: "no" };
 
