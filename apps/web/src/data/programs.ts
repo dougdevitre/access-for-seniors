@@ -246,7 +246,7 @@ export const PROGRAMS: readonly Program[] = [
     needs: ["medicare"],
     scope: "national",
     summary:
-      "Medicare has set times to sign up or change plans. Missing a window can mean a late penalty. Key windows: a 7-month Initial Enrollment Period around your 65th birthday; Open Enrollment Oct 15 – Dec 7 to switch Medicare Advantage or Part D plans; and Jan 1 – Mar 31 for General Enrollment and for one change if you are in a Medicare Advantage Plan.",
+      "Medicare has set times to sign up or change plans. Missing a window can mean a late penalty. The 7-month Initial Enrollment Period is around your 65th birthday. Open Enrollment, Oct 15 – Dec 7, is the time to switch Medicare Advantage or Part D plans. Jan 1 – Mar 31 is General Enrollment. It is also when someone in a Medicare Advantage Plan can make one change.",
     whoItsFor: "People 65 and older, and some younger people with disabilities.",
     howToStart: [
       "Check dates and costs for this year on medicare.gov.",
@@ -575,8 +575,8 @@ export const PROGRAMS: readonly Program[] = [
     officialName: "Missouri Division of Senior & Disability Services",
     needs: ["home", "caregiver"],
     scope: "MO",
-    summary: "Missouri's state office for in-home services and its map of local Area Agencies on Aging.",
-    whoItsFor: "Older adults and adults with disabilities in Missouri, and their families.",
+    summary: "The Missouri state office for help at home. Its website has a map of local Area Agencies on Aging.",
+    whoItsFor: "Older adults and adults with a disability who live in Missouri, and their families.",
     howToStart: ["Visit health.mo.gov and look for Senior & Disability Services and the AAA map."],
     contacts: [MO_DHSS_WEB],
     haveReady: BASIC_INFO,

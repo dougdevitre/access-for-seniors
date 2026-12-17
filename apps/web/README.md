@@ -83,6 +83,7 @@ apps/web/
 │   │   └── data-integrity.test.ts
 │   ├── lib/
 │   │   ├── match.ts          ← pure matching logic (+ match.test.ts)
+│   │   ├── readability.ts    ← Flesch–Kincaid grade, used by the plain-language test
 │   │   ├── storage.ts        ← sessionStorage answers, localStorage display prefs
 │   │   └── NavigatorContext.tsx
 │   ├── components/           ← Layout, HelpNowBar, DisplaySettings, ProgramCard, ContactLink, Choice
@@ -104,6 +105,14 @@ apps/web/
 4. The copy uses "elderly" (except in an official program name) or diagnostic words like "lonely".
 5. A need, contact or program has no Spanish text, a Spanish entry points to an id that no longer exists, or the Spanish version has a different number of steps, "have ready" items, hours or notes than the English one.
 6. Spanish text contains a toll-free number not in the ledger, drops "8am–9pm ET" from the Eldercare Locator hours, or uses words like "ancianos", "viejos" or "soledad".
+
+`src/data/plain-language.test.ts` fails the build when the English text gets harder to read. It uses the Flesch–Kincaid grade (`src/lib/readability.ts`, no dependencies):
+
+- Program cards, the needs list and the interface strings must each average grade 8 or lower. They currently score about 7.1, 5.6 and 5.6.
+- Any program card with 30 or more words must be grade 9.5 or lower. Shorter cards are too noisy to score alone; they still count toward the average and the sentence limit.
+- No sentence may be longer than 25 words.
+
+Program and agency names (Medicare, Area Agency on Aging) stay as they are, because people must ask for them by name. When the test fails, shorten sentences and use shorter words; don't raise a limit without a reviewer agreeing. Spanish is not scored, because the formula is for English.
 
 ### Adding or changing a program
 

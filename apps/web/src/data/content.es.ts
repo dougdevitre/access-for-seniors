@@ -173,7 +173,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   "medicare-basics": {
     name: "Fechas para inscribirse en Medicare y lo básico",
     summary:
-      "Medicare tiene fechas fijas para inscribirse o cambiar de plan. Si se pasa la fecha, puede haber una multa por inscripción tardía. Fechas clave: un Período de Inscripción Inicial de 7 meses alrededor de cuando cumple 65 años; la Inscripción Abierta del 15 de octubre al 7 de diciembre para cambiar de plan Medicare Advantage o de la Parte D; y del 1 de enero al 31 de marzo para la Inscripción General y para un cambio si tiene un plan Medicare Advantage.",
+      "Medicare tiene fechas fijas para inscribirse o cambiar de plan. Si se pasa la fecha, puede haber una multa por inscripción tardía. El Período de Inscripción Inicial dura 7 meses, alrededor de cuando cumple 65 años. La Inscripción Abierta, del 15 de octubre al 7 de diciembre, es para cambiar de plan Medicare Advantage o de la Parte D. Del 1 de enero al 31 de marzo es la Inscripción General. En esas fechas, quien tiene un plan Medicare Advantage también puede hacer un cambio.",
     whoItsFor: "Personas de 65 años o más, y algunas personas más jóvenes con discapacidades.",
     howToStart: [
       "Revise las fechas y los costos de este año en medicare.gov.",
@@ -345,8 +345,8 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   },
   "mo-dsds": {
     name: "Servicios para personas mayores y con discapacidad de Missouri",
-    summary: "La oficina estatal de Missouri para servicios en casa, con su mapa de Agencias del Área sobre el Envejecimiento.",
-    whoItsFor: "Personas mayores y adultos con discapacidad en Missouri, y sus familias.",
+    summary: "La oficina estatal de Missouri para ayuda en casa. Su sitio web tiene un mapa de las Agencias del Área sobre el Envejecimiento.",
+    whoItsFor: "Personas mayores y adultos con una discapacidad que viven en Missouri, y sus familias.",
     howToStart: ["Visite health.mo.gov y busque Senior & Disability Services y el mapa de las AAA."],
     haveReady: BASIC,
   },

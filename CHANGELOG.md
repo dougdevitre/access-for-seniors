@@ -5,6 +5,7 @@ All notable changes to Access For Seniors will be documented in this file.
 ## [Unreleased]
 
 ### Added (public navigator web app, 2026-12-17)
+- A plain-language check in CI (`src/data/plain-language.test.ts`). English program cards, needs and interface text must average grade 8 or lower (Flesch–Kincaid), longer cards must stay at 9.5 or lower, and no sentence may pass 25 words. Two changes were needed to pass it, made in English and Spanish: the Medicare sign-up dates (one 47-word sentence) were split into short sentences, and the Missouri Senior & Disability Services card (grade 10.8) was reworded. The three Medicare date facts in `facts/ledger.json` now also track `apps/web/src/data/programs.ts`.
 - Browser tests (Playwright, Chromium) in CI: axe with color contrast on, on 9 pages × 2 languages × 2 themes; the crisis bar on three phones; reflow at 320px with the largest text; the focus ring, skip link and print. They found and fixed four issues:
   - The program filters and long site names (mealsonwheelsamerica.org) made pages scroll sideways at 320px with the largest text.
   - The A+/A++ buttons' accessible names didn't include their visible text (WCAG 2.5.3).
