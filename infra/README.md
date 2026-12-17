@@ -1,6 +1,9 @@
 # infra: AWS hosting for the public navigator
 
-An AWS CDK (TypeScript) app with one stack, `AccessForSeniorsWeb-<stage>`, that hosts `apps/web`.
+An AWS CDK (TypeScript) app with two stacks per stage (`dev` or `prod`):
+
+- `AccessForSeniorsWeb-<stage>` hosts `apps/web`.
+- `AccessForSeniorsGithubDeploy-<stage>` (optional) is the role GitHub Actions uses to deploy it, without stored AWS keys.
 
 **Nothing here has been deployed.** CI only synthesizes the stack and runs the tests; it uses no AWS credentials.
 
@@ -45,8 +48,8 @@ cd infra
 npx cdk bootstrap aws://<ACCOUNT_ID>/<REGION>
 
 # 3. Check what will change, then deploy (same region)
-npx cdk diff   -c stage=dev -c region=<REGION>
-npx cdk deploy -c stage=dev -c region=<REGION>
+npx cdk diff   AccessForSeniorsWeb-dev -c stage=dev -c region=<REGION>
+npx cdk deploy AccessForSeniorsWeb-dev -c stage=dev -c region=<REGION>
 ```
 
 Without `-c region=...`, the stack goes to your AWS profile's default region.
@@ -56,17 +59,56 @@ Without `-c region=...`, the stack goes to your AWS profile's default region.
 The `SiteUrl` output is the site's address.
 
 - **Your own domain:** first request an ACM certificate for the domain in **us-east-1**. CloudFront requires the certificate there, whatever region the stack is in. Then add `-c domainName=help.example.org -c certificateArn=arn:aws:acm:us-east-1:...` and point a DNS record (CNAME, or a Route 53 alias) at the distribution.
-- **Production:** use `-c stage=prod`, ideally in its own account (see `references/aws-deployment.md`). The prod stack has termination protection.
-- **Updating the site:** run `npm run build` and `npx cdk deploy` again.
+- **Production:** use `AccessForSeniorsWeb-prod` and `-c stage=prod` in its own AWS account (see `references/aws-deployment.md`). The prod stack has termination protection.
+- **Updating the site:** run `npm run build` and the same `npx cdk deploy` command again, or use the GitHub workflow below.
 
-### Deploying from GitHub Actions (not set up yet)
+### Deploying from GitHub Actions
 
-Use GitHub's OIDC provider and an IAM role that trusts only this repository's `production` environment. That role should be allowed to assume only the CDK bootstrap deploy roles. Don't store long-lived access keys in GitHub secrets.
+`.github/workflows/web-deploy.yml` deploys on demand: **Actions → Deploy web app → Run workflow**, then pick `dev` or `prod`. It does nothing until you set it up. It needs no stored AWS keys:
+
+- GitHub's OIDC token is exchanged for a 1-hour AWS session.
+- The role trusts only tokens for this repository **and** the chosen GitHub environment, with exact matches and no wildcards.
+- The workflow runs two jobs:
+  - **build** installs, typechecks, tests and builds. It cannot request an OIDC token.
+  - **deploy** waits for the environment's reviewers. It then installs with `--ignore-scripts`, gets the AWS session, prints `cdk diff` to the log, and deploys.
+- No third-party AWS action is used; the AWS CLI on GitHub's runners does the token exchange.
+
+**Know what the role can do.** It may only assume the CDK bootstrap roles, but that is a lot. With a default `cdk bootstrap`, CloudFormation deploys with `AdministratorAccess`, so the role is effectively **admin in that account and region**. Also, every stage's role in the same account reaches the same bootstrap roles, so a `dev` role could change `prod` there. So:
+
+- **Use one AWS account per stage.** Don't put `dev` and `prod` in the same account.
+- **Limit what CloudFormation can do.** When bootstrapping, pass a customer-managed policy that covers only what this stack creates (S3, CloudFront, the upload Lambda and its role, logs), for example: `npx cdk bootstrap aws://<ACCOUNT_ID>/<REGION> --cloudformation-execution-policies arn:aws:iam::<ACCOUNT_ID>:policy/<your-policy>`.
+- **Reviewers approve the run, not the diff.** GitHub asks for approval before the deploy job starts, so the `cdk diff` it prints is a record, not a preview. Review the commit on `main` before approving. To preview, run `npx cdk diff` locally first.
+
+**One-time setup per stage (example: dev)**
+
+1. Bootstrap the stage's own account and region (step 2 above, with a restricted execution policy).
+2. Deploy the role from your machine:
+   ```bash
+   npx cdk deploy AccessForSeniorsGithubDeploy-dev -c stage=dev -c region=<REGION>
+   ```
+   - If the account already has GitHub's OIDC provider (from another project), add `-c githubOidcProviderArn=arn:aws:iam::<ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com`. An account can only have one.
+   - The provider is kept if the stack is deleted, because others may use it.
+3. In GitHub, go to **Settings → Environments** and create an environment named `dev`:
+   - **Required reviewers:** add at least two people, or a team, and turn on **Prevent self-review**. Otherwise whoever starts the run can approve it.
+   - **Deployment branches:** allow only `main`.
+   - Required reviewers are available on public repositories on every GitHub plan. For private repositories they need GitHub Enterprise. Without them there is no approval gate, so deploy from your machine instead.
+4. On that environment, add these **variables** (not secrets; none of them is secret):
+
+   | Variable | Value |
+   |---|---|
+   | `AWS_DEPLOY_ROLE_ARN` | The `DeployRoleArn` output from step 2 |
+   | `AWS_REGION` | The region you bootstrapped |
+   | `DOMAIN_NAME` | Optional, e.g. `help.example.org` |
+   | `CERTIFICATE_ARN` | Required with `DOMAIN_NAME`: the us-east-1 ACM certificate |
+
+Repeat for `prod` in its own AWS account.
+
+**Still to pin:** `actions/setup-node@v4` (both jobs, and `web.yml`) and `actions/download-artifact@v4` use tags rather than commit SHAs. The deploy job can request the OIDC token, so pin the actions it runs to full SHAs first. `actions/checkout` and `actions/upload-artifact` are already pinned.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `npm run typecheck -w infra` | Type-checks the CDK app |
-| `npm test -w infra` | Template and CloudFront Function tests |
+| `npm test -w infra` | Template, deploy-role and CloudFront Function tests |
 | `npm run synth` (repo root) | Builds the site, then synthesizes with cdk-nag |

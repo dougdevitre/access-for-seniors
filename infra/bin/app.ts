@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { App, Validations } from "aws-cdk-lib";
 import { AwsSolutionsChecks } from "cdk-nag";
+import { GithubDeployStack } from "../lib/github-deploy-stack.ts";
 import { WebStack } from "../lib/web-stack.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +26,17 @@ new WebStack(app, `AccessForSeniorsWeb-${stage}`, {
   terminationProtection: stage === "prod",
   description: "Access for Seniors public navigator: S3 + CloudFront static hosting (no PHI)",
   tags: { project: "access-for-seniors", component: "web", stage },
+});
+
+// Optional: the role GitHub Actions uses to deploy this stage (see .github/workflows/web-deploy.yml).
+// Deploy it once by hand: npx cdk deploy AccessForSeniorsGithubDeploy-<stage> -c stage=<stage> -c region=<region>
+new GithubDeployStack(app, `AccessForSeniorsGithubDeploy-${stage}`, {
+  repository: app.node.tryGetContext("githubRepo") ?? "dougdevitre/access-for-seniors",
+  environment: stage,
+  existingProviderArn: app.node.tryGetContext("githubOidcProviderArn"),
+  env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: app.node.tryGetContext("region") ?? process.env.CDK_DEFAULT_REGION },
+  description: "Access for Seniors: GitHub Actions OIDC role for deploying the web stack",
+  tags: { project: "access-for-seniors", component: "deploy", stage },
 });
 
 // cdk-nag: AWS Solutions rules run as a policy-validation plugin. Any finding that is not
