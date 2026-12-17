@@ -21,6 +21,16 @@ Access For Seniors is open-source under MIT and part of the **Access To** civic 
 - Security-first: encrypt PHI, validate auth, scope to tenant
 - Plain language and person-first voice in user-facing content
 
+## Keeping facts current
+
+`facts/ledger.json` lists every phone number, dollar figure, deadline and program-status claim, with its primary source and the date it was checked. `node scripts/check-facts.mjs` fails CI when a fact is past its recheck date or its text drifts from the ledger.
+
+- Every Monday, the `Fact recheck reminder` workflow (`.github/workflows/facts-recheck.yml`) looks 30 days ahead. If anything is due or failing, it opens one issue with a checklist. When the list changes, it updates that issue and adds a comment so watchers are notified. It never edits the ledger.
+- GitHub turns off scheduled workflows in public repositories after 60 days with no activity, and emails a warning first. If that happens, turn it back on in the Actions tab.
+- To clear it: confirm each value on its source that day, update `verified_on` (and the value, if it changed), run the check, and open a pull request. For yearly figures, also set `recheck_on` to the next cycle's date.
+- Never move a date forward without checking the source.
+- Run it by hand: `node scripts/check-facts.mjs --warn-days 30 --report facts-report.md` (the report file is git-ignored)
+
 ## Access To Values
 
 Contributions should align with Access To initiative values:

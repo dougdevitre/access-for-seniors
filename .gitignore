@@ -26,3 +26,6 @@ cdk.context.local.json
 # Playwright
 test-results/
 playwright-report/
+
+# Local output of scripts/check-facts.mjs --report
+facts-report.md
