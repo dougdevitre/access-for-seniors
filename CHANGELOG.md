@@ -4,6 +4,10 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (specs, 2026-12-17)
+
+- `references/cicd.md` rewritten (roadmap item 25). Part 1 describes the six workflows that run today, the manual navigator deploy, security posture (permissions, OIDC, actions still to pin), rollback steps for the static site, and PHI-safe previews. Part 2 is the planned platform pipeline: one AWS account per stage, two-reviewer deploys, Lambda canary with alarm rollback, scans, and preview rules that allow synthetic data only. The old file listed workflow files that don't exist (`ci.yml`, `deploy-staging.yml`, `deploy-prod.yml`, `security-scan.yml`) and a `cdk deploy --previous-version` command that CDK doesn't have. `aws-deployment.md` no longer lets the staging deploy role reach prod, and the `SKILL.md` summary no longer says CI deploys Lambdas through ECR. The spec also notes that GitHub's required reviewers need only one approval from the list.
+
 ### Added (web app, 2026-12-17)
 
 - Bundle-size budget for `apps/web`: CI fails when the gzipped build is over the limits in `apps/web/size-budget.json` (JavaScript 110 kB, CSS 8 kB, 120 kB in total). Today the build is about 86 kB of JavaScript and 91 kB in total. The check is `apps/web/scripts/check-size.mjs`, with tests in `check-size.test.mjs`. Roadmap item 20 is done.

@@ -53,7 +53,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 22 | Expand `message-generator.md` and `family-outreach.md` | ⬜ | Prompt templates, tone rules, frequency caps, opt-out, good and bad examples. | spec |
 | 23 | Expand `caregiver-dashboard.md` | ✅ | Full spec: goals, non-goals, permissions, stories, views, data model, API routes, security, edge cases, test plan, rollout. Open questions are listed in the spec. | spec |
 | 24 | Expand `billing.md` (39 lines) | ⬜ | Tiers, pricing basis, trial, dunning, nonprofit/AAA pricing. | spec |
-| 25 | Expand `cicd.md` (34 lines) | 🟡 | Real workflows now exist (web, browser tests, deploy, fact reminder). Done when the spec describes them, plus rollback and PHI-safe previews. | spec |
+| 25 | Expand `cicd.md` | ✅ | Describes every workflow that runs today, the manual deploy, rollback for the navigator, PHI-safe previews, and the planned platform pipeline. | spec |
 | 26 | State program packs | 🟡 🔒 | Missouri is in the app. Done when a template exists and a second state is verified and in the ledger. Needs network access to that state's official sites. | content |
 | 27 | Benefits module (MSP, Extra Help, SNAP, LIHEAP) | 🟡 | Cards exist in the app. Still to add: a reference section with sources and ledger entries for any figures. | content |
 | 28 | Caregiver-support module | 🟡 | Respite and caregiver cards exist. Still to add: "how to talk with a parent about help." | content |

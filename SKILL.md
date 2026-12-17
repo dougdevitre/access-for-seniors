@@ -90,7 +90,7 @@ values: equity, trauma-informed design, community-grounded, evidence-based.
 - See `references/billing.md`
 
 ### CI/CD
-- GitHub Actions → ECR/Lambda deploy
+- GitHub Actions: pull request checks today, plus a manual, reviewer-approved OIDC deploy of the static navigator; the platform pipeline (staging, Lambda canary) is planned
 - See `references/cicd.md`
 
 ---
