@@ -110,7 +110,7 @@ flowchart TB
 ### Module 6: Caregiver Dashboard
 - **Purpose:** Web-based staff interface for monitoring and documenting
 - **Reference:** `caregiver-dashboard.md`
-- **Key views:** Resident list (sortable by engagement score), individual resident detail, alert inbox, shift notes, reporting
+- **Key views:** Resident list (needs-attention first; never ranked by score), individual resident detail, alert inbox, shift notes, reporting
 - **Tech:** React 18 + Vite + TypeScript, Clerk auth, Tailwind CSS
 - **Real-time:** WebSocket or polling for live alert badges
 - **Accessibility:** WCAG 2.2 AA compliance target
@@ -120,7 +120,7 @@ flowchart TB
 - **Reference:** `mobile-app.md`
 - **Key screens:** Home (connection status), resident profile, connection history (themes, not transcripts), send a message prompt, notification inbox
 - **Tech:** React Native + Expo, Clerk Expo SDK, biometric login
-- **Privacy:** Family sees engagement trends and conversation themes — never raw transcripts or AI scores
+- **Privacy:** Family sees engagement trends and conversation themes — never raw transcripts or AI scores, and never themes from a conversation that raised an abuse disclosure
 - **Offline:** Read-only cache of last resident summary (AsyncStorage, 24h TTL)
 
 ### Module 8: Voice Interface
@@ -214,14 +214,15 @@ flowchart TB
 - **Audit:** CloudTrail (API-level), application audit log (data access), Clerk audit log (auth events)
 - **Access control:** RBAC with roles: Resident, Family, Caregiver, Admin, Operator
 - **BAA:** Required with AWS, Anthropic, Twilio, ElevenLabs, Clerk (confirm availability on each vendor's site); keep PHI out of Stripe metadata and descriptions
-- **Incident response:** Documented runbook; 72-hour breach notification
+- **Incident response:** Documented runbook; HIPAA breach notification deadlines (see `security.md`)
 - **Penetration testing:** Annual; automated SAST/DAST in CI
 
 ### Module 19: Data Export & Portability
 - **Purpose:** Resident/family right to data access and portability
 - **Capabilities:** Export resident profile + conversation themes + engagement history as PDF/CSV
+- **Restricted content:** abuse-disclosure alerts, themes and memory items from those conversations, and restricted shift notes are never included automatically. A request that may cover them goes to a designated reporter, who decides with counsel under facility policy
 - **Deletion:** Right to deletion with audit trail of request
-- **Compliance:** HIPAA right of access (45 days), state privacy laws
+- **Compliance:** HIPAA right of access (45 CFR 164.524: act within 30 days, with one 30-day extension), state privacy laws; confirm current requirements with counsel
 - **Admin tools:** Bulk export for facility transitions
 
 ### Module 20: White-Label Config

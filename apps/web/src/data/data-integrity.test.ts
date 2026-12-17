@@ -6,8 +6,9 @@
  * - the Eldercare Locator number without its hours
  * - "elderly" or diagnostic language in user-facing copy
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { validatePack, type StateAaaPack } from "../lib/aaaLookup";
 import { describe, expect, it } from "vitest";
 import * as contacts from "./contacts";
 import { NEEDS } from "./needs";
@@ -130,5 +131,26 @@ describe("Spanish content", () => {
   it("uses person-first, non-diagnostic Spanish", () => {
     const text = JSON.stringify([PROGRAMS_ES, CONTACTS_ES, NEEDS_ES]) + JSON.stringify(STRINGS.es, (_k, v) => (typeof v === "function" ? String(v) : v));
     expect(text).not.toMatch(/ancian|\bviejos?\b|\bsenil|solitari|soledad/i);
+  });
+});
+
+describe("Area Agency on Aging packs (src/data/aaa/*.json)", () => {
+  const dir = resolve(__dirname, "aaa");
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")) : [];
+
+  it.each(files.length ? files : ["(none yet)"])("%s is consistent and every phone number is verified", (file) => {
+    if (file === "(none yet)") return;
+    const pack = JSON.parse(readFileSync(resolve(dir, file), "utf8")) as StateAaaPack;
+    expect(validatePack(pack)).toEqual([]);
+    const rel = `apps/web/src/data/aaa/${file}`;
+    for (const a of pack.agencies) {
+      const fact = ledger.facts.find((f) => f.value === a.phone);
+      expect(fact, `${a.name} ${a.phone} is not in facts/ledger.json`).toBeDefined();
+      expect(fact!.files, `${a.phone} ledger entry should list ${rel}`).toContain(rel);
+      if (a.url) {
+        const host = new URL(a.url).hostname.replace(/^www\./, "");
+        expect(agingServices.includes(host), `${a.url}: ${host} is not listed in references/aging-services.md`).toBe(true);
+      }
+    }
   });
 });

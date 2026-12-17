@@ -6,7 +6,7 @@
 |------|---------|-----------------|---------|
 | `emergency_keyword` | Emergency words in conversation ("fell", "can't breathe", "chest pain", "help me") | tier3 | Standard Tier 3 |
 | `self_harm_keyword` | Self-harm words ("end it", "no reason to live", "hurt myself") | tier3 | Standard Tier 3 |
-| `abuse_disclosure` | Abuse words ("they hit me", "scared of", "won't let me") | tier3 | **Restricted: designated reporter only** (see below) |
+| `abuse_disclosure` | Abuse words ("they hit me", "scared of", "won't let me") | tier3 | **Restricted: designated reporters and supervisors only** (see below) |
 | `distress_sentiment` | 3+ negative turns, or a sharp sentiment drop in a session | tier2 | Standard Tier 2 |
 | `score_drop` | Engagement score crosses threshold | tier1 (Yellow→Red) or tier2 (sudden drop) | Standard |
 | `missed_checkin` | 3+ consecutive missed scheduled conversations | tier1 | Standard |
@@ -36,9 +36,11 @@ The person a resident is afraid of may be a family member, an emergency
 contact, or a staff member. So an abuse disclosure never follows the standard
 tier recipients.
 
-- **Recipients:** the tenant's designated reporter(s) and the supervisor role
-  only. Tenants must name at least two designated reporters, so an alert can
-  still reach someone when one of them is the person named.
+- **Recipients:** the designated reporters and supervisors of the resident's
+  facility only (per-facility permissions on the Caregiver record; see
+  `caregiver-dashboard.md`). Each facility must have at least two designated
+  reporters, so an alert can still reach someone when one of them is the
+  person named.
 - **Never sent to** family members, emergency contacts, or the family mobile
   app, at any tier or on escalation. It is not shown in the general caregiver
   alert inbox; only designated reporters and supervisors can see it.
@@ -46,18 +48,37 @@ tier recipients.
 - **Escalation:** if not acknowledged, re-pages the backup designated reporter
   and the supervisor. It never escalates to family.
 - **Family outreach hold:** while the alert is open, and until a designated
-  reporter clears the hold, the system sends no Conversation Highlight (or
+  reporter's request to clear the hold is confirmed by a second designated reporter or a supervisor, the system sends no Conversation Highlight (or
   any other conversation-derived content) to that resident's family. Connection
   Reminders and Milestones may continue, so family see no change that signals
   a report. See `family-outreach.md`.
 - **Other alerts from the same conversation:** if a conversation that contains
-  an abuse disclosure also raises an emergency or self-harm alert, that alert
-  goes to staff only; the emergency family step is skipped and its description
-  leaves out the disclosure.
-- **Reporting:** the designated reporter decides on and makes any report to
-  Adult Protective Services, the Long-Term Care Ombudsman, or law enforcement,
-  under state law and facility policy, and records it on the alert. The system
-  does not file reports itself. Resolving the alert requires a resolution note.
+  an abuse disclosure also raises any other alert (emergency, self-harm,
+  distress or any other type), that alert goes to staff only; any family or
+  emergency-contact step is skipped and its description leaves out the
+  disclosure. The conversation's themes and memory items are restricted the
+  same way as the disclosure (see `caregiver-dashboard.md`).
+- **Family steps wait for the conversation check:** family and
+  emergency-contact steps for any alert raised during a conversation are held
+  until that conversation has ended and been checked for an abuse disclosure.
+  Staff steps go out at once. If a disclosure is found, the held family steps
+  are cancelled. This stops an earlier alert in the same conversation from
+  reaching family before the disclosure is detected.
+- **Reporting:** the system does not file reports and does not decide whether
+  one is required. The designated reporter coordinates the facility's response
+  under its reporting policy and records what was reported, to whom and when
+  (State Survey Agency, Adult Protective Services, Long-Term Care Ombudsman,
+  law enforcement or other). Reporting duties depend on the facility type and
+  state, and can be short: for example, Medicare- and Medicaid-certified
+  nursing facilities must report alleged abuse to the administrator and the
+  State Survey Agency within hours (42 CFR 483.12(c); Social Security Act
+  section 1150B), and many states make each staff member a mandated reporter.
+  Each facility's policy should be reviewed by its counsel. Restricted routing
+  limits only what the software shows; it never stops any staff member from
+  making a report directly.
+- **Closing:** resolving needs a resolution note, an outcome, and confirmation
+  by a second designated reporter or supervisor (not the person who resolved
+  it). The same two-person rule applies to clearing the family outreach hold.
 
 ## Alert Lifecycle
 
@@ -67,7 +88,7 @@ stateDiagram-v2
     Triggered --> Open: routed to recipients
     Open --> Acknowledged: caregiver acks
     Open --> Escalated: no ack within target
-    Acknowledged --> Resolved: caregiver closes with note
+    Acknowledged --> Resolved: caregiver closes with note (restricted alerts: outcome + second-person confirmation)
     Escalated --> Acknowledged: higher tier acks
     Escalated --> Resolved
     Resolved --> [*]

@@ -11,7 +11,7 @@
 |--------|-------|---------|
 | Home | Family | Connection status summary, recent activity |
 | Resident Profile | Family | Photo, bio, interests |
-| Connection History | Family | Recent conversation themes (no transcripts) |
+| Connection History | Family | Recent conversation themes (no transcripts; never themes from a conversation that raised `abuse_disclosure`) |
 | Send a Message | Family | Prompt to call/text/visit |
 | Notifications | Family | Alert inbox (never shows `abuse_disclosure` alerts) |
 | Conversation (resident) | Resident | Text-based chat with AI companion |

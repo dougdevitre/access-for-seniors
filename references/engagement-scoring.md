@@ -115,6 +115,7 @@ Each sub-score is normalized to 0–100 based on tenant-configurable baselines.
 - Zero conversations in 72 hours → score drops to 0
 
 ### Conversation Quality Score
+- A conversation that raised an `abuse_disclosure` alert is left out of this score, sentiment and themes; it still counts toward conversation frequency. This stops it moving a zone or raising a `score_drop` alert that family could receive (see `caregiver-dashboard.md`)
 - Extracted per conversation by Claude (post-conversation analysis):
   - **Depth:** Surface-level (20) → moderate (50) → deep/meaningful (80–100)
   - **Sentiment:** Negative (20) → neutral (50) → positive (80) → joyful (100)
@@ -136,6 +137,7 @@ Each sub-score is normalized to 0–100 based on tenant-configurable baselines.
 - Structured input: 5-point scale on mood, sociability, appetite, mobility, sleep
 - Free text: Claude extracts sentiment and flags
 - Score = average of structured ratings * 20
+- Shift notes saved as restricted (abuse keyword in the comment) are left out of this score
 
 ### Self-Reported Wellbeing
 - Optional weekly prompt in conversation: "On a scale of 1–5, how connected do you feel this week?"
