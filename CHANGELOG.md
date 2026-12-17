@@ -4,6 +4,14 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (public navigator web app, 2026-12-17)
+- `apps/web`: a public, no-login aging-services navigator (Module 28) built with React 18, Vite, TypeScript and Tailwind v4, in an npm workspace at the repo root.
+- A 5-step screener (danger check, who, state, needs, a few quick questions), "Your help plan" results with 1–3 programs per need and a printable view, a filterable program directory, an urgent-help page, and an about/privacy page.
+- 911 and 988 on every page. A "yes" to the danger question routes straight to urgent help. The state is asked once, and Missouri programs are labelled "Missouri only".
+- Accessibility: 18px base text, a text-size control, high-contrast mode, large tap targets, a skip link, focus management, and an axe-core WCAG A/AA scan of every page in CI.
+- Content guardrails: a test fails when a toll-free number is not in `facts/ledger.json` or a link points to a site not listed in `references/aging-services.md`. Seven ledger facts now also track `apps/web/src/data/contacts.ts`.
+- `.github/workflows/web.yml`: audits production dependencies, then typechecks, tests and builds the app.
+
 ### Fixed (QA should-fix, 2026-10-23)
 - Stripe is no longer listed as a BAA vendor. PHI stays out of Stripe metadata and descriptions; HHS guidance treats card processing by a financial institution as outside the business-associate rules. Confirm BAA availability on each vendor's own site.
 - Engagement Scoring no longer claims to "detect loneliness"; SKILL.md and Module 4 now say it surfaces reduced-engagement signals, matching `engagement-scoring.md`.

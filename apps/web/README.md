@@ -1,0 +1,113 @@
+# Access for Seniors: public navigator (web)
+
+The first shipped piece of **Module 28: Aging-Services Navigation**. It is a public, no-login web app that helps older adults, families and caregivers find free and low-cost programs for meals, rides, Medicare, medicine costs, help at home, caregiver support, utilities and housing, and safety.
+
+It holds **no PHI**: there is no sign-in, no server and no analytics. Answers live in `sessionStorage` and are cleared when the tab closes.
+
+> Educational information only. Not legal, medical, financial or safety advice. In danger now? Call 911. For crisis support, call or text 988.
+
+## Quick start
+
+From the repository root (Node 22+):
+
+```bash
+npm install          # installs every workspace
+npm run dev          # http://localhost:5173
+npm test             # unit, content guardrails and accessibility tests
+npm run typecheck
+npm run build        # static site in apps/web/dist
+```
+
+## What's in it
+
+| Route | Purpose |
+|---|---|
+| `/` | Start the screener, or browse by topic |
+| `/find-help?step=…` | The 5-step screener (danger check → who → state → needs → a few quick questions) |
+| `/results` | "Your help plan": a safety box (when relevant), a "start here" card, and 1–3 programs per need with more behind a button. It can be printed or saved as a PDF |
+| `/programs?need=…&state=…` | Every program, filterable and shareable by URL |
+| `/help-now` | 911, 988 (including Spanish), Adult Protective Services, ombudsman, and the Senior Medicare Patrol |
+| `/about` | Privacy, how information is checked, disclaimer |
+
+### Safety behavior (from `SKILL.md`, aging-services navigation)
+
+- A red bar on every page links to 911 and 988. The crisis numbers are never behind a question.
+- The first question is "Is anyone in danger right now?" A **yes** goes straight to `/help-now`, with a way back to the screener.
+- The state is asked once and can be skipped. Missouri programs are labelled **"Missouri only"**. Everyone else gets the national route, with a note that state rules vary.
+- Programs a person may not qualify for are never hidden. They move down the list and get a "May not apply" note, because eligibility is the program's decision.
+
+### Accessibility
+
+- Base text is 18px, with three text sizes and a high-contrast mode, saved on the device.
+- Large tap targets (at least 44px), and links are always underlined.
+- One question per screen. Every question is a fieldset with a legend, and errors use `role="alert"`.
+- A skip link, and focus moves to the page heading on every navigation and step change.
+- A unique `<title>` per page, and `prefers-reduced-motion` is respected.
+- The print stylesheet turns results into a clean "My Help Plan" with the URLs written out.
+- `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast. The color tokens in `src/index.css` were chosen for at least 4.5:1, or 7:1 in high-contrast mode. Re-check contrast by hand when you change them.
+
+## File tree
+
+```
+apps/web/
+├── index.html
+├── vite.config.ts            ← Vite + Tailwind v4 + Vitest config
+├── src/
+│   ├── main.tsx / App.tsx    ← router and routes
+│   ├── index.css             ← design tokens, high contrast, print styles
+│   ├── data/
+│   │   ├── contacts.ts       ← every phone number and hotline (tied to facts/ledger.json)
+│   │   ├── programs.ts       ← program catalogue (from references/aging-services.md)
+│   │   ├── needs.ts          ← screener needs in plain language
+│   │   ├── states.ts
+│   │   └── data-integrity.test.ts
+│   ├── lib/
+│   │   ├── match.ts          ← pure matching logic (+ match.test.ts)
+│   │   ├── storage.ts        ← sessionStorage answers, localStorage display prefs
+│   │   └── NavigatorContext.tsx
+│   ├── components/           ← Layout, HelpNowBar, DisplaySettings, ProgramCard, ContactLink, Choice
+│   ├── pages/                ← Home, Screener, Results, Programs, HelpNow, About
+│   └── test/app.test.tsx     ← end-to-end flows + axe scan
+```
+
+## Content rules (enforced by tests)
+
+`src/data/data-integrity.test.ts` fails the build when:
+
+1. A toll-free number is not in `facts/ledger.json`, or its ledger entry does not list `apps/web/src/data/contacts.ts`. The repo's fact check (`node scripts/check-facts.mjs`) then fails if the number in `contacts.ts` drifts from the ledger.
+2. A link is not `https`, or points to a site not listed in `references/aging-services.md`.
+3. The Eldercare Locator number appears without its hours.
+4. The copy uses "elderly" (except in an official program name) or diagnostic words like "lonely".
+
+### Adding or changing a program
+
+1. Verify it on the primary source (ACL, CMS, Medicare.gov, Medicaid.gov, or the state agency).
+2. Add the source site to `references/aging-services.md` if it isn't there yet.
+3. Add any phone number to `src/data/contacts.ts` **and** `facts/ledger.json`, with `verified_on` set to the day you checked it.
+4. Add the program to `src/data/programs.ts`. Use plain language, say "usually" rather than promising eligibility, and add `usuallyRequires` where it applies.
+5. For a new state, add its programs with `scope: "XX"` and add the code to `STATES_WITH_LOCAL_CONTENT`.
+6. Run `npm test` and `node scripts/check-facts.mjs`.
+
+## Deploying
+
+The build is a static site with client-side routing, so any static host works if it serves `index.html` for unknown paths (the SPA fallback).
+
+- **AWS (recommended, matches `references/aws-deployment.md`):** a private S3 bucket behind CloudFront with Origin Access Control. Map the 403/404 error responses to `/index.html` with a 200 status.
+- **Sub-path hosting:** build with `BASE_PATH=/your-path/ npm run build`.
+
+Recommended response headers (a CloudFront response headers policy). The app loads no third-party scripts, fonts or styles, so a strict policy works:
+
+```
+Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+```
+
+## Not yet built
+
+- Spanish translation of the interface. The crisis lines already include Spanish options.
+- More state packs beyond Missouri.
+- ZIP-to-AAA lookup. For now this links to the Eldercare Locator rather than copying its data.
+- An `apps/api` and infrastructure. They aren't needed until the logged-in caregiver dashboard.

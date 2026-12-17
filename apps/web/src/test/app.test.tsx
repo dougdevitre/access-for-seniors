@@ -1,0 +1,183 @@
+/**
+ * Whole-app tests: the screener flow end to end, crisis routing, and an
+ * automated accessibility scan (axe-core, WCAG 2.x A/AA rules) of every page.
+ * jsdom cannot compute color contrast, so contrast is checked by design tokens
+ * in index.css and by the manual checklist in apps/web/README.md.
+ */
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { MemoryRouter } from "react-router";
+import { beforeEach, describe, expect, it } from "vitest";
+import { App } from "../App";
+import { EMPTY_ANSWERS, type Answers } from "../lib/match";
+import { NavigatorProvider } from "../lib/NavigatorContext";
+
+function renderAt(path: string, initialAnswers?: Answers) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <NavigatorProvider initialAnswers={initialAnswers}>
+        <App />
+      </NavigatorProvider>
+    </MemoryRouter>,
+  );
+}
+
+async function expectNoAxeViolations(container: HTMLElement) {
+  const results = await axe.run(container, {
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+    rules: { "color-contrast": { enabled: false } },
+  });
+  const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  expect(summary).toEqual([]);
+}
+
+beforeEach(() => {
+  sessionStorage.clear();
+  localStorage.clear();
+  document.documentElement.className = "";
+});
+
+describe("crisis help is always one tap away", () => {
+  it("shows 911 and 988 links on every page", () => {
+    for (const path of ["/", "/find-help", "/programs", "/about", "/results"]) {
+      const { unmount } = renderAt(path);
+      const bar = screen.getByRole("region", { name: /emergency and crisis help/i });
+      expect(within(bar).getByRole("link", { name: /call 911/i })).toHaveAttribute("href", "tel:911");
+      expect(within(bar).getByRole("link", { name: /988/i })).toHaveAttribute("href", "tel:988");
+      unmount();
+    }
+  });
+
+  it("sends a 'yes, someone may be in danger' answer straight to 911 and 988", async () => {
+    const user = userEvent.setup();
+    renderAt("/find-help");
+    await user.click(screen.getByLabelText(/yes, someone may be in danger/i));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    expect(screen.getByRole("heading", { level: 1, name: /urgent help/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /if someone is in danger right now/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /continue finding services/i })).toBeInTheDocument();
+  });
+
+  it("shows the Missouri hotline with its hours only for Missouri", () => {
+    const { unmount } = renderAt("/help-now", { ...EMPTY_ANSWERS, state: "MO" });
+    expect(screen.getByText("Missouri only")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /1-800-392-0210/ })).toBeInTheDocument();
+    expect(screen.getByText(/Daily, 7am–8pm/)).toBeInTheDocument();
+    unmount();
+    renderAt("/help-now", { ...EMPTY_ANSWERS, state: "TX" });
+    expect(screen.queryByRole("link", { name: /1-800-392-0210/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /1-800-677-1116/ }).length).toBeGreaterThan(0);
+  });
+});
+
+describe("screener", () => {
+  it("walks through every step to a help plan", async () => {
+    const user = userEvent.setup();
+    renderAt("/find-help");
+
+    await user.click(screen.getByLabelText(/no, not right now/i));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+
+    expect(screen.getByRole("heading", { level: 1, name: /who are you looking for help for/i })).toBeInTheDocument();
+    await user.click(screen.getByLabelText(/a family member or friend/i));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+
+    await user.selectOptions(screen.getByLabelText(/state or territory/i), "MO");
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+
+    // Validation: at least one need.
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/choose at least one/i);
+    await user.click(screen.getByLabelText(/food or meals/i));
+    await user.click(screen.getByLabelText(/medicare questions/i));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+
+    const age = screen.getByRole("group", { name: /60 or older/i });
+    await user.click(within(age).getByLabelText("Yes"));
+    await user.click(screen.getByRole("button", { name: /see my results/i }));
+
+    expect(screen.getByRole("heading", { level: 1, name: /your help plan/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Start here" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Food or meals" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Medicare questions" })).toBeInTheDocument();
+    // Missouri-only program is shown and labelled.
+    expect(screen.getByRole("heading", { name: /free medicare counseling in missouri/i })).toBeInTheDocument();
+    expect(screen.getAllByText("Missouri only").length).toBeGreaterThan(0);
+  });
+
+  it("asks the state once and lets people skip it", async () => {
+    const user = userEvent.setup();
+    renderAt("/find-help?step=state");
+    expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(screen.getByRole("heading", { level: 1, name: /what kind of help/i })).toBeInTheDocument();
+  });
+});
+
+describe("results", () => {
+  const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["rides", "safety"], medicaid: "no" };
+
+  it("puts safety first and says when results are national only", () => {
+    renderAt("/results", answers);
+    expect(screen.getByRole("heading", { name: /safety first/i })).toBeInTheDocument();
+    expect(screen.getByText(/these are national programs/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/may not apply/i).length).toBeGreaterThan(0);
+  });
+
+  it("start over clears the stored answers", async () => {
+    const user = userEvent.setup();
+    renderAt("/results", answers);
+    await user.click(screen.getByRole("button", { name: /start over/i }));
+    expect(sessionStorage.getItem("afs.navigator.answers.v1")).toContain('"needs":[]');
+    expect(screen.getByRole("heading", { level: 1, name: /is anyone in danger/i })).toBeInTheDocument();
+  });
+
+  it("sends people back to the questions when there are no answers", () => {
+    renderAt("/results");
+    expect(screen.getByRole("link", { name: /answer the questions/i })).toBeInTheDocument();
+  });
+});
+
+describe("display settings", () => {
+  it("changes text size and contrast on the page and remembers them", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+    await user.click(screen.getByRole("button", { name: /largest text size/i }));
+    expect(document.documentElement.dataset.textSize).toBe("larger");
+    await user.click(screen.getByRole("button", { name: /high contrast/i }));
+    expect(document.documentElement.classList.contains("hc")).toBe(true);
+    expect(JSON.parse(localStorage.getItem("afs.navigator.prefs.v1")!)).toEqual({ textSize: "larger", highContrast: true });
+  });
+});
+
+describe("programs directory", () => {
+  it("filters by topic from the URL", () => {
+    renderAt("/programs?need=caregiver");
+    expect(screen.getByRole("heading", { level: 2, name: /support for family caregivers/i })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 2, name: /meals delivered at home/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("accessibility (axe)", () => {
+  const done: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "family", state: "MO", needs: ["food", "safety", "medicine"] };
+  const pages: [string, Answers | undefined][] = [
+    ["/", undefined],
+    ["/find-help", undefined],
+    ["/find-help?step=helping", undefined],
+    ["/find-help?step=state", undefined],
+    ["/find-help?step=needs", undefined],
+    ["/find-help?step=about", undefined],
+    ["/results", done],
+    ["/programs", undefined],
+    ["/help-now", done],
+    ["/about", undefined],
+    ["/missing-page", undefined],
+  ];
+  for (const [path, a] of pages) {
+    it(`${path} has no detectable WCAG A/AA violations`, async () => {
+      const { container } = renderAt(path, a);
+      await expectNoAxeViolations(container);
+    });
+  }
+});

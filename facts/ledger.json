@@ -13,7 +13,8 @@
         "docs/glossary.md",
         "references/aging-services.md",
         "references/conversation-engine.md",
-        "tests/manual-tests.md"
+        "tests/manual-tests.md",
+        "apps/web/src/data/contacts.ts"
       ]
     },
     {
@@ -24,7 +25,8 @@
       "verified_on": "2026-10-24",
       "recheck_days": 180,
       "files": [
-        "references/aging-services.md"
+        "references/aging-services.md",
+        "apps/web/src/data/contacts.ts"
       ]
     },
     {
@@ -46,7 +48,8 @@
       "verified_on": "2026-10-24",
       "recheck_days": 180,
       "files": [
-        "references/aging-services.md"
+        "references/aging-services.md",
+        "apps/web/src/data/contacts.ts"
       ]
     },
     {
@@ -67,7 +70,8 @@
         "references/conversation-engine.md",
         "references/modules.md",
         "references/security.md",
-        "tests/manual-tests.md"
+        "tests/manual-tests.md",
+        "apps/web/src/data/contacts.ts"
       ]
     },
     {
@@ -80,7 +84,8 @@
       "files": [
         "SKILL.md",
         "references/aging-services.md",
-        "references/conversation-engine.md"
+        "references/conversation-engine.md",
+        "apps/web/src/data/contacts.ts"
       ]
     },
     {
@@ -93,7 +98,8 @@
       "files": [
         "references/aging-services.md",
         "references/conversation-engine.md",
-        "tests/manual-tests.md"
+        "tests/manual-tests.md",
+        "apps/web/src/data/contacts.ts"
       ]
     },
     {
@@ -104,7 +110,8 @@
       "verified_on": "2026-10-24",
       "recheck_days": 180,
       "files": [
-        "references/aging-services.md"
+        "references/aging-services.md",
+        "apps/web/src/data/contacts.ts"
       ]
     },
     {

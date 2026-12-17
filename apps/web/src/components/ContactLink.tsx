@@ -1,0 +1,51 @@
+import { type Contact, smsHref, telHref } from "../data/contacts";
+
+interface Props {
+  contact: Contact;
+  /** Big button style, for crisis numbers. */
+  prominent?: boolean;
+}
+
+/** One phone number, text code or website, with hours right next to it. */
+export function ContactLink({ contact, prominent = false }: Props) {
+  const base = prominent
+    ? "btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:underline"
+    : "font-semibold";
+
+  let link;
+  if (contact.kind === "phone") {
+    link = (
+      <a className={base} href={telHref(contact.value)}>
+        {contact.label}
+        {!contact.label.includes(contact.value) && (
+          <>
+            : <span className="whitespace-nowrap">{contact.value}</span>
+          </>
+        )}
+      </a>
+    );
+  } else if (contact.kind === "text") {
+    link = (
+      <a className={base} href={smsHref(contact.value, contact.label.includes("AYUDA") ? "AYUDA" : undefined)}>
+        {contact.label}
+      </a>
+    );
+  } else {
+    const host = new URL(contact.value).host.replace(/^www\./, "");
+    link = (
+      <a className={base} href={contact.value} target="_blank" rel="noopener noreferrer">
+        {contact.label}
+        <span className="font-normal"> ({host})</span>
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    );
+  }
+
+  return (
+    <div className="py-1">
+      {link}
+      {contact.hours && <div className="text-muted">Hours: {contact.hours}</div>}
+      {contact.note && <div className="text-muted">{contact.note}</div>}
+    </div>
+  );
+}

@@ -1,0 +1,67 @@
+name: Web app
+
+# Typechecks, tests and builds apps/web (the public aging-services navigator).
+# The tests include an axe-core accessibility scan of every page and content
+# guardrails that fail when a phone number is not in facts/ledger.json or a
+# link points at a site not listed in references/aging-services.md, so the
+# ledger and reference file are watched here too.
+on:
+  pull_request:
+    paths:
+      - "apps/**"
+      - "package.json"
+      - "package-lock.json"
+      - "facts/ledger.json"
+      - "references/aging-services.md"
+      - ".github/workflows/web.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+      - "package.json"
+      - "package-lock.json"
+      - "facts/ledger.json"
+      - "references/aging-services.md"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Typecheck, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test (unit, content guardrails, accessibility)
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Attach the built site to this run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: web-dist
+          path: apps/web/dist
+          if-no-files-found: error

@@ -16,6 +16,7 @@ Access For Seniors is open-source under MIT and part of the **Access To** civic 
 - TypeScript for all Node.js and React code
 - Follow existing patterns in the codebase
 - Include tests for new features
+- Web app (`apps/web`): run `npm test` and `npm run typecheck` from the repo root; see `apps/web/README.md` for content rules
 - Update relevant reference docs in `references/` when changing architecture
 - Security-first: encrypt PHI, validate auth, scope to tenant
 - Plain language and person-first voice in user-facing content

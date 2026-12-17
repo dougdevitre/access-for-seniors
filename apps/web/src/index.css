@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Colors are CSS variables so high-contrast mode can swap them
+ * in one place. All text/background pairs meet WCAG 2.2 AA (4.5:1) in the
+ * default theme and AAA (7:1) in high-contrast mode.
+ */
+:root {
+  --bg: #fffdf8;
+  --surface: #ffffff;
+  --ink: #1f2937;
+  --muted: #4b5563;
+  --line: #d6d3cd;
+  --brand: #1e3a5f;
+  --brand-ink: #ffffff;
+  --brand-soft: #e8eef6;
+  --accent-soft: #fef3c7;
+  --accent-ink: #7c2d12;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --ok: #065f46;
+  --focus: #b45309;
+}
+
+html.hc {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #000000;
+  --muted: #000000;
+  --line: #000000;
+  --brand: #000000;
+  --brand-ink: #ffffff;
+  --brand-soft: #ffffff;
+  --accent-soft: #ffffff;
+  --accent-ink: #000000;
+  --danger: #8b0000;
+  --danger-soft: #ffffff;
+  --ok: #000000;
+  --focus: #0000cc;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ok: var(--ok);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  /* Base text is 18px; the text-size control scales everything that uses rem. */
+  html {
+    font-size: 112.5%;
+  }
+  html[data-text-size="large"] {
+    font-size: 125%;
+  }
+  html[data-text-size="larger"] {
+    font-size: 140%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Links are always underlined so they never rely on color alone. */
+  a {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 0.08em;
+  }
+  a:hover {
+    text-decoration-thickness: 0.15em;
+  }
+
+  /* A thick, high-visibility focus ring on everything. */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+html.hc .card,
+html.hc button,
+html.hc .btn {
+  border-width: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print: a clean "My Help Plan" page. */
+@media print {
+  html {
+    font-size: 12pt;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .card {
+    break-inside: avoid;
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.9em;
+    word-break: break-all;
+  }
+  details > *:not(summary) {
+    display: block !important;
+  }
+}
