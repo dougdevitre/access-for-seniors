@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Choice } from "../components/Choice";
 import { NEEDS, type NeedId } from "../data/needs";
@@ -28,12 +28,19 @@ export function ScreenerPage() {
 
   usePageTitle(q.pageTitle(index + 1, STEPS.length));
 
-  const goTo = (next: Step) => {
+  // Whenever the step changes (Continue, Back, the browser's back/forward buttons or a link),
+  // clear the old error and move focus to the new question for keyboard and screen reader users.
+  const firstRender = useRef(true);
+  useEffect(() => {
     setError(null);
-    setParams({ step: next });
-    // Move focus to the new question for keyboard and screen reader users.
-    requestAnimationFrame(() => document.getElementById("step-title")?.focus());
-  };
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    document.getElementById("step-title")?.focus();
+  }, [step]);
+
+  const goTo = (next: Step) => setParams({ step: next });
   const back = () => (index > 0 ? goTo(STEPS[index - 1]!) : navigate("/"));
 
   const onSubmit = (e: FormEvent) => {
@@ -77,6 +84,7 @@ export function ScreenerPage() {
         aria-valuemin={1}
         aria-valuemax={STEPS.length}
         aria-valuenow={index + 1}
+        aria-valuetext={q.progress(index + 1, STEPS.length)}
       >
         <div className="h-full bg-brand" style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} />
       </div>

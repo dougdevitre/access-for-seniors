@@ -411,7 +411,7 @@ const es: Strings = {
       `Las reglas cambian según el estado. Su Agencia del Área sobre el Envejecimiento puede decirle qué hay disponible donde ${who === "self" ? "usted vive" : "vive la persona"}.`,
     startHere: "Empiece aquí",
     noProgram: "Todavía no tenemos un programa específico para esto. La Agencia del Área sobre el Envejecimiento de arriba es el mejor lugar para preguntar.",
-    showMore: (n: number) => `Mostrar ${n} opción${n > 1 ? "es" : ""} más`,
+    showMore: (n: number) => (n === 1 ? "Mostrar 1 opción más" : `Mostrar ${n} opciones más`),
     showFewer: "Mostrar menos opciones",
     lookingElse: "¿Busca otra cosa?",
   },

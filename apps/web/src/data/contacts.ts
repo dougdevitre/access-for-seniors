@@ -25,6 +25,8 @@ export interface Contact {
   note?: string;
   /** For kind "text": the message to prefill, e.g. "AYUDA". */
   smsBody?: string;
+  /** Language of the label when it is always in one language (the Spanish 988 text line). */
+  labelLang?: "en" | "es";
 }
 
 export const EMERGENCY_911: Contact = {
@@ -47,6 +49,7 @@ export const CRISIS_988_CALL: Contact = {
 export const CRISIS_988_SPANISH_TEXT: Contact = {
   id: "crisis-988-spanish-text",
   label: "En español: envíe AYUDA al 988",
+  labelLang: "es",
   kind: "text",
   value: "988",
   note: "Text the word AYUDA to 988 for crisis support in Spanish.",

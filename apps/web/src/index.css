@@ -93,6 +93,10 @@ html.hc {
     outline-offset: 3px;
     border-radius: 4px;
   }
+  /* The amber/blue ring disappears on the red crisis bar, so use white there (6.4:1 or better on red). */
+  .crisis-bar :focus-visible {
+    outline-color: #ffffff;
+  }
 }
 
 html.hc .card,
@@ -112,6 +116,11 @@ html.hc .btn {
 }
 
 /* Print: a clean "My Help Plan" page. */
+.noscript-msg {
+  font-size: 20px;
+  padding: 16px;
+}
+
 @media print {
   html {
     font-size: 12pt;
@@ -132,8 +141,5 @@ html.hc .btn {
     content: " (" attr(href) ")";
     font-size: 0.9em;
     word-break: break-all;
-  }
-  details > *:not(summary) {
-    display: block !important;
   }
 }

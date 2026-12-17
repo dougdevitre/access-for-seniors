@@ -340,7 +340,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Línea de Missouri para denunciar abuso y descuido de adultos",
     summary: "Denuncie abuso, descuido o explotación financiera de una persona mayor o de un adulto con discapacidad en Missouri.",
     whoItsFor: "Cualquier persona preocupada por un adulto en Missouri. No necesita pruebas para hacer una denuncia.",
-    howToStart: ["Si hay peligro ahora mismo, llame al 911.", "Si no, llame a la línea o haga la denuncia en línea a cualquier hora."],
+    howToStart: ["Si hay peligro ahora mismo, llame al 911.", "Si no, llame a la línea (todos los días, de 7am a 8pm) o haga la denuncia en línea a cualquier hora del día o de la noche."],
     haveReady: ["Lo que vio o escuchó, y cuándo", "La dirección de la persona, si la sabe"],
   },
   "mo-dsds": {

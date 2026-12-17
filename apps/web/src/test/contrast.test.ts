@@ -54,6 +54,7 @@ const NON_TEXT_PAIRS: [string, string][] = [
   ["focus", "bg"],
   ["focus", "surface"],
   ["brand", "bg"], // selected choice borders and progress bar
+  ["white", "danger"], // focus ring on the crisis bar
 ];
 
 const resolveColor = (t: Record<string, string>, name: string) => (name === "white" ? "#ffffff" : t[name]);

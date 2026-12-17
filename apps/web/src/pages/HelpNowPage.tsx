@@ -44,9 +44,7 @@ export function HelpNowPage() {
         </h2>
         <p>{h.crisisBody}</p>
         <ContactLink contact={CRISIS_988_CALL} prominent />
-        <div lang="es">
-          <ContactLink contact={CRISIS_988_SPANISH_TEXT} />
-        </div>
+        <ContactLink contact={CRISIS_988_SPANISH_TEXT} />
       </section>
 
       <section aria-labelledby="abuse-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">

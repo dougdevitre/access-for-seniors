@@ -12,6 +12,8 @@ interface Props {
 export function ContactLink({ contact: raw, prominent = false }: Props) {
   const { t, lang } = useT();
   const contact = localizeContact(raw, lang);
+  // Mark the label's language only when it differs from the page, so screen readers switch voices.
+  const labelLang = contact.labelLang && contact.labelLang !== lang ? contact.labelLang : undefined;
   const base = prominent
     ? "btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:underline"
     : "font-semibold";
@@ -19,7 +21,7 @@ export function ContactLink({ contact: raw, prominent = false }: Props) {
   let link;
   if (contact.kind === "phone") {
     link = (
-      <a className={base} href={telHref(contact.value)}>
+      <a className={base} href={telHref(contact.value)} lang={labelLang}>
         {contact.label}
         {!contact.label.includes(contact.value) && (
           <>
@@ -30,7 +32,7 @@ export function ContactLink({ contact: raw, prominent = false }: Props) {
     );
   } else if (contact.kind === "text") {
     link = (
-      <a className={base} href={smsHref(contact.value, contact.smsBody)}>
+      <a className={base} href={smsHref(contact.value, contact.smsBody)} lang={labelLang}>
         {contact.label}
       </a>
     );

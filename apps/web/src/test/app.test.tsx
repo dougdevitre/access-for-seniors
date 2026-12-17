@@ -118,6 +118,23 @@ describe("screener", () => {
   });
 });
 
+describe("screener step changes", () => {
+  it("clears an old error and moves focus when the step changes without Continue", async () => {
+    const user = userEvent.setup();
+    renderAt("/find-help?step=needs");
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+
+    // Same page, different ?step= (like the browser's Back button or the nav link).
+    const nav = screen.getByRole("navigation", { name: /main/i });
+    await user.click(within(nav).getByRole("link", { name: /find help/i }));
+    const heading = screen.getByRole("heading", { level: 1, name: /in danger/i });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(heading).toHaveFocus();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Step 1 of 5");
+  });
+});
+
 describe("results", () => {
   const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["rides", "safety"], medicaid: "no" };
 
@@ -213,6 +230,17 @@ describe("Spanish", () => {
     expect(JSON.parse(localStorage.getItem("afs.navigator.prefs.v1")!).lang).toBe("es");
     await user.click(screen.getByRole("button", { name: /view this page in english/i }));
     expect(document.documentElement.lang).toBe("en");
+  });
+
+  it("marks only the Spanish 988 label as Spanish on English pages", () => {
+    const { unmount } = renderAt("/help-now");
+    const link = screen.getByRole("link", { name: /envíe AYUDA al 988/i });
+    expect(link).toHaveAttribute("lang", "es");
+    expect(screen.getByText(/text the word AYUDA/i).closest("[lang=es]")).toBeNull();
+    unmount();
+    spanish();
+    renderAt("/help-now");
+    expect(screen.getByRole("link", { name: /envíe AYUDA al 988/i })).not.toHaveAttribute("lang");
   });
 
   it("keeps 911 and 988 in the crisis bar", () => {
