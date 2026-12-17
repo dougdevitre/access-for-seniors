@@ -8,6 +8,7 @@
 import { EMPTY_ANSWERS, type Answers } from "./match";
 import { NEEDS, type NeedId } from "../data/needs";
 import { STATES } from "../data/states";
+import type { Lang } from "../i18n/strings";
 
 const ANSWERS_KEY = "afs.navigator.answers.v1";
 const PREFS_KEY = "afs.navigator.prefs.v1";
@@ -61,9 +62,19 @@ export type TextSize = "normal" | "large" | "larger";
 export interface Prefs {
   textSize: TextSize;
   highContrast: boolean;
+  lang: Lang;
 }
 
-export const DEFAULT_PREFS: Prefs = { textSize: "normal", highContrast: false };
+/** First visit: Spanish if the browser prefers Spanish, otherwise English. */
+export function browserLang(): Lang {
+  try {
+    return /^es\b/i.test(window.navigator.language ?? "") ? "es" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+export const DEFAULT_PREFS: Prefs = { textSize: "normal", highContrast: false, lang: "en" };
 
 export function loadPrefs(): Prefs {
   try {
@@ -71,9 +82,10 @@ export function loadPrefs(): Prefs {
     return {
       textSize: v?.textSize === "large" || v?.textSize === "larger" ? v.textSize : "normal",
       highContrast: v?.highContrast === true,
+      lang: v?.lang === "es" || v?.lang === "en" ? v.lang : browserLang(),
     };
   } catch {
-    return { ...DEFAULT_PREFS };
+    return { ...DEFAULT_PREFS, lang: browserLang() };
   }
 }
 

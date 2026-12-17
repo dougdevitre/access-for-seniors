@@ -3,28 +3,31 @@ import { Link, useNavigate } from "react-router";
 import { ContactLink } from "../components/ContactLink";
 import { ProgramCard } from "../components/ProgramCard";
 import { CRISIS_988_CALL, EMERGENCY_911 } from "../data/contacts";
-import { needLabel } from "../data/needs";
 import { stateName, STATES_WITH_LOCAL_CONTENT } from "../data/states";
+import { localizeNeed } from "../i18n/localize";
 import { isComplete, matchPrograms, type NeedGroup } from "../lib/match";
-import { useNavigator } from "../lib/NavigatorContext";
+import { useNavigator, useT } from "../lib/NavigatorContext";
 import { usePageTitle } from "../lib/usePageTitle";
 
 export function ResultsPage() {
-  usePageTitle("Your help plan");
+  const { t, lang } = useT();
+  const r = t.results;
+  usePageTitle(r.title);
   const { answers, resetAnswers } = useNavigator();
   const navigate = useNavigate();
-  const result = useMemo(() => matchPrograms(answers, needLabel), [answers]);
+  const result = useMemo(() => matchPrograms(answers), [answers]);
+  const who = answers.helping === "self" ? "self" : "other";
 
   if (!isComplete(answers)) {
     return (
       <div className="max-w-3xl space-y-4">
-        <h1 className="text-[2rem] font-bold">Your help plan</h1>
-        <p>We need a little more information to suggest programs.</p>
+        <h1 className="text-[2rem] font-bold">{r.title}</h1>
+        <p>{r.needMore}</p>
         <Link to="/find-help" className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-6 font-bold text-brand-ink no-underline">
-          Answer the questions
+          {r.answerQuestions}
         </Link>
         <p>
-          Or <Link to="/programs">browse all programs</Link>.
+          {r.orBrowse} <Link to="/programs">{r.browseAll}</Link>.
         </p>
       </div>
     );
@@ -41,24 +44,21 @@ export function ResultsPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-3">
-        <h1 className="text-[2rem] font-bold">Your help plan</h1>
-        <p className="max-w-3xl text-[1.1rem]">
-          These programs may fit what you told us. Start with the first one in each list. Programs decide who qualifies, so
-          this is a starting point, not a promise.
-        </p>
+        <h1 className="text-[2rem] font-bold">{r.title}</h1>
+        <p className="max-w-3xl text-[1.1rem]">{r.intro}</p>
         <p className="text-muted">
-          Based on: {answers.needs.map(needLabel).join(", ")}
+          {r.basedOn} {answers.needs.map((n) => localizeNeed(n, lang).label).join(", ")}
           {state ? ` · ${state}` : ""}
         </p>
         <div className="no-print flex flex-wrap gap-3">
           <button type="button" onClick={() => window.print()} className="btn min-h-12 rounded-lg border-2 border-brand bg-brand px-5 font-bold text-brand-ink">
-            Print or save as PDF
+            {r.print}
           </button>
           <Link to="/find-help?step=needs" className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand no-underline hover:underline">
-            Change my answers
+            {r.change}
           </Link>
           <button type="button" onClick={startOver} className="btn min-h-12 rounded-lg border-2 border-line bg-surface px-5 font-bold text-ink">
-            Start over and clear answers
+            {r.startOver}
           </button>
         </div>
       </div>
@@ -66,9 +66,9 @@ export function ResultsPage() {
       {result.showSafetyFirst && (
         <section aria-labelledby="safety-first" className="card space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5">
           <h2 id="safety-first" className="text-[1.4rem] font-bold text-danger">
-            Safety first
+            {r.safetyTitle}
           </h2>
-          <p>If anyone is in danger right now, call 911. For crisis support, call or text 988.</p>
+          <p>{r.safetyBody}</p>
           <div className="flex flex-wrap gap-3">
             <ContactLink contact={EMERGENCY_911} prominent />
             <ContactLink contact={CRISIS_988_CALL} prominent />
@@ -78,17 +78,13 @@ export function ResultsPage() {
 
       {(result.stateUnknown || !hasLocal) && (
         <p className="max-w-3xl rounded-lg border border-line bg-brand-soft p-4">
-          {result.stateUnknown
-            ? "You didn't choose a state, so these are national programs. "
-            : `We don't have ${state}-specific programs yet, so these are national programs. `}
-          State rules vary. Your local Area Agency on Aging can tell you what's available where{" "}
-          {answers.helping === "self" ? "you live" : "the person lives"}.
+          {result.stateUnknown ? r.noState : r.noStateContent(state ?? "")} {r.stateRulesVary(who)}
         </p>
       )}
 
       <section aria-labelledby="start-here" className="space-y-3">
         <h2 id="start-here" className="text-[1.6rem] font-bold">
-          Start here
+          {r.startHere}
         </h2>
         <ProgramCard program={result.startHere.program} match={result.startHere} headingLevel={3} highlight />
       </section>
@@ -98,22 +94,23 @@ export function ResultsPage() {
       ))}
 
       <p className="no-print">
-        Looking for something else? <Link to="/programs">Browse all programs</Link>.
+        {r.lookingElse} <Link to="/programs">{r.browseAll}</Link>.
       </p>
     </div>
   );
 }
 
 function NeedSection({ group }: { group: NeedGroup }) {
+  const { t, lang } = useT();
   const [showMore, setShowMore] = useState(false);
   const id = `need-${group.need}`;
   return (
     <section aria-labelledby={id} className="space-y-3">
       <h2 id={id} className="text-[1.6rem] font-bold">
-        {needLabel(group.need)}
+        {localizeNeed(group.need, lang).label}
       </h2>
       {group.top.length === 0 ? (
-        <p>We don't have a specific program for this yet. The Area Agency on Aging above is the best place to ask.</p>
+        <p>{t.results.noProgram}</p>
       ) : (
         <div className="grid gap-4">
           {group.top.map((m) => (
@@ -131,7 +128,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
             onClick={() => setShowMore((s) => !s)}
             className="no-print btn min-h-12 rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand"
           >
-            {showMore ? "Show fewer options" : `Show ${group.more.length} more option${group.more.length > 1 ? "s" : ""}`}
+            {showMore ? t.results.showFewer : t.results.showMore(group.more.length)}
           </button>
           <div id={`${id}-more`} className={`grid gap-4 ${showMore ? "" : "hidden print:grid"}`}>
             {group.more.map((m) => (

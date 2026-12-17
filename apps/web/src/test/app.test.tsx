@@ -36,7 +36,10 @@ beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   document.documentElement.className = "";
+  document.documentElement.lang = "en";
 });
+
+const spanish = () => localStorage.setItem("afs.navigator.prefs.v1", JSON.stringify({ lang: "es" }));
 
 describe("crisis help is always one tap away", () => {
   it("shows 911 and 988 links on every page", () => {
@@ -147,7 +150,7 @@ describe("display settings", () => {
     expect(document.documentElement.dataset.textSize).toBe("larger");
     await user.click(screen.getByRole("button", { name: /high contrast/i }));
     expect(document.documentElement.classList.contains("hc")).toBe(true);
-    expect(JSON.parse(localStorage.getItem("afs.navigator.prefs.v1")!)).toEqual({ textSize: "larger", highContrast: true });
+    expect(JSON.parse(localStorage.getItem("afs.navigator.prefs.v1")!)).toEqual({ textSize: "larger", highContrast: true, lang: "en" });
   });
 });
 
@@ -189,6 +192,89 @@ describe("accessibility (axe)", () => {
   ];
   for (const [path, a] of pages) {
     it(`${path} has no detectable WCAG A/AA violations`, async () => {
+      const { container } = renderAt(path, a);
+      await expectNoAxeViolations(container);
+    });
+  }
+});
+
+describe("Spanish", () => {
+  it("switches language, sets <html lang> and shows the translation-review notice", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+    expect(document.documentElement.lang).toBe("en");
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    const toEs = screen.getByRole("button", { name: /ver esta página en español/i });
+    expect(toEs).toHaveAttribute("lang", "es");
+    await user.click(toEs);
+    expect(document.documentElement.lang).toBe("es");
+    expect(screen.getByRole("heading", { level: 1, name: /encuentre ayuda para una persona mayor/i })).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent(/no ha sido revisada por un traductor profesional/i);
+    expect(JSON.parse(localStorage.getItem("afs.navigator.prefs.v1")!).lang).toBe("es");
+    await user.click(screen.getByRole("button", { name: /view this page in english/i }));
+    expect(document.documentElement.lang).toBe("en");
+  });
+
+  it("keeps 911 and 988 in the crisis bar", () => {
+    spanish();
+    renderAt("/");
+    const bar = screen.getByRole("region", { name: /ayuda de emergencia y en crisis/i });
+    expect(within(bar).getByRole("link", { name: /llame al 911/i })).toHaveAttribute("href", "tel:911");
+    expect(within(bar).getByRole("link", { name: /988/ })).toHaveAttribute("href", "tel:988");
+  });
+
+  it("routes 'yes, someone may be in danger' to urgent help", async () => {
+    spanish();
+    const user = userEvent.setup();
+    renderAt("/find-help");
+    await user.click(screen.getByLabelText(/sí, alguien podría estar en peligro/i));
+    await user.click(screen.getByRole("button", { name: /continuar/i }));
+    expect(screen.getByRole("heading", { level: 1, name: /ayuda urgente/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /envíe AYUDA al 988/i })).toHaveAttribute("href", "sms:988?&body=AYUDA");
+  });
+
+  it("walks the screener to a Spanish help plan with the same verified numbers", async () => {
+    spanish();
+    const user = userEvent.setup();
+    renderAt("/find-help");
+    await user.click(screen.getByLabelText(/no, ahora no/i));
+    await user.click(screen.getByRole("button", { name: /continuar/i }));
+    await user.click(screen.getByLabelText(/para mí/i));
+    await user.click(screen.getByRole("button", { name: /continuar/i }));
+    expect(screen.getByRole("heading", { level: 1, name: /en qué estado vive usted/i })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(/estado o territorio/i), "MO");
+    await user.click(screen.getByRole("button", { name: /continuar/i }));
+    await user.click(screen.getByRole("button", { name: /continuar/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/al menos un tipo de ayuda/i);
+    await user.click(screen.getByLabelText(/abuso, descuido o estafas/i));
+    await user.click(screen.getByRole("button", { name: /continuar/i }));
+    const age = screen.getByRole("group", { name: /tiene usted 60 años o más/i });
+    await user.click(within(age).getByLabelText("Sí"));
+    await user.click(screen.getByRole("button", { name: /ver mis resultados/i }));
+
+    expect(screen.getByRole("heading", { level: 1, name: /su plan de ayuda/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /la seguridad primero/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /línea de missouri para denunciar abuso/i })).toBeInTheDocument();
+    expect(screen.getAllByText("Solo en Missouri").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: /1-800-392-0210/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/8am–9pm ET/).length).toBeGreaterThan(0);
+    // Official names stay in English, marked as English for screen readers.
+    expect(screen.getByText("Missouri Adult Protective Services")).toHaveAttribute("lang", "en");
+  });
+
+  const done: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", state: "MO", needs: ["food", "safety", "medicine", "rides"], medicaid: "no" };
+  for (const [path, a] of [
+    ["/", undefined],
+    ["/find-help", undefined],
+    ["/find-help?step=needs", undefined],
+    ["/find-help?step=about", undefined],
+    ["/results", done],
+    ["/programs", undefined],
+    ["/help-now", done],
+    ["/about", undefined],
+  ] as [string, Answers | undefined][]) {
+    it(`${path} in Spanish has no detectable WCAG A/AA violations`, async () => {
+      spanish();
       const { container } = renderAt(path, a);
       await expectNoAxeViolations(container);
     });

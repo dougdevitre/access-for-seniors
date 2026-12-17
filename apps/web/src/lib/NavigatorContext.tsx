@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { EMPTY_ANSWERS, type Answers } from "./match";
+import { STRINGS } from "../i18n/strings";
 import { clearAnswers, loadAnswers, loadPrefs, saveAnswers, savePrefs, type Prefs } from "./storage";
 
 interface NavigatorState {
@@ -24,6 +25,7 @@ export function NavigatorProvider({ children, initialAnswers }: { children: Reac
     const root = document.documentElement;
     root.dataset.textSize = prefs.textSize;
     root.classList.toggle("hc", prefs.highContrast);
+    root.lang = prefs.lang;
   }, [prefs]);
 
   const updateAnswers = useCallback((patch: Partial<Answers>) => setAnswers((a) => ({ ...a, ...patch })), []);
@@ -38,6 +40,12 @@ export function NavigatorProvider({ children, initialAnswers }: { children: Reac
     [answers, updateAnswers, resetAnswers, prefs, updatePrefs],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+/** The interface strings and language in use. */
+export function useT() {
+  const { prefs } = useNavigator();
+  return { t: STRINGS[prefs.lang], lang: prefs.lang };
 }
 
 export function useNavigator(): NavigatorState {

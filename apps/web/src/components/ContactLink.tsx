@@ -1,4 +1,6 @@
 import { type Contact, smsHref, telHref } from "../data/contacts";
+import { localizeContact } from "../i18n/localize";
+import { useT } from "../lib/NavigatorContext";
 
 interface Props {
   contact: Contact;
@@ -6,8 +8,10 @@ interface Props {
   prominent?: boolean;
 }
 
-/** One phone number, text code or website, with hours right next to it. */
-export function ContactLink({ contact, prominent = false }: Props) {
+/** One phone number, text code or website, with hours right next to it. Shown in the reader's language. */
+export function ContactLink({ contact: raw, prominent = false }: Props) {
+  const { t, lang } = useT();
+  const contact = localizeContact(raw, lang);
   const base = prominent
     ? "btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:underline"
     : "font-semibold";
@@ -26,7 +30,7 @@ export function ContactLink({ contact, prominent = false }: Props) {
     );
   } else if (contact.kind === "text") {
     link = (
-      <a className={base} href={smsHref(contact.value, contact.label.includes("AYUDA") ? "AYUDA" : undefined)}>
+      <a className={base} href={smsHref(contact.value, contact.smsBody)}>
         {contact.label}
       </a>
     );
@@ -36,7 +40,7 @@ export function ContactLink({ contact, prominent = false }: Props) {
       <a className={base} href={contact.value} target="_blank" rel="noopener noreferrer">
         {contact.label}
         <span className="font-normal"> ({host})</span>
-        <span className="sr-only"> (opens in a new tab)</span>
+        <span className="sr-only"> {t.contact.newTab}</span>
       </a>
     );
   }
@@ -44,7 +48,11 @@ export function ContactLink({ contact, prominent = false }: Props) {
   return (
     <div className="py-1">
       {link}
-      {contact.hours && <div className="text-muted">Hours: {contact.hours}</div>}
+      {contact.hours && (
+        <div className="text-muted">
+          {t.contact.hours} {contact.hours}
+        </div>
+      )}
       {contact.note && <div className="text-muted">{contact.note}</div>}
     </div>
   );

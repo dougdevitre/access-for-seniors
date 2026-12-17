@@ -35,7 +35,19 @@ describe("session storage", () => {
     expect(Object.keys(localStorage)).toEqual([]);
   });
 
-  it("defaults display prefs", () => {
-    expect(loadPrefs()).toEqual({ textSize: "normal", highContrast: false });
+  it("defaults display prefs, with language from the browser", () => {
+    expect(loadPrefs()).toEqual({ textSize: "normal", highContrast: false, lang: "en" });
+    const original = Object.getOwnPropertyDescriptor(window.navigator, "language");
+    Object.defineProperty(window.navigator, "language", { value: "es-MX", configurable: true });
+    expect(loadPrefs().lang).toBe("es");
+    if (original) Object.defineProperty(window.navigator, "language", original);
+    else delete (window.navigator as unknown as Record<string, unknown>).language;
+  });
+
+  it("a saved language choice wins over the browser", () => {
+    localStorage.setItem("afs.navigator.prefs.v1", JSON.stringify({ lang: "en" }));
+    Object.defineProperty(window.navigator, "language", { value: "es-US", configurable: true });
+    expect(loadPrefs().lang).toBe("en");
+    delete (window.navigator as unknown as Record<string, unknown>).language;
   });
 });

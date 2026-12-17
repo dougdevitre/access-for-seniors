@@ -12,6 +12,8 @@
  */
 
 export interface Contact {
+  /** Stable key, used to look up translations in content.es.ts. */
+  id: string;
   /** What a person sees, e.g. "Call the Eldercare Locator". */
   label: string;
   kind: "phone" | "text" | "web";
@@ -21,9 +23,12 @@ export interface Contact {
   hours?: string;
   /** Extra plain-language detail, e.g. "Press 2 for Spanish". */
   note?: string;
+  /** For kind "text": the message to prefill, e.g. "AYUDA". */
+  smsBody?: string;
 }
 
 export const EMERGENCY_911: Contact = {
+  id: "emergency-911",
   label: "Call 911",
   kind: "phone",
   value: "911",
@@ -31,6 +36,7 @@ export const EMERGENCY_911: Contact = {
 };
 
 export const CRISIS_988_CALL: Contact = {
+  id: "crisis-988-call",
   label: "Call or text 988 (Suicide & Crisis Lifeline)",
   kind: "phone",
   value: "988",
@@ -39,19 +45,23 @@ export const CRISIS_988_CALL: Contact = {
 };
 
 export const CRISIS_988_SPANISH_TEXT: Contact = {
+  id: "crisis-988-spanish-text",
   label: "En español: envíe AYUDA al 988",
   kind: "text",
   value: "988",
   note: "Text the word AYUDA to 988 for crisis support in Spanish.",
+  smsBody: "AYUDA",
 };
 
 export const CRISIS_988_WEB: Contact = {
+  id: "crisis-988-web",
   label: "988 Lifeline website",
   kind: "web",
   value: "https://988lifeline.org",
 };
 
 export const ELDERCARE_LOCATOR_PHONE: Contact = {
+  id: "eldercare-locator-phone",
   label: "Call the Eldercare Locator",
   kind: "phone",
   value: "1-800-677-1116",
@@ -60,12 +70,14 @@ export const ELDERCARE_LOCATOR_PHONE: Contact = {
 };
 
 export const ELDERCARE_LOCATOR_WEB: Contact = {
+  id: "eldercare-locator-web",
   label: "Eldercare Locator website",
   kind: "web",
   value: "https://eldercare.acl.gov",
 };
 
 export const DIAL_211: Contact = {
+  id: "dial-211",
   label: "Dial 211",
   kind: "phone",
   value: "211",
@@ -73,6 +85,7 @@ export const DIAL_211: Contact = {
 };
 
 export const SENIOR_MEDICARE_PATROL: Contact = {
+  id: "senior-medicare-patrol",
   label: "Call the Senior Medicare Patrol",
   kind: "phone",
   value: "1-877-808-2468",
@@ -80,14 +93,51 @@ export const SENIOR_MEDICARE_PATROL: Contact = {
 };
 
 export const SHIP_WEB: Contact = {
+  id: "ship-web",
   label: "Find your State Health Insurance Assistance Program (SHIP)",
   kind: "web",
   value: "https://shiphelp.org",
 };
 
+export const MEALS_ON_WHEELS_WEB: Contact = {
+  id: "meals-on-wheels-web",
+  label: "Meals on Wheels America",
+  kind: "web",
+  value: "https://mealsonwheelsamerica.org",
+};
+
+export const MEDICAID_WEB: Contact = {
+  id: "medicaid-web",
+  label: "Medicaid.gov",
+  kind: "web",
+  value: "https://www.medicaid.gov",
+};
+
+export const MEDICARE_WEB: Contact = {
+  id: "medicare-web",
+  label: "Medicare.gov",
+  kind: "web",
+  value: "https://www.medicare.gov",
+};
+
+export const ARCH_RESPITE_WEB: Contact = {
+  id: "arch-respite-web",
+  label: "ARCH National Respite Network",
+  kind: "web",
+  value: "https://archrespite.org",
+};
+
+export const FAMILY_CAREGIVER_ALLIANCE_WEB: Contact = {
+  id: "family-caregiver-alliance-web",
+  label: "Family Caregiver Alliance",
+  kind: "web",
+  value: "https://caregiver.org",
+};
+
 // ---------- Missouri only ----------
 
 export const MO_ADULT_ABUSE_HOTLINE: Contact = {
+  id: "mo-adult-abuse-hotline",
   label: "Missouri Adult Abuse and Neglect Hotline",
   kind: "phone",
   value: "1-800-392-0210",
@@ -96,12 +146,14 @@ export const MO_ADULT_ABUSE_HOTLINE: Contact = {
 };
 
 export const MO_ADULT_ABUSE_ONLINE: Contact = {
+  id: "mo-adult-abuse-online",
   label: "Report online (Missouri, 24/7)",
   kind: "web",
   value: "https://moapss.health.mo.gov",
 };
 
 export const MO_SHIP_PHONE: Contact = {
+  id: "mo-ship-phone",
   label: "Call Missouri SHIP",
   kind: "phone",
   value: "1-800-390-3330",
@@ -109,15 +161,24 @@ export const MO_SHIP_PHONE: Contact = {
 };
 
 export const MO_SHIP_WEB: Contact = {
+  id: "mo-ship-web",
   label: "Missouri SHIP website",
   kind: "web",
   value: "https://www.missouriship.org",
 };
 
 export const MO_DHSS_WEB: Contact = {
+  id: "mo-dhss-web",
   label: "Missouri Division of Senior & Disability Services",
   kind: "web",
   value: "https://health.mo.gov",
+};
+
+export const MO_RX_WEB: Contact = {
+  id: "mo-rx-web",
+  label: "MoRx questions and answers",
+  kind: "web",
+  value: "https://dss.mo.gov/mhd/morx-general-faqs",
 };
 
 /** Turns a display number into a tel: href ("1-800-677-1116" -> "tel:18006771116"). */

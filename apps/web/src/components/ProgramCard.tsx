@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 import { stateName } from "../data/states";
 import { CONTENT_LAST_VERIFIED, type Program } from "../data/programs";
-import { REQUIREMENT_TEXT, type ProgramMatch } from "../lib/match";
+import { PROGRAMS_ES } from "../data/content.es";
+import { localizeNeed, localizeProgram } from "../i18n/localize";
+import type { Strings } from "../i18n/strings";
+import type { ProgramMatch, Reason } from "../lib/match";
+import { useNavigator, useT } from "../lib/NavigatorContext";
 import { ContactLink } from "./ContactLink";
 import { formatMonthYear } from "../lib/format";
 
@@ -13,9 +17,26 @@ interface Props {
   highlight?: boolean;
 }
 
-export function ProgramCard({ program, match, headingLevel = 3, highlight = false }: Props) {
+export function ProgramCard({ program: raw, match, headingLevel = 3, highlight = false }: Props) {
+  const { t, lang } = useT();
+  const { answers } = useNavigator();
+  const program = localizeProgram(raw, lang);
   const H = `h${headingLevel}` as const;
-  const stateLabel = program.scope !== "national" ? `${stateName(program.scope) ?? program.scope} only` : null;
+  const stateLabel = program.scope !== "national" ? t.card.stateOnly(stateName(program.scope) ?? program.scope) : null;
+  const who = answers.helping === "self" ? "self" : "other";
+  const sourceLabel = lang === "es" ? (PROGRAMS_ES[raw.id]?.sourceLabel ?? program.source.label) : program.source.label;
+
+  const reasonText = (r: Reason): string => {
+    switch (r.kind) {
+      case "need":
+        return t.reason.need(localizeNeed(r.need, lang).label);
+      case "state":
+        return t.reason.state;
+      case "has":
+        return t.reason[r.req](who);
+    }
+  };
+  const reqList = (reqs: (keyof Strings["requirement"])[]) => reqs.map((r) => t.requirement[r]).join(t.card.and);
 
   return (
     <article
@@ -30,42 +51,43 @@ export function ProgramCard({ program, match, headingLevel = 3, highlight = fals
       <H id={`program-${program.id}`} className="text-[1.3rem] font-bold leading-snug text-ink">
         {program.name}
       </H>
-      {program.officialName && <p className="text-muted">{program.officialName}</p>}
+      {program.officialName && (
+        <p className="text-muted" lang="en">
+          {program.officialName}
+        </p>
+      )}
 
       <p className="mt-3">{program.summary}</p>
       <p className="mt-2">
-        <strong>Who it's usually for:</strong> {program.whoItsFor}
+        <strong>{t.card.whoFor}</strong> {program.whoItsFor}
       </p>
 
       {match && match.mayNotApply.length > 0 && (
         <p className="mt-3 rounded-md border border-line bg-brand-soft p-3">
-          <strong>May not apply:</strong> this program {match.mayNotApply.map((r) => REQUIREMENT_TEXT[r]).join(" and ")}, and you
-          said no. It is listed in case your situation changes.
+          <strong>{t.card.mayNotApplyLead}</strong> {t.card.mayNotApply(reqList(match.mayNotApply))}
         </p>
       )}
       {match && match.checkFirst.length > 0 && match.mayNotApply.length === 0 && (
-        <p className="mt-3 text-muted">
-          Good to know: this program {match.checkFirst.map((r) => REQUIREMENT_TEXT[r]).join(" and ")}.
-        </p>
+        <p className="mt-3 text-muted">{t.card.goodToKnow(reqList(match.checkFirst))}</p>
       )}
 
-      <H2Sub level={headingLevel}>How to start</H2Sub>
+      <SubHeading level={headingLevel}>{t.card.howToStart}</SubHeading>
       <ol className="ml-6 list-decimal space-y-1">
         {program.howToStart.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
 
-      <H2Sub level={headingLevel}>Contact</H2Sub>
+      <SubHeading level={headingLevel}>{t.card.contact}</SubHeading>
       <div>
-        {program.contacts.map((c) => (
-          <ContactLink key={c.label + c.value} contact={c} />
+        {raw.contacts.map((c) => (
+          <ContactLink key={c.id} contact={c} />
         ))}
       </div>
 
       {program.haveReady && program.haveReady.length > 0 && (
         <details className="mt-4">
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-brand">What to have ready</summary>
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-brand">{t.card.haveReady}</summary>
           <ul className="ml-6 list-disc space-y-1">
             {program.haveReady.map((item) => (
               <li key={item}>{item}</li>
@@ -76,24 +98,24 @@ export function ProgramCard({ program, match, headingLevel = 3, highlight = fals
 
       {match && match.reasons.length > 0 && (
         <p className="mt-3 text-muted">
-          <strong className="text-ink">Why this is here:</strong> {match.reasons.join(". ")}.
+          <strong className="text-ink">{t.card.whyHere}</strong> {match.reasons.map(reasonText).join(". ")}.
         </p>
       )}
 
       <p className="mt-4 border-t border-line pt-3 text-[0.9rem] text-muted">
-        Source:{" "}
+        {t.card.source}{" "}
         <a href={program.source.url} target="_blank" rel="noopener noreferrer">
-          {program.source.label}
-          <span className="sr-only"> (opens in a new tab)</span>
+          {sourceLabel}
+          <span className="sr-only"> {t.contact.newTab}</span>
         </a>
-        . Last checked {formatMonthYear(CONTENT_LAST_VERIFIED)}. Rules and numbers change, so confirm with the program.
+        . {t.card.lastChecked(formatMonthYear(CONTENT_LAST_VERIFIED, lang))}
       </p>
     </article>
   );
 }
 
 /** A sub-heading one level below the card title. */
-function H2Sub({ level, children }: { level: 2 | 3 | 4; children: ReactNode }) {
+function SubHeading({ level, children }: { level: 2 | 3 | 4; children: ReactNode }) {
   const Tag = `h${Math.min(level + 1, 6)}` as "h3" | "h4" | "h5";
   return <Tag className="mt-4 mb-1 text-[1.05rem] font-bold">{children}</Tag>;
 }

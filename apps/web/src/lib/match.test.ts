@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { needLabel, NEEDS } from "../data/needs";
+import { NEEDS } from "../data/needs";
 import { PROGRAMS } from "../data/programs";
 import { EMPTY_ANSWERS, isComplete, matchPrograms, TOP_PER_NEED, type Answers } from "./match";
 
 const base: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "family" };
-const run = (a: Partial<Answers>) => matchPrograms({ ...base, ...a }, needLabel);
+const run = (a: Partial<Answers>) => matchPrograms({ ...base, ...a });
 const ids = (r: ReturnType<typeof run>, need: string) => {
   const g = r.groups.find((x) => x.need === need)!;
   return [...g.top, ...g.more].map((m) => m.program.id);
@@ -69,8 +69,8 @@ describe("matchPrograms", () => {
   it("explains why each program is listed", () => {
     const r = run({ needs: ["food"], age60: "yes" });
     const meals = r.groups[0]!.top.find((m) => m.program.id === "home-delivered-meals")!;
-    expect(meals.reasons).toContain('You chose "Food or meals"');
-    expect(meals.reasons).toContain("The person is 60 or older");
+    expect(meals.reasons).toContainEqual({ kind: "need", need: "food" });
+    expect(meals.reasons).toContainEqual({ kind: "has", req: "age60" });
   });
 
   it("reports when no state was given", () => {

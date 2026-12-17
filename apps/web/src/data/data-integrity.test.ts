@@ -13,6 +13,8 @@ import * as contacts from "./contacts";
 import { NEEDS } from "./needs";
 import { PROGRAMS } from "./programs";
 import { STATES } from "./states";
+import { CONTACTS_ES, NEEDS_ES, PROGRAMS_ES } from "./content.es";
+import { STRINGS } from "../i18n/strings";
 
 const repoRoot = resolve(__dirname, "../../../..");
 const ledger = JSON.parse(readFileSync(resolve(repoRoot, "facts/ledger.json"), "utf8")) as {
@@ -86,5 +88,47 @@ describe("program catalogue", () => {
     // "Elderly" is allowed only inside an official program name.
     expect(text.replace(/Supportive Housing for the Elderly/g, "")).not.toMatch(/\belderly\b/i);
     expect(text).not.toMatch(/\blonely\b|\bloneliness\b|\bsenile\b/i);
+  });
+});
+
+describe("Spanish content", () => {
+  it("every need, contact and program has a Spanish translation", () => {
+    for (const n of NEEDS) expect(NEEDS_ES[n.id], n.id).toBeDefined();
+    for (const c of allContacts) expect(CONTACTS_ES[c.id], `contact ${c.id}`).toBeDefined();
+    for (const p of PROGRAMS) expect(PROGRAMS_ES[p.id], `program ${p.id}`).toBeDefined();
+  });
+
+  it("has no translations for ids that no longer exist", () => {
+    const contactIds = new Set(allContacts.map((c) => c.id));
+    for (const id of Object.keys(CONTACTS_ES)) expect(contactIds.has(id), `stale contact ${id}`).toBe(true);
+    const programIds = new Set(PROGRAMS.map((p) => p.id));
+    for (const id of Object.keys(PROGRAMS_ES)) expect(programIds.has(id), `stale program ${id}`).toBe(true);
+  });
+
+  it("keeps the same steps, checklist items, hours and notes as the English", () => {
+    for (const p of PROGRAMS) {
+      const es = PROGRAMS_ES[p.id]!;
+      expect(es.howToStart.length, `${p.id} steps`).toBe(p.howToStart.length);
+      expect((es.haveReady ?? p.haveReady ?? []).length, `${p.id} have-ready`).toBe((p.haveReady ?? []).length);
+    }
+    for (const c of allContacts) {
+      const es = CONTACTS_ES[c.id]!;
+      expect(Boolean(es.hours), `${c.id} hours`).toBe(Boolean(c.hours));
+      expect(Boolean(es.note), `${c.id} note`).toBe(Boolean(c.note));
+    }
+  });
+
+  it("the Eldercare Locator keeps its verified hours in Spanish", () => {
+    expect(CONTACTS_ES["eldercare-locator-phone"]!.hours).toContain("8am–9pm ET");
+  });
+
+  it("any phone number in Spanish text is one the ledger verified", () => {
+    const text = JSON.stringify([PROGRAMS_ES, CONTACTS_ES, NEEDS_ES, STRINGS.es]);
+    for (const m of text.match(/1-8\d\d-\d{3}-\d{4}/g) ?? []) expect(ledgerValues.has(m), m).toBe(true);
+  });
+
+  it("uses person-first, non-diagnostic Spanish", () => {
+    const text = JSON.stringify([PROGRAMS_ES, CONTACTS_ES, NEEDS_ES]) + JSON.stringify(STRINGS.es, (_k, v) => (typeof v === "function" ? String(v) : v));
+    expect(text).not.toMatch(/ancian|\bviejos?\b|\bsenil|solitari|soledad/i);
   });
 });

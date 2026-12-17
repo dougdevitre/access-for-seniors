@@ -1,15 +1,9 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
+import { SPANISH_REVIEWED } from "../data/content.es";
+import { useT } from "../lib/NavigatorContext";
 import { HelpNowBar } from "./HelpNowBar";
-import { DisplaySettings } from "./DisplaySettings";
-
-const NAV = [
-  { to: "/", label: "Home", end: true },
-  { to: "/find-help", label: "Find help" },
-  { to: "/programs", label: "All programs" },
-  { to: "/help-now", label: "Urgent help" },
-  { to: "/about", label: "About" },
-];
+import { DisplaySettings, LanguageSwitch } from "./DisplaySettings";
 
 /**
  * Page shell: skip link, crisis bar, header, main, footer.
@@ -18,6 +12,7 @@ const NAV = [
  */
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const { t, lang } = useT();
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
 
@@ -34,26 +29,37 @@ export function Layout({ children }: { children: ReactNode }) {
     }
   }, [pathname]);
 
+  const nav = [
+    { to: "/", label: t.nav.home, end: true },
+    { to: "/find-help", label: t.nav.findHelp },
+    { to: "/programs", label: t.nav.programs },
+    { to: "/help-now", label: t.nav.urgent },
+    { to: "/about", label: t.nav.about },
+  ];
+
   return (
     <div className="flex min-h-screen flex-col">
       <a
         href="#main"
         className="no-print sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3"
       >
-        Skip to main content
+        {t.skipToContent}
       </a>
       <HelpNowBar />
       <header className="no-print border-b border-line bg-surface">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="text-[1.35rem] font-bold text-brand no-underline">
-            Access for Seniors
-            <span className="block text-[0.95rem] font-normal text-muted">Find help for older adults</span>
+            {t.siteName}
+            <span className="block text-[0.95rem] font-normal text-muted">{t.tagline}</span>
           </Link>
-          <DisplaySettings />
+          <div className="flex flex-wrap items-start gap-2">
+            <LanguageSwitch />
+            <DisplaySettings />
+          </div>
         </div>
-        <nav aria-label="Main" className="mx-auto max-w-5xl px-4 pb-2">
+        <nav aria-label={t.nav.label} className="mx-auto max-w-5xl px-4 pb-2">
           <ul className="flex flex-wrap gap-x-1 gap-y-1">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
@@ -72,6 +78,12 @@ export function Layout({ children }: { children: ReactNode }) {
         </nav>
       </header>
 
+      {lang === "es" && !SPANISH_REVIEWED && (
+        <div className="border-b border-line bg-accent-soft" role="note">
+          <p className="mx-auto max-w-5xl px-4 py-2 text-accent-ink">{t.translationNotice}</p>
+        </div>
+      )}
+
       <main id="main" ref={mainRef} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
         {children}
       </main>
@@ -79,18 +91,13 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto max-w-5xl space-y-2 px-4 py-6 text-[0.95rem] text-muted">
           <p>
-            <strong className="text-ink">Educational information only.</strong> Access for Seniors is not legal, medical, mental
-            health, financial or safety advice, and using it creates no professional relationship.{" "}
-            <strong className="text-ink">In danger now? Call 911. For crisis support, call or text 988.</strong> Confirm anything
-            important with the official source or a licensed professional.
+            <strong className="text-ink">{t.footer.disclaimerLead}</strong> {t.footer.disclaimerBody}{" "}
+            <strong className="text-ink">{t.footer.disclaimerSafety}</strong> {t.footer.disclaimerConfirm}
           </p>
-          <p>
-            Your answers stay on this device and are cleared when you close this tab. This site has no ads, no tracking and no
-            sign-in.
-          </p>
+          <p>{t.footer.privacy}</p>
           <p className="no-print">
-            Part of <a href="https://dougdevitre.org">Access To</a>, open-source tools for the access gaps that matter most.{" "}
-            <Link to="/about">About and privacy</Link>
+            {t.footer.partOf} <a href="https://dougdevitre.org">Access To</a>
+            {t.footer.partOfRest} <Link to="/about">{t.footer.aboutLink}</Link>
           </p>
         </div>
       </footer>

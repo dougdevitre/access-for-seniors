@@ -47,6 +47,14 @@ npm run build        # static site in apps/web/dist
 - `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
 - On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it stays on one row.
 
+### Spanish (Español)
+
+- Every page is available in Spanish. An "Español" / "English" button sits in the header on every page.
+- The site opens in Spanish when the browser's language is Spanish. A choice made with the button is saved on the device and wins over the browser setting.
+- `<html lang>` follows the chosen language. Official program names stay in English (marked `lang="en"`), so people can match them to letters and websites.
+- Phone numbers, hours and links are the same in both languages; only the words around them change. The Spanish 988 text link pre-fills "AYUDA".
+- **The Spanish text has not yet been reviewed by a professional translator.** While `SPANISH_REVIEWED` in `src/data/content.es.ts` is `false`, every Spanish page shows a notice saying so.
+
 ## File tree
 
 ```
@@ -56,8 +64,12 @@ apps/web/
 ├── src/
 │   ├── main.tsx / App.tsx    ← router and routes
 │   ├── index.css             ← design tokens, high contrast, print styles
+│   ├── i18n/
+│   │   ├── strings.ts        ← interface text, English and Spanish (typed: a missing key fails the build)
+│   │   └── localize.ts       ← applies Spanish content by id; numbers and links never change
 │   ├── data/
 │   │   ├── contacts.ts       ← every phone number and hotline (tied to facts/ledger.json)
+│   │   ├── content.es.ts     ← Spanish needs, contacts and programs, keyed by id
 │   │   ├── programs.ts       ← program catalogue (from references/aging-services.md)
 │   │   ├── needs.ts          ← screener needs in plain language
 │   │   ├── states.ts
@@ -81,6 +93,8 @@ apps/web/
 2. A link is not `https`, or points to a site not listed in `references/aging-services.md`.
 3. The Eldercare Locator number appears without its hours.
 4. The copy uses "elderly" (except in an official program name) or diagnostic words like "lonely".
+5. A need, contact or program has no Spanish text, a Spanish entry points to an id that no longer exists, or the Spanish version has a different number of steps, "have ready" items, hours or notes than the English one.
+6. Spanish text contains a toll-free number not in the ledger, drops "8am–9pm ET" from the Eldercare Locator hours, or uses words like "ancianos", "viejos" or "soledad".
 
 ### Adding or changing a program
 
@@ -88,8 +102,9 @@ apps/web/
 2. Add the source site to `references/aging-services.md` if it isn't there yet.
 3. Add any phone number to `src/data/contacts.ts` **and** `facts/ledger.json`, with `verified_on` set to the day you checked it.
 4. Add the program to `src/data/programs.ts`. Use plain language, say "usually" rather than promising eligibility, and add `usuallyRequires` where it applies.
-5. For a new state, add its programs with `scope: "XX"` and add the code to `STATES_WITH_LOCAL_CONTENT`.
-6. Run `npm test` and `node scripts/check-facts.mjs`.
+5. Add its Spanish text to `PROGRAMS_ES` in `src/data/content.es.ts`, with the same number of steps. Ask a Spanish-speaking reviewer to check it.
+6. For a new state, add its programs with `scope: "XX"` and add the code to `STATES_WITH_LOCAL_CONTENT`.
+7. Run `npm test` and `node scripts/check-facts.mjs`.
 
 ## Deploying
 
@@ -110,7 +125,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 ## Not yet built
 
-- Spanish translation of the interface. The crisis lines already include Spanish options.
+- A professional review of the Spanish text (then set `SPANISH_REVIEWED = true`), and other languages.
 - More state packs beyond Missouri.
 - ZIP-to-AAA lookup. For now this links to the Eldercare Locator rather than copying its data.
 - An `apps/api` and infrastructure. They aren't needed until the logged-in caregiver dashboard.

@@ -35,10 +35,12 @@ export const EMPTY_ANSWERS: Answers = {
   medicaid: null,
 };
 
+/** Why a program is listed. Turned into words by the UI, in the reader's language. */
+export type Reason = { kind: "need"; need: NeedId } | { kind: "state" } | { kind: "has"; req: Requirement };
+
 export interface ProgramMatch {
   program: Program;
-  /** Plain-language reasons, e.g. 'You chose "Food or meals"'. */
-  reasons: string[];
+  reasons: Reason[];
   /** Requirements the person said "no" to. The card stays, with a note. */
   mayNotApply: Requirement[];
   /** Requirements answered "unsure" (or not answered). */
@@ -73,17 +75,11 @@ const REQUIREMENT_ANSWER: Record<Requirement, keyof Pick<Answers, "age60" | "med
   medicaid: "medicaid",
 };
 
-export const REQUIREMENT_TEXT: Record<Requirement, string> = {
-  age60: "is usually for people 60 and older",
-  medicare: "is for people with Medicare",
-  medicaid: "is for people with Medicaid",
-};
-
 function inScope(program: Program, state: string | null): boolean {
   return program.scope === "national" || (state !== null && program.scope === state);
 }
 
-function buildMatch(program: Program, answers: Answers, need: NeedId | null, needLabel: (id: NeedId) => string): ProgramMatch {
+function buildMatch(program: Program, answers: Answers, need: NeedId | null): ProgramMatch {
   const mayNotApply: Requirement[] = [];
   const checkFirst: Requirement[] = [];
   for (const req of program.usuallyRequires ?? []) {
@@ -91,13 +87,11 @@ function buildMatch(program: Program, answers: Answers, need: NeedId | null, nee
     if (a === "no") mayNotApply.push(req);
     else if (a !== "yes") checkFirst.push(req);
   }
-  const reasons: string[] = [];
-  if (need) reasons.push(`You chose "${needLabel(need)}"`);
-  if (program.scope !== "national") reasons.push("Offered in the state you chose");
+  const reasons: Reason[] = [];
+  if (need) reasons.push({ kind: "need", need });
+  if (program.scope !== "national") reasons.push({ kind: "state" });
   for (const req of program.usuallyRequires ?? []) {
-    if (answers[REQUIREMENT_ANSWER[req]] === "yes") {
-      reasons.push(req === "age60" ? "The person is 60 or older" : `The person has ${req === "medicare" ? "Medicare" : "Medicaid"}`);
-    }
+    if (answers[REQUIREMENT_ANSWER[req]] === "yes") reasons.push({ kind: "has", req });
   }
   return { program, reasons, mayNotApply, checkFirst, isStateProgram: program.scope !== "national" };
 }
@@ -111,25 +105,21 @@ function compare(a: ProgramMatch, b: ProgramMatch): number {
   return a.program.priority - b.program.priority || a.program.name.localeCompare(b.program.name);
 }
 
-export function matchPrograms(
-  answers: Answers,
-  needLabel: (id: NeedId) => string,
-  programs: readonly Program[] = PROGRAMS,
-): MatchResult {
+export function matchPrograms(answers: Answers, programs: readonly Program[] = PROGRAMS): MatchResult {
   const startProgram = programs.find((p) => p.id === START_HERE_ID);
   if (!startProgram) throw new Error(`Program catalogue is missing "${START_HERE_ID}"`);
 
   const groups: NeedGroup[] = answers.needs.map((need) => {
     const matches = programs
       .filter((p) => p.id !== START_HERE_ID && p.needs.includes(need) && inScope(p, answers.state))
-      .map((p) => buildMatch(p, answers, need, needLabel))
+      .map((p) => buildMatch(p, answers, need))
       .sort(compare);
     return { need, top: matches.slice(0, TOP_PER_NEED), more: matches.slice(TOP_PER_NEED) };
   });
 
   return {
     showSafetyFirst: answers.danger === "yes" || answers.needs.includes("safety"),
-    startHere: buildMatch(startProgram, answers, null, needLabel),
+    startHere: buildMatch(startProgram, answers, null),
     groups,
     stateUnknown: answers.state === null,
   };

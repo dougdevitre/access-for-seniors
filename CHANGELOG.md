@@ -13,6 +13,7 @@ All notable changes to Access For Seniors will be documented in this file.
 - `.github/workflows/web.yml`: audits production dependencies, then typechecks, tests and builds the app.
 - An automated contrast test for every design-token pair: 4.5:1 for text by default, and 7:1 in high-contrast mode.
 - A compact header on phones: display settings collapse behind one button, and the crisis bar stays on one row.
+- A Spanish version of every page, with an "Español / English" switch in the header. It follows the browser's language until a choice is saved. Numbers, hours and links are shared with the English version, and tests check that the Spanish content is complete and matches it. The Spanish text has not had a professional review yet, and each Spanish page says so.
 
 ### Fixed (QA should-fix, 2026-10-23)
 - Stripe is no longer listed as a BAA vendor. PHI stays out of Stripe metadata and descriptions; HHS guidance treats card processing by a financial institution as outside the business-associate rules. Confirm BAA availability on each vendor's own site.

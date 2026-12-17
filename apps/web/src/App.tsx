@@ -7,6 +7,7 @@ import { ProgramsPage } from "./pages/ProgramsPage";
 import { ResultsPage } from "./pages/ResultsPage";
 import { ScreenerPage } from "./pages/ScreenerPage";
 import { usePageTitle } from "./lib/usePageTitle";
+import { useT } from "./lib/NavigatorContext";
 
 export function App() {
   return (
@@ -25,12 +26,13 @@ export function App() {
 }
 
 function NotFound() {
-  usePageTitle("Page not found");
+  const { t } = useT();
+  usePageTitle(t.notFound.pageTitle);
   return (
     <div className="space-y-3">
-      <h1 className="text-[2rem] font-bold">We can't find that page</h1>
+      <h1 className="text-[2rem] font-bold">{t.notFound.title}</h1>
       <p>
-        <Link to="/">Go to the home page</Link> or <Link to="/find-help">start finding help</Link>.
+        <Link to="/">{t.notFound.home}</Link> {t.notFound.or} <Link to="/find-help">{t.notFound.start}</Link>.
       </p>
     </div>
   );

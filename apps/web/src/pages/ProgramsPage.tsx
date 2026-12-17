@@ -4,12 +4,15 @@ import { ProgramCard } from "../components/ProgramCard";
 import { NEEDS, type NeedId } from "../data/needs";
 import { PROGRAMS } from "../data/programs";
 import { STATES } from "../data/states";
-import { useNavigator } from "../lib/NavigatorContext";
+import { localizeNeed } from "../i18n/localize";
+import { useNavigator, useT } from "../lib/NavigatorContext";
 import { usePageTitle } from "../lib/usePageTitle";
 
 /** Browse every program, filtered by topic and state. Filters live in the URL so a filtered list can be shared. */
 export function ProgramsPage() {
-  usePageTitle("All programs");
+  const { t, lang } = useT();
+  const pg = t.programs;
+  usePageTitle(pg.title);
   const [params, setParams] = useSearchParams();
   const { answers } = useNavigator();
   const needParam = params.get("need");
@@ -34,29 +37,29 @@ export function ProgramsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-[2rem] font-bold">All programs</h1>
-      <p className="max-w-3xl">Free and low-cost programs for older adults and caregivers. Use the filters to narrow the list.</p>
+      <h1 className="text-[2rem] font-bold">{pg.title}</h1>
+      <p className="max-w-3xl">{pg.intro}</p>
 
       <div className="no-print flex flex-wrap gap-6 rounded-lg border border-line bg-surface p-4">
         <div>
           <label htmlFor="filter-need" className="block font-semibold">
-            Topic
+            {pg.topic}
           </label>
           <select id="filter-need" value={need ?? ""} onChange={(e) => setFilter("need", e.target.value)} className="min-h-12 rounded-lg border-2 border-line bg-surface px-3">
-            <option value="">All topics</option>
+            <option value="">{pg.allTopics}</option>
             {NEEDS.map((n) => (
               <option key={n.id} value={n.id}>
-                {n.label}
+                {localizeNeed(n.id, lang).label}
               </option>
             ))}
           </select>
         </div>
         <div>
           <label htmlFor="filter-state" className="block font-semibold">
-            State
+            {pg.state}
           </label>
           <select id="filter-state" value={state ?? ""} onChange={(e) => setFilter("state", e.target.value)} className="min-h-12 rounded-lg border-2 border-line bg-surface px-3">
-            <option value="">National programs only</option>
+            <option value="">{pg.nationalOnly}</option>
             {STATES.map((s) => (
               <option key={s.code} value={s.code}>
                 {s.name}
@@ -67,7 +70,7 @@ export function ProgramsPage() {
       </div>
 
       <p aria-live="polite" className="font-semibold">
-        Showing {list.length} program{list.length === 1 ? "" : "s"}
+        {pg.showing(list.length)}
       </p>
       <div className="grid gap-4">
         {list.map((p) => (
