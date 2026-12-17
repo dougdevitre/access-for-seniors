@@ -11,6 +11,8 @@ All notable changes to Access For Seniors will be documented in this file.
 - Accessibility: 18px base text, a text-size control, high-contrast mode, large tap targets, a skip link, focus management, and an axe-core WCAG A/AA scan of every page in CI.
 - Content guardrails: a test fails when a toll-free number is not in `facts/ledger.json` or a link points to a site not listed in `references/aging-services.md`. Seven ledger facts now also track `apps/web/src/data/contacts.ts`.
 - `.github/workflows/web.yml`: audits production dependencies, then typechecks, tests and builds the app.
+- An automated contrast test for every design-token pair: 4.5:1 for text by default, and 7:1 in high-contrast mode.
+- A compact header on phones: display settings collapse behind one button, and the crisis bar stays on one row.
 
 ### Fixed (QA should-fix, 2026-10-23)
 - Stripe is no longer listed as a BAA vendor. PHI stays out of Stripe metadata and descriptions; HHS guidance treats card processing by a financial institution as outside the business-associate rules. Confirm BAA availability on each vendor's own site.

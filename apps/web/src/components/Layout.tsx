@@ -59,7 +59,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-11 items-center rounded-md px-3 font-semibold ${
+                    `inline-flex min-h-11 items-center rounded-md px-2 font-semibold sm:px-3 ${
                       isActive ? "bg-brand text-brand-ink no-underline" : "text-brand"
                     }`
                   }

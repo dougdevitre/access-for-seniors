@@ -44,7 +44,8 @@ npm run build        # static site in apps/web/dist
 - A skip link, and focus moves to the page heading on every navigation and step change.
 - A unique `<title>` per page, and `prefers-reduced-motion` is respected.
 - The print stylesheet turns results into a clean "My Help Plan" with the URLs written out.
-- `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast. The color tokens in `src/index.css` were chosen for at least 4.5:1, or 7:1 in high-contrast mode. Re-check contrast by hand when you change them.
+- `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
+- On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it stays on one row.
 
 ## File tree
 
@@ -67,7 +68,9 @@ apps/web/
 │   │   └── NavigatorContext.tsx
 │   ├── components/           ← Layout, HelpNowBar, DisplaySettings, ProgramCard, ContactLink, Choice
 │   ├── pages/                ← Home, Screener, Results, Programs, HelpNow, About
-│   └── test/app.test.tsx     ← end-to-end flows + axe scan
+│   └── test/
+│       ├── app.test.tsx      ← end-to-end flows + axe scan
+│       └── contrast.test.ts  ← WCAG contrast of every token pair
 ```
 
 ## Content rules (enforced by tests)

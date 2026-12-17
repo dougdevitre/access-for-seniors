@@ -151,6 +151,19 @@ describe("display settings", () => {
   });
 });
 
+describe("display settings on phones", () => {
+  it("collapses the controls behind one button that reports its state", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+    const toggle = screen.getByRole("button", { name: /text size and contrast/i });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("display-settings-panel")).toHaveClass("hidden");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(document.getElementById("display-settings-panel")).not.toHaveClass("hidden");
+  });
+});
+
 describe("programs directory", () => {
   it("filters by topic from the URL", () => {
     renderAt("/programs?need=caregiver");
