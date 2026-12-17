@@ -22,7 +22,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 1 | Monorepo scaffold | 🟡 | `apps/web` and `infra/` exist in npm workspaces. Still to add: `apps/api` and `packages/shared-types`. | web-app |
 | 2 | Public "Find Help" navigator (Module 28) | ✅ | Shipped in `apps/web`: no login, no PHI. | web-app |
 | 3 | Guided needs screener | ✅ | 5 steps, "why this matches" and "what to have ready" on each card. | web-app |
-| 4 | ZIP → local AAA lookup | 🟡 | Links to the Eldercare Locator today. Done when a ZIP opens the Locator's results for that ZIP, without copying its data. | web-app |
+| 4 | ZIP → local AAA lookup | 🟡 | Links to the Eldercare Locator today. Done when a ZIP opens the Locator's results for that ZIP, without copying its data. Findings from 2026-12-17: the Locator's results page is `eldercare.acl.gov/resources?state=&city=&county=&zipcode=`. A ZIP alone shows "No Result Found"; state and city or county are needed, which a ZIP alone doesn't give without a ZIP-to-county table. Its search service was returning errors that day, so no link format has been confirmed. Recheck before building. | web-app |
 | 5 | Printable "My Help Plan" | 🟡 | Print and save-as-PDF work, with "What to have ready" opened. Email is not built; it would need a server and a privacy review. | web-app |
 | 6 | Caregiver dashboard MVP (demo data only) | ⬜ | Resident list, detail and alert inbox per `references/caregiver-dashboard.md`, on synthetic data. Depends on 23. | web-app |
 | 7 | Family portal MVP (Module 26) | ⬜ | Reminders, suggested messages, shared calendar. | web-app |
@@ -43,7 +43,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 17 | Measurable plain language | ✅ | CI fails above grade 8 on average, 9.5 per longer card, or 25 words per sentence. | a11y |
 | 18 | Forgiving forms | 🟡 | No timeouts or CAPTCHAs; answers kept for the tab session. Still to check: error text on every field. | a11y |
 | 19 | Usability testing with 5–8 older adults per release | ⬜ 🔒 | A script and consent form in `tests/`, and findings logged per release. Needs participants. | a11y |
-| 20 | Old devices and slow networks | 🟡 | Reflow tested at 320px. Still to add: a Lighthouse or bundle-size budget in CI. | a11y |
+| 20 | Old devices and slow networks | ✅ | Reflow tested at 320px. CI fails when the gzipped build exceeds `apps/web/size-budget.json` (JS 110 kB, CSS 8 kB, total 120 kB). | a11y |
 
 ## C. Content depth (reference specs)
 

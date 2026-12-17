@@ -4,6 +4,11 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (web app, 2026-12-17)
+
+- Bundle-size budget for `apps/web`: CI fails when the gzipped build is over the limits in `apps/web/size-budget.json` (JavaScript 110 kB, CSS 8 kB, 120 kB in total). Today the build is about 86 kB of JavaScript and 91 kB in total. The check is `apps/web/scripts/check-size.mjs`, with tests in `check-size.test.mjs`. Roadmap item 20 is done.
+- Roadmap item 4 (ZIP to local Area Agency on Aging) now records what was learned about the Eldercare Locator's results page. A ZIP code alone returns no results, and the Locator's search service was returning errors, so no ZIP link has been built yet.
+
 ### Changed (specs, 2026-12-17)
 - `references/caregiver-dashboard.md` is now a full spec (Module 6): goals, non-goals, permissions, user stories, six views, data model, API routes, security, edge cases, test plan and rollout.
 - Decisions it makes, listed for confirmation at the end of the spec:

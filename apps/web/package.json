@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "vite build && playwright test"
+    "e2e": "vite build && playwright test",
+    "size": "node scripts/check-size.mjs",
+    "test:scripts": "node --test scripts/check-size.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

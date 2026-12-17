@@ -17,6 +17,7 @@ npm test             # unit, content guardrails and accessibility tests
 npm run e2e          # browser tests (Playwright; first run: npx playwright install chromium)
 npm run typecheck
 npm run build        # static site in apps/web/dist
+npm run size -w apps/web   # gzip size of dist against size-budget.json (after a build)
 ```
 
 ## What's in it
@@ -53,6 +54,7 @@ npm run build        # static site in apps/web/dist
   - The white focus ring on the crisis bar, and the skip link.
   - Printing: site chrome hidden, "What to have ready" printed.
 - On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it fits on one row on most phones.
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 110 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is about 86 kB of JavaScript and 91 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
 
 ### Spanish (Español)
 
@@ -92,6 +94,8 @@ apps/web/
 │       ├── app.test.tsx      ← end-to-end flows + axe scan
 │       └── contrast.test.ts  ← WCAG contrast of every token pair
 ├── e2e/                      ← Playwright browser tests (navigator.e2e.ts, helpers.ts)
+├── scripts/check-size.mjs    ← bundle-size budget check (+ check-size.test.mjs)
+├── size-budget.json          ← gzip limits checked in CI
 ├── playwright.config.ts
 ```
 

@@ -63,6 +63,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check the bundle-size budget (apps/web/size-budget.json)
+        run: |
+          npm run test:scripts -w apps/web
+          npm run size -w apps/web
+
       - name: Synthesize the AWS hosting stack (cdk-nag, no deploy)
         run: npm run synth -w infra
         env:
