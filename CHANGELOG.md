@@ -7,6 +7,7 @@ All notable changes to Access For Seniors will be documented in this file.
 ### Added (web app, 2026-12-17)
 
 - Bundle-size budget for `apps/web`: CI fails when the gzipped build is over the limits in `apps/web/size-budget.json` (JavaScript 110 kB, CSS 8 kB, 120 kB in total). Today the build is about 86 kB of JavaScript and 91 kB in total. The check is `apps/web/scripts/check-size.mjs`, with tests in `check-size.test.mjs`. Roadmap item 20 is done.
+- ZIP → county → Area Agency on Aging lookup, without data yet: `apps/web/src/lib/aaaLookup.ts` (asks which county when a ZIP crosses county or state lines; returns "unknown" when it can't place a ZIP, and the future screen must then show the Eldercare Locator; a one-county result must still offer "Not your county?", because Census ZCTAs only approximate ZIP codes) and `apps/web/scripts/build-aaa-lookup.mjs`, which joins the Census ZCTA–county file with a state's agency list and stops on any mismatch. Steps and sources are in `apps/web/data-sources/aaa/README.md`. Not shown in the app until a verified Missouri pack exists. `data-integrity.test.ts` now checks any pack in `apps/web/src/data/aaa/` and requires each agency phone number to be in the fact ledger.
 - Roadmap item 4 (ZIP to local Area Agency on Aging) now records what was learned about the Eldercare Locator's results page. A ZIP code alone returns no results, and the Locator's search service was returning errors, so no ZIP link has been built yet.
 
 ### Changed (specs, 2026-12-17)

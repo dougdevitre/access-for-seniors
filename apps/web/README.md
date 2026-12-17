@@ -85,6 +85,7 @@ apps/web/
 │   │   └── data-integrity.test.ts
 │   ├── lib/
 │   │   ├── match.ts          ← pure matching logic (+ match.test.ts)
+│   │   ├── aaaLookup.ts      ← ZIP → county → Area Agency on Aging lookup (+ test); no data pack yet
 │   │   ├── readability.ts    ← Flesch–Kincaid grade, used by the plain-language test
 │   │   ├── storage.ts        ← sessionStorage answers, localStorage display prefs
 │   │   └── NavigatorContext.tsx
@@ -95,6 +96,8 @@ apps/web/
 │       └── contrast.test.ts  ← WCAG contrast of every token pair
 ├── e2e/                      ← Playwright browser tests (navigator.e2e.ts, helpers.ts)
 ├── scripts/check-size.mjs    ← bundle-size budget check (+ check-size.test.mjs)
+├── scripts/build-aaa-lookup.mjs ← builds a ZIP → county → Area Agency on Aging pack (+ test)
+├── data-sources/aaa/         ← how to build an agency pack; sources and steps
 ├── size-budget.json          ← gzip limits checked in CI
 ├── playwright.config.ts
 ```
