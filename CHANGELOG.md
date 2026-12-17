@@ -5,6 +5,7 @@ All notable changes to Access For Seniors will be documented in this file.
 ## [Unreleased]
 
 ### Added (public navigator web app, 2026-12-17)
+- `infra/`: an AWS CDK stack for hosting the web app, not yet deployed. It uses a private S3 bucket behind CloudFront (Origin Access Control), HTTPS only, the documented security headers, a CloudFront Function for app routes, and long caching for hashed assets with none for `index.html`. cdk-nag AWS Solutions rules run on every synth; each acknowledgement states its reason. CI synthesizes and tests the stack without AWS credentials.
 - `apps/web`: a public, no-login aging-services navigator (Module 28) built with React 18, Vite, TypeScript and Tailwind v4, in an npm workspace at the repo root.
 - A 5-step screener (danger check, who, state, needs, a few quick questions), "Your help plan" results with 1–3 programs per need and a printable view, a filterable program directory, an urgent-help page, and an about/privacy page.
 - 911 and 988 on every page. A "yes" to the danger question routes straight to urgent help. The state is asked once, and Missouri programs are labelled "Missouri only".

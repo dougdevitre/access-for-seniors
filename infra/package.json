@@ -1,0 +1,26 @@
+{
+  "name": "@access-for-seniors/infra",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AWS CDK stack that hosts apps/web: a private S3 bucket behind CloudFront.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "synth": "cdk synth --strict --no-notices -q",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "aws-cdk": "^2.1151.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.279.0",
+    "cdk-nag": "^3.1.0",
+    "constructs": "^10.8.1"
+  }
+}

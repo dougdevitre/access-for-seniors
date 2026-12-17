@@ -1,6 +1,8 @@
 name: Web app
 
-# Typechecks, tests and builds apps/web (the public aging-services navigator).
+# Typechecks, tests and builds apps/web (the public aging-services navigator),
+# then synthesizes its AWS hosting (infra/) with the cdk-nag AWS Solutions rules.
+# Nothing is deployed and no AWS credentials are used.
 # The tests include an axe-core accessibility scan of every page and content
 # guardrails that fail when a phone number is not in facts/ledger.json or a
 # link points at a site not listed in references/aging-services.md, so the
@@ -9,6 +11,7 @@ on:
   pull_request:
     paths:
       - "apps/**"
+      - "infra/**"
       - "package.json"
       - "package-lock.json"
       - "facts/ledger.json"
@@ -18,6 +21,7 @@ on:
     branches: [main]
     paths:
       - "apps/**"
+      - "infra/**"
       - "package.json"
       - "package-lock.json"
       - "facts/ledger.json"
@@ -58,6 +62,11 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Synthesize the AWS hosting stack (cdk-nag, no deploy)
+        run: npm run synth -w infra
+        env:
+          CDK_DISABLE_CLI_TELEMETRY: "true"
 
       - name: Attach the built site to this run
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

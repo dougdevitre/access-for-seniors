@@ -140,7 +140,7 @@ npm install && npm run dev     # http://localhost:5173
 npm test                       # unit, content guardrails, axe accessibility scan
 ```
 
-See [`apps/web/README.md`](apps/web/README.md) for routes, content rules and deployment.
+See [`apps/web/README.md`](apps/web/README.md) for routes and content rules, and [`infra/README.md`](infra/README.md) for AWS hosting (a CDK stack; not deployed yet).
 
 ## Use as a Claude Skill
 
@@ -181,6 +181,7 @@ access-for-seniors/
 │   ├── gtm.md                        ← Positioning, ICP, messaging
 │   └── [9 more reference files]
 ├── apps/web/                         ← Public navigator web app (React + Vite)
+├── infra/                            ← AWS CDK hosting for apps/web (S3 + CloudFront)
 ├── docs/                             ← Guides and onboarding
 ├── tests/                            ← Skill validation tests
 └── scripts/                          ← Build and packaging scripts

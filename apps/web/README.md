@@ -110,14 +110,14 @@ apps/web/
 
 The build is a static site with client-side routing, so any static host works if it serves `index.html` for unknown paths (the SPA fallback).
 
-- **AWS (recommended, matches `references/aws-deployment.md`):** a private S3 bucket behind CloudFront with Origin Access Control. Map the 403/404 error responses to `/index.html` with a 200 status.
+- **AWS (recommended):** [`infra/`](../../infra/README.md) has a CDK stack for this: a private S3 bucket behind CloudFront with Origin Access Control, these security headers, and a CloudFront Function that serves `index.html` for app routes. It hasn't been deployed yet.
 - **Sub-path hosting:** build with `BASE_PATH=/your-path/ npm run build`.
 
-Recommended response headers (a CloudFront response headers policy). The app loads no third-party scripts, fonts or styles, so a strict policy works:
+Recommended response headers (the `infra/` stack sends these). The app loads no third-party scripts, fonts or styles, so a strict policy works:
 
 ```
 Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
-Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+Strict-Transport-Security: max-age=63072000; includeSubDomains
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 Permissions-Policy: camera=(), microphone=(), geolocation=()
