@@ -1,0 +1,468 @@
+/**
+ * Every interface string, in English and Spanish.
+ *
+ * `es` is typed as `Strings`, so a missing or extra key is a type error.
+ * Program, need and contact text lives in src/data (English) and
+ * src/data/content.es.ts (Spanish).
+ *
+ * Spanish: plain, neutral Latin American Spanish, "usted" form,
+ * "personas mayores" (never "ancianos" or "viejos"). Program names that people
+ * must ask for by name (Medicare, Medicaid, SHIP, Meals on Wheels) stay as is.
+ * The Spanish text has NOT yet had a professional translation review; see
+ * SPANISH_REVIEWED in src/data/content.es.ts.
+ */
+
+import type { Requirement } from "../data/programs";
+
+export type Lang = "en" | "es";
+export const LANGS: readonly Lang[] = ["en", "es"];
+
+type Who = "self" | "other";
+
+const en = {
+  langName: "English",
+  siteName: "Access for Seniors",
+  tagline: "Find help for older adults",
+  pageTitleSuffix: "Access for Seniors",
+  skipToContent: "Skip to main content",
+  nav: { label: "Main", home: "Home", findHelp: "Find help", programs: "All programs", urgent: "Urgent help", about: "About" },
+  switchLanguage: "Español",
+  switchLanguageLabel: "Ver esta página en español",
+
+  crisisBar: {
+    region: "Emergency and crisis help",
+    needHelp: "Need help now?",
+    call911Short: "Call 911",
+    call911Long: "In danger: call 911",
+    call988Short: "Crisis: 988",
+    call988Long: "Crisis support: call or text 988",
+    moreShort: "More help",
+    moreLong: "More urgent help",
+  },
+
+  display: {
+    toggle: "Text size and contrast",
+    group: "Display settings",
+    textSize: "Text size",
+    sizeNormal: "Normal text size",
+    sizeLarge: "Large text size",
+    sizeLarger: "Largest text size",
+    highContrast: "High contrast",
+  },
+
+  footer: {
+    disclaimerLead: "Educational information only.",
+    disclaimerBody:
+      "Access for Seniors is not legal, medical, mental health, financial or safety advice, and using it creates no professional relationship.",
+    disclaimerSafety: "In danger now? Call 911. For crisis support, call or text 988.",
+    disclaimerConfirm: "Confirm anything important with the official source or a licensed professional.",
+    privacy: "Your answers stay on this device and are cleared when you close this tab. This site has no ads, no tracking and no sign-in.",
+    partOf: "Part of",
+    partOfRest: ", open-source tools for the access gaps that matter most.",
+    aboutLink: "About and privacy",
+  },
+
+  contact: { hours: "Hours:", newTab: "(opens in a new tab)" },
+
+  card: {
+    stateOnly: (state: string) => `${state} only`,
+    whoFor: "Who it's usually for:",
+    mayNotApplyLead: "May not apply:",
+    mayNotApply: (reqs: string) => `this program ${reqs}, and you said no. It is listed in case your situation changes.`,
+    goodToKnow: (reqs: string) => `Good to know: this program ${reqs}.`,
+    and: " and ",
+    howToStart: "How to start",
+    contact: "Contact",
+    haveReady: "What to have ready",
+    whyHere: "Why this is here:",
+    source: "Source:",
+    lastChecked: (date: string) => `Last checked ${date}. Rules and numbers change, so confirm with the program.`,
+  },
+
+  requirement: {
+    age60: "is usually for people 60 and older",
+    medicare: "is for people with Medicare",
+    medicaid: "is for people with Medicaid",
+  } satisfies Record<Requirement, string>,
+
+  reason: {
+    need: (label: string) => `You chose "${label}"`,
+    state: "Offered in the state you chose",
+    age60: (who: Who): string => (who === "self" ? "You are 60 or older" : "The person is 60 or older"),
+    medicare: (who: Who): string => (who === "self" ? "You have Medicare" : "The person has Medicare"),
+    medicaid: (who: Who): string => (who === "self" ? "You have Medicaid" : "The person has Medicaid"),
+  },
+
+  home: {
+    title: "Find help for an older adult",
+    pageTitle: "Find help for older adults",
+    intro:
+      "Answer a few short questions about meals, rides, Medicare, help at home, caregiving or safety. We'll show free and low-cost programs that may fit, how to reach them, and what to have ready.",
+    bullets: [
+      "Takes about 3 minutes",
+      "No sign-in, and nothing you enter leaves this device",
+      "You can print or save your list to share with family",
+    ],
+    start: "Start finding help",
+    byTopic: "Or look by topic",
+    talkTitle: "Rather talk to a person?",
+    talkBody: "The Eldercare Locator is free and can connect you to your local Area Agency on Aging.",
+  },
+
+  helpNow: {
+    title: "Urgent help",
+    dangerTitle: "If someone is in danger right now",
+    dangerBody: "Call 911 if someone is hurt, has fallen, can't breathe, has chest pain, or is being harmed.",
+    crisisTitle: "If you or someone else is struggling",
+    crisisBody: "Free, confidential support by phone or text, any time. You do not have to be in crisis to call.",
+    abuseTitle: "If you're worried about abuse, neglect or scams",
+    abuseBody:
+      "You do not need proof to ask for help. If the person is in danger now, call 911 first. Otherwise, contact Adult Protective Services in the state where the person lives.",
+    missouriOnly: "Missouri only",
+    findAps: "To find your state's Adult Protective Services number:",
+    ombudsman: "For problems in a nursing home or assisted living, ask the Eldercare Locator for the Long-Term Care Ombudsman.",
+    smp: "For Medicare fraud or scams:",
+    nextTitle: "When things are safe",
+    nextBody: "You can keep looking for longer-term help, like meals, rides or caregiver support.",
+    continue: "Continue finding services",
+    findServices: "Find services",
+  },
+
+  screener: {
+    pageTitle: (step: number, total: number) => `Find help: step ${step} of ${total}`,
+    progress: (step: number, total: number) => `Step ${step} of ${total}`,
+    progressLabel: "Progress",
+    dangerTitle: "First, is anyone in danger right now?",
+    dangerHint: "For example: someone is hurt, has fallen, is being harmed, or is thinking about suicide.",
+    dangerYes: "Yes, someone may be in danger",
+    dangerYesHint: "We'll show you who to call right away",
+    dangerNo: "No, not right now",
+    helpingTitle: "Who are you looking for help for?",
+    helpingSelf: "Myself",
+    helpingFamily: "A family member or friend",
+    helpingPro: "Someone I support at work",
+    helpingProHint: "For example, as a caregiver, case manager or social worker",
+    stateTitle: (who: Who): string => (who === "self" ? "Which state do you live in?" : "Which state does the person live in?"),
+    stateHint: "Programs and rules vary by state. You can skip this and still see national programs.",
+    stateLabel: "State or territory",
+    stateNone: "Not sure, or prefer not to say",
+    needsTitle: "What kind of help would make a difference?",
+    needsHint: "Choose all that apply.",
+    aboutTitle: "A few quick questions",
+    aboutHint: 'These help us put the best options first. "Not sure" is fine.',
+    age60: (who: Who): string => (who === "self" ? "Are you 60 or older?" : "Is the person 60 or older?"),
+    medicare: (who: Who): string => (who === "self" ? "Do you have Medicare?" : "Does the person have Medicare?"),
+    medicaid: (who: Who): string => (who === "self" ? "Do you have Medicaid?" : "Does the person have Medicaid?"),
+    medicaidHint: "Medicaid is health coverage for people with limited income. Some states call it by another name, like MO HealthNet in Missouri.",
+    yes: "Yes",
+    no: "No",
+    unsure: "Not sure",
+    errorDanger: "Please choose yes or no.",
+    errorNeeds: "Please choose at least one kind of help.",
+    back: "Back",
+    continue: "Continue",
+    skip: "Skip",
+    seeResults: "See my results",
+    needSomeone: "Need someone now?",
+    seeUrgent: "See urgent help",
+  },
+
+  results: {
+    title: "Your help plan",
+    needMore: "We need a little more information to suggest programs.",
+    answerQuestions: "Answer the questions",
+    orBrowse: "Or",
+    browseAll: "browse all programs",
+    intro:
+      "These programs may fit what you told us. Start with the first one in each list. Programs decide who qualifies, so this is a starting point, not a promise.",
+    basedOn: "Based on:",
+    print: "Print or save as PDF",
+    change: "Change my answers",
+    startOver: "Start over and clear answers",
+    safetyTitle: "Safety first",
+    safetyBody: "If anyone is in danger right now, call 911. For crisis support, call or text 988.",
+    noState: "You didn't choose a state, so these are national programs.",
+    noStateContent: (state: string) => `We don't have ${state}-specific programs yet, so these are national programs.`,
+    stateRulesVary: (who: Who): string =>
+      `State rules vary. Your local Area Agency on Aging can tell you what's available where ${who === "self" ? "you live" : "the person lives"}.`,
+    startHere: "Start here",
+    noProgram: "We don't have a specific program for this yet. The Area Agency on Aging above is the best place to ask.",
+    showMore: (n: number) => `Show ${n} more option${n > 1 ? "s" : ""}`,
+    showFewer: "Show fewer options",
+    lookingElse: "Looking for something else?",
+  },
+
+  programs: {
+    title: "All programs",
+    intro: "Free and low-cost programs for older adults and caregivers. Use the filters to narrow the list.",
+    topic: "Topic",
+    allTopics: "All topics",
+    state: "State",
+    nationalOnly: "National programs only",
+    showing: (n: number) => `Showing ${n} program${n === 1 ? "" : "s"}`,
+  },
+
+  about: {
+    title: "About and privacy",
+    whatTitle: "What this is",
+    what1:
+      "Access for Seniors helps older adults, families and caregivers find free and low-cost programs for meals, rides, Medicare, help at home, caregiver support and safety. It is part of Access To, a set of open-source tools for the access gaps that matter most.",
+    what2:
+      "This page shows national programs everywhere, plus extra state programs where we have checked them (Missouri so far). Rules and availability vary by state and area, so the list is a starting point, not a decision about eligibility.",
+    privacyTitle: "Your privacy",
+    privacy: [
+      "No sign-in, no ads, no tracking, and no cookies.",
+      "Your answers are kept in this browser tab only and are cleared when you close it.",
+      "Nothing you enter is sent to us or anyone else.",
+      "Text size, contrast and language settings are saved on this device so the site looks right next time.",
+      "Links to program websites open in a new tab. Those sites have their own privacy policies.",
+    ],
+    accuracyTitle: "How we check information",
+    accuracy: (date: string) =>
+      `Program details come from official sources such as the Administration for Community Living, Medicare.gov, Medicaid.gov and state agencies. Phone numbers are checked against their official source and rechecked on a schedule. Program content was last checked in ${date}.`,
+    report: "If you find something out of date, please tell the program's maintainers on GitHub.",
+    disclaimerTitle: "Educational information only",
+    disclaimer1: "Access for Seniors is not legal, medical, mental health, financial or safety advice, and using it creates no professional relationship.",
+    disclaimer2: "Information can be wrong or out of date, so confirm anything important with the official source or a licensed professional.",
+    start: "Start finding help",
+  },
+
+  notFound: {
+    pageTitle: "Page not found",
+    title: "We can't find that page",
+    home: "Go to the home page",
+    or: "or",
+    start: "start finding help",
+  },
+
+  translationNotice: "",
+};
+
+export type Strings = typeof en;
+
+const es: Strings = {
+  langName: "Español",
+  siteName: "Access for Seniors",
+  tagline: "Ayuda para personas mayores",
+  pageTitleSuffix: "Access for Seniors",
+  skipToContent: "Saltar al contenido principal",
+  nav: { label: "Principal", home: "Inicio", findHelp: "Buscar ayuda", programs: "Todos los programas", urgent: "Ayuda urgente", about: "Acerca de" },
+  switchLanguage: "English",
+  switchLanguageLabel: "View this page in English",
+
+  crisisBar: {
+    region: "Ayuda de emergencia y en crisis",
+    needHelp: "¿Necesita ayuda ahora?",
+    call911Short: "Llame al 911",
+    call911Long: "En peligro: llame al 911",
+    call988Short: "Crisis: 988",
+    call988Long: "Apoyo en crisis: llame o envíe un texto al 988",
+    moreShort: "Ayuda",
+    moreLong: "Más ayuda urgente",
+  },
+
+  display: {
+    toggle: "Tamaño de letra y contraste",
+    group: "Opciones de pantalla",
+    textSize: "Tamaño de letra",
+    sizeNormal: "Letra normal",
+    sizeLarge: "Letra grande",
+    sizeLarger: "Letra más grande",
+    highContrast: "Alto contraste",
+  },
+
+  footer: {
+    disclaimerLead: "Solo información educativa.",
+    disclaimerBody:
+      "Access for Seniors no ofrece asesoramiento legal, médico, de salud mental, financiero ni de seguridad, y usarlo no crea ninguna relación profesional.",
+    disclaimerSafety: "¿Está en peligro ahora? Llame al 911. Para apoyo en crisis, llame o envíe un texto al 988.",
+    disclaimerConfirm: "Confirme todo lo importante con la fuente oficial o con un profesional con licencia.",
+    privacy:
+      "Sus respuestas se quedan en este dispositivo y se borran al cerrar esta pestaña. Este sitio no tiene anuncios, no rastrea y no pide iniciar sesión.",
+    partOf: "Parte de",
+    partOfRest: ", herramientas de código abierto para las brechas de acceso que más importan.",
+    aboutLink: "Acerca de y privacidad",
+  },
+
+  contact: { hours: "Horario:", newTab: "(se abre en una pestaña nueva)" },
+
+  card: {
+    stateOnly: (state: string) => `Solo en ${state}`,
+    whoFor: "Para quién es normalmente:",
+    mayNotApplyLead: "Puede que no aplique:",
+    mayNotApply: (reqs: string) => `este programa ${reqs}, y usted respondió que no. Lo mostramos por si su situación cambia.`,
+    goodToKnow: (reqs: string) => `Bueno saber: este programa ${reqs}.`,
+    and: " y ",
+    howToStart: "Cómo empezar",
+    contact: "Contacto",
+    haveReady: "Qué tener a mano",
+    whyHere: "Por qué aparece aquí:",
+    source: "Fuente:",
+    lastChecked: (date: string) => `Revisado por última vez en ${date}. Las reglas y los números cambian, así que confirme con el programa.`,
+  },
+
+  requirement: {
+    age60: "normalmente es para personas de 60 años o más",
+    medicare: "es para personas con Medicare",
+    medicaid: "es para personas con Medicaid",
+  },
+
+  reason: {
+    need: (label: string) => `Usted eligió «${label}»`,
+    state: "Se ofrece en el estado que eligió",
+    age60: (who: Who): string => (who === "self" ? "Usted tiene 60 años o más" : "La persona tiene 60 años o más"),
+    medicare: (who: Who): string => (who === "self" ? "Usted tiene Medicare" : "La persona tiene Medicare"),
+    medicaid: (who: Who): string => (who === "self" ? "Usted tiene Medicaid" : "La persona tiene Medicaid"),
+  },
+
+  home: {
+    title: "Encuentre ayuda para una persona mayor",
+    pageTitle: "Ayuda para personas mayores",
+    intro:
+      "Responda unas preguntas cortas sobre comidas, transporte, Medicare, ayuda en casa, cuidado de familiares o seguridad. Le mostraremos programas gratuitos o de bajo costo que podrían servirle, cómo comunicarse con ellos y qué tener a mano.",
+    bullets: [
+      "Toma unos 3 minutos",
+      "No necesita iniciar sesión, y lo que escriba no sale de este dispositivo",
+      "Puede imprimir o guardar su lista para compartirla con su familia",
+    ],
+    start: "Empezar a buscar ayuda",
+    byTopic: "O busque por tema",
+    talkTitle: "¿Prefiere hablar con una persona?",
+    talkBody: "El Eldercare Locator es gratuito y puede ponerle en contacto con su Agencia del Área sobre el Envejecimiento.",
+  },
+
+  helpNow: {
+    title: "Ayuda urgente",
+    dangerTitle: "Si alguien está en peligro ahora mismo",
+    dangerBody: "Llame al 911 si alguien está herido, se cayó, no puede respirar, tiene dolor en el pecho o le están haciendo daño.",
+    crisisTitle: "Si usted u otra persona está pasando por un momento difícil",
+    crisisBody: "Apoyo gratuito y confidencial por teléfono o texto, a cualquier hora. No tiene que estar en crisis para llamar.",
+    abuseTitle: "Si le preocupa el abuso, el descuido o una estafa",
+    abuseBody:
+      "No necesita pruebas para pedir ayuda. Si la persona está en peligro ahora, llame primero al 911. Si no, comuníquese con los Servicios de Protección para Adultos (APS) del estado donde vive la persona.",
+    missouriOnly: "Solo en Missouri",
+    findAps: "Para encontrar el número de los Servicios de Protección para Adultos de su estado:",
+    ombudsman:
+      "Para problemas en un centro de enfermería (nursing home) o una residencia asistida, pida al Eldercare Locator el contacto del Ombudsman de Cuidado a Largo Plazo.",
+    smp: "Para fraude o estafas de Medicare:",
+    nextTitle: "Cuando todo esté seguro",
+    nextBody: "Puede seguir buscando ayuda a más largo plazo, como comidas, transporte o apoyo para cuidadores.",
+    continue: "Seguir buscando servicios",
+    findServices: "Buscar servicios",
+  },
+
+  screener: {
+    pageTitle: (step: number, total: number) => `Buscar ayuda: paso ${step} de ${total}`,
+    progress: (step: number, total: number) => `Paso ${step} de ${total}`,
+    progressLabel: "Progreso",
+    dangerTitle: "Primero, ¿hay alguien en peligro ahora mismo?",
+    dangerHint: "Por ejemplo: alguien está herido, se cayó, le están haciendo daño o está pensando en el suicidio.",
+    dangerYes: "Sí, alguien podría estar en peligro",
+    dangerYesHint: "Le mostraremos a quién llamar de inmediato",
+    dangerNo: "No, ahora no",
+    helpingTitle: "¿Para quién busca ayuda?",
+    helpingSelf: "Para mí",
+    helpingFamily: "Para un familiar o amigo",
+    helpingPro: "Para alguien a quien apoyo en mi trabajo",
+    helpingProHint: "Por ejemplo, como cuidador, administrador de casos o trabajador social",
+    stateTitle: (who: Who): string => (who === "self" ? "¿En qué estado vive usted?" : "¿En qué estado vive la persona?"),
+    stateHint: "Los programas y las reglas cambian según el estado. Puede saltar esta pregunta y aun así ver programas nacionales.",
+    stateLabel: "Estado o territorio",
+    stateNone: "No estoy seguro, o prefiero no decirlo",
+    needsTitle: "¿Qué tipo de ayuda haría una diferencia?",
+    needsHint: "Elija todas las que correspondan.",
+    aboutTitle: "Unas preguntas rápidas",
+    aboutHint: "Nos ayudan a mostrar primero las mejores opciones. Puede responder «No estoy seguro».",
+    age60: (who: Who): string => (who === "self" ? "¿Tiene usted 60 años o más?" : "¿Tiene la persona 60 años o más?"),
+    medicare: (who: Who): string => (who === "self" ? "¿Tiene usted Medicare?" : "¿Tiene la persona Medicare?"),
+    medicaid: (who: Who): string => (who === "self" ? "¿Tiene usted Medicaid?" : "¿Tiene la persona Medicaid?"),
+    medicaidHint:
+      "Medicaid es una cobertura de salud para personas con ingresos limitados. Algunos estados le dan otro nombre, como MO HealthNet en Missouri.",
+    yes: "Sí",
+    no: "No",
+    unsure: "No estoy seguro",
+    errorDanger: "Por favor, elija sí o no.",
+    errorNeeds: "Por favor, elija al menos un tipo de ayuda.",
+    back: "Atrás",
+    continue: "Continuar",
+    skip: "Saltar",
+    seeResults: "Ver mis resultados",
+    needSomeone: "¿Necesita a alguien ahora?",
+    seeUrgent: "Vea la ayuda urgente",
+  },
+
+  results: {
+    title: "Su plan de ayuda",
+    needMore: "Necesitamos un poco más de información para sugerirle programas.",
+    answerQuestions: "Responder las preguntas",
+    orBrowse: "O",
+    browseAll: "vea todos los programas",
+    intro:
+      "Estos programas podrían servirle según lo que nos contó. Empiece por el primero de cada lista. Cada programa decide quién califica, así que esto es un punto de partida, no una promesa.",
+    basedOn: "Según:",
+    print: "Imprimir o guardar como PDF",
+    change: "Cambiar mis respuestas",
+    startOver: "Empezar de nuevo y borrar respuestas",
+    safetyTitle: "La seguridad primero",
+    safetyBody: "Si alguien está en peligro ahora mismo, llame al 911. Para apoyo en crisis, llame o envíe un texto al 988.",
+    noState: "No eligió un estado, así que estos son programas nacionales.",
+    noStateContent: (state: string) => `Todavía no tenemos programas específicos de ${state}, así que estos son programas nacionales.`,
+    stateRulesVary: (who: Who): string =>
+      `Las reglas cambian según el estado. Su Agencia del Área sobre el Envejecimiento puede decirle qué hay disponible donde ${who === "self" ? "usted vive" : "vive la persona"}.`,
+    startHere: "Empiece aquí",
+    noProgram: "Todavía no tenemos un programa específico para esto. La Agencia del Área sobre el Envejecimiento de arriba es el mejor lugar para preguntar.",
+    showMore: (n: number) => (n === 1 ? "Mostrar 1 opción más" : `Mostrar ${n} opciones más`),
+    showFewer: "Mostrar menos opciones",
+    lookingElse: "¿Busca otra cosa?",
+  },
+
+  programs: {
+    title: "Todos los programas",
+    intro: "Programas gratuitos o de bajo costo para personas mayores y cuidadores. Use los filtros para acortar la lista.",
+    topic: "Tema",
+    allTopics: "Todos los temas",
+    state: "Estado",
+    nationalOnly: "Solo programas nacionales",
+    showing: (n: number) => `Mostrando ${n} programa${n === 1 ? "" : "s"}`,
+  },
+
+  about: {
+    title: "Acerca de y privacidad",
+    whatTitle: "Qué es esto",
+    what1:
+      "Access for Seniors ayuda a personas mayores, familias y cuidadores a encontrar programas gratuitos o de bajo costo de comidas, transporte, Medicare, ayuda en casa, apoyo para cuidadores y seguridad. Es parte de Access To, un conjunto de herramientas de código abierto para las brechas de acceso que más importan.",
+    what2:
+      "Esta página muestra programas nacionales en todas partes, y además programas estatales donde los hemos revisado (por ahora, Missouri). Las reglas y la disponibilidad cambian según el estado y la zona, así que la lista es un punto de partida, no una decisión sobre quién califica.",
+    privacyTitle: "Su privacidad",
+    privacy: [
+      "No pide iniciar sesión, no tiene anuncios, no rastrea y no usa cookies.",
+      "Sus respuestas se guardan solo en esta pestaña del navegador y se borran al cerrarla.",
+      "Nada de lo que escribe se nos envía a nosotros ni a nadie más.",
+      "Las opciones de tamaño de letra, contraste e idioma se guardan en este dispositivo para que el sitio se vea bien la próxima vez.",
+      "Los enlaces a sitios de programas se abren en una pestaña nueva. Esos sitios tienen sus propias políticas de privacidad.",
+    ],
+    accuracyTitle: "Cómo revisamos la información",
+    accuracy: (date: string) =>
+      `Los detalles de los programas vienen de fuentes oficiales como la Administración para la Vida Comunitaria (ACL), Medicare.gov, Medicaid.gov y agencias estatales. Los números de teléfono se revisan con su fuente oficial y se vuelven a revisar periódicamente. El contenido de los programas se revisó por última vez en ${date}.`,
+    report: "Si encuentra algo desactualizado, avise a quienes mantienen el proyecto en GitHub.",
+    disclaimerTitle: "Solo información educativa",
+    disclaimer1:
+      "Access for Seniors no ofrece asesoramiento legal, médico, de salud mental, financiero ni de seguridad, y usarlo no crea ninguna relación profesional.",
+    disclaimer2:
+      "La información puede tener errores o estar desactualizada, así que confirme todo lo importante con la fuente oficial o con un profesional con licencia.",
+    start: "Empezar a buscar ayuda",
+  },
+
+  notFound: {
+    pageTitle: "Página no encontrada",
+    title: "No encontramos esa página",
+    home: "Ir a la página de inicio",
+    or: "o",
+    start: "empezar a buscar ayuda",
+  },
+
+  translationNotice:
+    "Esta traducción al español todavía no ha sido revisada por un traductor profesional. Si algo no está claro, llame al programa para confirmar. Los números de teléfono son los mismos que en la versión en inglés.",
+};
+
+export const STRINGS: Record<Lang, Strings> = { en, es };

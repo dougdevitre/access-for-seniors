@@ -1,0 +1,63 @@
+import { type Contact, smsHref, telHref } from "../data/contacts";
+import { localizeContact } from "../i18n/localize";
+import { useT } from "../lib/NavigatorContext";
+
+interface Props {
+  contact: Contact;
+  /** Big button style, for crisis numbers. */
+  prominent?: boolean;
+}
+
+/** One phone number, text code or website, with hours right next to it. Shown in the reader's language. */
+export function ContactLink({ contact: raw, prominent = false }: Props) {
+  const { t, lang } = useT();
+  const contact = localizeContact(raw, lang);
+  // Mark the label's language only when it differs from the page, so screen readers switch voices.
+  const labelLang = contact.labelLang && contact.labelLang !== lang ? contact.labelLang : undefined;
+  const base = prominent
+    ? "btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:underline"
+    : "font-semibold";
+
+  let link;
+  if (contact.kind === "phone") {
+    link = (
+      <a className={base} href={telHref(contact.value)} lang={labelLang}>
+        {contact.label}
+        {!contact.label.includes(contact.value) && (
+          <>
+            : <span className="whitespace-nowrap">{contact.value}</span>
+          </>
+        )}
+      </a>
+    );
+  } else if (contact.kind === "text") {
+    link = (
+      <a className={base} href={smsHref(contact.value, contact.smsBody)} lang={labelLang}>
+        {contact.label}
+      </a>
+    );
+  } else {
+    const host = new URL(contact.value).host.replace(/^www\./, "");
+    link = (
+      <a className={base} href={contact.value} target="_blank" rel="noopener noreferrer">
+        {contact.label}
+        {/* Long site names like mealsonwheelsamerica.org can't wrap on their own: at 320px with the
+            largest text they would push the page sideways. */}
+        <span className="font-normal [overflow-wrap:anywhere]"> ({host})</span>
+        <span className="sr-only"> {t.contact.newTab}</span>
+      </a>
+    );
+  }
+
+  return (
+    <div className="py-1">
+      {link}
+      {contact.hours && (
+        <div className="text-muted">
+          {t.contact.hours} {contact.hours}
+        </div>
+      )}
+      {contact.note && <div className="text-muted">{contact.note}</div>}
+    </div>
+  );
+}

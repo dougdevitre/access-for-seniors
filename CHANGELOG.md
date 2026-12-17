@@ -4,6 +4,29 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (facts, 2026-12-17)
+- 2027 Medicare costs in `references/aging-services.md`, checked against the CMS fact sheet released 2026-11-17: Part B premium $209.40 a month (was $202.90), Part B deductible $292 (was $283), Part A inpatient deductible $1,776 (was $1,736). The three ledger facts now recheck on 2028-01-01. The 2026 entries were due 2027-01-01 and would have failed CI from that date.
+
+### Added (public navigator web app, 2026-12-17)
+- A weekly `Fact recheck reminder` workflow. Every Monday it checks `facts/ledger.json` 30 days ahead and opens one GitHub issue with a checklist when a fact is due soon, past due, or drifted, and comments on it when the list changes. It uses only GitHub's own token, no third-party actions, and never edits the ledger. `scripts/check-facts.mjs` gains `--warn-days` and `--report` for this.
+- A plain-language check in CI (`src/data/plain-language.test.ts`). English program cards, needs and interface text must average grade 8 or lower (Flesch–Kincaid), longer cards must stay at 9.5 or lower, and no sentence may pass 25 words. Two changes were needed to pass it, made in English and Spanish: the Medicare sign-up dates (one 47-word sentence) were split into short sentences, and the Missouri Senior & Disability Services card (grade 10.8) was reworded. The three Medicare date facts in `facts/ledger.json` now also track `apps/web/src/data/programs.ts`.
+- Browser tests (Playwright, Chromium) in CI: axe with color contrast on, on 9 pages × 2 languages × 2 themes; the crisis bar on three phones; reflow at 320px with the largest text; the focus ring, skip link and print. They found and fixed four issues:
+  - The program filters and long site names (mealsonwheelsamerica.org) made pages scroll sideways at 320px with the largest text.
+  - The A+/A++ buttons' accessible names didn't include their visible text (WCAG 2.5.3).
+  - The skip link didn't move keyboard focus into the main content.
+- `infra/`: an AWS CDK stack for hosting the web app, not yet deployed. It uses a private S3 bucket behind CloudFront (Origin Access Control), HTTPS only, the documented security headers, a CloudFront Function for app routes, and long caching for hashed assets with none for `index.html`. cdk-nag AWS Solutions rules run on every synth; each acknowledgement states its reason. CI synthesizes and tests the stack without AWS credentials.
+- `.github/workflows/web-deploy.yml` and `AccessForSeniorsGithubDeploy-<stage>`: a manual GitHub Actions deploy that uses no stored AWS keys. GitHub's OIDC token buys a 1-hour session on a role that trusts only this repository's `dev` or `prod` environment, with exact matches. That role may only assume the CDK bootstrap roles; with a default bootstrap that is admin in the account, so the README requires one account per stage and a restricted CloudFormation execution policy. Tests and the build run in a separate job that cannot request the OIDC token. The workflow does nothing until the environments and variables are set up (see `infra/README.md`).
+- `apps/web`: a public, no-login aging-services navigator (Module 28) built with React 18, Vite, TypeScript and Tailwind v4, in an npm workspace at the repo root.
+- A 5-step screener (danger check, who, state, needs, a few quick questions), "Your help plan" results with 1–3 programs per need and a printable view, a filterable program directory, an urgent-help page, and an about/privacy page.
+- 911 and 988 on every page. A "yes" to the danger question routes straight to urgent help. The state is asked once, and Missouri programs are labelled "Missouri only".
+- Accessibility: 18px base text, a text-size control, high-contrast mode, large tap targets, a skip link, focus management, and an axe-core WCAG A/AA scan of every page in CI.
+- Content guardrails: a test fails when a toll-free number is not in `facts/ledger.json` or a link points to a site not listed in `references/aging-services.md`. Seven ledger facts now also track `apps/web/src/data/contacts.ts`.
+- `.github/workflows/web.yml`: audits production dependencies, then typechecks, tests and builds the app.
+- An automated contrast test for every design-token pair: 4.5:1 for text by default, and 7:1 in high-contrast mode.
+- A compact header on phones: display settings collapse behind one button, and the crisis bar stays on one row.
+- A Spanish version of every page, with an "Español / English" switch in the header. It follows the browser's language until a choice is saved. Numbers, hours and links are shared with the English version, and tests check that the Spanish content is complete and matches it. The Spanish text has not had a professional review yet, and each Spanish page says so.
+- Review fixes: a white focus ring on the red crisis bar; the screener clears old errors and moves focus on every step change, including the browser's Back button; the progress bar reads "Step 1 of 5"; printed help plans include the "What to have ready" lists; only the Spanish 988 label is marked as Spanish on English pages; the Missouri hotline step gives its hours (7am–8pm) and says only online reports are 24/7; Medicaid home care no longer ranks lower for people without Medicaid; the Spanish noscript text gives both the "press 2" and "text AYUDA" routes; the noscript styles moved into CSS so the recommended Content-Security-Policy works.
+
 ### Fixed (QA should-fix, 2026-10-23)
 - Stripe is no longer listed as a BAA vendor. PHI stays out of Stripe metadata and descriptions; HHS guidance treats card processing by a financial institution as outside the business-associate rules. Confirm BAA availability on each vendor's own site.
 - Engagement Scoring no longer claims to "detect loneliness"; SKILL.md and Module 4 now say it surfaces reduced-engagement signals, matching `engagement-scoring.md`.

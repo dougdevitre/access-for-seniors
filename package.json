@@ -1,0 +1,21 @@
+{
+  "name": "access-for-seniors-monorepo",
+  "private": true,
+  "description": "Access for Seniors: Claude skill, reference specs and web apps",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "infra"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "test": "npm run test -w apps/web && npm run test -w infra",
+    "typecheck": "npm run typecheck -w apps/web && npm run typecheck -w infra",
+    "synth": "npm run build && npm run synth -w infra",
+    "e2e": "npm run e2e -w apps/web"
+  }
+}

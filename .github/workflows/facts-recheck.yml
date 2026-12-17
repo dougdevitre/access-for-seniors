@@ -1,0 +1,92 @@
+name: Fact recheck reminder
+
+# Once a week, look 30 days ahead in facts/ledger.json. When a fact is due
+# soon, past due, or has drifted from its files, open one reminder issue (or
+# update the open one) with a checklist. CI on pull requests already fails on
+# past-due facts; this gives maintainers warning before that happens.
+#
+# Uses only GitHub's own token and no third-party actions. It never edits the
+# ledger: a person must re-verify each fact on its source.
+
+on:
+  schedule:
+    - cron: "17 14 * * 1" # Mondays, 14:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: facts-recheck
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Check the ledger, looking 30 days ahead
+        id: check
+        run: |
+          set +e
+          node scripts/check-facts.mjs --warn-days 30 --report "$RUNNER_TEMP/facts-report.md"
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the reminder issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REPORT: ${{ runner.temp }}/facts-report.md
+          BODY: ${{ runner.temp }}/facts-issue.md
+          CHECK_EXIT: ${{ steps.check.outputs.exit }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          MARKER="<!-- fact-recheck-reminder -->"
+          if [ ! -f "$REPORT" ]; then
+            if [ "$CHECK_EXIT" = "0" ]; then
+              echo "Nothing due in the next 30 days."
+              exit 0
+            fi
+            # The check failed before it could write a report (unreadable ledger, bad arguments).
+            printf '%s\n\n%s\n' \
+              "### The fact check could not run (exit $CHECK_EXIT)" \
+              "The ledger may not be valid JSON. See the log: $RUN_URL" > "$REPORT"
+          fi
+          { echo "$MARKER"; echo; cat "$REPORT"; } > "$BODY"
+          failing="$(grep -oP '^### Failing now \(\K\d+' "$REPORT" || echo 0)"
+          soon="$(grep -oP '^### Due soon \(\K\d+' "$REPORT" || echo 0)"
+
+          # Find an open reminder this workflow made before (by its hidden marker).
+          number="$(gh api "repos/$REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq "[.[] | select(.pull_request == null) | select(.body // \"\" | contains(\"$MARKER\"))][0].number // empty")"
+
+          if [ -n "$number" ]; then
+            old="$(gh api "repos/$REPO/issues/$number" --jq '.body // ""')"
+            # Ignore the date line, which changes every week.
+            if [ "$(grep -v '^Fact ledger check as of' <<<"$old")" = "$(grep -v '^Fact ledger check as of' "$BODY")" ]; then
+              echo "Reminder #$number is already up to date."
+              exit 0
+            fi
+            gh api -X PATCH "repos/$REPO/issues/$number" -F "body=@$BODY" --jq '.html_url'
+            # Editing an issue body sends no notification, so say what changed in a comment.
+            gh api -X POST "repos/$REPO/issues/$number/comments" \
+              -f "body=The checklist above was updated: $failing failing now, $soon due within 30 days. $RUN_URL" --jq '.html_url'
+            echo "Updated reminder #$number."
+          else
+            gh api -X POST "repos/$REPO/issues" \
+              -f "title=Fact ledger: facts due for recheck" -F "body=@$BODY" --jq '.html_url'
+            echo "Opened a new reminder."
+          fi
+
+      - name: Fail when a fact is already failing
+        if: steps.check.outputs.exit != '0'
+        run: |
+          echo "::error::The fact ledger is failing now; see the reminder issue."
+          exit 1

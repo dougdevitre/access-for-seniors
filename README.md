@@ -18,6 +18,7 @@ Access For Seniors helps senior living communities, home health agencies, health
 - [Tech Stack](#tech-stack)
 - [28 Modules](#28-modules)
 - [Who It Serves](#who-it-serves)
+- [Public Navigator Web App](#public-navigator-web-app)
 - [Use as a Claude Skill](#use-as-a-claude-skill)
 - [Quick Start](#quick-start)
 - [Security & Compliance](#security--compliance)
@@ -125,6 +126,22 @@ flowchart LR
 | Enterprise Operator | API + Admin | Multi-site management, analytics |
 | AAA / Community Worker | Navigator Portal | Referral tracking, eligibility screening |
 
+## Public Navigator Web App
+
+`apps/web` is the first shipped piece of Module 28 (Aging-Services Navigation): a public, no-login site that helps older adults, families and caregivers find meals, rides, Medicare counseling, medicine-cost help, help at home, caregiver support and safety resources.
+
+- **Safety first:** 911 and 988 on every page. A "yes" to "Is anyone in danger right now?" goes straight to urgent help.
+- **Private by design:** no PHI, no sign-in, no tracking. Answers stay in the browser tab.
+- **Built for older adults:** 18px base text, a text-size control, high contrast, large tap targets, one question per screen, and a printable help plan.
+- **Verified content:** every phone number is tied to [`facts/ledger.json`](facts/ledger.json), and every link to a site listed in [`references/aging-services.md`](references/aging-services.md). Tests fail if either drifts.
+
+```bash
+npm install && npm run dev     # http://localhost:5173
+npm test                       # unit, content guardrails, axe accessibility scan
+```
+
+See [`apps/web/README.md`](apps/web/README.md) for routes and content rules, and [`infra/README.md`](infra/README.md) for AWS hosting (a CDK stack; not deployed yet).
+
 ## Use as a Claude Skill
 
 Add Access for Seniors to Claude at [claude.ai](https://claude.ai) in a few clicks. It works on the Free, Pro, Max, Team and Enterprise plans.
@@ -163,6 +180,8 @@ access-for-seniors/
 │   ├── mobile-app.md                 ← React Native / Expo
 │   ├── gtm.md                        ← Positioning, ICP, messaging
 │   └── [9 more reference files]
+├── apps/web/                         ← Public navigator web app (React + Vite)
+├── infra/                            ← AWS CDK hosting for apps/web (S3 + CloudFront)
 ├── docs/                             ← Guides and onboarding
 ├── tests/                            ← Skill validation tests
 └── scripts/                          ← Build and packaging scripts

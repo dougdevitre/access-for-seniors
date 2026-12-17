@@ -1,0 +1,149 @@
+# Access for Seniors: public navigator (web)
+
+The first shipped piece of **Module 28: Aging-Services Navigation**. It is a public, no-login web app that helps older adults, families and caregivers find free and low-cost programs for meals, rides, Medicare, medicine costs, help at home, caregiver support, utilities and housing, and safety.
+
+It holds **no PHI**: there is no sign-in, no server and no analytics. Answers live in `sessionStorage` and are cleared when the tab closes.
+
+> Educational information only. Not legal, medical, financial or safety advice. In danger now? Call 911. For crisis support, call or text 988.
+
+## Quick start
+
+From the repository root (Node 22+):
+
+```bash
+npm install          # installs every workspace
+npm run dev          # http://localhost:5173
+npm test             # unit, content guardrails and accessibility tests
+npm run e2e          # browser tests (Playwright; first run: npx playwright install chromium)
+npm run typecheck
+npm run build        # static site in apps/web/dist
+```
+
+## What's in it
+
+| Route | Purpose |
+|---|---|
+| `/` | Start the screener, or browse by topic |
+| `/find-help?step=…` | The 5-step screener (danger check → who → state → needs → a few quick questions) |
+| `/results` | "Your help plan": a safety box (when relevant), a "start here" card, and 1–3 programs per need with more behind a button. It can be printed or saved as a PDF |
+| `/programs?need=…&state=…` | Every program, filterable and shareable by URL |
+| `/help-now` | 911, 988 (including Spanish), Adult Protective Services, ombudsman, and the Senior Medicare Patrol |
+| `/about` | Privacy, how information is checked, disclaimer |
+
+### Safety behavior (from `SKILL.md`, aging-services navigation)
+
+- A red bar on every page links to 911 and 988. The crisis numbers are never behind a question.
+- The first question is "Is anyone in danger right now?" A **yes** goes straight to `/help-now`, with a way back to the screener.
+- The state is asked once and can be skipped. Missouri programs are labelled **"Missouri only"**. Everyone else gets the national route, with a note that state rules vary.
+- Programs a person may not qualify for are never hidden. They move down the list and get a "May not apply" note, because eligibility is the program's decision.
+
+### Accessibility
+
+- Base text is 18px, with three text sizes and a high-contrast mode, saved on the device.
+- Large tap targets (at least 44px), and links are always underlined.
+- One question per screen. Every question is a fieldset with a legend, and errors use `role="alert"`.
+- A skip link, and focus moves to the page heading on every navigation and step change.
+- A unique `<title>` per page, and `prefers-reduced-motion` is respected.
+- The print stylesheet turns results into a clean "My Help Plan" with the URLs written out.
+- `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
+- Browser tests (`npm run e2e`, Playwright with Chromium) check what jsdom can't, against the production build:
+  - axe with **color contrast on**, on 9 pages, in both languages and both themes.
+  - The crisis bar keeps every link on screen with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5. It stays on one row on the wider phones. On the 320px iPhone SE it may take a second row when the device font is wide, as it is on CI's Linux machines.
+  - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow).
+  - The white focus ring on the crisis bar, and the skip link.
+  - Printing: site chrome hidden, "What to have ready" printed.
+- On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it fits on one row on most phones.
+
+### Spanish (Español)
+
+- Every page is available in Spanish. An "Español" / "English" button sits in the header on every page.
+- The site opens in Spanish when the browser's language is Spanish. A choice made with the button is saved on the device and wins over the browser setting.
+- `<html lang>` follows the chosen language. Official program names stay in English (marked `lang="en"`), so people can match them to letters and websites.
+- Phone numbers, hours and links are the same in both languages; only the words around them change. The Spanish 988 text link pre-fills "AYUDA".
+- **The Spanish text has not yet been reviewed by a professional translator.** While `SPANISH_REVIEWED` in `src/data/content.es.ts` is `false`, every Spanish page shows a notice saying so.
+
+## File tree
+
+```
+apps/web/
+├── index.html
+├── vite.config.ts            ← Vite + Tailwind v4 + Vitest config
+├── src/
+│   ├── main.tsx / App.tsx    ← router and routes
+│   ├── index.css             ← design tokens, high contrast, print styles
+│   ├── i18n/
+│   │   ├── strings.ts        ← interface text, English and Spanish (typed: a missing key fails the build)
+│   │   └── localize.ts       ← applies Spanish content by id; numbers and links never change
+│   ├── data/
+│   │   ├── contacts.ts       ← every phone number and hotline (tied to facts/ledger.json)
+│   │   ├── content.es.ts     ← Spanish needs, contacts and programs, keyed by id
+│   │   ├── programs.ts       ← program catalogue (from references/aging-services.md)
+│   │   ├── needs.ts          ← screener needs in plain language
+│   │   ├── states.ts
+│   │   └── data-integrity.test.ts
+│   ├── lib/
+│   │   ├── match.ts          ← pure matching logic (+ match.test.ts)
+│   │   ├── readability.ts    ← Flesch–Kincaid grade, used by the plain-language test
+│   │   ├── storage.ts        ← sessionStorage answers, localStorage display prefs
+│   │   └── NavigatorContext.tsx
+│   ├── components/           ← Layout, HelpNowBar, DisplaySettings, ProgramCard, ContactLink, Choice
+│   ├── pages/                ← Home, Screener, Results, Programs, HelpNow, About
+│   ├── test/
+│       ├── app.test.tsx      ← end-to-end flows + axe scan
+│       └── contrast.test.ts  ← WCAG contrast of every token pair
+├── e2e/                      ← Playwright browser tests (navigator.e2e.ts, helpers.ts)
+├── playwright.config.ts
+```
+
+## Content rules (enforced by tests)
+
+`src/data/data-integrity.test.ts` fails the build when:
+
+1. A toll-free number is not in `facts/ledger.json`, or its ledger entry does not list `apps/web/src/data/contacts.ts`. The repo's fact check (`node scripts/check-facts.mjs`) then fails if the number in `contacts.ts` drifts from the ledger.
+2. A link is not `https`, or points to a site not listed in `references/aging-services.md`.
+3. The Eldercare Locator number appears without its hours.
+4. The copy uses "elderly" (except in an official program name) or diagnostic words like "lonely".
+5. A need, contact or program has no Spanish text, a Spanish entry points to an id that no longer exists, or the Spanish version has a different number of steps, "have ready" items, hours or notes than the English one.
+6. Spanish text contains a toll-free number not in the ledger, drops "8am–9pm ET" from the Eldercare Locator hours, or uses words like "ancianos", "viejos" or "soledad".
+
+`src/data/plain-language.test.ts` fails the build when the English text gets harder to read. It uses the Flesch–Kincaid grade (`src/lib/readability.ts`, no dependencies):
+
+- Program cards, the needs list and the interface strings must each average grade 8 or lower. They currently score about 7.1, 5.6 and 5.6.
+- Any program card with 30 or more words must be grade 9.5 or lower. Shorter cards are too noisy to score alone; they still count toward the average and the sentence limit.
+- No sentence may be longer than 25 words.
+
+Program and agency names (Medicare, Area Agency on Aging) stay as they are, because people must ask for them by name. When the test fails, shorten sentences and use shorter words; don't raise a limit without a reviewer agreeing. Spanish is not scored, because the formula is for English.
+
+### Adding or changing a program
+
+1. Verify it on the primary source (ACL, CMS, Medicare.gov, Medicaid.gov, or the state agency).
+2. Add the source site to `references/aging-services.md` if it isn't there yet.
+3. Add any phone number to `src/data/contacts.ts` **and** `facts/ledger.json`, with `verified_on` set to the day you checked it.
+4. Add the program to `src/data/programs.ts`. Use plain language, say "usually" rather than promising eligibility, and add `usuallyRequires` where it applies.
+5. Add its Spanish text to `PROGRAMS_ES` in `src/data/content.es.ts`, with the same number of steps. Ask a Spanish-speaking reviewer to check it.
+6. For a new state, add its programs with `scope: "XX"` and add the code to `STATES_WITH_LOCAL_CONTENT`.
+7. Run `npm test` and `node scripts/check-facts.mjs`.
+
+## Deploying
+
+The build is a static site with client-side routing, so any static host works if it serves `index.html` for unknown paths (the SPA fallback).
+
+- **AWS (recommended):** [`infra/`](../../infra/README.md) has a CDK stack for this: a private S3 bucket behind CloudFront with Origin Access Control, these security headers, and a CloudFront Function that serves `index.html` for app routes. It hasn't been deployed yet.
+- **Sub-path hosting:** build with `BASE_PATH=/your-path/ npm run build`.
+
+Recommended response headers (the `infra/` stack sends these). The app loads no third-party scripts, fonts or styles, so a strict policy works:
+
+```
+Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+```
+
+## Not yet built
+
+- A professional review of the Spanish text (then set `SPANISH_REVIEWED = true`), and other languages.
+- More state packs beyond Missouri.
+- ZIP-to-AAA lookup. For now this links to the Eldercare Locator rather than copying its data.
+- An `apps/api` and infrastructure. They aren't needed until the logged-in caregiver dashboard.

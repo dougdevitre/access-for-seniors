@@ -22,12 +22,15 @@
 //   node scripts/check-facts.mjs --root <dir>          # files live under <dir> (e.g. an extracted .skill package)
 //   node scripts/check-facts.mjs --ledger <file.json>  # a ledger somewhere else
 //   CHECK_DATE=2026-12-01 node scripts/check-facts.mjs # pin "today" for deterministic runs and tests
+//   node scripts/check-facts.mjs --warn-days 30        # warn earlier (the weekly reminder uses 30)
+//   node scripts/check-facts.mjs --report out.md       # also write a Markdown report when anything
+//                                                      # needs attention (no file when all is clear)
 //
 // No dependencies. The pure evaluation logic (`evaluateLedger`) is exported and
 // unit-tested in scripts/test/check-facts.test.mjs; main() does the IO.
 // Modelled on access-to-energy's scripts/check-staleness.mjs.
 
-import { readFile, access } from "node:fs/promises";
+import { readFile, access, writeFile, rm } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -69,7 +72,7 @@ export function validateFact(fact, defaultDays) {
 
 // Evaluate a whole ledger. `files` maps each relative path to its text, or to
 // null when it does not exist. Returns { errors, warnings } (arrays of strings).
-export function evaluateLedger({ ledger, today, files }) {
+export function evaluateLedger({ ledger, today, files, warnDays = WARN_WINDOW_DAYS }) {
   const errors = [];
   const warnings = [];
   if (!ledger || typeof ledger !== "object" || !Array.isArray(ledger.facts)) return { errors: ["ledger: expected an object with a facts array"], warnings };
@@ -96,7 +99,7 @@ export function evaluateLedger({ ledger, today, files }) {
     const due = dueDate(fact, defaultDays);
     if (!due) errors.push(`${id}: cannot work out a recheck date`);
     else if (today > due) errors.push(`${id}: past due — verified ${fact.verified_on}, recheck was due ${iso(due)} (${Math.floor((today - due) / DAY)}d ago). Re-verify at ${fact.source} and update verified_on.`);
-    else if (due - today <= WARN_WINDOW_DAYS * DAY) warnings.push(`${id}: recheck due ${iso(due)} (${Math.ceil((due - today) / DAY)}d) — ${fact.source}`);
+    else if (due - today <= warnDays * DAY) warnings.push(`${id}: recheck due ${iso(due)} (${Math.ceil((due - today) / DAY)}d) — ${fact.source}`);
 
     const needles = (fact.match ?? [fact.value]).map(normalise);
     const texts = new Map();
@@ -120,20 +123,56 @@ export function evaluateLedger({ ledger, today, files }) {
   return { errors, warnings };
 }
 
+// A Markdown report for a reminder issue. Returns "" when nothing needs attention.
+export function formatReport({ errors, warnings, today, count, warnDays = WARN_WINDOW_DAYS }) {
+  if (!errors.length && !warnings.length) return "";
+  const stamp = iso(today);
+  const lines = [
+    `Fact ledger check as of **${stamp}** (${count} fact(s), looking ${warnDays} days ahead).`,
+    "",
+  ];
+  if (errors.length) {
+    lines.push(`### Failing now (${errors.length})`, "", "CI fails on every pull request until these are fixed.", "");
+    lines.push(...errors.map((e) => `- [ ] ${e}`), "");
+  }
+  if (warnings.length) {
+    lines.push(`### Due soon (${warnings.length})`, "");
+    lines.push(...warnings.map((w) => `- [ ] ${w}`), "");
+  }
+  lines.push(
+    "### How to clear this",
+    "",
+    "1. Open each source link and confirm the value on the official page that day.",
+    "2. If it is unchanged, set `verified_on` to that date in `facts/ledger.json`. If it changed, update the value in every listed file and in the ledger. For yearly figures (facts with `recheck_on`), record the new year's value and set `recheck_on` to the next cycle's date.",
+    "3. Run `node scripts/check-facts.mjs`, open a pull request, and close this issue once it merges.",
+    "",
+    "Never move a date forward without checking the source. This issue is updated by the weekly `Fact recheck reminder` workflow.",
+  );
+  return lines.join("\n") + "\n";
+}
+
+// Plain digits only: "", "0x10" and "1e1" are rejected rather than read as numbers.
+const wholeNumber = (s) => (typeof s === "string" && /^\d+$/.test(s) ? Number(s) : NaN);
+
 function parseArgs(argv) {
-  const opts = { ledger: "facts/ledger.json", root: null };
+  const opts = { ledger: "facts/ledger.json", root: null, warnDays: WARN_WINDOW_DAYS, report: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--ledger") opts.ledger = argv[++i];
     else if (a === "--root") opts.root = argv[++i];
     else if (a.startsWith("--ledger=")) opts.ledger = a.slice(9);
     else if (a.startsWith("--root=")) opts.root = a.slice(7);
+    else if (a === "--warn-days") opts.warnDays = wholeNumber(argv[++i]);
+    else if (a.startsWith("--warn-days=")) opts.warnDays = wholeNumber(a.slice(12));
+    else if (a === "--report") opts.report = argv[++i];
+    else if (a.startsWith("--report=")) opts.report = a.slice(9);
     else if (a === "--help" || a === "-h") {
-      console.log("usage: check-facts.mjs [--ledger facts/ledger.json] [--root <dir>]   (env CHECK_DATE=YYYY-MM-DD)");
+      console.log("usage: check-facts.mjs [--ledger facts/ledger.json] [--root <dir>] [--warn-days N] [--report out.md]   (env CHECK_DATE=YYYY-MM-DD)");
       process.exit(0);
     } else throw new Error(`unknown argument: ${a}`);
   }
-  if (!opts.ledger || opts.root === "") throw new Error("--ledger and --root need a value");
+  if (!opts.ledger || opts.root === "" || opts.report === "" || opts.report === undefined) throw new Error("--ledger, --root and --report need a value");
+  if (!Number.isInteger(opts.warnDays) || opts.warnDays < 0) throw new Error("--warn-days needs a whole number of days (0 or more)");
   return opts;
 }
 
@@ -167,9 +206,14 @@ export async function main(argv = process.argv.slice(2)) {
     }
   }
 
-  const { errors, warnings } = evaluateLedger({ ledger, today, files });
+  const { errors, warnings } = evaluateLedger({ ledger, today, files, warnDays: opts.warnDays });
   const count = Array.isArray(ledger.facts) ? ledger.facts.length : 0;
   const stamp = iso(today);
+  if (opts.report) {
+    const report = formatReport({ errors, warnings, today, count, warnDays: opts.warnDays });
+    if (report) await writeFile(resolve(opts.report), report);
+    else await rm(resolve(opts.report), { force: true });
+  }
   if (warnings.length) console.warn(`Fact ledger warnings (as of ${stamp}):\n` + warnings.map((w) => `  !  ${w}`).join("\n"));
   if (errors.length) {
     console.error(`\nFact ledger FAILURES (as of ${stamp}, ${errors.length} problem(s) in ${count} fact(s)):\n` + errors.map((e) => `  ✗  ${e}`).join("\n"));

@@ -1,0 +1,41 @@
+import type { ChangeEvent } from "react";
+
+interface Props {
+  type: "radio" | "checkbox";
+  name: string;
+  value: string;
+  checked: boolean;
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  label: string;
+  hint?: string;
+}
+
+/** A large, tappable radio or checkbox card. The whole card is the label. */
+export function Choice({ type, name, value, checked, onChange, label, hint }: Props) {
+  const id = `${name}-${value}`;
+  return (
+    <label
+      htmlFor={id}
+      className="card flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface p-4 has-[:checked]:border-2 has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2"
+    >
+      <input
+        id={id}
+        type={type}
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
+        className="mt-1 size-6 shrink-0 accent-[var(--brand)]"
+        aria-describedby={hint ? `${id}-hint` : undefined}
+      />
+      <span>
+        <span className="block font-semibold">{label}</span>
+        {hint && (
+          <span id={`${id}-hint`} className="block text-muted">
+            {hint}
+          </span>
+        )}
+      </span>
+    </label>
+  );
+}

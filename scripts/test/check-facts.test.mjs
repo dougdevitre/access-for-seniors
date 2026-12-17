@@ -5,11 +5,11 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, rm, readFile, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { evaluateLedger, validateFact, dueDate, normalise } from "../check-facts.mjs";
+import { evaluateLedger, validateFact, dueDate, normalise, formatReport } from "../check-facts.mjs";
 
 const utc = (s) => new Date(`${s}T00:00:00Z`);
 const SCRIPT = new URL("../check-facts.mjs", import.meta.url).pathname;
@@ -138,6 +138,71 @@ test("CLI: exit 0 when clean, exit 1 with every failure printed; --root points a
     const missing = spawnSync(process.execPath, [SCRIPT, "--ledger", join(dir, "nope.json")], { env, encoding: "utf8" });
     assert.equal(missing.status, 1);
     assert.match(missing.stderr, /cannot read ledger/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("warnDays widens the warning window", () => {
+  const f = { "references/aging-services.md": "1-800-677-1116" };
+  // Due 2027-04-21: 30 days ahead warns only when warnDays >= 30.
+  assert.equal(run(ledger([fact()]), "2027-03-22", f).warnings.length, 0);
+  const wide = evaluateLedger({ ledger: ledger([fact()]), today: utc("2027-03-22"), files: files(f), warnDays: 30 });
+  assert.equal(wide.warnings.length, 1);
+  assert.deepEqual(wide.errors, []);
+});
+
+test("formatReport is empty when all is clear, and lists failures and due-soon facts otherwise", () => {
+  const today = utc("2026-12-17");
+  assert.equal(formatReport({ errors: [], warnings: [], today, count: 3 }), "");
+  const md = formatReport({ errors: ["a: past due"], warnings: ["b: recheck due 2027-01-01"], today, count: 3, warnDays: 30 });
+  assert.match(md, /as of \*\*2026-12-17\*\* \(3 fact\(s\), looking 30 days ahead\)/);
+  assert.match(md, /### Failing now \(1\)[\s\S]*- \[ \] a: past due/);
+  assert.match(md, /### Due soon \(1\)[\s\S]*- \[ \] b: recheck due 2027-01-01/);
+  assert.match(md, /Never move a date forward without checking the source/);
+  assert.doesNotMatch(formatReport({ errors: [], warnings: ["b"], today, count: 1 }), /Failing now/);
+});
+
+test("CLI: --report writes Markdown only when something needs attention; --warn-days is validated", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "check-facts-report-"));
+  try {
+    await mkdir(join(dir, "references"), { recursive: true });
+    await writeFile(join(dir, "references", "aging-services.md"), "1-800-677-1116\n");
+    const ledgerFile = join(dir, "ledger.json");
+    await writeFile(ledgerFile, JSON.stringify(ledger([fact()]))); // due 2027-04-21
+    const report = join(dir, "report.md");
+    const cli = (date, ...extra) =>
+      spawnSync(process.execPath, [SCRIPT, "--ledger", ledgerFile, "--root", dir, "--report", report, ...extra], {
+        env: { ...process.env, CHECK_DATE: date },
+        encoding: "utf8",
+      });
+    const exists = () => access(report).then(() => true, () => false);
+
+    assert.equal(cli("2027-03-01").status, 0);
+    assert.equal(await exists(), false, "no report when clear");
+
+    const soon = cli("2027-03-22", "--warn-days", "30");
+    assert.equal(soon.status, 0, soon.stderr);
+    assert.match(await readFile(report, "utf8"), /Due soon \(1\)/);
+
+    assert.equal(cli("2027-03-01").status, 0);
+    assert.equal(await exists(), false, "a stale report is removed once all is clear");
+
+    const late = cli("2027-05-01");
+    assert.equal(late.status, 1);
+    assert.match(await readFile(report, "utf8"), /Failing now \(1\)/);
+
+    for (const bad of ["soon", "", "0x10", "1e1", "-1"]) {
+      const r = cli("2027-03-01", "--warn-days", bad);
+      assert.equal(r.status, 1, `--warn-days ${JSON.stringify(bad)} should be rejected`);
+      assert.match(r.stderr, /--warn-days needs a whole number/);
+    }
+    const eqForm = spawnSync(process.execPath, [SCRIPT, "--ledger", ledgerFile, "--root", dir, `--report=${report}`, "--warn-days=30"], {
+      env: { ...process.env, CHECK_DATE: "2027-03-22" },
+      encoding: "utf8",
+    });
+    assert.equal(eqForm.status, 0, eqForm.stderr);
+    assert.match(await readFile(report, "utf8"), /looking 30 days ahead/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -14,3 +14,18 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Node / web app
+node_modules/
+*.tsbuildinfo
+
+# CDK
+cdk.out/
+cdk.context.local.json
+
+# Playwright
+test-results/
+playwright-report/
+
+# Local output of scripts/check-facts.mjs --report
+facts-report.md

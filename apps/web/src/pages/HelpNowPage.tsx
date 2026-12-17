@@ -1,0 +1,87 @@
+import { Link, useSearchParams } from "react-router";
+import { ContactLink } from "../components/ContactLink";
+import {
+  CRISIS_988_CALL,
+  CRISIS_988_SPANISH_TEXT,
+  DIAL_211,
+  ELDERCARE_LOCATOR_PHONE,
+  EMERGENCY_911,
+  MO_ADULT_ABUSE_HOTLINE,
+  MO_ADULT_ABUSE_ONLINE,
+  SENIOR_MEDICARE_PATROL,
+} from "../data/contacts";
+import { useNavigator, useT } from "../lib/NavigatorContext";
+import { usePageTitle } from "../lib/usePageTitle";
+
+/**
+ * Urgent help. 911 and 988 come first and are never gated behind a question.
+ * Reached from the crisis bar, the nav, or a "yes" to "Is anyone in danger?".
+ */
+export function HelpNowPage() {
+  const { t } = useT();
+  const h = t.helpNow;
+  usePageTitle(h.title);
+  const [params] = useSearchParams();
+  const fromScreener = params.get("from") === "screener";
+  const { answers } = useNavigator();
+  const isMissouri = answers.state === "MO";
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-[2rem] font-bold">{h.title}</h1>
+
+      <section aria-labelledby="danger-title" className="card space-y-3 rounded-xl border-2 border-danger bg-danger-soft p-5">
+        <h2 id="danger-title" className="text-[1.4rem] font-bold text-danger">
+          {h.dangerTitle}
+        </h2>
+        <p>{h.dangerBody}</p>
+        <ContactLink contact={EMERGENCY_911} prominent />
+      </section>
+
+      <section aria-labelledby="crisis-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
+        <h2 id="crisis-title" className="text-[1.4rem] font-bold">
+          {h.crisisTitle}
+        </h2>
+        <p>{h.crisisBody}</p>
+        <ContactLink contact={CRISIS_988_CALL} prominent />
+        <ContactLink contact={CRISIS_988_SPANISH_TEXT} />
+      </section>
+
+      <section aria-labelledby="abuse-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
+        <h2 id="abuse-title" className="text-[1.4rem] font-bold">
+          {h.abuseTitle}
+        </h2>
+        <p>{h.abuseBody}</p>
+        {isMissouri ? (
+          <>
+            <p className="inline-block rounded-md bg-accent-soft px-2 py-0.5 font-semibold text-accent-ink">{h.missouriOnly}</p>
+            <ContactLink contact={MO_ADULT_ABUSE_HOTLINE} />
+            <ContactLink contact={MO_ADULT_ABUSE_ONLINE} />
+          </>
+        ) : (
+          <>
+            <p>{h.findAps}</p>
+            <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />
+            <ContactLink contact={DIAL_211} />
+          </>
+        )}
+        <p>{h.ombudsman}</p>
+        <p>{h.smp}</p>
+        <ContactLink contact={SENIOR_MEDICARE_PATROL} />
+      </section>
+
+      <section aria-labelledby="next-title" className="no-print space-y-3">
+        <h2 id="next-title" className="text-[1.3rem] font-bold">
+          {h.nextTitle}
+        </h2>
+        <p>{h.nextBody}</p>
+        <Link
+          to={fromScreener ? "/find-help?step=helping" : "/find-help"}
+          className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand no-underline hover:underline"
+        >
+          {fromScreener ? h.continue : h.findServices}
+        </Link>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,196 @@
+/**
+ * Every phone number, text code and hotline the navigator shows lives here,
+ * so there is one place to check against facts/ledger.json.
+ *
+ * Rules (enforced by src/data/data-integrity.test.ts and scripts/check-facts.mjs):
+ * - A toll-free number may appear here only if facts/ledger.json lists it,
+ *   with its primary source and the date it was verified.
+ * - The Eldercare Locator number is always shown with its hours.
+ * - Short codes (911, 988, 211) are national and need no ledger entry.
+ *
+ * Educational information only. Confirm details with the official source.
+ */
+
+export interface Contact {
+  /** Stable key, used to look up translations in content.es.ts. */
+  id: string;
+  /** What a person sees, e.g. "Call the Eldercare Locator". */
+  label: string;
+  kind: "phone" | "text" | "web";
+  /** Phone number, text short code or https URL. */
+  value: string;
+  /** Plain-language hours, shown right next to the number. */
+  hours?: string;
+  /** Extra plain-language detail, e.g. "Press 2 for Spanish". */
+  note?: string;
+  /** For kind "text": the message to prefill, e.g. "AYUDA". */
+  smsBody?: string;
+  /** Language of the label when it is always in one language (the Spanish 988 text line). */
+  labelLang?: "en" | "es";
+}
+
+export const EMERGENCY_911: Contact = {
+  id: "emergency-911",
+  label: "Call 911",
+  kind: "phone",
+  value: "911",
+  note: "If someone is in danger, hurt, or having a medical emergency.",
+};
+
+export const CRISIS_988_CALL: Contact = {
+  id: "crisis-988-call",
+  label: "Call or text 988 (Suicide & Crisis Lifeline)",
+  kind: "phone",
+  value: "988",
+  hours: "24 hours a day, 7 days a week",
+  note: "Free and confidential. For Spanish, call 988 and press 2.",
+};
+
+export const CRISIS_988_SPANISH_TEXT: Contact = {
+  id: "crisis-988-spanish-text",
+  label: "En español: envíe AYUDA al 988",
+  labelLang: "es",
+  kind: "text",
+  value: "988",
+  note: "Text the word AYUDA to 988 for crisis support in Spanish.",
+  smsBody: "AYUDA",
+};
+
+export const CRISIS_988_WEB: Contact = {
+  id: "crisis-988-web",
+  label: "988 Lifeline website",
+  kind: "web",
+  value: "https://988lifeline.org",
+};
+
+export const ELDERCARE_LOCATOR_PHONE: Contact = {
+  id: "eldercare-locator-phone",
+  label: "Call the Eldercare Locator",
+  kind: "phone",
+  value: "1-800-677-1116",
+  hours: "Mon–Fri, 8am–9pm ET",
+  note: "A free national service that connects you to local help for older adults.",
+};
+
+export const ELDERCARE_LOCATOR_WEB: Contact = {
+  id: "eldercare-locator-web",
+  label: "Eldercare Locator website",
+  kind: "web",
+  value: "https://eldercare.acl.gov",
+};
+
+export const DIAL_211: Contact = {
+  id: "dial-211",
+  label: "Dial 211",
+  kind: "phone",
+  value: "211",
+  note: "Free help finding local food, housing, utility and other services.",
+};
+
+export const SENIOR_MEDICARE_PATROL: Contact = {
+  id: "senior-medicare-patrol",
+  label: "Call the Senior Medicare Patrol",
+  kind: "phone",
+  value: "1-877-808-2468",
+  note: "Free help with Medicare fraud, errors and scams.",
+};
+
+export const SHIP_WEB: Contact = {
+  id: "ship-web",
+  label: "Find your State Health Insurance Assistance Program (SHIP)",
+  kind: "web",
+  value: "https://shiphelp.org",
+};
+
+export const MEALS_ON_WHEELS_WEB: Contact = {
+  id: "meals-on-wheels-web",
+  label: "Meals on Wheels America",
+  kind: "web",
+  value: "https://mealsonwheelsamerica.org",
+};
+
+export const MEDICAID_WEB: Contact = {
+  id: "medicaid-web",
+  label: "Medicaid.gov",
+  kind: "web",
+  value: "https://www.medicaid.gov",
+};
+
+export const MEDICARE_WEB: Contact = {
+  id: "medicare-web",
+  label: "Medicare.gov",
+  kind: "web",
+  value: "https://www.medicare.gov",
+};
+
+export const ARCH_RESPITE_WEB: Contact = {
+  id: "arch-respite-web",
+  label: "ARCH National Respite Network",
+  kind: "web",
+  value: "https://archrespite.org",
+};
+
+export const FAMILY_CAREGIVER_ALLIANCE_WEB: Contact = {
+  id: "family-caregiver-alliance-web",
+  label: "Family Caregiver Alliance",
+  kind: "web",
+  value: "https://caregiver.org",
+};
+
+// ---------- Missouri only ----------
+
+export const MO_ADULT_ABUSE_HOTLINE: Contact = {
+  id: "mo-adult-abuse-hotline",
+  label: "Missouri Adult Abuse and Neglect Hotline",
+  kind: "phone",
+  value: "1-800-392-0210",
+  hours: "Daily, 7am–8pm",
+  note: "Call 911 in an emergency.",
+};
+
+export const MO_ADULT_ABUSE_ONLINE: Contact = {
+  id: "mo-adult-abuse-online",
+  label: "Report online (Missouri, 24/7)",
+  kind: "web",
+  value: "https://moapss.health.mo.gov",
+};
+
+export const MO_SHIP_PHONE: Contact = {
+  id: "mo-ship-phone",
+  label: "Call Missouri SHIP",
+  kind: "phone",
+  value: "1-800-390-3330",
+  note: "Free Medicare counseling in Missouri.",
+};
+
+export const MO_SHIP_WEB: Contact = {
+  id: "mo-ship-web",
+  label: "Missouri SHIP website",
+  kind: "web",
+  value: "https://www.missouriship.org",
+};
+
+export const MO_DHSS_WEB: Contact = {
+  id: "mo-dhss-web",
+  label: "Missouri Division of Senior & Disability Services",
+  kind: "web",
+  value: "https://health.mo.gov",
+};
+
+export const MO_RX_WEB: Contact = {
+  id: "mo-rx-web",
+  label: "MoRx questions and answers",
+  kind: "web",
+  value: "https://dss.mo.gov/mhd/morx-general-faqs",
+};
+
+/** Turns a display number into a tel: href ("1-800-677-1116" -> "tel:18006771116"). */
+export function telHref(value: string): string {
+  return `tel:${value.replace(/[^0-9+]/g, "")}`;
+}
+
+/** sms: href for a short code with an optional prefilled body. */
+export function smsHref(value: string, body?: string): string {
+  const num = value.replace(/[^0-9+]/g, "");
+  return body ? `sms:${num}?&body=${encodeURIComponent(body)}` : `sms:${num}`;
+}

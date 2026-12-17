@@ -1,0 +1,56 @@
+import { Link } from "react-router";
+import { CONTENT_LAST_VERIFIED } from "../data/programs";
+import { formatMonthYear } from "../lib/format";
+import { useT } from "../lib/NavigatorContext";
+import { usePageTitle } from "../lib/usePageTitle";
+
+export function AboutPage() {
+  const { t, lang } = useT();
+  const a = t.about;
+  usePageTitle(a.title);
+  return (
+    <div className="max-w-3xl space-y-6">
+      <h1 className="text-[2rem] font-bold">{a.title}</h1>
+
+      <section className="space-y-2" aria-labelledby="what">
+        <h2 id="what" className="text-[1.4rem] font-bold">
+          {a.whatTitle}
+        </h2>
+        <p>{a.what1}</p>
+        <p>{a.what2}</p>
+      </section>
+
+      <section className="space-y-2" aria-labelledby="privacy">
+        <h2 id="privacy" className="text-[1.4rem] font-bold">
+          {a.privacyTitle}
+        </h2>
+        <ul className="list-disc space-y-1 pl-6">
+          {a.privacy.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="space-y-2" aria-labelledby="accuracy">
+        <h2 id="accuracy" className="text-[1.4rem] font-bold">
+          {a.accuracyTitle}
+        </h2>
+        <p>{a.accuracy(formatMonthYear(CONTENT_LAST_VERIFIED, lang))}</p>
+        <p>{a.report}</p>
+      </section>
+
+      <section className="space-y-2" aria-labelledby="disclaimer">
+        <h2 id="disclaimer" className="text-[1.4rem] font-bold">
+          {a.disclaimerTitle}
+        </h2>
+        <p>
+          {a.disclaimer1} <strong>{t.footer.disclaimerSafety}</strong> {a.disclaimer2}
+        </p>
+      </section>
+
+      <p>
+        <Link to="/find-help">{a.start}</Link>
+      </p>
+    </div>
+  );
+}
