@@ -1,34 +1,296 @@
 # Access For Seniors — Caregiver Dashboard
 
-## Tech Stack
+Module 6. The web app facility staff use to see who needs attention, act on alerts, and record shift observations. It informs people; it never makes care decisions.
 
-- React 18 + Vite + TypeScript
-- Clerk auth (`@clerk/react`)
-- Tailwind CSS
-- React Query for data fetching
-- WebSocket or polling for real-time alert badges
+Related specs: `alerts-system.md` (alert types, tiers, restricted routing), `engagement-scoring.md` (zones, signals, guardrails), `security.md` (RBAC, consent, retention), `data-models.md` (entities), `auth.md` (claims), `notifications.md` (channels).
 
-## Key Views
+## Goals
 
-| View | Purpose |
-|------|---------|
-| Resident List | Sortable/filterable by engagement score, zone, name, last contact |
-| Resident Detail | Profile, engagement trend chart, memory items, conversation themes, alert history |
-| Alert Inbox | Open alerts with severity indicators; acknowledge/resolve actions. `abuse_disclosure` alerts appear only for designated reporters and supervisors, with a control to clear the family outreach hold |
-| Shift Notes | Per-resident structured observations (mood, sociability, appetite, mobility, sleep) |
-| Reports | Facility-level engagement trends, alert metrics, family engagement |
-| Settings | Personal notification preferences |
+- A caregiver starting a shift can see, in under a minute, which of their residents need attention and why.
+- Every open alert reaches someone who can act, within its tier's response target, with a clear acknowledge → resolve path and a full audit trail.
+- A shift note takes about 15 seconds per resident and feeds the caregiver-observation signal (15% of the engagement score).
+- Staff can see every signal behind a score, and adjust a resident's status with a documented rationale (`engagement-scoring.md`, Ethical Guardrails 2 and 3).
+- `abuse_disclosure` alerts are visible only to designated reporters and supervisors, everywhere in the dashboard.
+- WCAG 2.2 AA, usable on a shared nursing-station computer and a tablet.
+
+## Non-goals (this version)
+
+- No raw conversation transcripts. Staff see themes, sentiment and flagged moments only. Transcript access is a later, separately audited feature (see Open questions).
+- No clinical charting, medication records or care plans. Integrations (Module 23) cover the EHR.
+- No automated care changes. Scores and alerts never change a care plan on their own.
+- No ranking or leaderboards of residents (Guardrail 5).
+- No messaging with family from the dashboard. Family contact goes through Modules 7, 9 and 26.
+- No filing of reports to Adult Protective Services or the Long-Term Care Ombudsman. The designated reporter files them outside the system and records it on the alert.
+
+## Users and permissions
+
+| Who | `role` claim | Alert permission (per facility, on the Caregiver record) | Sees |
+|---|---|---|---|
+| Caregiver | `caregiver` | — | Assigned residents; their non-restricted alerts; shift notes |
+| Supervisor / charge nurse | `caregiver` | `alerts:supervise` | All residents in their facilities; all alerts in those facilities, including restricted ones |
+| Designated reporter | `caregiver` or `admin` | `alerts:designated_reporter` | Restricted alerts in their facilities, and the detail of a resident who has one; otherwise whatever their role allows |
+| Facility admin | `admin` | — | All facility residents and non-restricted alerts; Reports; tenant settings |
+| Operator | `operator` | — | Reports across facilities, and a read-only list of non-restricted alerts across facilities (`security.md`: Alerts "View all"). No resident detail and no alert actions |
+
+**Decision:** "supervisor" and "designated reporter" are permissions on an existing role, not new roles. This keeps `UserRole` in `auth.md` unchanged and lets one person hold both. They are granted **per facility** and stored only on the `Caregiver` record (`facilityPermissions`), which is the one source of truth. Only a facility admin can change them, in Settings, and every change is audited. They are not put in sign-in tokens: the backend reads them from the record on each request, so a change takes effect at once, the alert service can find recipients by facility, and no user can grant them to themselves through an identity-provider attribute.
+
+`alerts-system.md` requires each tenant to name at least two designated reporters. The dashboard also expects two per facility, so someone is always available on site, and Settings blocks removing the second-to-last one for a facility.
+
+**Restricted content.** Restricted means visible only to designated reporters and supervisors for that facility (operators never see it). It covers: the `abuse_disclosure` alert; the conversation it came from, with any themes, sentiment, flagged moments and memory items taken from that conversation; and shift notes held as restricted (see Shift notes). Everything derived from restricted content is computed per viewer, so for anyone else it is as if it doesn't exist: list ordering, alert badges, `lastAlertAt`, counts, search, WebSocket events, report totals and exports.
+
+Every request is scoped by `tenantId` and `facilityIds` from the normalized claims, and restricted access by the caller's `facilityPermissions` for the resident's facility. A caregiver's resident access is limited to `Resident.assignedCaregivers`, except during an open Tier 3 alert that isn't restricted, when the whole on-duty team can open that resident (see Edge cases). Restricted content stays hidden from them.
+
+## User stories
+
+**Caregiver**
+1. As a caregiver starting a shift, I see my residents with those needing attention first, so I know where to go.
+2. As a caregiver, I can open a resident and see what changed: zone, trend, the signals that moved the score, recent themes and alerts.
+3. As a caregiver, I acknowledge an alert in one tap and resolve it with a short note, so the team knows it's handled.
+4. As a caregiver, I record a shift note with five ratings and an optional comment, without losing it if I get interrupted.
+5. As a caregiver, I can see a resident's interests and memory items, so my conversations with them are personal.
+
+**Supervisor**
+6. As a supervisor, I see every open and escalated alert in my facilities with time left against its target.
+7. As a supervisor, I can reassign an alert or a resident to another caregiver.
+8. As a supervisor, I can mark a resident's zone as reviewed with a rationale when the score is misleading (for example, a hospital stay).
+
+**Designated reporter**
+9. As a designated reporter, I'm paged for an abuse disclosure and can see it even when the general inbox can't.
+10. As a designated reporter, I record what I did (report made, agency, reference) and clear the family outreach hold only when it's safe.
+
+**Admin**
+11. As an admin, I see facility trends (zones over time, alert volumes, response times) without any single resident's details in exported reports.
+12. As an admin, I set response targets, quiet hours and designated reporters for my facility.
+
+## Views
+
+### 1. Resident list (`/residents`)
+- **Default order: "Needs attention first".** Groups, in order:
+  1. Open Tier 3 alert
+  2. Any other open or escalated alert
+  3. Red zone
+  4. Yellow zone with a declining trend
+  5. Everyone else, alphabetical.
+
+  Within a group, the oldest unacknowledged item comes first. Groups, badges and "last alert" times are computed for the viewer: a resident whose only open alert is restricted is ordered and shown to everyone else as if it weren't there.
+- **Decision:** no sort by numeric score, and no rank numbers. Zones are shown with an icon, a word and a color ("Red — reduced engagement"), never color alone. This replaces "sortable by engagement score" in `modules.md` and keeps Guardrail 5.
+- Filters: zone, trend, open alerts, "no shift note this shift", unit/zone of the building, assigned to me / all (supervisors).
+- Each row shows: name, photo (only if `photoUse` consent), zone, trend arrow with text, last conversation time, open alert badge, last shift note time.
+- Residents with scoring paused show "Engagement scoring paused — manual monitoring" in place of a zone.
+
+### 2. Resident detail (`/residents/:residentId`)
+- Header: name, preferred name, photo (with consent), room, assigned caregivers, consent summary (AI conversation, voice, family sharing).
+- **Why this zone:** each of the six signals, its weight, its current sub-score and what changed in 7 days ("Conversations: 2 this week, expected 5"). Worded as connection signals, never as diagnoses.
+- **Trend:** 30-day chart with a text table alternative.
+- **Recent themes:** topics and sentiment from the last 14 days of conversations. No transcript text. Conversations with an abuse disclosure are left out for anyone without restricted access.
+- **Memory items:** grouped by type, with source and date. Caregivers can add (`source: caregiver_note`) and correct items. Corrections are audited.
+- **Alerts:** history for this resident. Restricted alerts are listed only for users who may see them, and are otherwise not shown at all — not even as "hidden".
+- **Shift notes:** the last 7 days.
+- **Status review:** assigned caregivers and supervisors can adjust the resident's status with a rationale (Guardrail 3), for example "Reviewed — back from hospital, expect low conversations this week". The status shows on the resident until the next score change. The score itself is never edited by hand, so the record of signals stays true.
+
+### 3. Alert inbox (`/alerts`)
+- Tabs: Open, Acknowledged, Escalated, Resolved (last 30 days).
+- Each alert: tier, type in plain words, resident, time raised, **time left against its response target** (text and icon, not color alone), assigned person.
+- Actions: Acknowledge (one tap), Resolve (note required), Reassign (supervisor), Add note.
+- Tier 3 alerts pin to the top, show a full-width banner on every dashboard page until acknowledged, and play an optional sound (off by default per user, on by default per facility at the nursing station).
+- **Restricted alerts** (`abuse_disclosure`, `restricted: true`) appear only for the facility's designated reporters and supervisors, in a separate "Restricted" tab. Their titles and descriptions never name the reported person in list views.
+  - Supervisors can acknowledge and add notes. Only a designated reporter records the outcome and resolves, because the designated reporter decides on any report (`alerts-system.md`).
+  - Resolving requires a note and an outcome: "Report made" (agency, date, reference) or "No report — reason". The software doesn't decide whether a report is required; it records what the facility did. Reporting duties vary by facility type and state and can be measured in hours (for certified nursing facilities, 42 CFR 483.12(c) and Social Security Act section 1150B). Facilities marked as certified nursing facilities don't offer "No report" for `abuse_disclosure` unless their admin turns it on with a policy reference. Restricted routing never stops any staff member from reporting directly.
+  - **Two people to close a restricted alert or clear the hold.** Resolving with either outcome, and the "Clear family outreach hold" control, each need a second designated reporter or a supervisor to confirm, and the confirmer can't be the person who asked. Until then the alert stays open, keeps escalating on its schedule, and the hold stays on. This guards against a reported staff member closing their own report; the system can't know who is named, so it never relies on a self-declaration alone.
+  - A restricted alert can only be reassigned to another designated reporter.
+- Any other alert from the same conversation as an abuse disclosure goes to staff only, never family, and its description leaves out the disclosure (`alerts-system.md`).
+
+### 4. Shift notes (`/residents/:residentId/notes/new`, and a quick-entry list at `/notes`)
+- Five 1–5 ratings: mood, sociability, appetite, mobility, sleep. Each point has words ("1 — very low, 2 — low, 3 — fair, 4 — good, 5 — very good") describing what staff saw this shift, not a clinical judgement. The scale is absolute, to match the scoring formula (average × 20 in `engagement-scoring.md`).
+- Optional comment (up to 1,000 characters), with a hint not to include diagnoses.
+- Autosaves as a draft to the server after 2 seconds idle (a `draft` note visible only to its author), so nothing is stored on the device (`security.md`: PHI never persisted on client devices). Unsubmitted drafts are deleted after 12 hours. If the network drops, the draft stays in the open page only and the app warns before leaving it.
+- Quick entry: a list of my residents with chips for each rating, for one-pass entry at shift end.
+- A note can be edited by its author for 24 hours; edits keep the original (audited).
+- If the comment contains a safety keyword (from `conversation-engine.md`), the app suggests "Raise an alert?" with the matching type — it never raises one automatically. If it matches an **abuse** keyword, the note is saved as restricted (seen only by its author, designated reporters and supervisors), and the suggested alert is an `abuse_disclosure` with restricted routing and the family outreach hold.
+
+### 5. Reports (`/reports`)
+- Facility zone mix over time, alert volumes by type and tier, median time to acknowledge per tier, shift-note coverage.
+- Aggregates only. Groups smaller than 5 residents are suppressed, so no individual can be identified. Restricted alerts are left out of every total, median and chart for anyone without restricted access, not only from the per-type rows.
+- Export: CSV, aggregates only.
+
+### 6. Settings (`/settings`)
+- Personal: notification channels, quiet hours, sound for Tier 3, text size, high contrast.
+- Tenant (admin): the urgent Tier 3 response target for emergency, self-harm and abuse alerts (2–15 minutes, default 5; other Tier 3 alerts stay at 1 hour), as in `alerts-system.md`.
+- Facility (admin): quiet hours, supervisors and designated reporters (at least two), expected conversations and family contacts per week.
+
+## Data model additions
+
+These are also in `data-models.md` (Caregiver, Shift Note, and the dashboard fields on Alert and Resident).
+
+```typescript
+interface Caregiver {
+  PK: `TENANT#${string}`;
+  SK: `CAREGIVER#${string}`;
+  tenantId: string;
+  caregiverId: string;
+  userId: string;               // from NormalizedClaims
+  displayName: string;          // encrypted
+  facilityIds: string[];
+  facilityPermissions: Record<string, ('alerts:supervise' | 'alerts:designated_reporter')[]>; // by facilityId; set by facility admins only, audited
+  onDuty: boolean;              // set by shift start/end or schedule integration
+  status: 'active' | 'inactive';
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ShiftNote {
+  PK: `RESIDENT#${string}`;
+  SK: `NOTE#${string}` | `DRAFT#${string}`; // NOTE#<timestamp> when submitted; DRAFT#<authorId> while a draft (one per author)
+  GSI1PK: `TENANT#${string}`;
+  GSI1SK: `NOTE#${string}`;     // timestamp, for "no note this shift" queries
+  tenantId: string;
+  residentId: string;
+  noteId: string;
+  authorId: string;             // caregiverId
+  status: 'draft' | 'submitted'; // drafts: author only, deleted after 12 hours
+  restricted: boolean;          // true when the comment matched an abuse keyword
+  ratings: { mood: 1|2|3|4|5; sociability: 1|2|3|4|5; appetite: 1|2|3|4|5; mobility: 1|2|3|4|5; sleep: 1|2|3|4|5 };
+  comment?: string;             // encrypted, max 1,000 chars
+  shiftDate: string;            // YYYY-MM-DD, facility local time
+  createdAt: string;
+  editedAt?: string;
+  previousVersion?: Omit<ShiftNote, 'previousVersion'>; // kept on edit
+  expiresAt?: number;           // DynamoDB TTL (Unix epoch) on drafts: 12 hours after the last save
+}
+
+// Additions to Alert
+interface AlertAdditions {
+  assignedTo?: string;          // caregiverId
+  respondBy: string;            // ISO timestamp, from alert type, tier and tenant config (alerts-system.md)
+  notes: { authorId: string; text: string; at: string }[];
+  reportOutcome?: {             // restricted alerts only
+    kind: 'report_made' | 'no_report';
+    agency?: 'state_survey_agency' | 'adult_protective_services' | 'ombudsman' | 'law_enforcement' | 'other';
+    reference?: string;         // encrypted
+    reportedAt?: string;        // when the report was made
+    reason?: string;            // required when kind is 'no_report'
+    recordedBy: string;
+    recordedAt: string;
+    confirmedBy?: string;       // second person, required before the alert resolves
+  };
+  holdClearRequest?: { requestedBy: string; reason: string; at: string; confirmedBy?: string };
+  // familyOutreachHold.active becomes false only once holdClearRequest.confirmedBy is set;
+  // familyOutreachHold.clearedBy is the confirmer.
+}
+
+// Additions to Conversation
+interface ConversationAdditions {
+  restricted?: boolean;         // set when the conversation raised abuse_disclosure; its themes and memory items inherit it
+}
+
+// Additions to MemoryItem
+interface MemoryItemAdditions {
+  conversationId?: string;      // the conversation it came from, when source is 'conversation'
+  restricted?: boolean;         // copied from the conversation; never used for family outreach, even after the hold clears
+}
+
+// Additions to Resident
+interface ResidentAdditions {
+  statusReview?: { reviewedBy: string; rationale: string; at: string; scoreAtReview: number };
+}
+```
+
+New access patterns: caregivers for a facility, including its supervisors and designated reporters (query the tenant's `CAREGIVER#` items and filter on `facilityIds` and `facilityPermissions`; facilities have tens of staff, not thousands); shift notes for a resident (PK `RESIDENT#`, SK prefix `NOTE#`); the caller's draft (SK `DRAFT#<authorId>`); notes for a tenant by time (GSI1).
+
+## API routes
+
+All routes take the bearer token, derive `tenantId` and `facilityIds` from it, load the caller's `facilityPermissions` from their Caregiver record, and reject any path or body `tenantId` that doesn't match. Responses never include restricted content, or anything computed from it, unless the caller has `alerts:supervise` or `alerts:designated_reporter` for that resident's facility.
+
+"Staff" below means caregiver or admin; operators have only the routes that name them.
+
+| Method | Route | Who | Purpose |
+|---|---|---|---|
+| GET | `/v1/residents?facilityId&filter&cursor` | staff | List, already ordered "needs attention first" for the caller |
+| GET | `/v1/residents/{residentId}` | assigned caregiver, supervisor, admin; a designated reporter for a resident with an open restricted alert or note; on-duty caregivers during a non-restricted Tier 3 alert | Detail with signal breakdown and themes |
+| POST | `/v1/residents/{residentId}/status-review` | assigned caregiver, supervisor | Adjust status with a rationale (Guardrail 3) |
+| GET | `/v1/residents/{residentId}/memory` | as for resident detail | Memory items |
+| POST | `/v1/residents/{residentId}/memory` | assigned caregiver, supervisor | Add a `caregiver_note` item |
+| PATCH | `/v1/residents/{residentId}/memory/{memoryId}` | assigned caregiver, supervisor | Correct an item (audited) |
+| GET | `/v1/residents/{residentId}/notes?since` | as for resident detail | Shift notes |
+| PUT | `/v1/residents/{residentId}/notes/draft` | assigned caregiver | Save the caller's draft (server-side, one per author, 12-hour TTL) |
+| POST | `/v1/residents/{residentId}/notes` | assigned caregiver | Submit a shift note (idempotency key required) |
+| PATCH | `/v1/residents/{residentId}/notes/{noteId}` | author, within 24h | Edit, keeping the previous version |
+| GET | `/v1/alerts?status&tier&restricted&cursor` | staff; operator (non-restricted, read-only) | Inbox |
+| POST | `/v1/alerts/{alertId}/acknowledge` | a recipient | Acknowledge (idempotent) |
+| POST | `/v1/alerts/{alertId}/resolve` | a recipient; designated reporter only when restricted | Resolve; `note` required; `reportOutcome` required when restricted, and then the alert resolves only after `/confirm` |
+| POST | `/v1/alerts/{alertId}/confirm` | designated reporter or supervisor, not the requester | Confirm a restricted alert's outcome or a hold-clear request |
+| POST | `/v1/alerts/{alertId}/assign` | supervisor | Reassign; a restricted alert only to a designated reporter |
+| POST | `/v1/alerts/{alertId}/notes` | a recipient | Add a note |
+| POST | `/v1/alerts/{alertId}/clear-outreach-hold` | designated reporter | Ask to clear the family outreach hold; `reason` required; takes effect after `/confirm` |
+| POST | `/v1/alerts` | staff | Raise a manual alert. `type` is required; tier, routing and `respondBy` follow `alerts-system.md` for that type, and `abuse_disclosure` is always restricted and starts the outreach hold |
+| GET | `/v1/reports/facility?from&to` | admin, operator | Aggregates, small groups suppressed |
+| GET | `/v1/events` (WebSocket) | staff | Alert created/updated events for the caller's facilities, filtered per caller |
+
+Errors use one shape: `{ "error": { "code": "...", "message": "..." } }` with 400, 401, 403, 404 (also used for resources in another tenant, so existence isn't revealed), 409 (alert already resolved, note edit window passed) and 422.
+
+## Security
+
+- **Least privilege:** each Lambda gets read/write only on its own key prefixes; restricted-alert reads go through one function with its own role and log.
+- **Audit log** (`AUDIT#<tenantId>`) for: viewing a resident detail, viewing a restricted alert, every alert action, outreach-hold requests and confirmations, memory corrections, note edits, status reviews, settings changes and report exports. Each entry records who, what, when and from which facility.
+- **PHI on screen:** auto-lock after 15 minutes idle (tenant-configurable 5–30). Drafts are already on the server, so nothing is lost. Names are shown, but list views never show diagnoses or alert descriptions for restricted alerts.
+- **Shared workstations:** nothing with PHI is stored on the device; sign-out clears the page's memory. MFA is recommended for caregivers and required for admins (`auth.md`).
+- **Consent:** photos only with `photoUse`; residents without `aiConversation` consent show "Human-only check-ins", no themes and no AI-derived signals.
+- **Exports:** aggregates only, with small-group suppression.
+- **Tradeoff:** 30-second polling is the fallback when WebSockets are blocked by facility networks. It's simpler and more reliable on locked-down networks, but Tier 3 alerts can then take up to 30 seconds to appear on screen. Push/SMS/page still go out at once, so the dashboard is never the only channel for Tier 3.
 
 ## Accessibility
 
-- Target: WCAG 2.2 AA
-- Keyboard navigation for all actions
-- Screen reader compatible (ARIA labels)
-- Color-blind safe palette for engagement zones (use icons + color)
-- Minimum tap target: 44px
+- Target: WCAG 2.2 AA, tested in CI with axe (including color contrast) as in `apps/web`.
+- Keyboard navigation for all actions, with visible focus; Acknowledge and Resolve reachable without a mouse.
+- Screen reader compatible: alert banners use a polite live region, Tier 3 an assertive one; charts have table alternatives.
+- Zones and time-left use icon + word + color, never color alone (color-blind safe).
+- Minimum tap target: 44px; usable at 200% zoom and 320px wide.
+- Text-size and high-contrast settings, saved per user.
 
 ## Real-Time Updates
 
-- Alert badges update via WebSocket (or 30-second polling fallback)
-- Engagement scores refresh on page load (not real-time — daily recalculation)
-- Shift notes auto-save (debounced, 2-second delay)
+- Alert badges update via WebSocket (or 30-second polling fallback).
+- Engagement scores refresh on page load (not real-time — daily recalculation).
+- Shift notes auto-save (debounced, 2-second delay).
+
+## Edge cases
+
+- **A conversation raises an abuse disclosure and another alert:** the other alert goes to staff only and leaves out the disclosure; the conversation's themes and memory items are restricted, so the on-duty team can respond to the emergency without learning of the report. Family steps for alerts raised during a conversation wait until it has been checked for a disclosure (`alerts-system.md`), so an earlier alert can't reach family first.
+- **Scores and restricted content:** a restricted conversation counts toward conversation frequency only, and a restricted shift note isn't used for the caregiver-observation signal. Neither can move a zone, change "Why this zone" or raise a `score_drop` alert (`engagement-scoring.md`).
+- **Family app and exports:** themes and memory items from a restricted conversation, and restricted shift notes, never appear in the family app (Module 7), the family portal (Module 26) or data exports (Module 19).
+- **Two people acknowledge at once:** the first wins; the second sees "Acknowledged by [name] at [time]" (409, shown as information, not an error).
+- **Tier 3 for an unassigned resident:** every on-duty caregiver in the facility can open that resident's detail until the alert is resolved; access is audited. This never applies to `abuse_disclosure`: it stays with designated reporters and supervisors.
+- **The designated reporter is the person reported:** the alert also goes to the backup designated reporter and supervisor, which is why two reporters are required. Closing a restricted alert or clearing the hold always needs a second person, so one reporter can't close their own report. Anyone can still say "I'm named in this report", which removes them from the alert.
+- **Resident discharged with open alerts:** alerts stay open in the inbox until resolved; the resident shows as discharged.
+- **Scoring paused or no consent:** no zone, no AI signals; the list shows the manual-monitoring status, and shift notes still work.
+- **Network drops mid-note:** the unsaved text stays in the open page only; the app shows "Not saved yet" and retries. Submits use an idempotency key, so duplicates create one note.
+- **Clock and time zones:** response targets and "this shift" use the facility's time zone; timestamps are stored in UTC.
+- **A score moves because of a known event** (hospital stay, family holiday): a caregiver or supervisor records a status review with the reason; the score isn't edited.
+
+## Test plan
+
+- **Unit:** needs-attention ordering; response-target math per alert type, tier and tenant config (5-minute vs 1-hour Tier 3); restricted filtering for every role and per-facility permission pair (a supervisor in facility A has no restricted access in facility B); shift-note validation, abuse-keyword restriction, draft TTL and the 24-hour edit window; the two-person rule for both outcomes and for the hold; restricted conversations excluded from score quality and themes.
+- **API contract:** each route rejects cross-tenant IDs with 404, missing permissions with 403, and missing required fields (resolution note, report outcome, hold reason) with 422. A requester can't confirm their own request (403).
+- **Security tests:** a caregiver without permissions, and an operator, never receive restricted content or anything computed from it: lists, list order, badges, `lastAlertAt`, detail, themes, memory items, shift notes, search, counts, report totals and medians, WebSocket events and exports.
+- **Accessibility:** axe on every view in both themes; keyboard-only acknowledge and resolve; screen reader check of the Tier 3 banner.
+- **End-to-end (Playwright, demo tenant):** start of shift → open a Red resident → write a shift note → acknowledge and resolve an alert; a designated reporter resolves an abuse disclosure with a report outcome and clears the hold.
+- **Load:** 500 residents and 50 open alerts per facility; list loads in under 2 seconds on a mid-range tablet.
+- **Usability:** sessions with 5 caregivers across day and night shifts before general availability (roadmap item 19).
+
+## Rollout plan
+
+1. **Demo tenant** (roadmap item 8): synthetic residents and alerts only; used for design review, sales and the end-to-end tests.
+2. **Pilot:** one facility, read-only for 2 weeks alongside existing processes, then alerts and shift notes on. Daily check of alert response times.
+3. **Feature flags per tenant** (roadmap item 10): shift notes, status review and WebSocket updates can be switched on separately.
+4. **General availability** after the pilot shows Tier 3 acknowledgement within target for 2 consecutive weeks and no restricted-alert exposure in the audit log.
+5. **Rollback:** the dashboard is read/act only; turning a facility's flag off hides it without affecting alert delivery by push, SMS or page.
+
+## Open questions
+
+- **Legal review:** have counsel confirm the reporting outcomes and the certified-nursing-facility default above for each customer type and state.
+- **Confirm these decisions:** per-facility permissions on the Caregiver record instead of new roles or token claims; needs-attention order with no score sort; two people to close a restricted alert or clear the hold; caregivers as well as supervisors can record a status review; family steps wait until a conversation is checked for a disclosure.
+
+- Should supervisors be able to view conversation transcripts, with a required reason and audit? Left out of this version.
+- Who sets `onDuty`: a shift button, the facility schedule, or an integration (Module 23)?
+- Is a 15-minute idle lock right for nursing stations, or should facilities choose per workstation?
+- Should the quick-entry shift note list be available on a phone, or tablet and desktop only?

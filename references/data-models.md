@@ -14,6 +14,8 @@ erDiagram
     RESIDENT ||--o{ FAMILY_MEMBER : linked_to
     RESIDENT ||--o{ CONSENT : captured_for
     CAREGIVER }o--o{ RESIDENT : assigned_to
+    RESIDENT ||--o{ SHIFT_NOTE : has
+    CAREGIVER ||--o{ SHIFT_NOTE : writes
     CONVERSATION ||--o{ MEMORY_ITEM : yields
     ALERT ||--o{ NOTIFICATION : triggers
 ```
@@ -34,7 +36,9 @@ erDiagram
 | List alerts for tenant | `TENANT#<tenantId>` | `ALERT#<timestamp>` | `ALERT_STATUS#<status>` | `<timestamp>` |
 | Get alert detail | `TENANT#<tenantId>` | `ALERT#<alertId>` | — | — |
 | List family for resident | `RESIDENT#<residentId>` | `FAMILY#<familyId>` | `FAMILY#<familyId>` | `RESIDENT#<residentId>` |
-| List caregivers for tenant | `TENANT#<tenantId>` | `CAREGIVER#<caregiverId>` | — | — |
+| List caregivers for tenant (filter by facility and permission) | `TENANT#<tenantId>` | `CAREGIVER#<caregiverId>` | — | — |
+| List shift notes for resident | `RESIDENT#<residentId>` | `NOTE#<timestamp>` | `TENANT#<tenantId>` | `NOTE#<timestamp>` |
+| Get a caregiver's draft note | `RESIDENT#<residentId>` | `DRAFT#<authorId>` | — | — |
 | Audit log | `AUDIT#<tenantId>` | `<timestamp>#<eventId>` | — | — |
 
 ### Entity Schemas
@@ -71,7 +75,7 @@ interface Resident {
   PK: `TENANT#${string}`;
   SK: `RESIDENT#${string}`;
   GSI1PK: `TENANT#${string}`;
-  GSI1SK: `SCORE#${string}`; // zero-padded engagement score for sorting
+  GSI1SK: `SCORE#${string}`; // zero-padded engagement score; used to query by zone range, never to rank residents
   tenantId: string;
   residentId: string;
   firstName: string; // encrypted
@@ -83,10 +87,11 @@ interface Resident {
   engagementScore: number; // 0–100
   engagementTrend: 'improving' | 'stable' | 'declining';
   lastConversationAt?: string;
-  lastAlertAt?: string;
+  lastAlertAt?: string; // non-restricted alerts only; restricted alert times stay on the alert
   consentFlags: ConsentFlags;
   status: 'active' | 'inactive' | 'discharged';
   assignedCaregivers: string[]; // caregiverId[]
+  statusReview?: { reviewedBy: string; rationale: string; at: string; scoreAtReview: number }; // Guardrail 3; never changes the score
   emergencyContact: { name: string; phone: string; relationship: string }; // encrypted
   createdAt: string;
   updatedAt: string;
@@ -120,6 +125,7 @@ interface Conversation {
   topics: string[]; // extracted themes
   sentiment: 'positive' | 'neutral' | 'negative' | 'mixed';
   distressDetected: boolean;
+  restricted?: boolean; // raised abuse_disclosure: themes and memory items from it are shown only to designated reporters and supervisors
   memoryItemsExtracted: number;
   durationSeconds?: number;
   // Raw transcript stored in S3, not in DynamoDB
@@ -138,6 +144,8 @@ interface MemoryItem {
   type: 'biographical' | 'preference' | 'episodic' | 'relational';
   content: string; // e.g., "Daughter named Sarah lives in Denver"
   source: 'conversation' | 'caregiver_note' | 'family_input' | 'intake';
+  conversationId?: string; // when source is 'conversation'
+  restricted?: boolean;    // from a conversation that raised abuse_disclosure: staff with restricted access only; never used for family outreach
   confidence: number; // 0–1
   createdAt: string;
   updatedAt: string;
@@ -168,7 +176,63 @@ interface Alert {
   resolutionNote?: string;
   notificationsSent: { channel: string; recipient: string; sentAt: string }[];
   restricted?: boolean; // true for abuse_disclosure: designated reporters + supervisor only, never family
-  familyOutreachHold?: { active: boolean; clearedBy?: string; clearedAt?: string; reason?: string };
+  familyOutreachHold?: { active: boolean; clearedBy?: string; clearedAt?: string; reason?: string }; // active turns false only after holdClearRequest.confirmedBy is set; clearedBy is the confirmer
+  // Caregiver dashboard fields (see caregiver-dashboard.md)
+  assignedTo?: string; // caregiverId
+  respondBy: string;   // ISO timestamp, from alert type, tier and tenant config
+  notes: { authorId: string; text: string; at: string }[];
+  reportOutcome?: {    // restricted alerts only; required to resolve them
+    kind: 'report_made' | 'no_report';
+    agency?: 'state_survey_agency' | 'adult_protective_services' | 'ombudsman' | 'law_enforcement' | 'other';
+    reference?: string; // encrypted
+    reportedAt?: string;
+    reason?: string;    // required when kind is 'no_report'
+    recordedBy: string;
+    recordedAt: string;
+    confirmedBy?: string; // second person, required before the alert resolves
+  };
+  holdClearRequest?: { requestedBy: string; reason: string; at: string; confirmedBy?: string };
+}
+```
+
+#### Caregiver
+```typescript
+interface Caregiver {
+  PK: `TENANT#${string}`;
+  SK: `CAREGIVER#${string}`;
+  tenantId: string;
+  caregiverId: string;
+  userId: string;          // from NormalizedClaims
+  displayName: string;     // encrypted
+  facilityIds: string[];
+  facilityPermissions: Record<string, ('alerts:supervise' | 'alerts:designated_reporter')[]>; // by facilityId; the one source of truth; set by facility admins only
+  onDuty: boolean;
+  status: 'active' | 'inactive';
+  createdAt: string;
+  updatedAt: string;
+}
+```
+
+#### Shift Note
+```typescript
+interface ShiftNote {
+  PK: `RESIDENT#${string}`;
+  SK: `NOTE#${string}` | `DRAFT#${string}`; // NOTE#<timestamp> when submitted; DRAFT#<authorId> while a draft
+  GSI1PK: `TENANT#${string}`;
+  GSI1SK: `NOTE#${string}`;
+  tenantId: string;
+  residentId: string;
+  noteId: string;
+  authorId: string;          // caregiverId
+  status: 'draft' | 'submitted'; // drafts: author only, deleted after 12 hours
+  restricted: boolean;       // true when the comment matched an abuse keyword
+  ratings: { mood: 1|2|3|4|5; sociability: 1|2|3|4|5; appetite: 1|2|3|4|5; mobility: 1|2|3|4|5; sleep: 1|2|3|4|5 };
+  comment?: string;          // encrypted, max 1,000 characters
+  shiftDate: string;         // YYYY-MM-DD, facility local time
+  createdAt: string;
+  editedAt?: string;
+  previousVersion?: Omit<ShiftNote, 'previousVersion'>;
+  expiresAt?: number;        // DynamoDB TTL on drafts: 12 hours after the last save
 }
 ```
 

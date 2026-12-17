@@ -14,7 +14,6 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 4 | ZIP → local Area Agency on Aging | The most-asked question; today the app only links to the Eldercare Locator. |
 | 26 | A second state pack | Every non-Missouri visitor gets national programs only. Official state sites must be allowed in the network first. |
 | 36 | Public trust page | Buyers ask for it before pilots. |
-| 23 | Full caregiver dashboard spec | Unblocks items 6 and 8. |
 
 ## A. Build the web app
 
@@ -52,7 +51,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 |---|---|---|---|---|
 | 21 | Expand `community-features.md` (22 lines) | ⬜ | Data model, moderation, consent flows, API routes. | spec |
 | 22 | Expand `message-generator.md` and `family-outreach.md` | ⬜ | Prompt templates, tone rules, frequency caps, opt-out, good and bad examples. | spec |
-| 23 | Expand `caregiver-dashboard.md` (34 lines) | ⬜ | Goals, non-goals, user stories, routes, edge cases, test plan. | spec |
+| 23 | Expand `caregiver-dashboard.md` | ✅ | Full spec: goals, non-goals, permissions, stories, views, data model, API routes, security, edge cases, test plan, rollout. Open questions are listed in the spec. | spec |
 | 24 | Expand `billing.md` (39 lines) | ⬜ | Tiers, pricing basis, trial, dunning, nonprofit/AAA pricing. | spec |
 | 25 | Expand `cicd.md` (34 lines) | 🟡 | Real workflows now exist (web, browser tests, deploy, fact reminder). Done when the spec describes them, plus rollback and PHI-safe previews. | spec |
 | 26 | State program packs | 🟡 🔒 | Missouri is in the app. Done when a template exists and a second state is verified and in the ledger. Needs network access to that state's official sites. | content |

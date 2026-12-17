@@ -27,9 +27,12 @@
   or abuse-disclosure alert
 - **Abuse-disclosure hold:** when a resident discloses abuse (`abuse_disclosure`
   alert, see `alerts-system.md`), the person they fear may be a family member.
-  From that moment until a designated reporter clears the hold, the system sends
+  From that moment until the hold is cleared (a designated reporter asks and a
+  second designated reporter or a supervisor confirms), the system sends
   that resident's family no Conversation Highlight and no other content drawn
   from conversations or memory items, including in Activity Suggestions.
   Connection Reminders and Milestones may continue unchanged, so the family sees
   nothing that signals a report. The hold, and the alert, are never visible to
-  family. Clearing the hold is logged with who cleared it and why
+  family. Clearing the hold is logged with who asked, who confirmed, and why.
+  Memory items from a conversation that raised the disclosure are marked
+  restricted and are never used for family outreach, even after the hold clears

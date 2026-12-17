@@ -4,6 +4,27 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (specs, 2026-12-17)
+- `references/caregiver-dashboard.md` is now a full spec (Module 6): goals, non-goals, permissions, user stories, six views, data model, API routes, security, edge cases, test plan and rollout.
+- Decisions it makes, listed for confirmation at the end of the spec:
+  - "Supervisor" and "designated reporter" are per-facility permissions stored on the Caregiver record and set by facility admins, not new roles or sign-in claims.
+  - The resident list is ordered "needs attention first" and is never ranked by score.
+  - Closing a restricted alert, or clearing the family outreach hold, needs a second designated reporter or supervisor.
+  - Shift-note drafts are saved on the server, not the device.
+- Restricted content now covers the conversation an abuse disclosure came from (its themes and memory items) and any shift note that matches an abuse keyword. Anything computed from restricted content is filtered per viewer, including list order, badges, counts and report totals.
+- `alerts-system.md` and `notifications.md`: every other alert from a conversation with an abuse disclosure goes to staff only. This was previously limited to emergency and self-harm alerts.
+- `alerts-system.md`, `notifications.md`, `family-outreach.md` and `engagement-scoring.md`:
+  - Family steps for any alert raised during a conversation now wait until that conversation is checked for an abuse disclosure.
+  - Clearing the hold needs a second person.
+  - Memory items from a disclosure conversation are never used for family outreach.
+  - A disclosure conversation is left out of conversation-quality scoring.
+- `data-models.md` adds Caregiver (with per-facility permissions) and Shift Note, plus the new alert, conversation, memory-item and resident fields. `security.md` adds shift-note retention and limits restricted alerts by role.
+- Abuse reporting: the specs no longer imply that one designated reporter decides whether to report. They record what the facility reported and to whom, add the State Survey Agency as a reporting agency, and note that certified nursing facilities have federal deadlines measured in hours (42 CFR 483.12(c)). "No report" is off by default for those facilities. They also state that nothing in the software stops any staff member from reporting directly. Counsel review is listed as an open question.
+- Restricted content is also kept out of the family app, data exports and the caregiver-observation score.
+- Legal accuracy fixes:
+  - Breach notification: `security.md`, `modules.md` and `glossary.md` said 72 hours to HHS. The HIPAA rule (45 CFR 164.400–414) sets 60-day deadlines.
+  - Right of access: `modules.md` said 45 days. The rule (45 CFR 164.524) gives 30 days, with one 30-day extension.
+
 ### Added (docs, 2026-12-17)
 - `docs/roadmap.md`: the 50 improvement items with status, a "done when" line and a label for each, so each can become a GitHub issue. It also lists what to do next and the maintainer actions that aren't code.
 - The README's file tree lists every reference file, replacing "[9 more reference files]".

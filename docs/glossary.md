@@ -36,7 +36,7 @@ Domain and acronym reference for anyone working on Access For Seniors. Citations
 | **RBAC** | Role-based access control. |
 | **Minimum necessary** | HIPAA principle: only access the least PHI required to do the job. |
 | **Safe Harbor** | HIPAA method for de-identification (removes 18 identifier categories). |
-| **Breach notification** | HIPAA rule: 72-hour HHS notification for incidents affecting 500+ individuals; state law may apply earlier. |
+| **Breach notification** | HIPAA Breach Notification Rule (45 CFR 164.400–414): notify affected individuals without unreasonable delay and within 60 days of discovery; notify HHS within 60 days for breaches affecting 500+ people (annually for smaller ones). State law may set shorter deadlines. |
 
 ## Platform terms
 

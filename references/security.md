@@ -8,7 +8,7 @@ Access For Seniors handles Protected Health Information (PHI) including resident
 - **Risk assessment:** Annual; each tenant deployment documents its own (this repo does not ship a risk-assessment template)
 - **Workforce training:** All staff with PHI access complete HIPAA training (Module 25)
 - **Access management:** Role-based; minimum necessary; quarterly access reviews
-- **Incident response:** Documented runbook; 72-hour breach notification to HHS; state notification per applicable law
+- **Incident response:** Documented runbook. Under the HIPAA Breach Notification Rule (45 CFR 164.400–414), covered entities notify affected individuals without unreasonable delay and no later than 60 days after discovery; HHS within 60 days for breaches affecting 500 or more people (annually for smaller ones); and media when more than 500 residents of a state are affected. Business associates notify the covered entity. State laws may set shorter deadlines. Confirm current requirements with counsel
 - **BAA requirements:** Execute a BAA with every sub-processor that handles PHI: AWS, Anthropic, Twilio, ElevenLabs, Clerk, any analytics vendor. Confirm BAA availability for each vendor on its own site.
 - **Stripe (payments):** Keep PHI out of Stripe metadata, descriptions and other free-text fields. HHS guidance says a business associate contract is not required when a financial institution processes card payments as a normal financial service; confirm Stripe's own HIPAA position with Stripe before relying on it
 
@@ -44,9 +44,9 @@ Access For Seniors handles Protected Health Information (PHI) including resident
 |------|-----------|--------------|--------|---------|---------------|-----|
 | Resident | — | Own profile only | — | — | — | — |
 | Family | Mobile/Web | Linked resident (themes, not transcripts) | Receive | — | — | — |
-| Caregiver | Full | Assigned residents | Manage | — | — | — |
-| Admin | Full | All facility residents | Manage | View/Manage | Manage | API key |
-| Operator | Full | Cross-facility (aggregated) | View all | View all | View all | Full API |
+| Caregiver | Full | Assigned residents (supervisors: all residents in their facilities; designated reporters: also residents with an open restricted alert) | Manage (restricted `abuse_disclosure` alerts: designated reporters and supervisors only) | — | — | — |
+| Admin | Full | All facility residents | Manage (restricted alerts: designated reporters only) | View/Manage | Manage | API key |
+| Operator | Full | Cross-facility (aggregated) | View all (never restricted `abuse_disclosure` alerts) | View all | View all | Full API |
 
 ---
 
@@ -56,7 +56,7 @@ Access For Seniors handles Protected Health Information (PHI) including resident
 - **Distress detection:** Keywords and sentiment patterns trigger immediate caregiver alert
 - **No medical/legal advice:** System prompt enforces; post-generation filter catches violations
 - **No diagnosis language:** Engagement scores framed as "connection signals" — never clinical terms
-- **Human escalation:** Emergency, self-harm, and abuse triggers switch the companion to fixed safety replies (911 / call button, 988, state Adult Protective Services) and raise an urgent alert; for self-harm the companion stays present with short non-clinical replies until staff take over. Abuse disclosures route to designated reporters only, never family (see `alerts-system.md`)
+- **Human escalation:** Emergency, self-harm, and abuse triggers switch the companion to fixed safety replies (911 / call button, 988, state Adult Protective Services) and raise an urgent alert; for self-harm the companion stays present with short non-clinical replies until staff take over. Abuse disclosures route to the facility's designated reporters and supervisors only, never family (see `alerts-system.md`)
 - **Prompt injection defense:** Resident input sanitized; system prompt instructs to ignore embedded instructions
 - **Model output logging:** All Claude API responses logged (encrypted) for audit and safety review
 - **Bias monitoring:** Quarterly review of engagement scoring across demographics
@@ -84,6 +84,7 @@ All consent records stored with timestamp, capturer ID, and version of consent l
 | Conversations | 7 years | Yes (per tenant) | Soft delete → hard delete after 90 days |
 | Memory Items | Episodic: 90 days; Biographical: indefinite | Yes | TTL (episodic); manual (biographical) |
 | Alerts | 7 years | Yes | Soft delete |
+| Shift Notes | 7 years (drafts: 12 hours) | Yes | Soft delete → hard delete after 90 days |
 | Audit Logs | 7 years | No (minimum) | Immutable |
 | Voice Recordings | 1 year | Yes | S3 lifecycle policy |
 | Analytics (RDS) | 3 years | Yes | Partition drop |
