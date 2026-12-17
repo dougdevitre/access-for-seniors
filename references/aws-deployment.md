@@ -70,7 +70,7 @@ projects, campaigns, journeys or endpoints. Use the successor for each channel:
 - Least-privilege per Lambda function
 - No wildcard resource policies (`"Resource": "*"` prohibited)
 - Service-linked roles for AWS services
-- Cross-account access via assume-role (staging → prod deploy)
+- Deploys use one GitHub OIDC role per stage, each trusting only its own GitHub environment (see `cicd.md`). No stage's role can assume another stage's roles; staging credentials must not reach prod.
 - Secrets: SSM SecureString; referenced by name, never by value
 
 ## DynamoDB Configuration
