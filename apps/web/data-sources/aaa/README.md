@@ -5,8 +5,11 @@ A pack answers: which county is this ZIP code in, and which Area Agency on
 Aging serves that county? The app code is `src/lib/aaaLookup.ts`. The build
 script is `scripts/build-aaa-lookup.mjs`.
 
-No pack is in the app yet. A pack is added only after both sources below are
-downloaded and checked by a person.
+Packs in the app: Missouri (`src/data/aaa/mo.json`, built 2026-12-17 from
+`mo-agencies.json`). A pack is added only after both sources below are
+downloaded and checked. The Missouri pack still needs the spot-check by a
+person in step 5. The screen that uses it is `src/components/LocalAgencyFinder.tsx`,
+shown on the results page when the state is Missouri.
 
 ## Sources (primary only)
 
@@ -18,7 +21,11 @@ downloaded and checked by a person.
    such as PO boxes, have no ZCTA; the lookup returns "unknown" for those.
 2. **County → agency:** the state's own official list of its Area Agencies on
    Aging and the counties each one serves. For Missouri, that is the
-   Department of Health and Senior Services (`health.mo.gov`).
+   Department of Health and Senior Services (`health.mo.gov`): Table 1 of the
+   Bureau of Senior Programs' SFY 2027 Programs and Services Directory
+   (https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf).
+   Where an agency lists a toll-free number, the pack uses it; Region X lists
+   only a local number.
 
 ## Steps
 
@@ -51,7 +58,8 @@ downloaded and checked by a person.
 - Even a one-county result is only the most likely county. Show the county name
   and always offer "Not your county?".
 - The lookup returns "unknown" when it can't place a ZIP. The screen must then
-  show the Eldercare Locator phone number. (No screen uses the lookup yet.)
+  show the Eldercare Locator phone number. The Missouri screen also shows the
+  Missouri Senior Resource Line, which routes callers by ZIP code.
 - `src/data/data-integrity.test.ts` checks every pack in `src/data/aaa/`: the
   pack must be consistent, and each agency phone number must be in
   `facts/ledger.json` with the pack file listed.

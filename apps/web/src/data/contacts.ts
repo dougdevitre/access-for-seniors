@@ -79,6 +79,14 @@ export const ELDERCARE_LOCATOR_WEB: Contact = {
   value: "https://eldercare.acl.gov",
 };
 
+export const MO_SENIOR_RESOURCE_LINE: Contact = {
+  id: "mo-senior-resource-line",
+  label: "Call the Missouri Senior Resource Line",
+  kind: "phone",
+  value: "1-800-235-5503",
+  note: "Enter your ZIP code when asked, and the call goes to your local Area Agency on Aging.",
+};
+
 export const DIAL_211: Contact = {
   id: "dial-211",
   label: "Dial 211",

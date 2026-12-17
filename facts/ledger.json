@@ -195,6 +195,137 @@
         "SKILL.md",
         "references/aws-deployment.md"
       ]
+    },
+    {
+      "id": "mo-aaa-aging-ahead-phone",
+      "claim": "Aging Ahead (Missouri Area Agency on Aging) phone number, serving Franklin County, Jefferson County, St. Charles County, St. Louis County",
+      "value": "1-800-243-6060",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-aaa-aging-best-phone",
+      "claim": "Aging Best (Missouri Area Agency on Aging) phone number, serving Audrain County, Boone County, Callaway County, Camden County, Cole County, Cooper County, Crawford County, Dent County, Gasconade County, Howard County, Laclede County, Maries County, Miller County, Moniteau County, Morgan County, Osage County, Phelps County, Pulaski County, Washington County",
+      "value": "1-800-369-5211",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-aaa-aging-matters-phone",
+      "claim": "Aging Matters (Missouri Area Agency on Aging) phone number, serving Bollinger County, Butler County, Cape Girardeau County, Carter County, Dunklin County, Iron County, Madison County, Mississippi County, New Madrid County, Pemiscot County, Perry County, Reynolds County, Ripley County, St. Francois County, Ste. Genevieve County, Scott County, Stoddard County, Wayne County",
+      "value": "1-800-392-8771",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-aaa-care-connection-phone",
+      "claim": "Care Connection (Missouri Area Agency on Aging) phone number, serving Bates County, Benton County, Carroll County, Cedar County, Chariton County, Henry County, Hickory County, Johnson County, Lafayette County, Pettis County, Saline County, St. Clair County, Vernon County",
+      "value": "1-800-748-7826",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-aaa-marc-phone",
+      "claim": "Mid-America Regional Council (Missouri Area Agency on Aging) phone number, serving Cass County, Clay County, Jackson County, Platte County, Ray County",
+      "value": "1-800-593-7948",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-aaa-nemo-aaa-phone",
+      "claim": "Northeast Missouri Area Agency on Aging (Missouri Area Agency on Aging) phone number, serving Adair County, Clark County, Knox County, Lewis County, Lincoln County, Macon County, Marion County, Monroe County, Montgomery County, Pike County, Ralls County, Randolph County, Schuyler County, Scotland County, Shelby County, Warren County",
+      "value": "1-800-664-6338",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-aaa-region-x-phone",
+      "claim": "Region X Area Agency on Aging (Missouri Area Agency on Aging) phone number, serving Barton County, Jasper County, McDonald County, Newton County",
+      "value": "1-417-781-7562",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-aaa-seniorage-phone",
+      "claim": "SeniorAge (Missouri Area Agency on Aging) phone number, serving Barry County, Christian County, Dade County, Dallas County, Douglas County, Greene County, Howell County, Lawrence County, Oregon County, Ozark County, Polk County, Shannon County, Stone County, Taney County, Texas County, Webster County, Wright County",
+      "value": "1-800-497-0822",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-aaa-st-louis-city-phone",
+      "claim": "St. Louis Area Agency on Aging (Missouri Area Agency on Aging) phone number, serving St. Louis city",
+      "value": "1-877-612-5918",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-aaa-young-at-heart-phone",
+      "claim": "Young at Heart (Missouri Area Agency on Aging) phone number, serving Andrew County, Atchison County, Buchanan County, Caldwell County, Clinton County, Daviess County, DeKalb County, Gentry County, Grundy County, Harrison County, Holt County, Linn County, Livingston County, Mercer County, Nodaway County, Putnam County, Sullivan County, Worth County",
+      "value": "1-888-844-5626",
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/12/senior-programs-directory-ada_1.pdf",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/src/data/aaa/mo.json"
+      ]
+    },
+    {
+      "id": "mo-senior-resource-line",
+      "claim": "Missouri Senior Resource Line 1-800-235-5503: callers enter their ZIP code and are transferred to their local Area Agency on Aging",
+      "value": "1-800-235-5503",
+      "source": "https://health.mo.gov/partners-providers/area-agencies-aging/missouri-senior-resource-line",
+      "verified_on": "2026-12-17",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/src/data/contacts.ts"
+      ]
     }
   ]
 }

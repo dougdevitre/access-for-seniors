@@ -158,7 +158,7 @@ const en = {
     no: "No",
     unsure: "Not sure",
     errorDanger: "Please choose yes or no.",
-    errorNeeds: "Please choose at least one kind of help.",
+    errorNeeds: "Please choose at least one kind of help. If you are not sure, choose the closest one. You can change it later.",
     back: "Back",
     continue: "Continue",
     skip: "Skip",
@@ -190,6 +190,34 @@ const en = {
     showMore: (n: number) => `Show ${n} more option${n > 1 ? "s" : ""}`,
     showFewer: "Show fewer options",
     lookingElse: "Looking for something else?",
+  },
+
+  localAgency: {
+    title: "Your local Area Agency on Aging",
+    intro:
+      "Your Area Agency on Aging is the local office for meals, rides, help at home, caregiver support and more. Enter a ZIP code to find the one that serves it.",
+    zipLabel: "ZIP code",
+    zipHint: "5 digits, for example 65101. Your ZIP code stays on this device.",
+    find: "Find my agency",
+    loading: "Looking up…",
+    errorZip: "Please enter a 5-digit ZIP code, for example 65101.",
+    loadFailed: "Sorry, the agency list didn't load. You can still call one of the numbers below.",
+    likely: (zip: string, county: string) => `ZIP code ${zip} is most likely in ${county}.`,
+    notYourCounty: "Not your county?",
+    pickCounty: "Choose your county",
+    pickCountyNone: "Choose a county",
+    crosses: (zip: string) => `ZIP code ${zip} crosses county lines. Which county do you live in?`,
+    crossesState: (zip: string) => `ZIP code ${zip} crosses county or state lines. Where do you live?`,
+    sameAgency: (zip: string) => `ZIP code ${zip} crosses county lines, but the same agency serves all of it.`,
+    anotherState: "In another state",
+    otherState: "For a ZIP code outside Missouri, the Eldercare Locator can find the agency that serves it.",
+    unknown: (zip: string) =>
+      `We couldn't find ZIP code ${zip} in our Missouri list. It may be in another state, or it may be a PO box. These services can find your agency for you:`,
+    serves: (county: string) => `Serves ${county}`,
+    call: (name: string) => `Call ${name}`,
+    approx:
+      "ZIP codes don't always follow county lines, so this may not be exact. The agency can confirm. You can also call the Missouri Senior Resource Line and enter your ZIP code to be connected.",
+    source: (date: string) => `Source: Missouri Department of Health and Senior Services list of Area Agencies on Aging, checked ${date}.`,
   },
 
   programs: {
@@ -382,7 +410,7 @@ const es: Strings = {
     no: "No",
     unsure: "No estoy seguro",
     errorDanger: "Por favor, elija sí o no.",
-    errorNeeds: "Por favor, elija al menos un tipo de ayuda.",
+    errorNeeds: "Por favor, elija al menos un tipo de ayuda. Si no está seguro, elija el más cercano. Puede cambiarlo después.",
     back: "Atrás",
     continue: "Continuar",
     skip: "Saltar",
@@ -414,6 +442,34 @@ const es: Strings = {
     showMore: (n: number) => (n === 1 ? "Mostrar 1 opción más" : `Mostrar ${n} opciones más`),
     showFewer: "Mostrar menos opciones",
     lookingElse: "¿Busca otra cosa?",
+  },
+
+  localAgency: {
+    title: "Su Agencia Local para Personas Mayores (Area Agency on Aging)",
+    intro:
+      "Su Area Agency on Aging es la oficina local para comidas, transporte, ayuda en casa, apoyo para cuidadores y más. Escriba un código postal para encontrar la que le corresponde.",
+    zipLabel: "Código postal (ZIP)",
+    zipHint: "5 dígitos, por ejemplo 65101. Su código postal se queda en este dispositivo.",
+    find: "Buscar mi agencia",
+    loading: "Buscando…",
+    errorZip: "Por favor, escriba un código postal de 5 dígitos, por ejemplo 65101.",
+    loadFailed: "Lo sentimos, la lista de agencias no se cargó. Aún puede llamar a uno de los números de abajo.",
+    likely: (zip: string, county: string) => `El código postal ${zip} probablemente está en ${county}.`,
+    notYourCounty: "¿No es su condado?",
+    pickCounty: "Elija su condado",
+    pickCountyNone: "Elija un condado",
+    crosses: (zip: string) => `El código postal ${zip} cruza límites de condados. ¿En qué condado vive?`,
+    crossesState: (zip: string) => `El código postal ${zip} cruza límites de condados o estados. ¿Dónde vive?`,
+    sameAgency: (zip: string) => `El código postal ${zip} cruza límites de condados, pero la misma agencia atiende toda la zona.`,
+    anotherState: "En otro estado",
+    otherState: "Para un código postal fuera de Missouri, el Eldercare Locator puede encontrar la agencia que le corresponde.",
+    unknown: (zip: string) =>
+      `No encontramos el código postal ${zip} en nuestra lista de Missouri. Puede estar en otro estado o ser un apartado postal. Estos servicios pueden encontrar su agencia:`,
+    serves: (county: string) => `Atiende ${county}`,
+    call: (name: string) => `Llame a ${name}`,
+    approx:
+      "Los códigos postales no siempre siguen los límites de los condados, así que esto puede no ser exacto. La agencia puede confirmarlo. También puede llamar a la Línea de Recursos para Personas Mayores de Missouri y marcar su código postal para que le comuniquen.",
+    source: (date: string) => `Fuente: lista de Area Agencies on Aging del Departamento de Salud y Servicios para Personas Mayores de Missouri, revisada el ${date}.`,
   },
 
   programs: {

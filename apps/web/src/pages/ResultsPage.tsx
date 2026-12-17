@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ContactLink } from "../components/ContactLink";
+import { AAA_PACK_STATES, LocalAgencyFinder } from "../components/LocalAgencyFinder";
 import { ProgramCard } from "../components/ProgramCard";
 import { CRISIS_988_CALL, EMERGENCY_911 } from "../data/contacts";
 import { stateName, STATES_WITH_LOCAL_CONTENT } from "../data/states";
@@ -88,6 +89,8 @@ export function ResultsPage() {
         </h2>
         <ProgramCard program={result.startHere.program} match={result.startHere} headingLevel={3} highlight />
       </section>
+
+      {answers.state && AAA_PACK_STATES.includes(answers.state) && <LocalAgencyFinder state={answers.state} />}
 
       {result.groups.map((g) => (
         <NeedSection key={g.need} group={g} />

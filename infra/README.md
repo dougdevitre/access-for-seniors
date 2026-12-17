@@ -103,7 +103,7 @@ The `SiteUrl` output is the site's address.
 
 Repeat for `prod` in its own AWS account.
 
-**Still to pin:** `actions/setup-node@v4` (both jobs, and `web.yml`) and `actions/download-artifact@v4` use tags rather than commit SHAs. The deploy job can request the OIDC token, so pin the actions it runs to full SHAs first. `actions/checkout` and `actions/upload-artifact` are already pinned.
+**Still to pin:** `actions/setup-node@v4` (both jobs, plus `web.yml` and `validate.yml`) and `actions/download-artifact@v4` use tags rather than commit SHAs. The deploy job can request the OIDC token, so pin the actions it runs to full SHAs first. `actions/checkout` and `actions/upload-artifact` are already pinned.
 
 ## Commands
 

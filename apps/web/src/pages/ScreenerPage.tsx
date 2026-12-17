@@ -40,6 +40,13 @@ export function ScreenerPage() {
     document.getElementById("step-title")?.focus();
   }, [step]);
 
+  // Forgiving: once the answer that caused an error is given, take the error away
+  // without making the person press Continue again to find out it is fixed.
+  useEffect(() => {
+    if (!error) return;
+    if ((step === "danger" && answers.danger !== null) || (step === "needs" && answers.needs.length > 0)) setError(null);
+  }, [error, step, answers.danger, answers.needs.length]);
+
   const goTo = (next: Step) => setParams({ step: next });
   const back = () => (index > 0 ? goTo(STEPS[index - 1]!) : navigate("/"));
 

@@ -4,6 +4,18 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (web app, 2026-12-17)
+
+- Missouri ZIP code → local Area Agency on Aging (roadmap item 4, built; a person still needs to spot-check the data before it's marked done). On the results page, people in Missouri can enter a ZIP code. They see the most likely county and its agency's phone number, with "Not your county?" and a list of every county. A ZIP that crosses agency or state lines asks which county; the app never picks one. When every county in a ZIP has the same agency, the agency is shown directly. An unknown ZIP shows the Missouri Senior Resource Line and the Eldercare Locator. The ZIP code stays on the device, and the Missouri data (7 kB gzipped) loads only on first search. The data comes from the Census 2020 ZCTA–county file and Table 1 of the Missouri DHSS SFY 2027 Senior Programs Directory: 10 agencies, 115 counties (114 plus St. Louis city), 1,040 ZIP codes. All 10 agency numbers and the Senior Resource Line are in `facts/ledger.json`. Unit tests cover every result state (invalid, unknown, one county, several counties, the same agency for several counties, and across the state line) in English and in Spanish. A language switch also changes an error already on screen. Focus moves to the county list after "Not your county?", which every result with an answer offers. Agency names are exactly as written in the state's Table 1. Playwright checks the finder at 320px with the largest text, with and without high contrast.
+
+### Changed (web app, 2026-12-17)
+
+- Forgiving forms (roadmap item 18 is done). On the screener, an error now goes away as soon as the missing answer is given, instead of staying until Continue is pressed again. The "kind of help" error now also says: "If you are not sure, choose the closest one. You can change it later." The Spanish version says the same and is part of the Spanish review (item 16). A new test checks that each required question is marked invalid, is linked to its error, and clears once answered, and that every other question can be skipped.
+
+### Changed (CI, 2026-12-17)
+
+- `validate.yml` now sets `permissions: contents: read` and pins `actions/checkout` and `actions/upload-artifact` to the same commit SHAs the other workflows use. Still to pin everywhere: `actions/setup-node` and `actions/download-artifact`.
+
 ### Changed (specs, 2026-12-17)
 
 - `references/cicd.md` rewritten (roadmap item 25). Part 1 describes the six workflows that run today, the manual navigator deploy, security posture (permissions, OIDC, actions still to pin), rollback steps for the static site, and PHI-safe previews. Part 2 is the planned platform pipeline: one AWS account per stage, two-reviewer deploys, Lambda canary with alarm rollback, scans, and preview rules that allow synthetic data only. The old file listed workflow files that don't exist (`ci.yml`, `deploy-staging.yml`, `deploy-prod.yml`, `security-scan.yml`) and a `cdk deploy --previous-version` command that CDK doesn't have. `aws-deployment.md` no longer lets the staging deploy role reach prod, and the `SKILL.md` summary no longer says CI deploys Lambdas through ECR. The spec also notes that GitHub's required reviewers need only one approval from the list.
