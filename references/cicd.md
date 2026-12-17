@@ -70,17 +70,14 @@ Reviewers approve the run, not the diff: the diff only exists after approval. Re
 
 ### Security posture today
 
-- **Permissions:** workflows that declare `permissions` start from `contents: read`. Only these get more:
+- **Permissions:** every workflow sets its token permissions. All start from `contents: read` (`facts-recheck.yml` starts from none and grants it to its one job). Only these get more:
   - `skill-package.yml` release job: `contents: write`, to publish the release.
   - `link-check.yml` and `facts-recheck.yml`: `issues: write`, to open their issues.
   - `web-deploy.yml` deploy job: `id-token: write`.
-
-  `validate.yml` declares none yet, so it gets the repository's default token permissions.
 - **Secrets:** none are stored. AWS access is OIDC only, and the deploy settings are environment **variables**, not secrets.
 - **Third-party actions:** pinned to full commit SHAs, except these, which are still to pin:
-  - `actions/setup-node@v4` (web, deploy).
+  - `actions/setup-node@v4` (validate, web, deploy).
   - `actions/download-artifact@v4` (deploy).
-  - `actions/checkout@v4`, `actions/setup-node@v4` and `actions/upload-artifact@v4` in `validate.yml`.
 
   Pin the deploy job's actions first, because that job can request the OIDC token.
 - **Infrastructure rules:** cdk-nag (AWS Solutions) runs on every synth. An unacknowledged finding fails CI.
@@ -169,7 +166,7 @@ flowchart TD
 
 ## Rollout plan
 
-1. Now: pin the remaining actions to commit SHAs, and give `validate.yml` explicit `contents: read` permissions.
+1. Now: pin `actions/setup-node` and `actions/download-artifact` to commit SHAs, starting with the deploy job.
 2. When an AWS account is ready: set up `dev`, deploy the navigator, and practise the rollbacks.
 3. Then `prod` for the navigator, in its own account.
 4. Before platform code ships: staging, the canary, `security-scan.yml`, the demo tenant, and the PHI-safe preview rules above.
