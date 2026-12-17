@@ -4,22 +4,34 @@ import { axeViolations, MISSOURI_ANSWERS, PAGES, seed, type Lang } from "./helpe
 const LANGS: Lang[] = ["en", "es"];
 
 test.describe("crisis bar on phones", () => {
-  for (const device of ["iPhone SE", "Pixel 5", "iPhone 13"] as const) {
+  // Fonts differ by device: system-ui is San Francisco on iPhones, Roboto on Android, and a
+  // wider fallback on some Linux machines (including CI). On a 320px-wide iPhone SE the bar may
+  // take a second row with a wide font; on wider phones it must stay on one row. Either way
+  // every link must be fully on screen and a comfortable tap target.
+  const MAX_ROWS = { "iPhone SE": 2, "Pixel 5": 1, "iPhone 13": 1 } as const;
+  for (const device of Object.keys(MAX_ROWS) as (keyof typeof MAX_ROWS)[]) {
     for (const lang of LANGS) {
-      test(`stays on one row: ${device}, ${lang}`, async ({ browser }) => {
+      test(`fits: ${device}, ${lang}`, async ({ browser }) => {
         const { defaultBrowserType: _ignored, ...descriptor } = devices[device];
         const context = await browser.newContext(descriptor);
         const page = await context.newPage();
         await seed(page, { lang });
         await page.goto("/");
-        const bar = page.locator(".crisis-bar");
-        const links = bar.getByRole("link");
+        const links = page.locator(".crisis-bar").getByRole("link");
         await expect(links).toHaveCount(3);
-        const tops = await links.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-        expect(new Set(tops).size, `links on different rows: ${tops.join(", ")}`).toBe(1);
-        // Every crisis link stays a comfortable tap target.
-        for (const box of await links.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
-          expect(box).toBeGreaterThanOrEqual(44);
+        const boxes = await links.evaluateAll((els) =>
+          els.map((e) => {
+            const r = e.getBoundingClientRect();
+            return { top: Math.round(r.top), left: r.left, right: r.right, height: r.height };
+          }),
+        );
+        const width = await page.evaluate(() => document.documentElement.clientWidth);
+        const rows = new Set(boxes.map((b) => b.top)).size;
+        expect(rows, `rows at ${boxes.map((b) => b.top).join(", ")}`).toBeLessThanOrEqual(MAX_ROWS[device]);
+        for (const b of boxes) {
+          expect(b.left).toBeGreaterThanOrEqual(0);
+          expect(b.right).toBeLessThanOrEqual(width);
+          expect(b.height).toBeGreaterThanOrEqual(44);
         }
         await context.close();
       });

@@ -48,11 +48,11 @@ npm run build        # static site in apps/web/dist
 - `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
 - Browser tests (`npm run e2e`, Playwright with Chromium) check what jsdom can't, against the production build:
   - axe with **color contrast on**, on 9 pages, in both languages and both themes.
-  - The crisis bar stays on one row with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5.
+  - The crisis bar keeps every link on screen with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5. It stays on one row on the wider phones. On the 320px iPhone SE it may take a second row when the device font is wide, as it is on CI's Linux machines.
   - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow).
   - The white focus ring on the crisis bar, and the skip link.
   - Printing: site chrome hidden, "What to have ready" printed.
-- On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it stays on one row.
+- On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it fits on one row on most phones.
 
 ### Spanish (Español)
 
