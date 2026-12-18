@@ -16,6 +16,8 @@
 
 import type { NeedId } from "./needs";
 import {
+  ADVANCE_CARE_PLANNING_WEB,
+  ADVANCE_CARE_PLANNING_WEB_ES,
   type Contact,
   ARCH_RESPITE_WEB,
   ELDER_FRAUD_HOTLINE,
@@ -91,7 +93,7 @@ export const PROGRAMS: readonly Program[] = [
     id: "eldercare-locator",
     name: "Find your local Area Agency on Aging",
     officialName: "Eldercare Locator / Area Agency on Aging (AAA)",
-    needs: ["food", "rides", "home", "caregiver", "bills", "connection", "medicare", "medicine", "safety", "care-facility"],
+    needs: ["food", "rides", "home", "caregiver", "bills", "connection", "medicare", "medicine", "safety", "care-facility", "planning"],
     scope: "national",
     summary:
       "Every area of the country has an Area Agency on Aging. It is the local hub for meals, rides, help at home, caregiver support and benefits counseling. The free Eldercare Locator connects you to yours.",
@@ -378,6 +380,45 @@ export const PROGRAMS: readonly Program[] = [
     priority: 3,
   },
 
+  // ---------------- Planning ahead ----------------
+  {
+    id: "advance-care-planning",
+    name: "Plan for future health care",
+    officialName: "Advance care planning and advance directives",
+    needs: ["planning"],
+    scope: "national",
+    summary:
+      "Write down the care you would want, and choose someone to speak for you if you can't. Many states offer the forms for free.",
+    whoItsFor: "Anyone, at any age. It is not just for people who are very old or sick. You don't need a lawyer to do it.",
+    howToStart: [
+      "Think about what matters most to you, and talk with the people close to you.",
+      "Talk with your doctor. Medicare covers this talk as part of your yearly wellness visit.",
+      "Choose someone you trust to make health decisions for you if you can't, and tell them your wishes.",
+      "Fill out your state's forms and read the directions closely. Some forms need a witness or a notary.",
+      "Give copies to that person, your doctors and your family. Look at the forms again each year, and after big changes like a move to another state.",
+    ],
+    contacts: [ADVANCE_CARE_PLANNING_WEB, ADVANCE_CARE_PLANNING_WEB_ES, ELDERCARE_LOCATOR_PHONE],
+    source: { label: "National Institute on Aging (nia.nih.gov)", url: "https://www.nia.nih.gov/health/advance-care-planning/advance-care-planning-advance-directives-health-care" },
+    priority: 1,
+  },
+  {
+    id: "planning-legal-help",
+    name: "Help with planning and legal questions",
+    officialName: "Area Agency on Aging, legal aid offices and bar associations",
+    needs: ["planning"],
+    scope: "national",
+    summary:
+      "Your Area Agency on Aging can help with planning. A local bar association can help you find free legal aid where you live. This app gives general information, not legal advice.",
+    whoItsFor: "Older adults and families who want help with forms like a power of attorney, or with getting papers in order.",
+    howToStart: [
+      "Call the Eldercare Locator, ask for your Area Agency on Aging, and say you want help with planning.",
+      "Ask a state legal aid office or bar association what free legal aid your state offers.",
+      "If you hire a lawyer, ask about fees before you make an appointment.",
+    ],
+    contacts: [ELDERCARE_LOCATOR_PHONE],
+    source: { label: "National Institute on Aging (nia.nih.gov)", url: "https://www.nia.nih.gov/health/advance-care-planning/getting-your-affairs-order-checklist-documents-prepare-future" },
+    priority: 2,
+  },
   // ---------------- Caregiver ----------------
   {
     id: "caregiver-support",

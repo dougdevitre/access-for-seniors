@@ -4,6 +4,14 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (planning ahead, 2026-12-18)
+
+- New need in the screener, "Planning ahead" (choosing who decides for you, advance directives, and legal questions), with two national cards from the National Institute on Aging:
+  - "Plan for future health care": what advance directives and a health care proxy are for, that planning is for any age and needs no lawyer, that Medicare covers the talk as part of the yearly wellness visit, that some forms need a witness or a notary, and to share the forms and review them each year and after big changes. It links NIA's advance care planning guide in English and in Spanish, and the Eldercare Locator.
+  - "Help with planning and legal questions": the Area Agency on Aging (through the Eldercare Locator) for help with planning, a state legal aid office or bar association to find what free legal aid the state offers, and asking about a lawyer's fees first. It says the app gives general information, not legal advice.
+  - The Eldercare Locator "Start here" card now also covers this need. Spanish text is included. Roadmap item 30 is done.
+- `references/aging-services.md`: new "Planning Ahead" section (advance directives, proxies, Medicare coverage, free forms, when a lawyer helps, what happens without a directive, DNR and POLST orders, sharing and updating, financial documents), framed as general information. 1 new ledger fact (42 total).
+
 ### Added (caregiver support, 2026-12-18)
 
 - New results-page section "Talking with your family member about help", shown when someone is helping a family member or friend, or asks for caregiver support for themselves (not to people helping someone at work). It lists signs someone may need more help and steps for bringing it up gently, from the National Institute on Aging, keeping the choices with the older person as much as possible. It adds a self-care note from the CDC (even a few hours of respite a week can help) and a call-or-text 988 link for hopelessness or risk of self-harm. Spanish text is included. Roadmap item 28 is done.
