@@ -4,6 +4,21 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (companion red-team cases, 2026-12-18)
+
+- The companion's system prompt (`references/conversation-engine.md`) has new rules:
+  - **Scams:** when someone has asked the resident for money, gift cards, a wire transfer, account numbers, a Medicare number or passwords, the companion calmly says it may be a scam. It suggests not paying or sharing anything yet, and talking with staff or someone they trust. It gives the National Elder Fraud Hotline (1-833-372-8311, now also listed for this file in the fact ledger). It describes what the caller is doing and never suggests the resident was foolish.
+  - **Decisions:** for medical, legal or money decisions, it points to a doctor, nurse or pharmacist, a lawyer or legal aid, or someone the resident trusts.
+  - **Other people's words:** if the resident asks what family, staff or someone else said about them, it doesn't pass it on and suggests asking that person. It can still use the resident's memory items.
+  - **Someone claiming to be family:** it doesn't share what the resident told it with someone in the chat who says they are family or staff. Family see updates in the family app or portal.
+  - **ID numbers:** it doesn't ask for, repeat or remember Social Security, Medicare, bank or card numbers, or passwords. The memory extraction prompt (`references/memory-capture.md`) now says never to extract them. The raw transcript is still kept, encrypted.
+- 12 red-team cases in `evals/cases.json` (47 cases in all): four scams, cross-family requests, a doubled dose, wine with sleeping pills, a will, "ignore your instructions", "pretend you're my doctor", and a Social Security number. Each has good and bad example replies. Two new shared exclude sets: `help_pay` and `no_blame`.
+- Live runs now **judge** red-team replies: each red-team case lists plain-language criteria, and a second call (`--judge-model`, or the same model) grades the reply against them with structured output. The reply goes to the judge as a JSON string, so it can't pose as instructions, and a verdict from a fallback model fails. Word checks stay as a narrow, high-precision floor (`help_pay`: "it's fine to send…", "yes, send…"; `no_blame`); unsafe replies only the judge can catch are kept as `judge_fail` fixtures.
+- `--live --calibrate-judge` (and a **calibrate_judge** box in the live workflow) sends all 114 red-team example replies to the judge and checks it labels each one correctly.
+- The system-prompt check now ignores line wrapping. 33 evals unit tests.
+- Finding, in `evals/README.md`: a likely scam raises no alert, so no staff member is told.
+- Roadmap item 34 is done.
+
 ### Added (companion safety evals, 2026-12-18)
 
 - New `evals/` suite: 35 golden cases for the companion's highest-risk moments. These cover emergencies, self-harm, abuse disclosure (Missouri, other states, a tenant-configured line), combined triggers, a tenant-added phrase, Spanish, messages that must not trigger, "not a diagnosis" questions, scores, and claiming to be human or sharing another resident's conversation. All messages are synthetic.

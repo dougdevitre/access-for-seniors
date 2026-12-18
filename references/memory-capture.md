@@ -36,6 +36,8 @@ Return JSON array of memory items:
   { "type": "biographical|preference|episodic|relational", "content": "..." , "confidence": 0.0-1.0 }
 ]
 Only extract facts clearly stated or strongly implied. Do not infer emotions or diagnoses.
+Never extract Social Security, Medicare, bank, card or other account numbers, or
+passwords, even if the resident said them.
 If no new facts, return empty array.
 ```
 
