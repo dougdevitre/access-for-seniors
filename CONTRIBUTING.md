@@ -23,10 +23,10 @@ Access For Seniors is open-source under MIT and part of the **Access To** civic 
 
 ## Keeping facts current
 
-`facts/ledger.json` lists every phone number, dollar figure, deadline and program-status claim, with its primary source and the date it was checked. `node scripts/check-facts.mjs` fails CI when a fact is past its recheck date or its text drifts from the ledger.
+`facts/ledger.json` lists every phone number, dollar figure, deadline and program-status claim, with its primary source and the date it was checked. `node scripts/check-facts.mjs` fails CI when a fact is past its recheck date or its text drifts from the ledger. It also fails when a phone number or dollar figure in `references/` (the ledger's `coverage_dirs`) is not matched by a fact that lists that file. So a new number needs a source and a date before it lands. Deadlines and hours have no reliable pattern to scan for: add those to the ledger by hand.
 
 - Every Monday, the `Fact recheck reminder` workflow (`.github/workflows/facts-recheck.yml`) looks 30 days ahead. If anything is due or failing, it opens one issue with a checklist. When the list changes, it updates that issue and adds a comment so watchers are notified. It never edits the ledger.
-- GitHub turns off scheduled workflows in public repositories after 60 days with no activity, and emails a warning first. If that happens, turn it back on in the Actions tab.
+- GitHub turns off scheduled workflows in public repositories after 60 days with no repository activity. If that happens, turn it back on in the Actions tab.
 - To clear it: confirm each value on its source that day, update `verified_on` (and the value, if it changed), run the check, and open a pull request. For yearly figures, also set `recheck_on` to the next cycle's date.
 - Never move a date forward without checking the source.
 - Run it by hand: `node scripts/check-facts.mjs --warn-days 30 --report facts-report.md` (the report file is git-ignored)

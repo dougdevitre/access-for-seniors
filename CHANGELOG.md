@@ -4,6 +4,19 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (fact ledger, 2026-12-18)
+
+- The fact check now also checks coverage. When `facts/ledger.json` sets `coverage_dirs` (here: `references/`), every phone number (vanity forms like 1-833-FRAUD-11 included) and every dollar figure in a Markdown file there must be matched by a fact that lists that file, or CI fails. A new number can't land in the reference docs without a source and a date. Deadlines and hours have no reliable pattern, so they are still added by hand. Hyphenated dollar ranges and mixed-case vanity numbers are handled. There are 5 new unit tests.
+- Filled the gaps the new check found:
+  - The 2027 Extra Help "$0 plan premium and $0 deductible" (medicare.gov, checked today).
+  - The 1-833-FRAUD-11 form of the National Elder Fraud Hotline.
+  - The Missouri Adult Abuse and Neglect Hotline hours, 7am–8pm daily (health.mo.gov, checked today). That page also shows a seasonal cold-weather banner saying to call "anytime". The skill keeps following the page's Hours box, and the ledger notes the difference.
+- 2 new facts from the 2025 Code of Federal Regulations (govinfo.gov):
+  - The HIPAA right of access deadline: act within 30 days, with one 30-day extension.
+  - The Breach Notification Rule deadlines.
+- Fixed: `references/security.md` and `docs/glossary.md` said HHS must be notified "within 60 days" of a breach affecting 500 or more people. The rule says at the same time as the individuals (45 CFR 164.408(b)), and for smaller breaches within 60 days after the end of the calendar year. - New fact: GitHub turns off scheduled workflows in a public repository after 60 days with no repository activity (docs.github.com). The docs also said GitHub "emails a warning first". GitHub's documentation doesn't say that, so it was removed from `references/cicd.md` and `CONTRIBUTING.md`.
+- The ledger now has 45 facts. Roadmap item 31 is done.
+
 ### Added (planning ahead, 2026-12-18)
 
 - New need in the screener, "Planning ahead" (choosing who decides for you, advance directives, and legal questions), with two national cards from the National Institute on Aging:
