@@ -47,6 +47,23 @@ The goal: reduce friction between a need and the program that meets it.
 
 **Free counseling:** SHIP (State Health Insurance Assistance Program) — shiphelp.org
 
+### Help paying Medicare costs
+
+**Medicare Savings Programs (MSPs)** are run by each state. The state may pay the Part A and/or Part B premium, and for QMB also Part A and B deductibles, coinsurance and copays. People apply through their state's Medicaid office; the state decides which program fits. Medicare.gov says: "Even if you don't think you qualify, you should still apply." Some states count less income or resources, so people above the federal limits may still qualify. Everyone in QMB, SLMB or QI also gets Extra Help automatically.
+
+Federal monthly income and resource limits for 2026 (source: [medicare.gov](https://www.medicare.gov/basics/costs/help/medicare-savings-programs); income limits are slightly higher in Alaska and Hawaii):
+
+| Program | Helps pay | Income, individual | Income, married couple | Resources, individual / couple |
+|---------|-----------|--------------------|------------------------|-------------------------------|
+| QMB (Qualified Medicare Beneficiary) | Part A premium (if not premium-free), Part B premium, deductibles, coinsurance, copays | $1,350 | $1,824 | $9,950 / $14,910 |
+| SLMB (Specified Low-Income Medicare Beneficiary) | Part B premium | $1,616 | $2,184 | $9,950 / $14,910 |
+| QI (Qualifying Individual) | Part B premium; apply every year, first come, first served | $1,816 | $2,455 | $9,950 / $14,910 |
+| QDWI (Qualified Disabled & Working Individual) | Part A premium, for some working people with disabilities | $5,405 | $7,299 | $4,000 / $6,000 |
+
+In QMB, Medicare providers may not bill the person for Medicare-covered services, including deductibles, coinsurance and copays. The person may still get a bill for a small Medicaid copayment, if one applies.
+
+**Extra Help (Part D Low-Income Subsidy).** People get it automatically with full Medicaid, SSI, or an MSP that pays the Part B premium (QMB, SLMB or QI; not QDWI); others apply through Social Security, and SHIP can help. The 2026 limits (source: [medicare.gov](https://www.medicare.gov/basics/costs/help/drug-costs)) are yearly income of $23,940 and resources of $18,090 for an individual, and $32,460 and $36,100 for a married couple. In 2027, people with Extra Help pay a $0 plan premium and $0 deductible, up to $5.80 for each generic drug and $14.40 for each brand-name drug, and $0 once total drug costs reach $2,400. People with full Medicaid in QMB pay no more than $4.90 per covered drug. Applying for Extra Help also starts an MSP application with the state, unless the person says no.
+
 ### Medicaid — medicaid.gov
 
 - **LTSS (Long-Term Services and Supports):** Home and community-based services (HCBS) waivers, nursing facility care

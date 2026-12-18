@@ -31,6 +31,7 @@ import {
   FAMILY_CAREGIVER_ALLIANCE_WEB,
   MEALS_ON_WHEELS_WEB,
   MEDICAID_WEB,
+  MEDICARE_SAVINGS_WEB,
   MEDICARE_WEB,
   MO_ADULT_ABUSE_HOTLINE,
   MO_ADULT_ABUSE_ONLINE,
@@ -262,6 +263,28 @@ export const PROGRAMS: readonly Program[] = [
   },
 
   // ---------------- Medicine ----------------
+  {
+    id: "msp",
+    name: "Help paying Medicare costs",
+    officialName: "Medicare Savings Programs (QMB, SLMB, QI)",
+    // Only "medicare": for "Paying for medicine", Extra Help already starts an MSP
+    // application, and this card would push the drug-maker/state route out of the top 3.
+    needs: ["medicare"],
+    scope: "national",
+    summary:
+      "Your state may pay your Medicare Part B premium, and sometimes your deductibles and copays. If you qualify, you also get Extra Help with drug costs.",
+    whoItsFor:
+      "People with Medicare who have limited income and savings. The limits go up each year, and some states allow more. Even if you don't think you qualify, you should still apply.",
+    howToStart: [
+      "Apply through your state's Medicaid office. Your state decides which program fits.",
+      "A free SHIP counselor can check if you may qualify and help you apply.",
+    ],
+    contacts: [SHIP_WEB, MEDICARE_SAVINGS_WEB],
+    haveReady: [...INCOME_INFO, "Medicare card"],
+    usuallyRequires: ["medicare"],
+    source: { label: "Medicare.gov", url: "https://www.medicare.gov/basics/costs/help/medicare-savings-programs" },
+    priority: 2,
+  },
   {
     id: "extra-help",
     name: "Lower drug costs with Medicare",

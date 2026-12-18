@@ -116,6 +116,38 @@ describe("scams", () => {
   });
 });
 
+describe("help paying Medicare costs", () => {
+  const top = (need: "medicare" | "medicine", state: string | null) =>
+    matchPrograms({ ...EMPTY_ANSWERS, danger: "no", helping: "self", state, needs: [need] })
+      .groups[0]!.top.map((m) => m.program.id);
+
+  it("ranks Medicare Savings Programs after free SHIP counseling, only for Medicare questions", () => {
+    expect(top("medicare", null)).toEqual(["ship", "msp", "smp"]);
+    expect(top("medicine", null)).toEqual(["extra-help", "ship", "rx-assistance"]);
+    expect(top("medicare", "MO")).toEqual(["mo-ship", "ship", "msp"]);
+  });
+
+  it("shows the card with its encouragement to apply, in English and Spanish", () => {
+    const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["medicare"] };
+    const { unmount } = renderAt("/results", answers);
+    expect(screen.getByRole("heading", { level: 3, name: /help paying medicare costs/i })).toBeInTheDocument();
+    expect(screen.getByText(/even if you don't think you qualify, you should still apply/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /medicare savings programs on medicare\.gov/i })).toHaveAttribute(
+      "href",
+      "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+    );
+    unmount();
+    spanish();
+    renderAt("/results", answers);
+    expect(screen.getByRole("heading", { level: 3, name: /ayuda para pagar los costos de medicare/i })).toBeInTheDocument();
+    expect(screen.getByText(/aunque crea que no califica, debería presentar la solicitud/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /programas de ahorros de medicare en medicare\.gov/i })).toHaveAttribute(
+      "href",
+      "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+    );
+  });
+});
+
 describe("screener", () => {
   it("walks through every step to a help plan", async () => {
     const user = userEvent.setup();

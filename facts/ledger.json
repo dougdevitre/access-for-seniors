@@ -338,6 +338,116 @@
         "apps/web/src/data/contacts.ts",
         "references/aging-services.md"
       ]
+    },
+    {
+      "id": "msp-qmb-income-2026",
+      "claim": "2026 federal QMB monthly income limits: $1,350 individual, $1,824 married couple (higher in AK and HI; states may allow more)",
+      "value": "$1,350",
+      "match": [
+        "$1,350",
+        "$1,824"
+      ],
+      "source": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-04-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "msp-slmb-income-2026",
+      "claim": "2026 federal SLMB monthly income limits: $1,616 individual, $2,184 married couple",
+      "value": "$1,616",
+      "match": [
+        "$1,616",
+        "$2,184"
+      ],
+      "source": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-04-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "msp-qi-income-2026",
+      "claim": "2026 federal QI monthly income limits: $1,816 individual, $2,455 married couple",
+      "value": "$1,816",
+      "match": [
+        "$1,816",
+        "$2,455"
+      ],
+      "source": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-04-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "msp-resources-2026",
+      "claim": "2026 federal resource limits for QMB, SLMB and QI: $9,950 individual, $14,910 married couple",
+      "value": "$9,950",
+      "match": [
+        "$9,950",
+        "$14,910"
+      ],
+      "source": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-04-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "msp-qdwi-2026",
+      "claim": "2026 QDWI limits: monthly income $5,405 individual, $7,299 married couple; resources $4,000 individual, $6,000 married couple",
+      "value": "$5,405",
+      "match": [
+        "$5,405",
+        "$7,299",
+        "$4,000 / $6,000"
+      ],
+      "source": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-04-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "extra-help-limits-2026",
+      "claim": "2026 Extra Help limits: income $23,940 and resources $18,090 (individual); $32,460 and $36,100 (married couple)",
+      "value": "$23,940",
+      "match": [
+        "$23,940",
+        "$18,090",
+        "$32,460",
+        "$36,100"
+      ],
+      "source": "https://www.medicare.gov/basics/costs/help/drug-costs",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-04-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "extra-help-costs-2027",
+      "claim": "2027 Extra Help costs: $0 premium and deductible, up to $5.80 generic and $14.40 brand-name per drug, $0 after total drug costs reach $2,400; full Medicaid + QMB pay no more than $4.90",
+      "value": "$5.80",
+      "match": [
+        "$5.80",
+        "$14.40",
+        "$2,400",
+        "$4.90"
+      ],
+      "source": "https://www.medicare.gov/basics/costs/help/drug-costs",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2028-01-01",
+      "files": [
+        "references/aging-services.md"
+      ]
     }
   ]
 }
