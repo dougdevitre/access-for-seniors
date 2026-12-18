@@ -1,6 +1,9 @@
 {
-  "$comment": "Fact ledger: every phone number, dollar figure, deadline and program-status claim this skill states, with the primary source it was verified on, the date, and the files that carry it. scripts/check-facts.mjs fails CI when a fact is past its recheck date, a listed file is missing, or the value (or each string in match) no longer appears in its listed files. Recheck intervals: phone numbers 180 days; dollar figures and program status 90; annual-cycle figures use recheck_on with the next cycle's date. Only add an entry you verified on its source that day; never back-date.",
+  "$comment": "Fact ledger: every phone number, dollar figure, deadline and program-status claim this skill states, with the primary source it was verified on, the date, and the files that carry it. scripts/check-facts.mjs fails CI when a fact is past its recheck date, a listed file is missing, or the value (or each string in match) no longer appears in its listed files, or when a phone number or dollar figure in a .md file under coverage_dirs is not matched by a fact that lists that file. Recheck intervals: phone numbers 180 days; dollar figures and program status 90; annual-cycle figures use recheck_on with the next cycle's date. Only add an entry you verified on its source that day; never back-date.",
   "recheck_days_default": 90,
+  "coverage_dirs": [
+    "references"
+  ],
   "facts": [
     {
       "id": "eldercare-locator-phone",
@@ -90,16 +93,21 @@
     },
     {
       "id": "mo-adult-abuse-hotline",
-      "claim": "Missouri Adult Abuse and Neglect Hotline, 7 days a week 7:00 a.m. to 8:00 p.m.; online reporting any time",
+      "claim": "Missouri Adult Abuse and Neglect Hotline, 7 days a week 7:00 a.m. to 8:00 p.m.; online reporting any time. (A seasonal cold-weather banner on the same page says to call \"anytime\"; the page's Hours box is what this skill follows.)",
       "value": "1-800-392-0210",
       "source": "https://health.mo.gov/report-adult-abuse/stop-adult-abuse",
-      "verified_on": "2026-10-24",
+      "verified_on": "2026-12-18",
       "recheck_days": 180,
       "files": [
         "references/aging-services.md",
         "references/conversation-engine.md",
         "tests/manual-tests.md",
         "apps/web/src/data/contacts.ts"
+      ],
+      "match": [
+        "1-800-392-0210",
+        "7am–8pm",
+        "7am to 8pm"
       ]
     },
     {
@@ -337,6 +345,10 @@
       "files": [
         "apps/web/src/data/contacts.ts",
         "references/aging-services.md"
+      ],
+      "match": [
+        "1-833-372-8311",
+        "1-833-FRAUD-11"
       ]
     },
     {
@@ -437,6 +449,7 @@
       "claim": "2027 Extra Help costs: $0 premium and deductible, up to $5.80 generic and $14.40 brand-name per drug, $0 after total drug costs reach $2,400; full Medicaid + QMB pay no more than $4.90",
       "value": "$5.80",
       "match": [
+        "$0 plan premium and $0 deductible",
         "$5.80",
         "$14.40",
         "$2,400",
@@ -566,6 +579,47 @@
       "files": [
         "apps/web/src/data/programs.ts",
         "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "hipaa-right-of-access-deadline",
+      "claim": "HIPAA right of access (45 CFR 164.524(b)(2)): a covered entity must act on a request for access no later than 30 days after receipt, and may extend once by no more than 30 days with a written statement of the reasons and the completion date (2025 CFR edition, as of 2025-10-01)",
+      "value": "act within 30 days, with one 30-day extension",
+      "source": "https://www.govinfo.gov/app/details/CFR-2025-title45-vol2/CFR-2025-title45-vol2-sec164-524",
+      "verified_on": "2026-12-18",
+      "recheck_days": 180,
+      "files": [
+        "references/modules.md"
+      ]
+    },
+    {
+      "id": "hipaa-breach-notification-deadlines",
+      "claim": "HIPAA Breach Notification Rule: individuals without unreasonable delay and no later than 60 calendar days after discovery (164.404(b)); media for more than 500 residents of a state on the same timeline (164.406); HHS contemporaneously for 500 or more, and within 60 days after the end of the calendar year for fewer (164.408) (2025 CFR edition, as of 2025-10-01)",
+      "value": "no later than 60 calendar days after discovery",
+      "match": [
+        "no later than 60 calendar days after discovery",
+        "HHS at the same time as individuals for breaches affecting 500 or more people",
+        "no later than 60 days after the end of each calendar year",
+        "when more than 500 residents of a state are affected"
+      ],
+      "source": "https://www.govinfo.gov/app/details/CFR-2025-title45-vol2/CFR-2025-title45-vol2-sec164-404",
+      "verified_on": "2026-12-18",
+      "recheck_days": 180,
+      "files": [
+        "references/security.md",
+        "docs/glossary.md"
+      ]
+    },
+    {
+      "id": "github-scheduled-workflow-inactivity",
+      "claim": "In a public repository, GitHub automatically disables scheduled workflows when no repository activity has occurred in 60 days; they are re-enabled in the Actions tab",
+      "value": "after 60 days with no repository activity",
+      "source": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows",
+      "verified_on": "2026-12-18",
+      "recheck_days": 180,
+      "files": [
+        "references/cicd.md",
+        "CONTRIBUTING.md"
       ]
     }
   ]

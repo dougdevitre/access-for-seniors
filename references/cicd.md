@@ -48,14 +48,14 @@ Only `validate.yml` runs on every pull request. The others run when their files 
 
 | Workflow | Runs on | What it does | Fails when |
 |---|---|---|---|
-| `validate.yml` | Every pull request to `main`, and pushes to `main` | `scripts/validate.sh`, `tests/content-checks.sh`, builds the `.skill` package, unit tests for the fact checker, then `scripts/check-facts.mjs` | A validation or content check fails, or a fact in `facts/ledger.json` is past its recheck date, points at a missing file, or no longer appears in its files |
+| `validate.yml` | Every pull request to `main`, and pushes to `main` | `scripts/validate.sh`, `tests/content-checks.sh`, builds the `.skill` package, unit tests for the fact checker, then `scripts/check-facts.mjs` | A validation or content check fails, or a fact in `facts/ledger.json` is past its recheck date, points at a missing file, or no longer appears in its files, or a phone number or dollar figure in `references/` is not in the ledger |
 | `web.yml` | Pull requests and pushes to `main` that touch `apps/`, `infra/`, `package.json`, `package-lock.json`, `facts/ledger.json`, `references/aging-services.md` or the workflow itself; manual | **Build job:** `npm ci`, `npm audit --omit=dev --audit-level=high`, typecheck, unit and accessibility tests (axe, contrast, plain language, content guardrails), build, bundle-size budget (`apps/web/size-budget.json`), CDK synth with cdk-nag, and attaches the built site as `web-dist`. **Browser job:** Playwright with Chromium against the production build | Any of those steps fails |
 | `skill-package.yml` | Pull requests and pushes to `main` that touch the skill files; manual | Builds and checks `dist/access-for-seniors.zip`. On `main` only, publishes it to the `skill-latest` release and moves that tag | The zip build or its checks fail |
 | `link-check.yml` | Pull requests that change Markdown, `.lycheeignore` or the workflow; monthly (1st, 09:23 UTC); manual | Checks every external link with lychee, including bare domains such as `eldercare.acl.gov`. A 403 or 429 counts as working, because many government sites block bots | A pull request adds or keeps a broken link. On scheduled and manual runs it opens one issue, or adds the report as a new comment on the open one, instead |
 | `facts-recheck.yml` | Weekly (Mondays, 14:17 UTC); manual | Looks 30 days ahead in `facts/ledger.json` and opens or updates one reminder issue. It never edits the ledger | A fact is already failing (past due, missing file, or drifted), or the check could not run. It opens or updates the issue first. A fact that is only due soon gets an issue but no failure |
 | `web-deploy.yml` | Manual only (`dev` or `prod`) | See [Deploying the navigator](#deploying-the-navigator) | The environment isn't set up, or a test, build or deploy step fails |
 
-In public repositories, GitHub turns off scheduled workflows after 60 days with no repository activity, and emails a warning first. If the weekly or monthly issues stop, check the Actions tab (see `CONTRIBUTING.md`).
+In public repositories, GitHub turns off scheduled workflows after 60 days with no repository activity. If the weekly or monthly issues stop, check the Actions tab (see `CONTRIBUTING.md`).
 
 ### Deploying the navigator
 
@@ -153,7 +153,7 @@ flowchart TD
 ## Edge cases
 
 - **A reviewer is unavailable:** don't turn off Prevent self-review or add a reviewer just to get this deploy through. Use the urgent rollback steps, which need AWS console access but no new code.
-- **Scheduled workflows stop:** in a public repository, GitHub disables them after 60 days without activity (it emails a warning first). Re-enable them in the Actions tab.
+- **Scheduled workflows stop:** in a public repository, GitHub disables them after 60 days with no repository activity. Re-enable them in the Actions tab.
 - **The link check fails on a site that blocks bots:** add it to `.lycheeignore` with a comment saying why. Don't delete the link.
 - **A fact is past due on the day of an urgent fix:** CI fails until the fact is re-verified. Re-check it on its source and update the ledger in the same pull request; never move the date without checking.
 - **The bundle goes over budget:** make it smaller, or raise the limit in `apps/web/size-budget.json` and explain why in the pull request.

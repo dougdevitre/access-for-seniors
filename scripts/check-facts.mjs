@@ -12,7 +12,12 @@
 //      appears in any of its listed files, or a listed file contains none of
 //      them — so a silent edit cannot drift away from the ledger;
 //   4. the ledger itself is malformed (missing fields, duplicate ids, a
-//      `verified_on` in the future, a non-https source).
+//      `verified_on` in the future, a non-https source);
+//   5. coverage (opt-in): when the ledger sets `coverage_dirs`, every phone
+//      number (1-NNN-…, vanity forms too) and dollar figure ($…) in a .md file under those
+//      directories must be matched by a fact that lists that file — so a new
+//      number cannot land in the reference docs without a source and a date.
+//      Deadlines and hours have no reliable pattern; ledger those by hand.
 // Every failure is printed, not just the first. A fact due within 14 days is a
 // warning. Facts verified against an annual cycle set `recheck_on` to the next
 // cycle's date instead of a day count.
@@ -30,7 +35,7 @@
 // unit-tested in scripts/test/check-facts.test.mjs; main() does the IO.
 // Modelled on access-to-energy's scripts/check-staleness.mjs.
 
-import { readFile, access, writeFile, rm } from "node:fs/promises";
+import { readFile, readdir, access, writeFile, rm } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -72,13 +77,35 @@ export function validateFact(fact, defaultDays) {
 
 // Evaluate a whole ledger. `files` maps each relative path to its text, or to
 // null when it does not exist. Returns { errors, warnings } (arrays of strings).
-export function evaluateLedger({ ledger, today, files, warnDays = WARN_WINDOW_DAYS }) {
+// Phone numbers (including vanity forms such as 1-833-FRAUD-11) and dollar
+// figures. A trailing comma or full stop is punctuation, not part of the token.
+const TOKEN_RE = /\b1-\d{3}-[0-9A-Za-z]{3,}(?:-[0-9A-Za-z]+)*\b|\$\d[\d,]*(?:\.\d+)?/g;
+export const coverageTokens = (text) => [...new Set([...normalise(text).matchAll(TOKEN_RE)].map((m) => m[0].replace(/[.,]+$/, "")))];
+
+// True when `token` appears in `needle` as a whole token: "$1,350" is not inside "$1,3500", "$5" is not
+// inside "$5.80", and "1-800-677-1116" is not inside "1-800-677-11160". A hyphen joins the parts of a phone
+// number, but next to a dollar figure it is a range ("$0-$185"), so it counts as a boundary there.
+export function containsToken(needle, token) {
+  const money = token.startsWith("$");
+  for (let i = needle.indexOf(token); i !== -1; i = needle.indexOf(token, i + 1)) {
+    const before = needle[i - 1] ?? "";
+    const rest = needle.slice(i + token.length);
+    const joined = money ? /^(\d|[.,]\d)/.test(rest) : /[\w-]/.test(before) || /^(\w|-\w|[.,]\d)/.test(rest);
+    if (!joined) return true;
+  }
+  return false;
+}
+
+export function evaluateLedger({ ledger, today, files, coverage = new Map(), warnDays = WARN_WINDOW_DAYS }) {
   const errors = [];
   const warnings = [];
   if (!ledger || typeof ledger !== "object" || !Array.isArray(ledger.facts)) return { errors: ["ledger: expected an object with a facts array"], warnings };
   const defaultDays = ledger.recheck_days_default;
   if (defaultDays !== undefined && (!Number.isInteger(defaultDays) || defaultDays <= 0)) errors.push("ledger: recheck_days_default must be a positive integer");
   if (!ledger.facts.length) errors.push("ledger: facts is empty");
+  const dirs = ledger.coverage_dirs;
+  if (dirs !== undefined && (!Array.isArray(dirs) || !dirs.length || !dirs.every((d) => typeof d === "string" && d && !d.split("/").includes("..")))) errors.push("ledger: coverage_dirs must be a non-empty array of relative directory paths");
+  const needlesByFile = new Map();
 
   const seen = new Set();
   for (const fact of ledger.facts) {
@@ -102,6 +129,7 @@ export function evaluateLedger({ ledger, today, files, warnDays = WARN_WINDOW_DA
     else if (due - today <= warnDays * DAY) warnings.push(`${id}: recheck due ${iso(due)} (${Math.ceil((due - today) / DAY)}d) — ${fact.source}`);
 
     const needles = (fact.match ?? [fact.value]).map(normalise);
+    for (const rel of fact.files) needlesByFile.set(rel, [...(needlesByFile.get(rel) ?? []), ...needles]);
     const texts = new Map();
     for (const rel of fact.files) {
       const text = files.get(rel);
@@ -118,6 +146,12 @@ export function evaluateLedger({ ledger, today, files, warnDays = WARN_WINDOW_DA
       for (const [rel, text] of texts) {
         if (!needles.some((n) => text.includes(n))) errors.push(`${id}: ${rel} contains none of the ledger strings — remove it from files or restore the text`);
       }
+    }
+  }
+  for (const [rel, text] of coverage) {
+    const needles = needlesByFile.get(rel) ?? [];
+    for (const token of coverageTokens(text)) {
+      if (!needles.some((n) => containsToken(n, token))) errors.push(`coverage: ${rel} states "${token}" but no fact listing that file matches it — verify it on its source, then add it to a fact's match (and the file to its files) or add a new fact`);
     }
   }
   return { errors, warnings };
@@ -206,7 +240,29 @@ export async function main(argv = process.argv.slice(2)) {
     }
   }
 
-  const { errors, warnings } = evaluateLedger({ ledger, today, files, warnDays: opts.warnDays });
+  // Coverage: every .md file under coverage_dirs (recursively). A missing directory is a failure, not a silent pass.
+  const coverage = new Map();
+  const coverageErrors = [];
+  if (Array.isArray(ledger.coverage_dirs)) {
+    for (const dir of ledger.coverage_dirs) {
+      if (typeof dir !== "string" || !dir || dir.split("/").includes("..")) continue; // reported by evaluateLedger
+      let entries;
+      try {
+        entries = await readdir(join(root, dir), { recursive: true });
+      } catch {
+        coverageErrors.push(`coverage: directory not found: ${dir}`);
+        continue;
+      }
+      for (const name of entries.filter((n) => n.endsWith(".md")).sort()) {
+        const rel = join(dir, name).split("\\").join("/");
+        coverage.set(rel, await readFile(join(root, rel), "utf8"));
+      }
+    }
+  }
+
+  const evaluated = evaluateLedger({ ledger, today, files, coverage, warnDays: opts.warnDays });
+  const errors = [...evaluated.errors, ...coverageErrors];
+  const { warnings } = evaluated;
   const count = Array.isArray(ledger.facts) ? ledger.facts.length : 0;
   const stamp = iso(today);
   if (opts.report) {

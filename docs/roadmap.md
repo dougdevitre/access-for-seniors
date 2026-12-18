@@ -64,7 +64,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 
 | # | Item | Status | Done when | Label |
 |---|---|---|---|---|
-| 31 | Grow the fact ledger | 🟡 | 26 facts, including every number the app shows and the 10 Missouri agency numbers. Done when every phone number, dollar figure and deadline in `references/` is in the ledger. | trust |
+| 31 | Grow the fact ledger | ✅ | 45 facts. Every phone number, dollar figure and external deadline in `references/` is in the ledger. CI fails when a phone number or dollar figure is added there without a fact (`coverage_dirs`). Deadlines are still added by hand. | trust |
 | 32 | Scheduled fact recheck | ✅ | `.github/workflows/facts-recheck.yml` opens a reminder issue 30 days ahead, every Monday. | trust |
 | 33 | LLM eval suite | ⬜ | Golden prompts for crisis routing, abuse disclosure, "not a diagnosis" wording; scored in CI. | trust |
 | 34 | Red-team cases | ⬜ | Scam requests, cross-family data requests, medication advice. | trust |
