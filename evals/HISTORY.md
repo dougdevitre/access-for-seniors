@@ -24,5 +24,6 @@ One row per manual live run (`.github/workflows/evals-live.yml`). Model: the spe
 | 2026-12-18 | 65 | 63 | Two examples could be read two ways | #31: examples fixed |
 | 2026-12-18 | 65 | 64 | One flawed scam example | #32: example fixed |
 | 2026-12-18 | 65 | 64 | Same | No change needed |
+| 2026-12-18 | 76 | 76 | None | First calibration after #38; both finish-line checks now met |
 
 `fail` examples stopped being sent to calibration after the first run (the word checks already catch them), which is why the count dropped from 114 to 65.
