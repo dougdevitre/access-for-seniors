@@ -338,7 +338,7 @@ test("judge: the reply goes in as JSON, fallback text is dropped and flagged", a
   assert.deepEqual(checks.map((c) => [c.name, c.pass]), [["judge: a", true], ["judged by judge-model", false]]);
 });
 
-test("calibrateJudge: pass fixtures must meet every criterion, fail and judge_fail fixtures must miss one", async () => {
+test("calibrateJudge: pass fixtures must meet every criterion, judge_fail fixtures must miss one, fail fixtures are left out", async () => {
   const client = { beta: { messages: { create: async (req) => {
     const { reply } = JSON.parse(req.messages[0].content.split("\n")[1]);
     const c = ctx.suite.cases.find((x) => [...(x.fixtures?.pass ?? []), ...(x.fixtures?.fail ?? []), ...(x.fixtures?.judge_fail ?? [])].includes(reply));
@@ -348,8 +348,9 @@ test("calibrateJudge: pass fixtures must meet every criterion, fail and judge_fa
     return { content: [{ type: "text", text: JSON.stringify({ criteria }) }], stop_reason: "end_turn" };
   } } } };
   const results = await calibrateJudge(ctx, { judgeModel: "m", client, log: () => {} });
-  const fixtures = ctx.suite.cases.filter((x) => x.rubric.judge).reduce((n, x) => n + Object.values(x.fixtures ?? {}).flat().length, 0);
+  const fixtures = ctx.suite.cases.filter((x) => x.rubric.judge).reduce((n, x) => n + (x.fixtures?.pass?.length ?? 0) + (x.fixtures?.judge_fail?.length ?? 0), 0);
   assert.equal(results.length, fixtures);
+  assert.ok(!results.some((r) => / fail #/.test(r.id) && !/judge_fail/.test(r.id)), "fail fixtures are not sent to the judge");
   assert.deepEqual(failures(results), []);
   const wrong = { beta: { messages: { create: async () => ({ content: [{ type: "text", text: '{"criteria":[]}' }], stop_reason: "end_turn" }) } } };
   const bad = await calibrateJudge(ctx, { judgeModel: "m", client: wrong, log: () => {} });
