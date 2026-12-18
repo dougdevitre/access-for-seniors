@@ -10,7 +10,8 @@ export type NeedId =
   | "bills"
   | "safety"
   | "care-facility"
-  | "connection";
+  | "connection"
+  | "planning";
 
 export interface Need {
   id: NeedId;
@@ -31,6 +32,7 @@ export const NEEDS: readonly Need[] = [
   { id: "safety", label: "Abuse, neglect or scams", hint: "Worries about someone being harmed, taken advantage of, or scammed" },
   { id: "care-facility", label: "Concerns about care in a facility", hint: "A problem in a nursing home or assisted living" },
   { id: "connection", label: "Company and things to do", hint: "Activities, classes, and time with other people" },
+  { id: "planning", label: "Planning ahead", hint: "Choosing who decides for you, advance directives, and legal questions" },
 ] as const;
 
 export function needLabel(id: NeedId): string {

@@ -610,3 +610,41 @@ describe("talking with a family member about help", () => {
     expect(within(section).getByText(/comparta su preocupación sin criticar/i)).toBeInTheDocument();
   });
 });
+
+describe("planning ahead", () => {
+  it("lists advance care planning first, then help with planning and legal questions", () => {
+    const top = matchPrograms({ ...EMPTY_ANSWERS, danger: "no", helping: "self", state: null, needs: ["planning"] }).groups[0]!.top.map(
+      (m) => m.program.id,
+    );
+    expect(top).toEqual(["advance-care-planning", "planning-legal-help"]);
+  });
+
+  it("shows the planning cards with the Medicare wellness-visit step and the not-legal-advice note", () => {
+    renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["planning"] });
+    expect(screen.getByRole("heading", { level: 3, name: /plan for future health care/i })).toBeInTheDocument();
+    expect(screen.getByText(/medicare covers this talk as part of your yearly wellness visit/i)).toBeInTheDocument();
+    expect(screen.getByText(/some forms need a witness or a notary/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: /help with planning and legal questions/i })).toBeInTheDocument();
+    expect(screen.getByText(/general information, not legal advice/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /the same guide in spanish/i })).toHaveAttribute(
+      "href",
+      "https://www.nia.nih.gov/espanol/planificacion-legal-financiera/planificacion-anticipada-cuidados-salud",
+    );
+    expect(screen.getByRole("link", { name: /advance care planning guide from the national institute on aging/i })).toHaveAttribute(
+      "href",
+      "https://www.nia.nih.gov/health/advance-care-planning/advance-care-planning-advance-directives-health-care",
+    );
+  });
+
+  it("offers planning ahead in the screener and shows the cards in Spanish", () => {
+    const { unmount } = renderAt("/find-help?step=needs", { ...EMPTY_ANSWERS, danger: "no", helping: "self" });
+    expect(screen.getByRole("checkbox", { name: /planning ahead/i })).toBeInTheDocument();
+    unmount();
+    spanish();
+    renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["planning"] });
+    expect(screen.getByRole("heading", { level: 3, name: /planifique su atención médica futura/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: /ayuda para planificar y con preguntas legales/i })).toBeInTheDocument();
+    expect(screen.getByText(/información general, no asesoría legal/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /la misma guía en español/i })).toBeInTheDocument();
+  });
+});

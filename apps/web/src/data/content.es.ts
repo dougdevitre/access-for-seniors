@@ -24,6 +24,7 @@ export const NEEDS_ES: Record<NeedId, { label: string; hint: string }> = {
   safety: { label: "Abuso, descuido o estafas", hint: "Le preocupa que alguien sufra daño, abusen de su confianza o lo estafen" },
   "care-facility": { label: "Problemas con el cuidado en un centro", hint: "Un problema en un centro de enfermería o una residencia asistida" },
   connection: { label: "Compañía y actividades", hint: "Actividades, clases y tiempo con otras personas" },
+  planning: { label: "Planificar el futuro", hint: "Elegir quién decide por usted, directivas anticipadas y preguntas legales" },
 };
 
 export interface ContactText {
@@ -47,6 +48,8 @@ export const CONTACTS_ES: Record<string, ContactText> = {
     hours: "lunes a viernes, 8am–9pm ET (hora del Este)",
     note: "Un servicio nacional gratuito que le conecta con ayuda local para personas mayores.",
   },
+  "advance-care-planning-web": { label: "Guía de planificación anticipada de la atención médica del Instituto Nacional sobre el Envejecimiento (en inglés)" },
+  "advance-care-planning-web-es": { label: "La misma guía en español" },
   "eldercare-locator-web": { label: "Sitio web del Eldercare Locator" },
   "mo-senior-resource-line": {
     label: "Llame a la Línea de Recursos para Personas Mayores de Missouri",
@@ -269,6 +272,30 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary: "Guías gratuitas en internet y un directorio de programas para cuidadores en cada estado.",
     whoItsFor: "Cuidadores familiares.",
     howToStart: ["Visite caregiver.org y busque su estado."],
+  },
+  "advance-care-planning": {
+    name: "Planifique su atención médica futura",
+    summary:
+      "Escriba la atención que querría recibir y elija a alguien que hable por usted si usted no puede. Muchos estados ofrecen los formularios gratis.",
+    whoItsFor: "Cualquier persona, a cualquier edad. No es solo para personas muy mayores o enfermas. No necesita un abogado para hacerlo.",
+    howToStart: [
+      "Piense en lo que más le importa y hable con las personas cercanas a usted.",
+      "Hable con su médico. Medicare cubre esta conversación como parte de su visita anual de bienestar.",
+      "Elija a alguien de confianza para tomar decisiones de salud por usted si usted no puede, y cuéntele sus deseos.",
+      "Llene los formularios de su estado y lea las instrucciones con cuidado. Algunos formularios necesitan un testigo o un notario.",
+      "Dé copias a esa persona, a sus médicos y a su familia. Revise los formularios cada año, y después de cambios importantes, como mudarse a otro estado.",
+    ],
+  },
+  "planning-legal-help": {
+    name: "Ayuda para planificar y con preguntas legales",
+    summary:
+      "Su Agencia del Área sobre el Envejecimiento puede ayudarle a planificar. El colegio de abogados local puede ayudarle a encontrar ayuda legal gratuita donde vive. Esta aplicación da información general, no asesoría legal.",
+    whoItsFor: "Personas mayores y familias que quieren ayuda con documentos como un poder notarial, o para poner sus papeles en orden.",
+    howToStart: [
+      "Llame al Eldercare Locator, pida su Agencia del Área sobre el Envejecimiento y diga que quiere ayuda para planificar.",
+      "Pregunte a una oficina estatal de ayuda legal o al colegio de abogados qué ayuda legal gratuita ofrece su estado.",
+      "Si contrata a un abogado, pregunte cuánto cobra antes de hacer una cita.",
+    ],
   },
   liheap: {
     name: "Ayuda con las facturas de calefacción y aire acondicionado",

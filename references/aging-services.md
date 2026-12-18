@@ -125,6 +125,20 @@ In QMB, Medicare providers may not bill the person for Medicare-covered services
 - **State Pharmaceutical Assistance Programs (SPAP):** State-level Rx help
 - **Patient Assistance Programs (PAP):** Manufacturer-sponsored free/low-cost meds
 
+### Planning Ahead
+General information, not legal advice. Laws and forms differ by state. Sources: [NIA, advance directives](https://www.nia.nih.gov/health/advance-care-planning/advance-care-planning-advance-directives-health-care) and [NIA, getting your affairs in order](https://www.nia.nih.gov/health/advance-care-planning/getting-your-affairs-order-checklist-documents-prepare-future).
+
+- **Advance directives** are legal documents that give instructions for medical care and only take effect if the person cannot communicate their own wishes. The two most common are the **living will** (which treatments the person would want or avoid, and when) and the **durable power of attorney for health care**, which names a **health care proxy** (also called a representative, surrogate or agent) to make health decisions if the person cannot. A proxy can be named in addition to, or instead of, a living will.
+- **Talking is the most important part.** Conversations with loved ones come first; the written forms make the choices official. Advance care planning is for any age, not only people who are very old or ill.
+- **Medicare covers advance care planning as part of the annual wellness visit.** People with private insurance should check with their plan.
+- **Forms are often free.** Many states have their own forms. Ways to find them: the State Attorney General's office, the local Area Agency on Aging (Eldercare Locator, 1-800-677-1116, Mon–Fri, 8am–9pm ET), or national organizations that post state forms. Veterans can ask their local VA office. Forms from a website should be checked to make sure they are legally recognized in the state. Some forms must be witnessed or notarized, so read the directions closely ([NIA, choosing a health care proxy](https://www.nia.nih.gov/health/advance-care-planning/choosing-health-care-proxy)). NIA has the guide in Spanish ([nia.nih.gov/espanol](https://www.nia.nih.gov/espanol/planificacion-legal-financiera/planificacion-anticipada-cuidados-salud)).
+- **A lawyer is not required** for advance directives. For help with planning, NIA points to the local Area Agency on Aging; other possible sources of legal assistance and referral are state legal aid offices, state bar associations and local nonprofit or social service agencies. The local bar association can help find what free legal aid the state offers. Ask about a lawyer's fees before making an appointment.
+- **Without an advance directive,** state law decides who may make medical decisions — typically a spouse, parents or adult children. An unmarried partner who was not named as proxy could be left out.
+- **An advance directive is legally recognized but not legally binding**: providers and the proxy will try to follow it, but may not be able to in every situation.
+- **Medical orders** a doctor can help set up for specific situations: do not resuscitate (DNR), do not intubate (DNI), do not hospitalize (DNH), out-of-hospital DNR, and POLST/MOLST forms, usually created near the end of life or during serious illness. Check with the state health department about POLST or MOLST.
+- **Share and update.** Give copies to the proxy, doctors, family and any lawyer; some states have registries. Review at least once a year and after major life changes (retirement, a move to another state, a big change in health).
+- **Money and papers:** common documents include a will, a **durable power of attorney for finances** (names someone to make financial decisions if the person cannot) and a living trust. A person can also give permission in advance for a doctor or lawyer to talk with a caregiver; this is different from naming a health care proxy. Tell someone trusted where important papers are kept.
+
 ### Transportation
 - OAA Title III-B transportation services via AAA
 - Medicaid Non-Emergency Medical Transportation (NEMT)
@@ -185,7 +199,7 @@ When a resident or family member expresses a need, the Access For Seniors assist
 - **Eldercare Locator:** [eldercare.acl.gov](https://eldercare.acl.gov) — 1-800-677-1116 (Mon–Fri, 8am–9pm ET)
 - **SHIP (State Health Insurance Assistance):** [shiphelp.org](https://shiphelp.org)
 - **Family Caregiver Alliance:** [caregiver.org](https://caregiver.org)
-- **National Institute on Aging (caregiving):** [nia.nih.gov](https://www.nia.nih.gov/health/caregiving) · **CDC caregiving:** [cdc.gov](https://www.cdc.gov/caregiving/)
+- **National Institute on Aging (caregiving, advance care planning):** [nia.nih.gov](https://www.nia.nih.gov/health/caregiving) · **CDC caregiving:** [cdc.gov](https://www.cdc.gov/caregiving/)
 - **ARCH National Respite Network:** [archrespite.org](https://archrespite.org)
 - **National Council on Aging:** [ncoa.org](https://ncoa.org)
 - **Meals on Wheels America:** [mealsonwheelsamerica.org](https://mealsonwheelsamerica.org)

@@ -551,6 +551,22 @@
       "files": [
         "references/aging-services.md"
       ]
+    },
+    {
+      "id": "medicare-acp-wellness-visit",
+      "claim": "Medicare covers advance care planning as part of the annual wellness visit",
+      "value": "wellness visit",
+      "match": [
+        "Medicare covers this talk as part of your yearly wellness visit",
+        "Medicare covers advance care planning as part of the annual wellness visit"
+      ],
+      "source": "https://www.nia.nih.gov/health/advance-care-planning/advance-care-planning-advance-directives-health-care",
+      "verified_on": "2026-12-18",
+      "recheck_days": 365,
+      "files": [
+        "apps/web/src/data/programs.ts",
+        "references/aging-services.md"
+      ]
     }
   ]
 }

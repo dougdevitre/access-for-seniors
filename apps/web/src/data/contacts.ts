@@ -72,6 +72,20 @@ export const ELDERCARE_LOCATOR_PHONE: Contact = {
   note: "A free national service that connects you to local help for older adults.",
 };
 
+export const ADVANCE_CARE_PLANNING_WEB: Contact = {
+  id: "advance-care-planning-web",
+  label: "Advance care planning guide from the National Institute on Aging",
+  kind: "web",
+  value: "https://www.nia.nih.gov/health/advance-care-planning/advance-care-planning-advance-directives-health-care",
+};
+
+export const ADVANCE_CARE_PLANNING_WEB_ES: Contact = {
+  id: "advance-care-planning-web-es",
+  label: "The same guide in Spanish (en español)",
+  kind: "web",
+  value: "https://www.nia.nih.gov/espanol/planificacion-legal-financiera/planificacion-anticipada-cuidados-salud",
+};
+
 export const ELDERCARE_LOCATOR_WEB: Contact = {
   id: "eldercare-locator-web",
   label: "Eldercare Locator website",
