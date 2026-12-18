@@ -97,6 +97,10 @@ In QMB, Medicare providers may not bill the person for Medicare-covered services
 | AARP Caregiver Resource Center | Guides, checklists, legal planning info |
 | ARCH National Respite Network | Find respite care providers |
 
+**Talking with a family member about help** (source: [nia.nih.gov](https://www.nia.nih.gov/health/caregiving/does-older-adult-your-life-need-help)). The best way to know what someone needs is to ask them directly. Signs that may point to a need for help: trouble cooking safely, not bathing regularly or not dressing for the weather, a home that is not clean or is cluttered, missing or untaken medicines, mood changes, big weight changes, social isolation, and trouble walking. To bring it up: share the worry without sounding critical, then try to follow the person's wishes as much as possible and offer specific, practical help (for example, regular grocery delivery). For health worries, offer to make the appointment, drive them or go along. From far away, ask the person's permission to stay in touch with neighbors, friends or doctors who see them often. Share tasks with others; the Eldercare Locator can help find local services. Plan early, together, while the person can still make their own decisions. If they say they feel hopeless or have no reason to live, or you are worried they may harm themselves, seek help right away: call or text 988.
+
+**Caregiver self-care** (source: [cdc.gov](https://www.cdc.gov/caregiving/caring-for-yourself/index.html)). Caregivers need regular breaks; even a few hours of respite a week can improve well-being. Tell the doctor about caregiving duties; health care providers may know of support groups. A written care plan (conditions, medicines and doses, providers, insurance) keeps information in one place and should be updated at least yearly ([CDC care plan steps](https://www.cdc.gov/caregiving/guidelines/index.html)).
+
 ## Specialty Resources
 
 ### Food & Nutrition
@@ -181,6 +185,7 @@ When a resident or family member expresses a need, the Access For Seniors assist
 - **Eldercare Locator:** [eldercare.acl.gov](https://eldercare.acl.gov) — 1-800-677-1116 (Mon–Fri, 8am–9pm ET)
 - **SHIP (State Health Insurance Assistance):** [shiphelp.org](https://shiphelp.org)
 - **Family Caregiver Alliance:** [caregiver.org](https://caregiver.org)
+- **National Institute on Aging (caregiving):** [nia.nih.gov](https://www.nia.nih.gov/health/caregiving) · **CDC caregiving:** [cdc.gov](https://www.cdc.gov/caregiving/)
 - **ARCH National Respite Network:** [archrespite.org](https://archrespite.org)
 - **National Council on Aging:** [ncoa.org](https://ncoa.org)
 - **Meals on Wheels America:** [mealsonwheelsamerica.org](https://mealsonwheelsamerica.org)

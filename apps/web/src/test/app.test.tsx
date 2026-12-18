@@ -570,3 +570,43 @@ describe("SNAP and LIHEAP details", () => {
     expect(screen.getByText(/liheap nunca cobra una tarifa/i)).toBeInTheDocument();
   });
 });
+
+describe("talking with a family member about help", () => {
+  const title = /talking with your family member about help/i;
+
+  it("shows for someone helping a family member, with signs, steps, 988 and both sources", () => {
+    renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "family", needs: ["food"] });
+    const section = screen.getByRole("region", { name: title });
+    expect(within(section).getByText(/missing medicines, or not taking them/i)).toBeInTheDocument();
+    expect(within(section).getByText(/share your worry without sounding critical/i)).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /988/ })).toHaveAttribute("href", "tel:988");
+    expect(within(section).getByRole("link", { name: /national institute on aging/i })).toHaveAttribute(
+      "href",
+      "https://www.nia.nih.gov/health/caregiving/does-older-adult-your-life-need-help",
+    );
+    expect(within(section).getByRole("link", { name: /from the cdc/i })).toHaveAttribute(
+      "href",
+      "https://www.cdc.gov/caregiving/caring-for-yourself/index.html",
+    );
+  });
+
+  it("shows for a person who asks for caregiver support for themselves", () => {
+    renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["caregiver"] });
+    expect(screen.getByRole("region", { name: title })).toBeInTheDocument();
+  });
+
+  it("does not show for other needs of their own, or for someone helping a person at work", () => {
+    const { unmount } = renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["food"] });
+    expect(screen.queryByRole("region", { name: title })).not.toBeInTheDocument();
+    unmount();
+    renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "professional", needs: ["caregiver"] });
+    expect(screen.queryByRole("region", { name: title })).not.toBeInTheDocument();
+  });
+
+  it("is translated into Spanish", () => {
+    spanish();
+    renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "family", needs: ["food"] });
+    const section = screen.getByRole("region", { name: /cómo hablar con su familiar sobre recibir ayuda/i });
+    expect(within(section).getByText(/comparta su preocupación sin criticar/i)).toBeInTheDocument();
+  });
+});
