@@ -546,3 +546,27 @@ describe("Spanish", () => {
     });
   }
 });
+
+describe("SNAP and LIHEAP details", () => {
+  it("SNAP explains the rules for older adults and asks for medical receipts", () => {
+    renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["food"] });
+    expect(screen.getByText(/if someone in the home is 60 or older, more savings are allowed/i)).toBeInTheDocument();
+    expect(screen.getByText(/receipts for the older person's medical costs that insurance does not pay/i)).toBeInTheDocument();
+  });
+
+  it("LIHEAP offers the federal referral line with its hours and warns about fee scams, in English and Spanish", () => {
+    const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["bills"] };
+    const { unmount } = renderAt("/results", answers);
+    expect(screen.getByRole("link", { name: /national energy assistance referral/i })).toHaveAttribute("href", "tel:18666746327");
+    expect(screen.getByText(/mon–fri, 9am–7pm et/i)).toBeInTheDocument();
+    expect(screen.getByText(/liheap never charges a fee/i)).toBeInTheDocument();
+    unmount();
+    spanish();
+    renderAt("/results", answers);
+    expect(screen.getByRole("link", { name: /ayuda con la energía \(national energy assistance referral\)/i })).toHaveAttribute(
+      "href",
+      "tel:18666746327",
+    );
+    expect(screen.getByText(/liheap nunca cobra una tarifa/i)).toBeInTheDocument();
+  });
+});

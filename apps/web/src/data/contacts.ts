@@ -109,6 +109,15 @@ export const REPORT_FRAUD_IC3: Contact = {
   value: "https://www.ic3.gov",
 };
 
+export const ENERGY_ASSISTANCE_REFERRAL: Contact = {
+  id: "energy-assistance-referral",
+  label: "Call the National Energy Assistance Referral line",
+  kind: "phone",
+  value: "1-866-674-6327",
+  hours: "Mon–Fri, 9am–7pm ET",
+  note: "A free, toll-free line that tells you where and how to apply for energy help in your area.",
+};
+
 export const DIAL_211: Contact = {
   id: "dial-211",
   label: "Dial 211",

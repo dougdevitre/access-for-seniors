@@ -100,14 +100,20 @@ In QMB, Medicare providers may not bill the person for Medicare-covered services
 ## Specialty Resources
 
 ### Food & Nutrition
-- **SNAP for seniors:** Simplified application in many states
+- **SNAP for seniors:** Some states run an Elderly Simplified Application Project (ESAP) for households where all members are 65 or older (some projects also include adults with disabilities) and no one has earned income. These often use a simplified application, skip the recertification interview and certify for up to 36 months; the SNAP State Options Report lists the states (source: [fna.usda.gov](https://www.fna.usda.gov/snap/elderly-simplified-application-project)). Federal rules for households with someone 60 or older or with a disability (source: [fna.usda.gov](https://www.fna.usda.gov/snap/eligibility/elderly-disabled-special-rules), figures for Oct. 1, 2026 through Sept. 30, 2027):
+  - The household only has to meet the net income limit, not the gross limit. Net monthly income limits in the 48 states and DC: $1,330 for one person, $1,804 for two ([COLA table](https://www.fna.usda.gov/snap/allotment/cola)).
+  - Countable resources up to $4,750 (other households: $3,000). A home and lot, most retirement and pension plans, and the resources of people on SSI are not counted. Many states allow more under broad-based categorical eligibility.
+  - Medical costs for the older or disabled member over $35 a month, not paid by insurance or someone else, are deducted from income. Standard deduction in the 48 states and DC: $217 for 1 to 3 people.
+  - Maximum monthly benefit in the 48 states and DC: $306 for one person, $562 for two.
+  - Someone who cannot go to the office can name an authorized representative in writing to apply and do the interview.
+  - FNA says it is updating these pages for the Working Families Tax Cut Act (work requirements and non-citizen eligibility). Check the current page before stating those rules.
 - **Senior Farmers' Market Nutrition Program:** Coupons for low-income seniors
 - **Commodity Supplemental Food Program (CSFP):** Monthly food package for 60+ at income limits
 - **Meals on Wheels:** mealsonwheelsamerica.org
 
 ### Housing
 - **HUD Section 202:** Affordable housing for very low-income seniors
-- **Low-Income Home Energy Assistance Program (LIHEAP):** Utility bill help
+- **Low-Income Home Energy Assistance Program (LIHEAP):** Help with heating and cooling bills, energy crises such as shut-offs, weatherization and minor energy-related repairs. Benefits target households with low incomes, especially those with a high energy burden or a member who is elderly, disabled or a young child. Apply through the state or tribal program; the National Energy Assistance Referral (NEAR) line, 1-866-674-6327 (weekdays 9am–7pm ET), says where. LIHEAP does not give grants directly to individuals and never charges a fee; report offers that ask for a fee to the HHS Fraud Hotline, 1-800-447-8477 (source: [acf.gov](https://acf.gov/ocs/programs/liheap)).
 - **Weatherization Assistance Program (WAP):** Home energy efficiency
 
 ### Prescription Assistance
@@ -184,3 +190,5 @@ When a resident or family member expresses a need, the Access For Seniors assist
 - **Consumer Financial Protection Bureau (scams):** [consumerfinance.gov](https://www.consumerfinance.gov/consumer-tools/fraud/)
 - **FTC ReportFraud:** [reportfraud.ftc.gov](https://reportfraud.ftc.gov) · **FBI IC3:** [ic3.gov](https://www.ic3.gov)
 - **Missouri SHIP (formerly CLAIM):** [missouriship.org](https://www.missouriship.org)
+- **USDA Food and Nutrition Administration (SNAP):** [fna.usda.gov](https://www.fna.usda.gov/snap/eligibility/elderly-disabled-special-rules)
+- **LIHEAP (HHS Administration for Children and Families):** [acf.gov](https://acf.gov/ocs/programs/liheap) — NEAR line 1-866-674-6327
