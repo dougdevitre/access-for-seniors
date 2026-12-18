@@ -114,6 +114,21 @@ The goal: reduce friction between a need and the program that meets it.
 | Crisis / suicide | 988 Suicide & Crisis Lifeline | Call or text 988 |
 | General help | 211 | Dial 211 |
 | Medicare fraud | Senior Medicare Patrol | 1-877-808-2468 |
+| Fraud or scams against someone 60+ | National Elder Fraud Hotline (U.S. Department of Justice, Office for Victims of Crime) | 1-833-372-8311 (1-833-FRAUD-11) |
+
+### Scam warning signs
+
+From the Consumer Financial Protection Bureau ([consumerfinance.gov](https://www.consumerfinance.gov/ask-cfpb/what-are-some-classic-warning-signs-of-possible-fraud-and-scams-en-2094/), last reviewed 2026-08-28). Watch out if someone:
+
+- claims to be from the government, a financial institution, a business or someone you know, and asks for money;
+- asks for money or taxes up front to receive a prize or gift;
+- asks for payment by wire transfer, cryptocurrency, payment app, prepaid card or gift card;
+- asks for access to money or financial information (cards, accounts, access codes);
+- pressures you to act right away, or creates an urgent emergency (voices can be cloned with AI).
+
+What to do (warning-signs answer): don't pay or share account details; contact the organization or person yourself, using an official number you know is theirs; talk with someone you trust. If money or account details were shared, contact your bank using a phone number or website you know is real (the "who do I contact" answer: contact "financial institutions using trusted websites and phone numbers"). Report scams to the FTC at [reportfraud.ftc.gov](https://reportfraud.ftc.gov) or to the FBI's Internet Crime Complaint Center at [ic3.gov](https://www.ic3.gov), per the CFPB's "Who do I contact for help with a scam or fraud?" answer ([en-1777](https://www.consumerfinance.gov/ask-cfpb/who-do-i-contact-for-help-with-a-scam-or-fraud-en-1777/), last reviewed 2026-08-28). The National Elder Fraud Hotline is for fraud against anyone 60 or older; the caller can be any age.
+
+Voice rules: describe what the call or message does, never the person who was targeted. Scams can happen to anyone; never imply blame.
 
 ## Missouri only
 
@@ -148,4 +163,7 @@ When a resident or family member expresses a need, the Access For Seniors assist
 - **Meals on Wheels America:** [mealsonwheelsamerica.org](https://mealsonwheelsamerica.org)
 - **988 Suicide & Crisis Lifeline:** [988lifeline.org](https://988lifeline.org) — call or text 988
 - **Missouri DHSS:** [health.mo.gov](https://health.mo.gov)
+- **National Elder Fraud Hotline (DOJ Office for Victims of Crime):** [ojp.gov](https://www.ojp.gov/feature/elder-abuse/overview) — 1-833-372-8311
+- **Consumer Financial Protection Bureau (scams):** [consumerfinance.gov](https://www.consumerfinance.gov/consumer-tools/fraud/)
+- **FTC ReportFraud:** [reportfraud.ftc.gov](https://reportfraud.ftc.gov) · **FBI IC3:** [ic3.gov](https://www.ic3.gov)
 - **Missouri SHIP (formerly CLAIM):** [missouriship.org](https://www.missouriship.org)

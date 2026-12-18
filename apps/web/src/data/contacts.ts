@@ -87,6 +87,28 @@ export const MO_SENIOR_RESOURCE_LINE: Contact = {
   note: "Enter your ZIP code when asked, and the call goes to your local Area Agency on Aging.",
 };
 
+export const ELDER_FRAUD_HOTLINE: Contact = {
+  id: "elder-fraud-hotline",
+  label: "Call the National Elder Fraud Hotline",
+  kind: "phone",
+  value: "1-833-372-8311",
+  note: "Free, from the U.S. Department of Justice, for fraud against anyone 60 or older. A case manager helps you report it and find help.",
+};
+
+export const REPORT_FRAUD_FTC: Contact = {
+  id: "report-fraud-ftc",
+  label: "Report a scam to the Federal Trade Commission",
+  kind: "web",
+  value: "https://reportfraud.ftc.gov",
+};
+
+export const REPORT_FRAUD_IC3: Contact = {
+  id: "report-fraud-ic3",
+  label: "Report an online scam to the FBI",
+  kind: "web",
+  value: "https://www.ic3.gov",
+};
+
 export const DIAL_211: Contact = {
   id: "dial-211",
   label: "Dial 211",

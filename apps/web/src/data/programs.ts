@@ -18,6 +18,9 @@ import type { NeedId } from "./needs";
 import {
   type Contact,
   ARCH_RESPITE_WEB,
+  ELDER_FRAUD_HOTLINE,
+  REPORT_FRAUD_FTC,
+  REPORT_FRAUD_IC3,
   CRISIS_988_CALL,
   CRISIS_988_SPANISH_TEXT,
   CRISIS_988_WEB,
@@ -473,6 +476,24 @@ export const PROGRAMS: readonly Program[] = [
     priority: 3,
   },
   {
+    id: "report-scam",
+    name: "Report a scam or fraud",
+    officialName: "National Elder Fraud Hotline (U.S. Department of Justice)",
+    needs: ["safety"],
+    scope: "national",
+    summary:
+      "If someone lost money or shared personal details in a scam, reporting it can help. The national hotline is for fraud against anyone 60 or older. A case manager helps the caller report it and find help.",
+    whoItsFor: "Anyone who thinks they or someone else was scammed. Scams can happen to anyone.",
+    howToStart: [
+      "If money or account details were shared, contact the bank using a phone number or website you know is real.",
+      "Then call the hotline or report it online.",
+    ],
+    contacts: [ELDER_FRAUD_HOTLINE, REPORT_FRAUD_FTC, REPORT_FRAUD_IC3],
+    haveReady: ["What happened, and when", "How the money was paid, and how much", "Phone numbers, emails or websites that were used"],
+    source: { label: "Office for Victims of Crime (ojp.gov)", url: "https://www.ojp.gov/feature/elder-abuse/overview" },
+    priority: 2,
+  },
+  {
     id: "ombudsman",
     name: "Advocate for people in nursing homes and assisted living",
     officialName: "Long-Term Care Ombudsman (Older Americans Act Title VII)",
@@ -488,7 +509,7 @@ export const PROGRAMS: readonly Program[] = [
     contacts: [ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB],
     haveReady: ["Name and address of the facility", "What happened and when", "Who you already talked to at the facility"],
     source: ACL,
-    priority: 2,
+    priority: 4,
   },
 
   // ---------------- Connection ----------------

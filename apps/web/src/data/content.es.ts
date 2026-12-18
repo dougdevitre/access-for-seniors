@@ -52,6 +52,12 @@ export const CONTACTS_ES: Record<string, ContactText> = {
     label: "Llame a la Línea de Recursos para Personas Mayores de Missouri",
     note: "Marque su código postal cuando se lo pidan, y la llamada pasa a su Area Agency on Aging local.",
   },
+  "elder-fraud-hotline": {
+    label: "Llame a la Línea Nacional contra el Fraude a Personas Mayores (National Elder Fraud Hotline)",
+    note: "Gratis, del Departamento de Justicia de EE. UU., para fraudes contra personas de 60 años o más. Un encargado de casos le ayuda a denunciarlo y a encontrar ayuda.",
+  },
+  "report-fraud-ftc": { label: "Denuncie una estafa ante la Comisión Federal de Comercio (FTC)" },
+  "report-fraud-ic3": { label: "Denuncie una estafa por internet ante el FBI" },
   "dial-211": { label: "Marque 211", note: "Ayuda gratuita para encontrar comida, vivienda, servicios públicos y otros servicios locales." },
   "senior-medicare-patrol": { label: "Llame a la Senior Medicare Patrol (SMP)", note: "Ayuda gratuita con fraude, errores y estafas de Medicare." },
   "ship-web": { label: "Encuentre el Programa Estatal de Asistencia sobre Seguros de Salud (SHIP) de su estado" },
@@ -298,6 +304,18 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor: "Personas con Medicare, sus familias y cuidadores.",
     howToStart: ["Llame a SMP y describa la llamada, la carta o el cobro que le preocupó."],
     haveReady: ["Resúmenes de Medicare (Medicare Summary Notices) o facturas", "Notas sobre llamadas o cartas sospechosas"],
+  },
+  "report-scam": {
+    name: "Denuncie una estafa o un fraude",
+    summary:
+      "Si alguien perdió dinero o compartió datos personales por una estafa, denunciarlo puede ayudar. La línea nacional es para fraudes contra cualquier persona de 60 años o más. Un encargado de casos ayuda a quien llama a hacer la denuncia y a encontrar ayuda.",
+    whoItsFor: "Cualquier persona que crea que ella u otra persona sufrió una estafa. Las estafas le pueden pasar a cualquiera.",
+    howToStart: [
+      "Si se compartió dinero o datos de cuentas, comuníquese con el banco por un teléfono o sitio web que sabe que es real.",
+      "Luego llame a la línea nacional o haga una denuncia en internet.",
+    ],
+    haveReady: ["Lo que pasó, y cuándo", "Cómo se pagó el dinero, y cuánto", "Números de teléfono, correos o sitios web que se usaron"],
+    sourceLabel: "Oficina para Víctimas del Delito (ojp.gov)",
   },
   ombudsman: {
     name: "Defensor para personas en centros de enfermería y residencias asistidas",
