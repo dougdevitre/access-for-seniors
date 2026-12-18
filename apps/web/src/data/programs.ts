@@ -25,6 +25,7 @@ import {
   CRISIS_988_SPANISH_TEXT,
   CRISIS_988_WEB,
   DIAL_211,
+  ENERGY_ASSISTANCE_REFERRAL,
   ELDERCARE_LOCATOR_PHONE,
   ELDERCARE_LOCATOR_WEB,
   EMERGENCY_911,
@@ -150,12 +151,13 @@ export const PROGRAMS: readonly Program[] = [
     needs: ["food"],
     scope: "national",
     summary:
-      "Monthly money on a card to buy groceries. Many states have a simpler application for older adults.",
-    whoItsFor: "People with limited income. Rules vary by state.",
+      "Monthly money on a card to buy groceries. Some states have a simpler application for older adults.",
+    whoItsFor:
+      "People with limited income. If someone in the home is 60 or older, more savings are allowed. Some medical costs they pay can also lower the income that counts. Rules vary by state.",
     howToStart: ["Dial 211 or ask the Area Agency on Aging how to apply in your state.", "Ask if a simpler application for older adults is available."],
     contacts: [DIAL_211, ELDERCARE_LOCATOR_PHONE],
-    haveReady: INCOME_INFO,
-    source: NCOA,
+    haveReady: [...INCOME_INFO, "Receipts for the older person's medical costs that insurance does not pay"],
+    source: { label: "USDA Food and Nutrition Administration", url: "https://www.fna.usda.gov/snap/recipient/eligibility" },
     priority: 3,
   },
   {
@@ -429,11 +431,16 @@ export const PROGRAMS: readonly Program[] = [
     needs: ["bills"],
     scope: "national",
     summary: "Help paying utility bills, and sometimes emergency help if service is about to be shut off.",
-    whoItsFor: "Households with limited income. Rules and application dates vary by state.",
-    howToStart: ["Dial 211 and ask how to apply for energy assistance.", "Say if there is a shut-off notice."],
-    contacts: [DIAL_211],
+    whoItsFor:
+      "Households with limited income. Homes with an older adult are a focus of the program. How to apply depends on where you live.",
+    howToStart: [
+      "Dial 211 or call the National Energy Assistance Referral line to find out how to apply in your area.",
+      "Say if there is a shut-off notice.",
+      "LIHEAP never charges a fee. If someone asks you to pay to get it, it is a scam.",
+    ],
+    contacts: [DIAL_211, ENERGY_ASSISTANCE_REFERRAL],
     haveReady: [...INCOME_INFO, "A recent utility bill", "Any shut-off notice"],
-    source: NCOA,
+    source: { label: "Administration for Children and Families (acf.gov)", url: "https://acf.gov/ocs/programs/liheap" },
     priority: 1,
   },
   {

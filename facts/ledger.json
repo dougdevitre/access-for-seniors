@@ -448,6 +448,109 @@
       "files": [
         "references/aging-services.md"
       ]
+    },
+    {
+      "id": "snap-net-income-fy2027",
+      "claim": "SNAP FY 2027 (Oct 1, 2026–Sept 30, 2027) net monthly income limits, 48 states and DC: $1,330 (1 person), $1,804 (2); households with an elderly or disabled member only need to meet the net test",
+      "value": "$1,330",
+      "match": [
+        "$1,330",
+        "$1,804",
+        "only has to meet the net income limit"
+      ],
+      "source": "https://www.fna.usda.gov/snap/allotment/cola",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-10-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "snap-resources-fy2027",
+      "claim": "SNAP countable resource limit $4,750 for households with a member 60+ or disabled; $3,000 for other households",
+      "value": "$4,750",
+      "match": [
+        "$4,750",
+        "$3,000"
+      ],
+      "source": "https://www.fna.usda.gov/snap/eligibility/elderly-disabled-special-rules",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-10-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "snap-deductions-fy2027",
+      "claim": "SNAP excess medical deduction for elderly/disabled members above $35 a month; FY 2027 standard deduction in the 48 states and DC $217 for 1–3 people (Alaska $371, Hawaii $306, Guam $435, Virgin Islands $191)",
+      "value": "$35",
+      "match": [
+        "over $35 a month",
+        "48 states and DC: $217 for 1 to 3 people"
+      ],
+      "source": "https://www.fna.usda.gov/snap/eligibility/elderly-disabled-special-rules",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-10-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "snap-max-allotment-fy2027",
+      "claim": "SNAP FY 2027 maximum monthly allotment, 48 states and DC: $306 (1 person), $562 (2)",
+      "value": "$306",
+      "match": [
+        "$306",
+        "$562"
+      ],
+      "source": "https://www.fna.usda.gov/snap/allotment/cola",
+      "verified_on": "2026-12-18",
+      "recheck_on": "2027-10-01",
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "liheap-near-line",
+      "claim": "National Energy Assistance Referral (NEAR) line 1-866-674-6327, weekdays 9am–7pm ET, says where and how to apply for LIHEAP",
+      "value": "1-866-674-6327",
+      "match": [
+        "1-866-674-6327",
+        "9am–7pm ET"
+      ],
+      "source": "https://acf.gov/ocs/programs/liheap",
+      "verified_on": "2026-12-18",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/src/data/contacts.ts",
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "hhs-fraud-hotline-liheap",
+      "claim": "LIHEAP does not charge a fee; offers asking for a fee should be reported to the HHS Fraud Hotline 1-800-447-8477",
+      "value": "1-800-447-8477",
+      "source": "https://acf.gov/ocs/programs/liheap",
+      "verified_on": "2026-12-18",
+      "recheck_days": 180,
+      "files": [
+        "references/aging-services.md"
+      ]
+    },
+    {
+      "id": "snap-esap",
+      "claim": "SNAP Elderly Simplified Application Project: demonstration for households where all members are 65+ with no earned income (some include adults with disabilities); waives recertification interview, flexible verification, up to 36-month certification, often a simplified application",
+      "value": "36 months",
+      "match": [
+        "65 or older",
+        "up to 36 months"
+      ],
+      "source": "https://www.fna.usda.gov/snap/elderly-simplified-application-project",
+      "verified_on": "2026-12-18",
+      "recheck_days": 365,
+      "files": [
+        "references/aging-services.md"
+      ]
     }
   ]
 }

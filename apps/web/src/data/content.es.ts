@@ -59,6 +59,11 @@ export const CONTACTS_ES: Record<string, ContactText> = {
   "report-fraud-ftc": { label: "Denuncie una estafa ante la Comisión Federal de Comercio (FTC)" },
   "report-fraud-ic3": { label: "Denuncie una estafa por internet ante el FBI" },
   "medicare-savings-web": { label: "Programas de Ahorros de Medicare en Medicare.gov" },
+  "energy-assistance-referral": {
+    label: "Llame a la línea nacional de referencias para ayuda con la energía (National Energy Assistance Referral)",
+    hours: "lunes a viernes, 9am–7pm ET (hora del Este)",
+    note: "Una línea gratuita que le dice dónde y cómo solicitar ayuda con la energía en su zona.",
+  },
   "dial-211": { label: "Marque 211", note: "Ayuda gratuita para encontrar comida, vivienda, servicios públicos y otros servicios locales." },
   "senior-medicare-patrol": { label: "Llame a la Senior Medicare Patrol (SMP)", note: "Ayuda gratuita con fraude, errores y estafas de Medicare." },
   "ship-web": { label: "Encuentre el Programa Estatal de Asistencia sobre Seguros de Salud (SHIP) de su estado" },
@@ -131,13 +136,14 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   },
   snap: {
     name: "Ayuda para comprar alimentos",
-    summary: "Dinero mensual en una tarjeta para comprar alimentos. Muchos estados tienen una solicitud más sencilla para personas mayores.",
-    whoItsFor: "Personas con ingresos limitados. Las reglas cambian según el estado.",
+    summary: "Dinero mensual en una tarjeta para comprar alimentos. Algunos estados tienen una solicitud más sencilla para personas mayores.",
+    whoItsFor:
+      "Personas con ingresos limitados. Si alguien en el hogar tiene 60 años o más, se permiten más ahorros. Algunos gastos médicos que paga también pueden bajar el ingreso que se cuenta. Las reglas cambian según el estado.",
     howToStart: [
       "Marque 211 o pregunte a la Agencia del Área sobre el Envejecimiento cómo solicitarlo en su estado.",
       "Pregunte si hay una solicitud más sencilla para personas mayores.",
     ],
-    haveReady: INCOME,
+    haveReady: [...INCOME, "Recibos de los gastos médicos de la persona mayor que el seguro no paga"],
   },
   csfp: {
     name: "Caja mensual de alimentos",
@@ -267,8 +273,13 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   liheap: {
     name: "Ayuda con las facturas de calefacción y aire acondicionado",
     summary: "Ayuda para pagar las facturas de servicios públicos, y a veces ayuda de emergencia si están por cortarle el servicio.",
-    whoItsFor: "Hogares con ingresos limitados. Las reglas y las fechas para solicitar cambian según el estado.",
-    howToStart: ["Marque 211 y pregunte cómo solicitar ayuda con la energía.", "Diga si tiene un aviso de corte."],
+    whoItsFor:
+      "Hogares con ingresos limitados. El programa da atención especial a los hogares con una persona mayor. La forma de solicitarla depende de dónde vive.",
+    howToStart: [
+      "Marque 211 o llame a la línea nacional de referencias para ayuda con la energía para saber cómo solicitarla en su zona.",
+      "Diga si tiene un aviso de corte.",
+      "LIHEAP nunca cobra una tarifa. Si alguien le pide dinero para recibirla, es una estafa.",
+    ],
     haveReady: [...INCOME, "Una factura reciente de servicios públicos", "Cualquier aviso de corte"],
   },
   weatherization: {
