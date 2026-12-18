@@ -146,6 +146,13 @@ export const MEDICAID_WEB: Contact = {
   value: "https://www.medicaid.gov",
 };
 
+export const MEDICARE_SAVINGS_WEB: Contact = {
+  id: "medicare-savings-web",
+  label: "Medicare Savings Programs on Medicare.gov",
+  kind: "web",
+  value: "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+};
+
 export const MEDICARE_WEB: Contact = {
   id: "medicare-web",
   label: "Medicare.gov",

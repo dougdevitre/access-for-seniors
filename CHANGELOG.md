@@ -4,6 +4,11 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (benefits, 2026-12-18)
+
+- New program card "Help paying Medicare costs" (Medicare Savings Programs: QMB, SLMB, QI), for the need "Medicare questions". It says the state may pay the Part B premium and sometimes deductibles and copays, and that qualifying also brings Extra Help with drug costs. It also carries Medicare.gov's advice: "Even if you don't think you qualify, you should still apply." It shows no dollar figures, because they change each year. It links SHIP and the Medicare.gov page. Ranking, nationwide: SHIP, then this card, then Senior Medicare Patrol for "Medicare questions" (Medicare basics moves under "Show more"). In Missouri it is Missouri SHIP, SHIP, then this card (Senior Medicare Patrol moves under "Show more"). It is not shown for "Paying for medicine", where Extra Help already starts an MSP application and the state and drug-maker card stays in the top 3. Spanish text is included (item 16).
+- `references/aging-services.md` has a new section, "Help paying Medicare costs". It gives the 2026 federal MSP income and resource limits for all four programs, the 2026 Extra Help limits and the 2027 Extra Help costs, from medicare.gov (checked 2026-12-18). The 7 ledger entries use `recheck_on`, so CI flags them when new figures come out. The ledger now has 34 facts. Roadmap item 27 is still in progress: SNAP and LIHEAP sections remain.
+
 ### Added (web app, scams, 2026-12-17)
 
 - The Urgent help page has a new section, "Signs it may be a scam". It lists six warning signs and four steps to take. The signs and the first three steps come from the Consumer Financial Protection Bureau's "classic warning signs" answer (en-2094, last reviewed 2026-08-28). The fourth step, contacting your bank through a number or website you know is real and then reporting, comes from its "who do I contact" answer (en-1777). The section describes what a call or message does, never what the person did. Roadmap item 29 is done.

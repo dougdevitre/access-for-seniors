@@ -58,6 +58,7 @@ export const CONTACTS_ES: Record<string, ContactText> = {
   },
   "report-fraud-ftc": { label: "Denuncie una estafa ante la Comisión Federal de Comercio (FTC)" },
   "report-fraud-ic3": { label: "Denuncie una estafa por internet ante el FBI" },
+  "medicare-savings-web": { label: "Programas de Ahorros de Medicare en Medicare.gov" },
   "dial-211": { label: "Marque 211", note: "Ayuda gratuita para encontrar comida, vivienda, servicios públicos y otros servicios locales." },
   "senior-medicare-patrol": { label: "Llame a la Senior Medicare Patrol (SMP)", note: "Ayuda gratuita con fraude, errores y estafas de Medicare." },
   "ship-web": { label: "Encuentre el Programa Estatal de Asistencia sobre Seguros de Salud (SHIP) de su estado" },
@@ -304,6 +305,18 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor: "Personas con Medicare, sus familias y cuidadores.",
     howToStart: ["Llame a SMP y describa la llamada, la carta o el cobro que le preocupó."],
     haveReady: ["Resúmenes de Medicare (Medicare Summary Notices) o facturas", "Notas sobre llamadas o cartas sospechosas"],
+  },
+  msp: {
+    name: "Ayuda para pagar los costos de Medicare",
+    summary:
+      "Su estado puede pagar su prima de la Parte B de Medicare y, a veces, sus deducibles y copagos. Si califica, también recibe Extra Help (Ayuda Adicional) para el costo de sus medicamentos.",
+    whoItsFor:
+      "Personas con Medicare que tienen ingresos y ahorros limitados. Los límites suben cada año, y algunos estados permiten más. Aunque crea que no califica, debería presentar la solicitud.",
+    howToStart: [
+      "Presente la solicitud en la oficina de Medicaid de su estado. Su estado decide qué programa le corresponde.",
+      "Un consejero gratuito de SHIP puede revisar si podría calificar y ayudarle a presentar la solicitud.",
+    ],
+    haveReady: [...INCOME, "Tarjeta de Medicare"],
   },
   "report-scam": {
     name: "Denuncie una estafa o un fraude",
