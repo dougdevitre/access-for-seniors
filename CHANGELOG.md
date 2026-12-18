@@ -4,6 +4,11 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (caregiver support, 2026-12-18)
+
+- New results-page section "Talking with your family member about help", shown when someone is helping a family member or friend, or asks for caregiver support for themselves (not to people helping someone at work). It lists signs someone may need more help and steps for bringing it up gently, from the National Institute on Aging, keeping the choices with the older person as much as possible. It adds a self-care note from the CDC (even a few hours of respite a week can help) and a call-or-text 988 link for hopelessness or risk of self-harm. Spanish text is included. Roadmap item 28 is done.
+- `references/aging-services.md`: "Talking with a family member about help" (NIA) and "Caregiver self-care" (CDC, including care plans) under Caregiver Support; NIA and CDC added to Primary Sources.
+
 ### Added (benefits, 2026-12-18)
 
 - New program card "Help paying Medicare costs" (Medicare Savings Programs: QMB, SLMB, QI), for the need "Medicare questions". It says the state may pay the Part B premium and sometimes deductibles and copays, and that qualifying also brings Extra Help with drug costs. It also carries Medicare.gov's advice: "Even if you don't think you qualify, you should still apply." It shows no dollar figures, because they change each year. It links SHIP and the Medicare.gov page. Ranking, nationwide: SHIP, then this card, then Senior Medicare Patrol for "Medicare questions" (Medicare basics moves under "Show more"). In Missouri it is Missouri SHIP, SHIP, then this card (Senior Medicare Patrol moves under "Show more"). It is not shown for "Paying for medicine", where Extra Help already starts an MSP application and the state and drug-maker card stays in the top 3. Spanish text is included (item 16).

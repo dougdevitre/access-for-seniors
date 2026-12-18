@@ -1,0 +1,54 @@
+import { CRISIS_988_CALL } from "../data/contacts";
+import { useT } from "../lib/NavigatorContext";
+import { ContactLink } from "./ContactLink";
+
+export const TALK_SOURCE_NIA = "https://www.nia.nih.gov/health/caregiving/does-older-adult-your-life-need-help";
+export const TALK_SOURCE_CDC = "https://www.cdc.gov/caregiving/caring-for-yourself/index.html";
+
+/**
+ * Conversation guide for family members and caregivers, from NIA's
+ * "Does an Older Adult in Your Life Need Help?" and the CDC's caregiver
+ * self-care page. Shown on the results page when someone is helping a
+ * family member or friend, or asked for caregiver support.
+ */
+export function TalkAboutHelp() {
+  const { t } = useT();
+  const k = t.results.talk;
+  return (
+    <section aria-labelledby="talk-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
+      <h2 id="talk-title" className="text-[1.4rem] font-bold">
+        {k.title}
+      </h2>
+      <p>{k.intro}</p>
+      <h3 className="text-[1.2rem] font-bold">{k.signsTitle}</h3>
+      <ul className="list-disc space-y-1 pl-6">
+        {k.signs.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ul>
+      <h3 className="text-[1.2rem] font-bold">{k.stepsTitle}</h3>
+      <ul className="list-disc space-y-1 pl-6">
+        {k.steps.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ul>
+      <p>{k.selfCare}</p>
+      <p className="font-bold">{k.crisis}</p>
+      <ContactLink contact={CRISIS_988_CALL} />
+      <ul className="space-y-1 text-muted">
+        <li>
+          <a href={TALK_SOURCE_NIA} target="_blank" rel="noopener noreferrer">
+            {k.sourceNia}
+            <span className="sr-only"> {t.contact.newTab}</span>
+          </a>
+        </li>
+        <li>
+          <a href={TALK_SOURCE_CDC} target="_blank" rel="noopener noreferrer">
+            {k.sourceCdc}
+            <span className="sr-only"> {t.contact.newTab}</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  );
+}

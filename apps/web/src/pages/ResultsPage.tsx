@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { ContactLink } from "../components/ContactLink";
 import { AAA_PACK_STATES, LocalAgencyFinder } from "../components/LocalAgencyFinder";
 import { ProgramCard } from "../components/ProgramCard";
+import { TalkAboutHelp } from "../components/TalkAboutHelp";
 import { CRISIS_988_CALL, EMERGENCY_911 } from "../data/contacts";
 import { stateName, STATES_WITH_LOCAL_CONTENT } from "../data/states";
 import { localizeNeed } from "../i18n/localize";
@@ -95,6 +96,10 @@ export function ResultsPage() {
       {result.groups.map((g) => (
         <NeedSection key={g.need} group={g} />
       ))}
+
+      {/* Family framing: shown to family members and friends, and to people who
+          care for someone themselves; not to people helping someone at work. */}
+      {(answers.helping === "family" || (answers.helping === "self" && answers.needs.includes("caregiver"))) && <TalkAboutHelp />}
 
       <p className="no-print">
         {r.lookingElse} <Link to="/programs">{r.browseAll}</Link>.

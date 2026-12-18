@@ -210,6 +210,36 @@ const en = {
     showMore: (n: number) => `Show ${n} more option${n > 1 ? "s" : ""}`,
     showFewer: "Show fewer options",
     lookingElse: "Looking for something else?",
+    talk: {
+      title: "Talking with your family member about help",
+      intro:
+        "Bringing up help can be hard. These tips from the National Institute on Aging can make the talk easier. The choices are theirs to make, as much as possible.",
+      signsTitle: "Signs someone may need more help",
+      signs: [
+        "Trouble cooking safely, or not much food in the house",
+        "Not bathing regularly, or not dressing for the weather",
+        "A home that is not clean, or is full of clutter",
+        "Missing medicines, or not taking them",
+        "Changes in mood, like seeming sad or down",
+        "Big weight gain or weight loss",
+        "Spending a lot of time without other people, or trouble walking or getting around",
+      ],
+      stepsTitle: "How to bring it up",
+      steps: [
+        "Ask them what they need. That is the best way to know.",
+        "Share your worry without sounding critical. For example: \"It looks like there isn't much food in the house. Is it hard to get to the store?\"",
+        "Ask what they would like, and offer practical help that fits. For example: \"Would you like me to set up grocery delivery?\"",
+        "If you are worried about their health, offer to make the appointment, drive them, or go with them.",
+        "If you live far away, ask if it is OK for you to stay in touch with neighbors, friends or doctors who see them often.",
+        "You don't have to do it all. Share tasks with family, friends or neighbors. The Eldercare Locator can help you find local services.",
+        "Plan early together, while they can still make their own choices.",
+      ],
+      selfCare:
+        "Take care of yourself too. Regular breaks matter. The CDC says even a few hours a week of respite care, when someone else steps in so you can rest, can help.",
+      crisis: "If they say they feel hopeless, or you worry they may harm themselves, call or text 988 now.",
+      sourceNia: "Tips from the National Institute on Aging",
+      sourceCdc: "Caregiver self-care from the CDC",
+    },
   },
 
   localAgency: {
@@ -482,6 +512,36 @@ const es: Strings = {
     showMore: (n: number) => (n === 1 ? "Mostrar 1 opción más" : `Mostrar ${n} opciones más`),
     showFewer: "Mostrar menos opciones",
     lookingElse: "¿Busca otra cosa?",
+    talk: {
+      title: "Cómo hablar con su familiar sobre recibir ayuda",
+      intro:
+        "Hablar de recibir ayuda puede ser difícil. Estos consejos del Instituto Nacional sobre el Envejecimiento pueden facilitar la conversación. En lo posible, las decisiones son de la persona.",
+      signsTitle: "Señales de que alguien puede necesitar más ayuda",
+      signs: [
+        "Dificultad para cocinar de forma segura, o poca comida en la casa",
+        "No se baña con regularidad, o no se viste según el clima",
+        "La casa no está limpia, o está llena de cosas acumuladas",
+        "Le faltan medicamentos, o no los toma",
+        "Cambios en el ánimo, como tristeza o desánimo",
+        "Subió o bajó mucho de peso",
+        "Pasa mucho tiempo sin contacto con otras personas, o tiene dificultad para caminar o moverse",
+      ],
+      stepsTitle: "Cómo sacar el tema",
+      steps: [
+        "Pregúntele qué necesita. Es la mejor manera de saberlo.",
+        "Comparta su preocupación sin criticar. Por ejemplo: \"Parece que hay poca comida en la casa. ¿Le cuesta ir a la tienda?\"",
+        "Pregúntele qué le gustaría y ofrezca ayuda práctica que encaje. Por ejemplo: \"¿Quiere que le organice la entrega de comestibles a domicilio?\"",
+        "Si le preocupa su salud, ofrezca hacerle la cita con el médico, llevarle o acompañarle.",
+        "Si usted vive lejos, pregúntele si le parece bien que usted hable con vecinos, amigos o médicos que ven a la persona a menudo.",
+        "No tiene que hacerlo todo. Reparta tareas con familiares, amigos o vecinos. El Eldercare Locator puede ayudarle a encontrar servicios locales.",
+        "Planifiquen juntos con tiempo, mientras la persona todavía puede tomar sus propias decisiones.",
+      ],
+      selfCare:
+        "Cuídese también. Los descansos regulares son importantes. Según los CDC, incluso unas pocas horas a la semana de cuidado de relevo, cuando otra persona le reemplaza para que usted descanse, pueden ayudar.",
+      crisis: "Si dice que se siente sin esperanza, o le preocupa que pueda hacerse daño, llame o envíe un mensaje de texto al 988 ahora.",
+      sourceNia: "Consejos del Instituto Nacional sobre el Envejecimiento (en inglés)",
+      sourceCdc: "Autocuidado para cuidadores, de los CDC (en inglés)",
+    },
   },
 
   localAgency: {

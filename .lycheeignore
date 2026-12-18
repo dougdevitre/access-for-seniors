@@ -4,3 +4,8 @@
 # tel: and sms: links are phone numbers, not web pages, so there is nothing to fetch.
 ^tel:
 ^sms:
+
+# nia.nih.gov answers automated clients (curl, lychee) with 405 Method Not Allowed,
+# but serves the same pages to a browser (checked 2026-12-18). Links there were
+# verified by hand when added; re-check them when the caregiving content is reviewed.
+^https?://(www\.)?nia\.nih\.gov
