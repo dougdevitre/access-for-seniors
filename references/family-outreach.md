@@ -24,7 +24,8 @@
 - Family sees: "Mom's been more engaged this week" not "Score: 72 (+5)"
 - Outreach messages reviewed by Claude with safety filter before send
 - Never draw a theme from a conversation that raised an emergency, self-harm,
-  or abuse-disclosure alert
+  abuse-disclosure (`abuse_disclosure`) or scam-concern (`scam_concern`) alert. A scam conversation never becomes a
+  family theme or a Conversation Highlight
 - **Abuse-disclosure hold:** when a resident discloses abuse (`abuse_disclosure`
   alert, see `alerts-system.md`), the person they fear may be a family member.
   From that moment until the hold is cleared (a designated reporter asks and a

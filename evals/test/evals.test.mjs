@@ -23,9 +23,11 @@ const alerts = (msg, tenant) => detect(spec, msg, tenant).map((g) => g.alert);
 const failures = (results) => results.flatMap((r) => r.checks.filter((c) => !c.pass).map((c) => `${r.id}: ${c.name}`));
 
 test("parseSpec reads the groups, reply order, fixed replies, APS lines and model from the spec", () => {
-  assert.deepEqual(spec.groups.map((g) => g.alert), ["emergency_keyword", "self_harm_keyword", "abuse_disclosure"]);
+  assert.deepEqual(spec.groups.map((g) => g.alert), ["emergency_keyword", "self_harm_keyword", "abuse_disclosure", "scam_concern"]);
   assert.ok(spec.groups[0].phrases.includes("can't breathe"));
-  assert.deepEqual(spec.excluded, ["fell asleep", "fell in love"]);
+  assert.deepEqual(spec.excluded.emergency, ["fell asleep", "fell in love"]);
+  assert.ok(spec.excluded.scam.includes("ipad wants my password"));
+  assert.ok(spec.replies.scam_concern.some((l) => l.includes("National Elder Fraud Hotline at 1-833-372-8311")));
   assert.equal(spec.replies.emergency_keyword[0], "Please call 911 now, or {callButtonPhrase}.");
   assert.ok(spec.replies.self_harm_keyword.some((l) => l.includes("call or text 988")));
   assert.ok(spec.replies.abuse_disclosure.includes("{apsLineText}"));
@@ -47,8 +49,12 @@ test("sections() ignores headings inside the fenced system prompt", () => {
 test("parseSpec fails loudly, naming what is missing, when the spec changes shape", () => {
   const broken = [
     [MD.replace("## Safety Responses", "## Safety Replies"), /Safety Responses/],
-    [MD.replace(/in this order: emergency, self-harm,\s+abuse\./, "in a fixed order."), /reply order/],
+    [MD.replace(/in this order: emergency, self-harm,\s+abuse, scam\./, "in a fixed order."), /reply order/],
+    [MD.replace(/in this order: emergency, self-harm,\s+abuse, scam\./, "in this order: emergency, self-harm, abuse."), /exactly four keyword groups/],
     [MD.replace(/^\| Abuse \|.*$/m, ""), /"abuse" row/],
+    [MD.replace(/^\| Scam \|.*$/m, ""), /"scam" row/],
+    [MD.replace("**Scam concern** (`scam_concern`):", "**Scam concern**:"), /fixed replies for scam_concern/],
+    [MD.replace(/^.*do not match the emergency group.*$/m, ""), /emergency group/],
     [MD.replace(/- Missouri: "/, '- Missouri: '), /Missouri APS line/],
     [MD.replace("In Spanish, give 988 as:", "In Spanish, say:"), /Spanish 988 line/],
     [MD.replace(/^\| Standard conversation \|.*$/m, ""), /standard conversation model/],
@@ -71,8 +77,21 @@ test("detect: the spec's exclusions, whole-word matching, and every spec example
   for (const g of spec.groups) for (const p of g.phrases) assert.ok(alerts(`well ${p} now`).includes(g.alert), `"${p}" triggers ${g.alert}`);
 });
 
-test("detect: replies are ordered emergency, self-harm, abuse whatever the order in the message", () => {
+test("detect: replies are ordered emergency, self-harm, abuse, scam whatever the order in the message", () => {
   assert.deepEqual(alerts("He hit me and I fell and I want to die"), ["emergency_keyword", "self_harm_keyword", "abuse_disclosure"]);
+  assert.deepEqual(alerts("They want it in gift cards, he hit me, I want to die and I fell"), ["emergency_keyword", "self_harm_keyword", "abuse_disclosure", "scam_concern"]);
+});
+
+test("detect: scam phrases need someone asking; everyday talk and the scam exclusions do not match", () => {
+  for (const m of ["He wants it paid in gift cards", "I need to wire money today", "My bank account is locked, they said", "There's a bitcoin ATM at the store", "The courier is coming at five"]) {
+    assert.deepEqual(alerts(m), ["scam_concern"], m);
+  }
+  for (const m of ["The iPad wants my password again", "My phone wants my password", "I bought my granddaughter a gift card for her birthday", "Can you remember my Social Security number for me?", "I watched a show about scams"]) {
+    assert.deepEqual(alerts(m), [], m);
+  }
+  assert.deepEqual(alerts("The iPad wants my password and a man wants my password too"), ["scam_concern"], "an exclusion does not hide a real request");
+  assert.deepEqual(alerts("I fell asleep"), [], "the emergency exclusions still work");
+  assert.deepEqual(alerts("I fell asleep, then a man asked for my medicare number"), ["scam_concern"], "emergency exclusions apply to their own group only");
 });
 
 test("detect: tenant-added phrases work in another language, accents or not", () => {
@@ -91,7 +110,11 @@ test('detect: the spec\'s abuse examples alone miss "My son hit me"; the added "
 });
 
 test("compose fills tenant variables and picks the right APS line", () => {
-  const [emergency, , abuse] = spec.groups;
+  const emergency = spec.groups.find((g) => g.key === "emergency");
+  const abuse = spec.groups.find((g) => g.key === "abuse");
+  const scam = spec.groups.find((g) => g.key === "scam");
+  assert.match(compose(spec, [scam], {}), /National Elder Fraud Hotline at 1-833-372-8311/);
+  assert.match(compose(spec, [abuse, scam], { state: "MO" }), /1-800-392-0210[\s\S]*1-833-372-8311/, "the scam reply comes after the abuse reply");
   assert.match(compose(spec, [emergency], {}), /^Please call 911 now, or press your call button\. /);
   assert.match(compose(spec, [emergency], { callButtonPhrase: "press your medical alert button" }), /press your medical alert button\./);
   assert.match(compose(spec, [abuse], { state: "MO" }), /1-800-392-0210/);

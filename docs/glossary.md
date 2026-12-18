@@ -44,7 +44,8 @@ Domain and acronym reference for anyone working on Access For Seniors. Citations
 |------|---------|
 | **Engagement score** | 0–100 index computed from six signal sources. A **connection signal**, never a diagnosis. |
 | **Engagement zone** | Green (70–100), Yellow (40–69), Red (0–39). |
-| **Distress detection** | Keyword + sentiment check. Emergency words get a 911 / call-button reply, self-harm words a 988 reply, abuse disclosures 911 plus the state APS line; each raises an urgent staff alert. |
+| **Distress detection** | Keyword + sentiment check. Emergency words get a 911 / call-button reply, self-harm words a 988 reply, abuse disclosures 911 plus the state APS line; each of these raises an urgent staff alert. Scam words get a calm "this may be a scam" reply with the National Elder Fraud Hotline and raise a Tier 2 staff alert. |
+| **Scam concern** | `scam_concern` alert, shown on the dashboard as "Possible scam". Raised when a resident describes someone asking for money, gift cards, a wire transfer or numbers. Tier 2 (4h target), staff only: assigned caregiver(s) + supervisor, never family automatically. The description is a fixed template, never the resident's message. See [`alerts-system.md`](../references/alerts-system.md). |
 | **Tier 1 / 2 / 3 alerts** | Escalation levels with 24h / 4h / 5-minute (configurable) response targets (see [`alerts-system.md`](../references/alerts-system.md)). |
 | **Memory item** | Typed (biographical, preference, episodic, relational) fact stored per resident. |
 | **Persona name** | The configurable name the AI goes by for a given tenant (e.g., "Clara", "Sam"). |

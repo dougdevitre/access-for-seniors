@@ -72,6 +72,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 36 | Public trust page | 🟡 | The app's About page covers privacy for the navigator. Done when a page covers data use, consent, what AI does and doesn't do, and opting out, for the full platform. | compliance |
 | 37 | HIPAA documentation pack | ⬜ | BAA checklist, data-flow diagram, subprocessors, incident runbook in `docs/compliance/`. | compliance |
 | 38 | Consent UX spec | ⬜ | Screen-by-screen wording for residents, guardians and families, including withdrawal. | compliance |
+| 51 | Scam concern alert | ✅ | Done 2026-12-18. Scam words ("in gift cards", "wire money", "wants my medicare number", ...) are a fourth keyword group in `references/conversation-engine.md`. The companion calmly says it may be a scam, gives the National Elder Fraud Hotline and raises a Tier 2 `scam_concern` alert, staff only (assigned caregiver(s) + supervisor, never family automatically; see `references/alerts-system.md`). `evals/` has 10 new cases: three scams, a tenant-added Spanish phrase, "help me" plus a scam, abuse plus a scam, three no-trigger messages and a scam story on TV. | trust |
 
 ## E. Features that set it apart
 

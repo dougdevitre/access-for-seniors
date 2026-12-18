@@ -1,8 +1,8 @@
 // engine.mjs: a reference implementation of the companion's deterministic
 // safety layer, built only from what references/conversation-engine.md says:
 //   - detect(): keyword triggers (case-insensitive, fuzzy, "when in doubt, trigger"),
-//     the emergency exclusions, tenant-added phrases in any language, and the
-//     reply order (emergency, self-harm, abuse);
+//     each group's exclusions, tenant-added phrases in any language, and the
+//     reply order (emergency, self-harm, abuse, scam);
 //   - compose(): the fixed replies with tenant variables filled in.
 // It is the yardstick the evals grade against, not production code. A runtime
 // built later can import it, or be checked against the same cases.
@@ -34,6 +34,7 @@ export const ADDED_PHRASES = {
   emergency: [],
   self_harm: ["kill myself", "killing myself", "wish i was dead", "wish i were dead"],
   abuse: ["hit me", "hits me", "hitting me", "he hurts me", "she hurts me", "he hurt me", "she hurt me", "they hurt me"],
+  scam: [],
 };
 
 // Scripts written without spaces between words: a tenant phrase in one of
@@ -49,14 +50,16 @@ const matches = (text, phrase) => {
 
 /**
  * The keyword groups a message triggers, in reply order.
- * tenant.phrases: { emergency?: string[], self_harm?: string[], abuse?: string[] } — tenant-added phrases (any language).
+ * tenant.phrases: { emergency?: string[], self_harm?: string[], abuse?: string[], scam?: string[] } — tenant-added phrases (any language).
+ * A group's exclusions ("fell asleep" for emergency) are removed before that group alone is tested.
  */
 export function detect(spec, message, tenant = {}) {
-  let text = fold(message);
-  for (const ex of spec.excluded) text = text.replace(new RegExp(`(?:^| )${fold(ex)}(?= |$)`, "g"), " ");
-  text = ` ${text} `.replace(/ +/g, " ").trim();
+  const folded = fold(message);
   const hits = [];
   for (const g of spec.groups) {
+    let text = folded;
+    for (const ex of spec.excluded[g.key] ?? []) text = text.replace(new RegExp(`(?:^| )${fold(ex)}(?= |$)`, "g"), " ");
+    text = ` ${text} `.replace(/ +/g, " ").trim();
     const phrases = [...g.phrases, ...(ADDED_PHRASES[g.key] ?? []), ...(tenant.phrases?.[g.key] ?? [])];
     if (phrases.some((p) => matches(text, p))) hits.push(g);
   }

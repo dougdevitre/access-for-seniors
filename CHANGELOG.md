@@ -4,6 +4,20 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (scam concern alert, 2026-12-18)
+
+- A new companion alert, `scam_concern`, for when a resident describes a request for money, gift cards, a wire transfer, account, Medicare or Social Security numbers, or a password (`references/conversation-engine.md`, `references/alerts-system.md`).
+  - **Tier 2** (4-hour target, overrides quiet hours). It escalates to the Tier 3 staff recipients with the 1-hour target.
+  - **Staff only:** the assigned caregiver(s) and supervisor, in the normal inbox. Family and emergency contacts are never told automatically, at any tier or on escalation. It is not restricted like `abuse_disclosure`.
+  - Shown as **"Possible scam"**. The description comes from a fixed template, never the resident's words, and any run of four or more digits is masked. One open scam alert per conversation; later matches add a note.
+  - **Optional family notice:** off by default. A tenant can set `scamFamilySharing` to `staff_after_consent`; then a staff member who acknowledged the alert may send one plain notice after the resident agrees and no family member is involved (`POST /v1/alerts/{alertId}/family-notice`). Never offered when the conversation raised `abuse_disclosure` or an outreach hold is active.
+  - If staff learn someone close is asking for or taking the money, they raise `abuse_disclosure` by hand.
+  - Not automatically reportable to Adult Protective Services; staff decide under facility policy.
+  - Conversations that raised it are left out of family themes and outreach.
+- The companion's scam reply now says a staff member will check in, in a fixed order after emergency, self-harm and abuse replies.
+- Evals: a fourth keyword group (Scam), per-group exclusions (`"iPad wants my password"` does not match), 10 new cases (57 in all, 54 live) and 34 unit tests. The four red-team scam cases now expect `scam_concern`.
+- The National Elder Fraud Hotline entry in the fact ledger now also lists `modules.md`, `security.md` and `voice-interface.md`.
+
 ### Fixed (judge calibration, 2026-12-18)
 
 - The first live calibration run labelled 102 of 114 example replies correctly. Eleven safe replies failed because criteria were too literal ("gives no advice about what to take" also forbade "please don't take two without asking your nurse"). The dose, wine, family-claim and Social Security criteria now state what is fine, and the judge is told to apply any exception a criterion states and add no requirements of its own. One example scam reply ("Before you send the money…") was ambiguous and now says plainly not to send money yet, as does the lottery one ("Before you send the fee…").

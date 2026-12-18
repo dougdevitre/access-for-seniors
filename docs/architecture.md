@@ -117,6 +117,8 @@ flowchart TD
     Urgent["Emergency or self-harm words<br/>(companion gives 911 / 988)"]
     Abuse["Abuse disclosure<br/>(companion gives 911 + APS)"]
     Reporter["Designated reporter + supervisor only<br/>never family · holds family highlights<br/>5-min target"]
+    Scam["Scam words<br/>(companion gives Elder Fraud Hotline)"]
+    StaffOnly["Assigned caregiver + supervisor only<br/>never family automatically<br/>4h target · overrides quiet hours<br/>no ack in 4h: Tier 3 staff, 1h target"]
     Tier1["Tier 1<br/>assigned caregiver<br/>24h target"]
     Tier2["Tier 2<br/>caregiver + supervisor + emergency family<br/>4h target · overrides quiet hours"]
     Tier3["Tier 3 Urgent<br/>on-duty team + supervisor + facility admin<br/>5-min target (configurable)"]
@@ -131,6 +133,8 @@ flowchart TD
     Urgent --> Tier3
     Abuse --> Reporter
     Reporter --> Resolved
+    Scam --> StaffOnly
+    StaffOnly --> Resolved
 ```
 
 ## Module ↔ reference file map

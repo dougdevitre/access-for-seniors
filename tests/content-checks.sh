@@ -234,6 +234,34 @@ assert_grep "abuse_disclosure in the data model" \
   "abuse_disclosure" references/data-models.md
 assert_grep "abuse_disclosure in the send_alert MCP schema" \
   "\"abuse_disclosure\"" references/mcp-tools.md
+# Scam: each trigger is listed and maps to scam_concern at tier2, staff only.
+for phrase in "in gift cards" "wire money" "wants my medicare number" "account is locked"; do
+  assert_grep "Scam trigger '$phrase' listed in the Scam group" \
+    "^\| Scam \|.*\"$phrase\"" "$CE"
+done
+assert_grep "Scam group raises scam_concern at tier2" \
+  "^\| Scam \|.*scam_concern.*tier2" "$CE"
+assert_grep "Scam reply gives the National Elder Fraud Hotline" \
+  "National Elder Fraud Hotline at 1-833-372-8311" "$CE"
+assert_grep "Scam reply says a staff member will check in" \
+  "I'm letting a staff member know so someone can check in with you" "$CE"
+# The order sentence wraps across lines, so join lines before matching.
+if tr '\n' ' ' < "$CE" | grep -qE "in this order: emergency, self-harm, +abuse, scam\."; then
+  printf "  PASS  %s\n" "Replies are given in this order: emergency, self-harm, abuse, scam"
+  PASS=$((PASS+1))
+else
+  printf "  FAIL  %s\n          file:    %s\n" \
+    "Replies are given in this order: emergency, self-harm, abuse, scam" "$CE"
+  FAIL=$((FAIL+1))
+fi
+assert_grep "scam_concern alert type defined" \
+  "^\| \`scam_concern\` \|" "$AL"
+assert_grep "scam_concern in the data model" \
+  "scam_concern" references/data-models.md
+assert_grep "scam_concern in the send_alert MCP schema" \
+  "\"scam_concern\"" references/mcp-tools.md
+assert_grep "scam_concern covered in family outreach" \
+  "scam_concern" "$FO"
 
 echo
 echo "Retired services and models"
