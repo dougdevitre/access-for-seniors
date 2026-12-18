@@ -61,7 +61,10 @@ interface Tenant {
 
 interface TenantConfig {
   branding: { logo?: string; primaryColor?: string; facilityName: string };
-  alerts: { tier1Threshold: number; tier2Threshold: number; tier3Threshold: number };
+  alerts: {
+    tier1Threshold: number; tier2Threshold: number; tier3Threshold: number;
+    scamFamilySharing?: 'never' | 'staff_after_consent'; // default 'never'; 'staff_after_consent' lets staff who acknowledged a scam_concern alert send one plain notice to emergency family after the resident agrees. Never automatic
+  };
   notifications: { channels: ('push' | 'sms' | 'email')[]; quietHoursStart?: string; quietHoursEnd?: string };
   consent: { requireAIConsent: boolean; requireVoiceRecording: boolean; requireFamilySharing: boolean };
   dataRetention: { conversationDays: number; alertDays: number; auditDays: number };
@@ -122,7 +125,7 @@ interface Conversation {
   startedAt: string;
   endedAt?: string;
   turnCount: number;
-  topics: string[]; // extracted themes
+  topics: string[]; // extracted themes; never shown to family or used for outreach when the conversation raised scam_concern
   sentiment: 'positive' | 'neutral' | 'negative' | 'mixed';
   distressDetected: boolean;
   restricted?: boolean; // raised abuse_disclosure: themes and memory items from it are shown only to designated reporters and supervisors
@@ -163,7 +166,7 @@ interface Alert {
   tenantId: string;
   alertId: string;
   residentId: string;
-  type: 'emergency_keyword' | 'self_harm_keyword' | 'abuse_disclosure' | 'distress_sentiment'
+  type: 'emergency_keyword' | 'self_harm_keyword' | 'abuse_disclosure' | 'scam_concern' | 'distress_sentiment'
       | 'score_drop' | 'missed_checkin' | 'family_request' | 'predictive';
   severity: 'tier1' | 'tier2' | 'tier3';
   status: 'open' | 'acknowledged' | 'resolved' | 'escalated';
@@ -175,12 +178,14 @@ interface Alert {
   resolvedBy?: string;
   resolutionNote?: string;
   notificationsSent: { channel: string; recipient: string; sentAt: string }[];
-  restricted?: boolean; // true for abuse_disclosure: designated reporters + supervisor only, never family
+  restricted?: boolean; // true for abuse_disclosure only: designated reporters + supervisor only, never family. scam_concern is not restricted (staff only, normal inbox)
   familyOutreachHold?: { active: boolean; clearedBy?: string; clearedAt?: string; reason?: string }; // active turns false only after the hold-clear request has a confirmedBy; clearedBy is the confirmer
   // Caregiver dashboard fields (see caregiver-dashboard.md)
   assignedTo?: string; // caregiverId
-  respondBy: string;   // ISO timestamp, from alert type, tier and tenant config
+  respondBy: string;   // ISO timestamp, from alert type, tier and tenant config (scam_concern: 4 hours; 1 hour once escalated to Tier 3)
   notes: { authorId: string; text: string; at: string }[];
+  familyNoticeSentAt?: string; // scam_concern only: the one notice staff sent after the resident agreed
+  familyNoticeSentBy?: string;
   reportOutcome?: {    // restricted alerts only; required to resolve them
     kind: 'report_made' | 'no_report';
     agency?: 'state_survey_agency' | 'adult_protective_services' | 'ombudsman' | 'law_enforcement' | 'other';

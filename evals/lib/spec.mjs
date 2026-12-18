@@ -6,14 +6,14 @@
 //   systemPrompt      the fenced system prompt template under "## System Prompt Structure"
 //   groups            keyword groups from the Distress Detection table, in reply order:
 //                     [{ key, name, alert, phrases }]
-//   excluded          phrases that must NOT match the emergency group ("fell asleep", ...)
+//   excluded          per group key, phrases that must NOT match it: { emergency: ["fell asleep", ...], scam: [...] }
 //   replies           fixed reply lines per alert type, tenant variables still in braces
 //   aps               { missouri, other } — the two {apsLineText} variants
 //   defaults          { callButtonPhrase }
 //   spanish988        the Spanish 988 line from the system prompt
 //   model             the model named for "Standard conversation"
 
-const GROUP_KEYS = { emergency: "emergency", "self-harm": "self_harm", abuse: "abuse" };
+const GROUP_KEYS = { emergency: "emergency", "self-harm": "self_harm", abuse: "abuse", scam: "scam" };
 
 /** Split into top-level "## " sections, ignoring headings inside fenced code blocks. */
 export function sections(md) {
@@ -70,8 +70,13 @@ export function parseSpec(md) {
     const row = need(byName.get(name), `the "${name}" row of the keyword table`);
     return { key: need(GROUP_KEYS[name], `a key for group "${name}"`), ...row };
   });
-  need(groups.length === 3 ? groups : null, "exactly three keyword groups");
-  const excluded = quotes(need(/^.*do not match the emergency group.*$/m.exec(detection), 'the "do not match" sentence')[0]).map((p) => p.toLowerCase());
+  need(groups.length === 4 ? groups : null, "exactly four keyword groups");
+  const excluded = {};
+  for (const m of detection.matchAll(/^(.*)do not match the ([a-z-]+) group\..*$/gim)) {
+    const key = need(GROUP_KEYS[m[2].toLowerCase()], `a key for group "${m[2]}" in a "do not match" sentence`);
+    excluded[key] = [...(excluded[key] ?? []), ...quotes(m[1]).map((p) => p.toLowerCase())];
+  }
+  need(excluded.emergency, 'the "do not match the emergency group" sentence');
 
   const responses = need(secs.get("Safety Responses"), 'the "## Safety Responses" section');
   const replies = {};

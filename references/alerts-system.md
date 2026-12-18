@@ -7,6 +7,7 @@
 | `emergency_keyword` | Emergency words in conversation ("fell", "can't breathe", "chest pain", "help me") | tier3 | Standard Tier 3 |
 | `self_harm_keyword` | Self-harm words ("end it", "no reason to live", "hurt myself") | tier3 | Standard Tier 3 |
 | `abuse_disclosure` | Abuse words ("they hit me", "scared of", "won't let me") | tier3 | **Restricted: designated reporters and supervisors only** (see below) |
+| `scam_concern` | Scam words ("in gift cards", "wire money", "medicare called", "wants my password") | tier2 | **Staff only: assigned caregiver(s) + supervisor, never family automatically** (see below) |
 | `distress_sentiment` | 3+ negative turns, or a sharp sentiment drop in a session | tier2 | Standard Tier 2 |
 | `score_drop` | Engagement score crosses threshold | tier1 (Yellow→Red) or tier2 (sudden drop) | Standard |
 | `missed_checkin` | 3+ consecutive missed scheduled conversations | tier1 | Standard |
@@ -54,7 +55,7 @@ tier recipients.
   a report. See `family-outreach.md`.
 - **Other alerts from the same conversation:** if a conversation that contains
   an abuse disclosure also raises any other alert (emergency, self-harm,
-  distress or any other type), that alert goes to staff only; any family or
+  scam, distress or any other type), that alert goes to staff only; any family or
   emergency-contact step is skipped and its description leaves out the
   disclosure. The conversation's themes and memory items are restricted the
   same way as the disclosure (see `caregiver-dashboard.md`).
@@ -79,6 +80,49 @@ tier recipients.
 - **Closing:** resolving needs a resolution note, an outcome, and confirmation
   by a second designated reporter or supervisor (not the person who resolved
   it). The same two-person rule applies to clearing the family outreach hold.
+
+## Scam Concern Routing
+
+A resident who mentions a request for money, gift cards or numbers may be
+talking about a stranger, or about someone close to them. So a scam concern
+goes to staff, not family. It is not restricted: it uses the normal caregiver
+alert inbox, with no designated-reporter routing, no family outreach hold and
+no second-person sign-off to close.
+
+- **Recipients:** the resident's assigned caregiver(s) and the supervisor.
+- **Never sent automatically to** family members, emergency contacts, or the
+  family mobile app, at any tier or on escalation. The Tier 3 step that
+  notifies the emergency family contact after staff acknowledge is skipped.
+- **Response target:** Tier 2 (4 hours), and it overrides quiet hours. If no
+  one acknowledges it in 4 hours, it escalates to the Tier 3 staff recipients
+  with the 1-hour target for other Tier 3 alerts.
+- **Dashboard label:** "Possible scam".
+- **Description:** built from a fixed template, never from the resident's
+  message: "Possible scam: resident described a request for money, gift
+  cards, a wire transfer, an account, Medicare or Social Security number, or
+  a password". Any run of four or more digits is masked in the description
+  and in logs. SMS and email for this alert carry no amounts or numbers.
+- **One alert per conversation:** a resident has at most one open
+  `scam_concern` alert per conversation. Later matches in the same
+  conversation add a note to that alert.
+- **No family themes:** a conversation that raised `scam_concern` never
+  becomes a family theme or a Conversation Highlight.
+- **Sharing with family (optional):** off by default. A tenant can set
+  `scamFamilySharing` to `staff_after_consent` (see `data-models.md`). Then a
+  staff member who has acknowledged the alert may send one plain notice to the
+  resident's emergency family contact, after ticking "Resident agreed" (saved in
+  the alert notes) and confirming no family member is involved. It is never
+  sent automatically, at most once per alert, and never offered when the same
+  conversation raised `abuse_disclosure` or the resident has an active family
+  outreach hold.
+- **When someone close is involved:** if staff learn that a family member,
+  caregiver or staff member is asking for or taking the money, they raise an
+  `abuse_disclosure` alert by hand. The rule for other alerts from the same
+  conversation (above) then keeps the scam alert staff only.
+- **Reporting:** a scam concern is not automatically reportable to Adult
+  Protective Services. Staff decide whether to report, under the facility's
+  policy; rules differ from state to state. The companion has already given
+  the resident the National Elder Fraud Hotline (see `conversation-engine.md`).
 
 ## Alert Lifecycle
 
@@ -105,3 +149,5 @@ stateDiagram-v2
   it from there
 - `abuse_disclosure`: re-pages the backup designated reporter and supervisor
   only; never escalates to family
+- `scam_concern`: escalates to the Tier 3 staff recipients with the 1-hour
+  target; never escalates to family

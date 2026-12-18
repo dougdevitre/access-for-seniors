@@ -17,6 +17,11 @@
    - tier3 → send on every channel at once, not just the preferred one
    - `abuse_disclosure` → resolve recipients from the designated-reporter and
      supervisor permissions only; drop any family or emergency-contact recipient before send
+   - `scam_concern` → staff recipients only (assigned caregiver(s) and
+     supervisor; on escalation, the Tier 3 staff recipients); drop any family or
+     emergency-contact recipient before send, at every tier and on escalation.
+     The one exception is the single notice a staff member sends by hand when the
+     tenant allows it and the resident agreed (`alerts-system.md`)
    - any other alert from a conversation that raised `abuse_disclosure` → staff
      recipients only; drop any family or emergency-contact recipient before send
    - family and emergency-contact sends for an alert raised during a conversation
@@ -29,6 +34,8 @@
 ## Templates
 
 Handlebars-based templates stored in S3 per tenant. Fallback to system defaults.
+Templates for `scam_concern` use the fixed alert description only; they never
+include amounts, account numbers or any other numbers from the conversation.
 
 ```
 s3://access-for-seniors-templates/{tenantId}/email/alert.hbs

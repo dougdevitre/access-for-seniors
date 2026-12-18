@@ -99,12 +99,12 @@ Create and route an alert for a resident.
 ```json
 {
   "name": "send_alert",
-  "description": "Trigger an alert for a resident. Routes to appropriate responders based on severity and tenant config. abuse_disclosure alerts go to designated reporters and the supervisor only and never to family or emergency contacts.",
+  "description": "Trigger an alert for a resident. Routes to appropriate responders based on severity and tenant config. abuse_disclosure alerts go to designated reporters and the supervisor only and never to family or emergency contacts. scam_concern alerts go to the assigned caregiver(s) and supervisor only and are never sent to family automatically; the description is a fixed template with no numbers from the conversation.",
   "input_schema": {
     "type": "object",
     "properties": {
       "residentId": { "type": "string" },
-      "type": { "type": "string", "enum": ["emergency_keyword", "self_harm_keyword", "abuse_disclosure", "distress_sentiment", "score_drop", "missed_checkin", "family_request", "predictive"], "description": "abuse_disclosure is always routed to designated reporters and supervisor only, never family" },
+      "type": { "type": "string", "enum": ["emergency_keyword", "self_harm_keyword", "abuse_disclosure", "scam_concern", "distress_sentiment", "score_drop", "missed_checkin", "family_request", "predictive"], "description": "abuse_disclosure is always routed to designated reporters and supervisor only, never family. scam_concern is tier2 and routed to staff only, never family automatically" },
       "severity": { "type": "string", "enum": ["tier1", "tier2", "tier3"] },
       "title": { "type": "string" },
       "description": { "type": "string" }

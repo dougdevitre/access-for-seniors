@@ -345,7 +345,10 @@
       "files": [
         "apps/web/src/data/contacts.ts",
         "references/aging-services.md",
-        "references/conversation-engine.md"
+        "references/conversation-engine.md",
+        "references/modules.md",
+        "references/security.md",
+        "references/voice-interface.md"
       ],
       "match": [
         "1-833-372-8311",

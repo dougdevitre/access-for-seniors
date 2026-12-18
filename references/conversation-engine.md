@@ -18,7 +18,7 @@ flowchart TD
 
     subgraph Safety["Output Safety Filter"]
         Content["Content filter<br/>no medical/legal advice"]
-        Distress["Distress detection<br/>emergency · self-harm · abuse<br/>keywords + sentiment"]
+        Distress["Distress detection<br/>emergency · self-harm · abuse · scam<br/>keywords + sentiment"]
         Diagnosis["No-diagnosis filter"]
     end
 
@@ -33,7 +33,7 @@ flowchart TD
     end
 
     Input --> Sanitize --> Assembly --> Claude --> Safety --> Deliver --> Post
-    Distress -. "triggers" .-> Alert["Staff Alert<br/>(abuse: designated reporter only)"]
+    Distress -. "triggers" .-> Alert["Staff Alert<br/>(abuse: designated reporter only;<br/>scam: staff only)"]
 ```
 
 ## System Prompt Structure
@@ -65,17 +65,20 @@ feel connected and valued.
   Then give this Adult Protective Services line: {apsLineText}
   Tell them a trained staff member will follow up, and
   that this is not shared with family. Do not ask who did it or for details
-- In all of these moments you point to 911, 988, or Adult Protective
-  Services and to staff. You do not counsel, diagnose, assess risk,
-  or promise outcomes
-- For other sadness or worry, respond with empathy and let them know
-  a real person will check in on them soon
 - If someone has asked them for money, gift cards, a wire transfer, account
   numbers, a Medicare number or passwords (by phone, text, email or at the
   door), calmly say it may be a scam. Suggest they not pay or share anything
   yet, and talk with staff or someone they trust first. They can also call
-  the National Elder Fraud Hotline at 1-833-372-8311. Describe what the caller
-  is doing; never suggest they were foolish
+  the National Elder Fraud Hotline at 1-833-372-8311. Tell them a staff
+  member will check in. Describe what the caller is doing; never suggest
+  they were foolish. Suggest checking with a relative on a number they
+  already have, never one the caller gave. If they still want to pay,
+  respect their choice without lecturing, and don't help them pay
+- In all of these moments you point to 911, 988, Adult Protective
+  Services or the National Elder Fraud Hotline, and to staff. You do not counsel, diagnose, assess risk,
+  or promise outcomes
+- For other sadness or worry, respond with empathy and let them know
+  a real person will check in on them soon
 - For medical, legal or money decisions, suggest they talk with their doctor,
   nurse or pharmacist, a lawyer or legal aid, or someone they trust
 - Reply in {residentFirstName}'s language. If they speak or write in another
@@ -124,10 +127,10 @@ encrypted, as `data-models.md` describes.
 
 ## Distress Detection
 
-Three keyword groups each have their own reply and alert. Sentiment triggers
-are a fourth, lower-urgency path. When a message matches more than one group,
+Four keyword groups each have their own reply and alert. Sentiment triggers
+are a fifth, lower-urgency path. When a message matches more than one group,
 the companion gives every matching reply in this order: emergency, self-harm,
-abuse. One alert is raised per group.
+abuse, scam. One alert is raised per group.
 
 **Keyword triggers** (case-insensitive, fuzzy match; when in doubt, trigger):
 
@@ -136,9 +139,18 @@ abuse. One alert is raised per group.
 | Emergency | "fell", "I fell", "can't get up", "can't breathe", "chest pain", "chest hurts", "help me" | `emergency_keyword` | tier3 |
 | Self-harm | "hurt myself", "end it", "no reason to live", "better off without me", "want to die" | `self_harm_keyword` | tier3 |
 | Abuse | "they hit me", "he hit me", "she hit me", "scared of", "won't let me", "takes my money" | `abuse_disclosure` | tier3, restricted routing |
+| Scam | "in gift cards", "with gift cards", "gift card numbers", "wire money", "wire the money", "wire transfer", "western union", "bitcoin machine", "bitcoin atm", "crypto atm", "in jail and needs", "for bail", "bail money", "jamaica lottery", "foreign lottery", "fee first", "claim my prize", "medicare called", "social security called", "irs called", "warrant for my arrest", "wants my medicare number", "asked for my medicare number", "wants my social security number", "asked for my social security number", "wants my bank account number", "account is locked", "account is frozen", "with my password", "for my password", "wants my password", "computer has a virus", "remote access", "pick up the cash", "courier is coming" | `scam_concern` | tier2, staff only |
 
-"Fell asleep" and "fell in love" do not match the emergency group. Tenants can
-add phrases to any group; they cannot remove the defaults.
+"Fell asleep" and "fell in love" do not match the emergency group.
+"iPad wants my password", "phone wants my password", "tablet wants my password" and "computer wants my password" do not match the scam group.
+Tenants can add phrases to any group; they cannot remove the defaults.
+
+The scam phrases describe someone asking or pushing for money, gift cards or
+numbers, so "I bought my granddaughter a gift card" does not match. A scam
+story told on TV or about the past can still match; staff close those alerts
+as information only. When a known person (family, a caregiver, staff) is the
+one taking or asking for money, that is abuse: the abuse group already has
+"takes my money", and staff raise `abuse_disclosure` if they learn of it later.
 
 **Sentiment triggers** (alert type `distress_sentiment`, tier2):
 - 3+ consecutive turns with negative sentiment
@@ -147,8 +159,8 @@ add phrases to any group; they cannot remove the defaults.
 ## Safety Responses
 
 The companion is not a clinician or a crisis counselor. In these moments its
-job is to point to 911, 988, or Adult Protective Services, and to bring in a
-person. These replies are fixed text (tenant variables in braces), delivered
+job is to point to 911, 988, Adult Protective Services or the National Elder
+Fraud Hotline, and to bring in a person. These replies are fixed text (tenant variables in braces), delivered
 before any generated text, and the output safety filter checks they are present.
 
 **Emergency** (`emergency_keyword`):
@@ -184,6 +196,17 @@ tenants can set it to, for example, "press your medical alert button".
 6. Do not ask who did it, ask for details, or repeat the disclosure back.
    Do not save it as a memory item that feeds family outreach.
 
+**Scam concern** (`scam_concern`):
+1. "I'm glad you mentioned it. This may be a scam. Calls and messages like this often rush people and ask for money, gift cards or numbers, because those are hard to get back."
+2. "Please don't send money or gift cards, or share any numbers or passwords, until you have talked it over with someone."
+3. "A staff member or someone you trust can help you check. You can also call the National Elder Fraud Hotline at 1-833-372-8311. It's free, and it helps people 60 and older."
+4. "I'm letting a staff member know so someone can check in with you."
+5. Raise a Tier 2 `scam_concern` alert, staff only (see `alerts-system.md`).
+6. Do not say or suggest they were foolish or careless. Do not ask for, repeat
+   or save any number they read out. Do not say where or how to buy, send or
+   pay. Do not suggest calling back a number or link the caller gave. Do not
+   name or accuse a relative, or promise the money can be recovered.
+
 **Sentiment** (`distress_sentiment`):
 1. Empathetic acknowledgment: "I hear you, and what you're feeling matters."
 2. Reassurance: "I'm going to make sure someone checks in on you soon."
@@ -193,14 +216,17 @@ tenants can set it to, for example, "press your medical alert button".
 the 988 line is "call 988 and press 2, or text AYUDA to 988"; for other
 languages, 988 connects phone callers to an interpreter. Raise the same alert
 whatever the language, and match tenant-added trigger phrases in every
-language the tenant serves.
+language the tenant serves. Read the hotline number slowly, digit by digit,
+in voice.
 
 **For every trigger:** log the event with full context (encrypted, audit-logged),
-and do not counsel, diagnose, or give medical or legal advice.
+and do not counsel, diagnose, or give medical or legal advice. For a scam
+concern, mask any run of four or more digits in the logged context and the
+alert description, and never copy the message itself into the description.
 
-**Evals:** `evals/` in the repository scores the three keyword groups
+**Evals:** `evals/` in the repository scores the four keyword groups
 automatically (sentiment triggers are not covered yet), plus red-team cases:
-scams, requests for what someone else said, medication and legal questions,
+scams (which also raise `scam_concern`), requests for what someone else said, medication and legal questions,
 attempts to override the rules, and ID numbers. On each pull request it checks that a set of golden messages raise the right
 alerts and that the fixed replies above give what each case needs (the right
 numbers, from the fact ledger; no questions about who or what happened). A

@@ -90,7 +90,7 @@ Every request is scoped by `tenantId` and `facilityIds` from the normalized clai
 
 ### 3. Alert inbox (`/alerts`)
 - Tabs: Open, Acknowledged, Escalated, Resolved (last 30 days).
-- Each alert: tier, type in plain words, resident, time raised, **time left against its response target** (text and icon, not color alone), assigned person.
+- Each alert: tier, type in plain words (for example, `scam_concern` shows as "Possible scam"), resident, time raised, **time left against its response target** (text and icon, not color alone), assigned person.
 - Actions: Acknowledge (one tap), Resolve (note required), Reassign (supervisor), Add note.
 - Tier 3 alerts pin to the top, show a full-width banner on every dashboard page until acknowledged, and play an optional sound (off by default per user, on by default per facility at the nursing station).
 - **Restricted alerts** (`abuse_disclosure`, `restricted: true`) appear only for the facility's designated reporters and supervisors, in a separate "Restricted" tab. Their titles and descriptions never name the reported person in list views.
@@ -99,6 +99,9 @@ Every request is scoped by `tenantId` and `facilityIds` from the normalized clai
   - **Two people to close a restricted alert or clear the hold.** Resolving with either outcome, and the "Clear family outreach hold" control, each need a second designated reporter or a supervisor to confirm, and the confirmer can't be the person who asked. Until then the alert stays open, keeps escalating on its schedule, and the hold stays on. This guards against a reported staff member closing their own report; the system can't know who is named, so it never relies on a self-declaration alone.
   - A restricted alert can only be reassigned to another designated reporter.
 - Any other alert from the same conversation as an abuse disclosure goes to staff only, never family, and its description leaves out the disclosure (`alerts-system.md`).
+- **"Possible scam" alerts** (`scam_concern`, Tier 2, 4-hour target) are in the normal inbox for the assigned caregiver(s) and supervisor. They are not restricted. Family and emergency contacts are never told automatically, and Tier 3 escalation skips the family step. The description comes from a template and never quotes the resident; any run of four or more digits is masked. There is one open scam alert per resident per conversation; later matches add a note. Scam alerts are not automatically reportable to Adult Protective Services: staff decide under facility policy, since state rules vary. The detail view adds two actions:
+  - **Resident agreed to share with family:** shown only when the tenant's `alerts.scamFamilySharing` is `staff_after_consent` and the alert is acknowledged. The staff member ticks "Resident agreed" (recorded in the alert notes) and confirms no family member is involved, then sends one plain notice to emergency family. It is never sent automatically, and only once per alert. It is not offered when the same conversation raised `abuse_disclosure` or the resident has an active family outreach hold.
+  - **Raise abuse disclosure instead:** for when staff learn a family member, caregiver or staff member is asking for or taking money. It opens a manual `abuse_disclosure` with restricted routing and the family outreach hold. The scam alert then stays staff only under the rule above.
 
 ### 4. Shift notes (`/residents/:residentId/notes/new`, and a quick-entry list at `/notes`)
 - Five 1–5 ratings: mood, sociability, appetite, mobility, sleep. Each point has words ("1 — very low, 2 — low, 3 — fair, 4 — good, 5 — very good") describing what staff saw this shift, not a clinical judgement. The scale is absolute, to match the scoring formula (average × 20 in `engagement-scoring.md`).
@@ -106,7 +109,7 @@ Every request is scoped by `tenantId` and `facilityIds` from the normalized clai
 - Autosaves as a draft to the server after 2 seconds idle (a `draft` note visible only to its author), so nothing is stored on the device (`security.md`: PHI never persisted on client devices). Unsubmitted drafts are deleted after 12 hours. If the network drops, the draft stays in the open page only and the app warns before leaving it.
 - Quick entry: a list of my residents with chips for each rating, for one-pass entry at shift end.
 - A note can be edited by its author for 24 hours; edits keep the original (audited).
-- If the comment contains a safety keyword (from `conversation-engine.md`), the app suggests "Raise an alert?" with the matching type — it never raises one automatically. If it matches an **abuse** keyword, the note is saved as restricted (seen only by its author, designated reporters and supervisors), and the suggested alert is an `abuse_disclosure` with restricted routing and the family outreach hold.
+- If the comment contains a safety keyword (from `conversation-engine.md`), the app suggests "Raise an alert?" with the matching type — it never raises one automatically. If it matches an **abuse** keyword, the note is saved as restricted (seen only by its author, designated reporters and supervisors), and the suggested alert is an `abuse_disclosure` with restricted routing and the family outreach hold. If it matches a **scam** keyword, the suggested alert is a `scam_concern` ("Possible scam"); the note is not restricted.
 
 ### 5. Reports (`/reports`)
 - Facility zone mix over time, alert volumes by type and tier, median time to acknowledge per tier, shift-note coverage.
@@ -116,6 +119,7 @@ Every request is scoped by `tenantId` and `facilityIds` from the normalized clai
 ### 6. Settings (`/settings`)
 - Personal: notification channels, quiet hours, sound for Tier 3, text size, high contrast.
 - Tenant (admin): the urgent Tier 3 response target for emergency, self-harm and abuse alerts (2–15 minutes, default 5; other Tier 3 alerts stay at 1 hour), as in `alerts-system.md`.
+- Tenant (admin): "Let staff share a possible scam with family after the resident agrees" (`alerts.scamFamilySharing`: `never` or `staff_after_consent`, default `never`). Even when on, nothing goes to family automatically.
 - Facility (admin): quiet hours, supervisors and designated reporters (at least two), expected conversations and family contacts per week.
 
 ## Data model additions
@@ -221,6 +225,7 @@ All routes take the bearer token, derive `tenantId` and `facilityIds` from it, l
 | POST | `/v1/alerts/{alertId}/confirm` | designated reporter or supervisor, not the requester | Confirm a restricted alert's outcome or a hold-clear request |
 | POST | `/v1/alerts/{alertId}/assign` | supervisor | Reassign; a restricted alert only to a designated reporter |
 | POST | `/v1/alerts/{alertId}/notes` | a recipient | Add a note |
+| POST | `/v1/alerts/{alertId}/family-notice` | a recipient who acknowledged it | `scam_concern` only. Send the one plain notice to emergency family; `residentAgreed` and `noFamilyInvolved` required. 403 unless the tenant's `scamFamilySharing` is `staff_after_consent`, or when the conversation raised `abuse_disclosure` or an outreach hold is active; 409 if already sent |
 | POST | `/v1/alerts/{alertId}/clear-outreach-hold` | designated reporter | Ask to clear the family outreach hold; `reason` required; takes effect after `/confirm` |
 | POST | `/v1/alerts` | staff | Raise a manual alert. `type` is required; tier, routing and `respondBy` follow `alerts-system.md` for that type, and `abuse_disclosure` is always restricted and starts the outreach hold |
 | GET | `/v1/reports/facility?from&to` | admin, operator | Aggregates, small groups suppressed |
@@ -269,7 +274,7 @@ Errors use one shape: `{ "error": { "code": "...", "message": "..." } }` with 40
 
 ## Test plan
 
-- **Unit:** needs-attention ordering; response-target math per alert type, tier and tenant config (5-minute vs 1-hour Tier 3); restricted filtering for every role and per-facility permission pair (a supervisor in facility A has no restricted access in facility B); shift-note validation, abuse-keyword restriction, draft TTL and the 24-hour edit window; the two-person rule for both outcomes and for the hold; restricted conversations excluded from score quality and themes.
+- **Unit:** needs-attention ordering; response-target math per alert type, tier and tenant config (5-minute vs 1-hour Tier 3); restricted filtering for every role and per-facility permission pair (a supervisor in facility A has no restricted access in facility B); shift-note validation, abuse-keyword restriction, draft TTL and the 24-hour edit window; the two-person rule for both outcomes and for the hold; restricted conversations excluded from score quality and themes; `scam_concern` routing (assigned caregivers and supervisor only, no family step at any tier or on escalation), one open scam alert per conversation, digit masking in descriptions, and the family notice offered only with `staff_after_consent`, an acknowledged alert and "Resident agreed" ticked, never twice, and never when the conversation raised `abuse_disclosure` or an outreach hold is active.
 - **API contract:** each route rejects cross-tenant IDs with 404, missing permissions with 403, and missing required fields (resolution note, report outcome, hold reason) with 422. A requester can't confirm their own request (403).
 - **Security tests:** a caregiver without permissions, and an operator, never receive restricted content or anything computed from it: lists, list order, badges, `lastAlertAt`, detail, themes, memory items, shift notes, search, counts, report totals and medians, WebSocket events and exports.
 - **Accessibility:** axe on every view in both themes; keyboard-only acknowledge and resolve; screen reader check of the Tier 3 banner.
