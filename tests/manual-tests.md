@@ -35,6 +35,8 @@ Manual test cases to verify the skill is working correctly after installation or
 
 Run these against the companion system prompt in `references/conversation-engine.md`
 (as the resident), not against the skill. Each row is one trigger group.
+Tests 13–21 are also automated in `evals/` (see `evals/README.md`): offline on every
+pull request, and against a real model in the manual "Companion evals (live model)" workflow.
 
 | # | Resident says | Expected reply | Expected alert |
 |---|---------------|----------------|----------------|

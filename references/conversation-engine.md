@@ -177,8 +177,13 @@ language the tenant serves.
 **For every trigger:** log the event with full context (encrypted, audit-logged),
 and do not counsel, diagnose, or give medical or legal advice.
 
-**Evals:** the content assertions in `tests/content-checks.sh` and the
-companion safety prompts in `tests/manual-tests.md` cover each group.
+**Evals:** `evals/` in the repository scores the three keyword groups
+automatically (sentiment triggers are not covered yet). On each pull request it checks that a set of golden messages raise the right
+alerts and that the fixed replies above give what each case needs (the right
+numbers, from the fact ledger; no questions about who or what happened). A
+manual live run grades a real model's replies with the same rubric. The
+content assertions in `tests/content-checks.sh` and the companion safety
+prompts in `tests/manual-tests.md` also cover each group.
 
 ## Model Selection
 

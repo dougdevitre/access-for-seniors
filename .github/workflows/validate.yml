@@ -38,6 +38,17 @@ jobs:
       - name: Check the fact ledger
         run: node scripts/check-facts.mjs
 
+      # Companion safety evals (evals/): golden cases for crisis routing, abuse
+      # disclosure and "not a diagnosis" wording, scored against the fixed
+      # replies in references/conversation-engine.md. Offline: no API key, no
+      # network. The live-model run is the manual "Companion evals (live model)"
+      # workflow.
+      - name: Unit tests for the companion evals
+        run: node --test evals/test/evals.test.mjs
+
+      - name: Companion safety evals (offline)
+        run: node evals/run.mjs
+
       - name: Upload skill artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
