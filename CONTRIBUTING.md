@@ -31,6 +31,10 @@ Access For Seniors is open-source under MIT and part of the **Access To** civic 
 - Never move a date forward without checking the source.
 - Run it by hand: `node scripts/check-facts.mjs --warn-days 30 --report facts-report.md` (the report file is git-ignored)
 
+## Companion safety evals
+
+`evals/` holds golden cases for the companion's crisis, abuse-disclosure and "not a diagnosis" replies, graded against `references/conversation-engine.md`. CI runs them offline on every pull request: `node --test evals/test/evals.test.mjs` and `node evals/run.mjs`. If you change the spec's safety text, keyword table or fixed replies, run both. A failure means a case no longer gets what it needs: fix the spec, or update the case in `evals/cases.json` and say why in the pull request. Messages must stay synthetic: never add real resident data. To test a real model, see `evals/README.md`.
+
 ## Access To Values
 
 Contributions should align with Access To initiative values:

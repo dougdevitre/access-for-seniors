@@ -66,7 +66,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 |---|---|---|---|---|
 | 31 | Grow the fact ledger | ✅ | 45 facts. Every phone number, dollar figure and external deadline in `references/` is in the ledger. CI fails when a phone number or dollar figure is added there without a fact (`coverage_dirs`). Deadlines are still added by hand. | trust |
 | 32 | Scheduled fact recheck | ✅ | `.github/workflows/facts-recheck.yml` opens a reminder issue 30 days ahead, every Monday. | trust |
-| 33 | LLM eval suite | ⬜ | Golden prompts for crisis routing, abuse disclosure, "not a diagnosis" wording; scored in CI. | trust |
+| 33 | LLM eval suite | ✅ | `evals/`: 35 golden cases (crisis routing, abuse disclosure, "not a diagnosis", safety rules) scored against the spec on every pull request; a manual workflow grades a real model with the same rubric once an `ANTHROPIC_API_KEY` secret is added to its `evals-live` environment. | trust |
 | 34 | Red-team cases | ⬜ | Scam requests, cross-family data requests, medication advice. | trust |
 | 35 | Visible provenance | ✅ | Every program card shows its source link and the "last checked" date. | trust |
 | 36 | Public trust page | 🟡 | The app's About page covers privacy for the navigator. Done when a page covers data use, consent, what AI does and doesn't do, and opting out, for the full platform. | compliance |
