@@ -210,15 +210,16 @@ Then:
 - **For development:** see [`docs/installation.md`](docs/installation.md) and [`docs/quick-start.md`](docs/quick-start.md)
 - **Contributor architecture overview:** [`docs/architecture.md`](docs/architecture.md)
 - **Domain glossary (OAA, AAA, HCBS, etc.):** [`docs/glossary.md`](docs/glossary.md)
+- **Trust page (data, consent, AI, opting out):** [`docs/trust.md`](docs/trust.md)
 
 ## Security & Compliance
 
-- HIPAA-aligned defaults (encryption, audit logging, tenant isolation, BAAs)
+- Designed for HIPAA-aligned defaults (encryption, audit logging, tenant isolation); BAAs are planned, and none is signed yet
 - Engagement scores are **connection signals**, not clinical diagnoses
-- Consent-first: AI features require explicit resident/guardian consent
-- Role-based access control across 6 roles (Resident, Family, Caregiver, Admin, Operator, AAA/Community Worker)
-- Elder abuse mandatory reporting support (state-dependent)
-- See [`references/security.md`](references/security.md) for full controls
+- Consent-first by design: AI features are planned to require explicit resident/guardian consent (the data model currently lets a tenant switch this off; see question 18 in docs/trust.md)
+- Planned role-based access control (5 roles in the security design; an AAA/Community Worker role is listed but not yet defined)
+- Planned support for elder abuse reporting (state-dependent); the system does not file reports
+- See [`references/security.md`](references/security.md) for the planned controls, and [`docs/trust.md`](docs/trust.md) for what is real today
 
 ## Brand Voice
 
