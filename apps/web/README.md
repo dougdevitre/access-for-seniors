@@ -135,10 +135,11 @@ Program and agency names (Medicare, Area Agency on Aging) stay as they are, beca
 
 The build is a static site with client-side routing, so any static host works if it serves `index.html` for unknown paths (the SPA fallback).
 
-- **AWS (recommended):** [`infra/`](../../infra/README.md) has a CDK stack for this: a private S3 bucket behind CloudFront with Origin Access Control, these security headers, and a CloudFront Function that serves `index.html` for app routes. It hasn't been deployed yet.
+- **Vercel:** [`vercel.json`](../../vercel.json) at the repo root holds the settings: it builds with `npm run build`, serves `apps/web/dist`, sends these security headers, and serves `index.html` for app routes. The other Access To apps are hosted this way. It needs a Vercel project that imports this repository; nothing has been deployed. `infra/test/vercel-config.test.ts` fails if its headers or its route rule stop matching the AWS stack's.
+- **AWS:** [`infra/`](../../infra/README.md) has a CDK stack for this: a private S3 bucket behind CloudFront with Origin Access Control, these security headers, and a CloudFront Function that serves `index.html` for app routes. It hasn't been deployed yet.
 - **Sub-path hosting:** build with `BASE_PATH=/your-path/ npm run build`.
 
-Recommended response headers (the `infra/` stack sends these). The app loads no third-party scripts, fonts or styles, so a strict policy works:
+Recommended response headers (`vercel.json` and the `infra/` stack both send these, and both add `X-Frame-Options: DENY`). The app loads no third-party scripts, fonts or styles, so a strict policy works:
 
 ```
 Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
