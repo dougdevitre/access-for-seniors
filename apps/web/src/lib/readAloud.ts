@@ -85,11 +85,16 @@ export function collectSpeechBlocks(root: Element): string[] {
 export function speakable(text: string): string {
   return text
     // Only a number on its own: "1-800-988-1234" stays a phone number.
-    .replace(/(?<![\d-])(911|988)(?![\d-])/g, (n) => n.split("").join(" "))
+    .replace(/(^|[^\d-])(911|988)(?![\d-])/g, (_m, before: string, n: string) => before + n.split("").join(" "))
     .replace(/[→←↑↓›‹»«•·▸▶■]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** A sentence: up to an end mark followed by a space or the end, or the rest of the text. */
+const SENTENCES = /[\s\S]*?[.!?…](?=\s|$)\s*|[\s\S]+$/g;
+/** A clause: up to a comma, semicolon or colon followed by a space, or the rest. */
+const CLAUSES = /[\s\S]*?[,;:](?=\s|$)\s*|[\s\S]+$/g;
 
 /**
  * Splits blocks into pieces short enough for every speech engine. Some
@@ -102,9 +107,11 @@ export function splitIntoChunks(blocks: readonly string[], max = 200): string[] 
     const p = piece.trim();
     if (p) out.push(p);
   };
+  // Patterns match whole pieces (not split points) and use no lookbehind, which
+  // Safari before 16.4 can't parse: one such regex anywhere stops the whole app loading.
   const splitBy = (text: string, pattern: RegExp, next: (t: string) => void) => {
     let cur = "";
-    for (const part of text.split(pattern)) {
+    for (const part of text.match(pattern) ?? [text]) {
       if (!part) continue;
       if (cur && (cur + part).length > max) {
         next(cur);
@@ -116,18 +123,18 @@ export function splitIntoChunks(blocks: readonly string[], max = 200): string[] 
   };
   const byWords = (text: string) => {
     if (text.length <= max) return push(text);
-    splitBy(text, /(?<=\s)/, (t) => {
+    splitBy(text, /\S+\s*|\s+/g, (t) => {
       // A single word longer than the limit (a long web address) is cut where it must be.
       if (t.length <= max) return push(t);
       for (let i = 0; i < t.length; i += max) push(t.slice(i, i + max));
     });
   };
-  const byClauses = (text: string) => (text.length <= max ? push(text) : splitBy(text, /(?<=[,;:]\s)/, byWords));
+  const byClauses = (text: string) => (text.length <= max ? push(text) : splitBy(text, CLAUSES, byWords));
   for (const block of blocks) {
     const text = speakable(block);
     if (!text) continue;
     if (text.length <= max) push(text);
-    else splitBy(text, /(?<=[.!?…]\s)/, byClauses);
+    else splitBy(text, SENTENCES, byClauses);
   }
   return out;
 }
