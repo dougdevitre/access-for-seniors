@@ -11,6 +11,12 @@ All notable changes to Access For Seniors will be documented in this file.
 - Related specs updated to match: a companion-only `withdraw_consent` MCP tool that can only turn a choice off (`mcp-tools.md`, `auth.md`, `security.md`, `conversation-engine.md`); `Resident.authorizedRepresentative`, `dataRetention.voiceRecordingDays` and consent-record access patterns (`data-models.md`); what family outreach stops when sharing is off (`family-outreach.md`); "My choices" and "Choices for {name}" screens and dropping the cached summary (`mobile-app.md`); a spoken notice at the start of each recorded call (`voice-interface.md`, `security.md`); trust page section 4, section 9 and questions 11, 13, 16 and 31.
 - Unchanged decision: where a facility doesn't ask about family sharing, it still starts on. The new rule is that no family member is invited until the resident has seen their name and could say no.
 
+### Added (Vercel hosting settings for the public navigator, 2026-12-23)
+
+- `vercel.json` lets a Vercel project host `apps/web`: it builds with `npm run build`, serves `apps/web/dist`, sends the security headers listed in `apps/web/README.md`, caches only the hashed files in `assets/` for a year, and serves `index.html` for paths with no file extension. Nothing is deployed by this change.
+- `infra/test/vercel-config.test.ts` (5 tests) fails if those headers or the route rule differ from the AWS stack in `infra/`.
+- The `Web app` workflow now also runs when `vercel.json` changes.
+
 ### Added (read aloud in the navigator, 2026-12-24)
 
 - A "Read aloud" button in the navigator's header reads the page's main content in English or Spanish, with the browser's built-in speech. It never starts on its own and stops on a second press, Escape, a new page, a new screener step or a language change. It skips anything hidden on screen, reads text marked as the other language with a voice for that language, and reads 911 and 988 digit by digit. Browsers without speech don't show it.

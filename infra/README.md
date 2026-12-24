@@ -7,6 +7,8 @@ An AWS CDK (TypeScript) app with two stacks per stage (`dev` or `prod`):
 
 **Nothing here has been deployed.** CI only synthesizes the stack and runs the tests; it uses no AWS credentials.
 
+This is one of two ways to host the site. The other is Vercel, set up by [`vercel.json`](../vercel.json) at the repo root (see "Deploying" in [`apps/web/README.md`](../apps/web/README.md)). Use one of them for a given address, not both. `test/vercel-config.test.ts` keeps the two sending the same security headers and the same rule for app routes.
+
 ## What it creates
 
 | Resource | Settings |
