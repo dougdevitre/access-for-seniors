@@ -24,6 +24,15 @@
      tenant allows it and the resident agreed (`alerts-system.md`)
    - any other alert from a conversation that raised `abuse_disclosure` → staff
      recipients only; drop any family or emergency-contact recipient before send
+   - resident's family-sharing consent off or withdrawn → drop every family and
+     emergency-contact recipient, with two exceptions (`alerts-system.md`):
+     the Tier 3 emergency-contact step for `emergency_keyword` and
+     `self_harm_keyword`, held until the alert's real-event check says it was
+     real (`realEventCheck.realEvent` true) and skipped while it says false
+     alarm; and the one staff-sent `scam_concern` notice, which the resident
+     agreed to at the time (a fresh, specific consent, so it is exempt).
+     Consent is read when the step is sent, so this also covers family sharing
+     withdrawn after staff acknowledged
    - family and emergency-contact sends for an alert raised during a conversation
      wait until that conversation is checked for an abuse disclosure; cancel them
      if one is found (`alerts-system.md`)

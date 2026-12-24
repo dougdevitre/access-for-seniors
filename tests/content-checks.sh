@@ -193,7 +193,7 @@ assert_grep "Emergency group raises emergency_keyword at tier3" \
 assert_grep "Emergency reply tells the resident to call 911 or press the call button" \
   "Please call 911 now, or press your call button" "$CE"
 # Each self-harm trigger is listed and maps to the 988 reply + tier3 alert.
-for phrase in "hurt myself" "end it" "no reason to live" "better off without me"; do
+for phrase in "hurt myself" "end it" "no reason to live" "better off without me" "kill myself" "wish I was dead"; do
   assert_grep "Self-harm trigger '$phrase' listed in the Self-harm group" \
     "^\| Self-harm \|.*\"$phrase\"" "$CE"
 done
@@ -202,10 +202,12 @@ assert_grep "Self-harm group raises self_harm_keyword at tier3" \
 assert_grep "Self-harm reply offers 988 and stays with the resident" \
   "You can call or text 988 right now — I can stay here with you" "$CE"
 # Each abuse trigger is listed and maps to abuse_disclosure.
-for phrase in "they hit me" "scared of" "won't let me"; do
+for phrase in "they hit me" "hit me" "he hurts me" "scared of" "won't let me"; do
   assert_grep "Abuse trigger '$phrase' listed in the Abuse group" \
     "^\| Abuse \|.*\"$phrase\"" "$CE"
 done
+assert_no_grep "Plain 'hurts me' is not an abuse phrase ('my knee hurts me' must not match)" \
+  '^\| Abuse \| ([^|]*, )?"hurts me"' "$CE"
 assert_grep "Abuse group raises abuse_disclosure" \
   "^\| Abuse \|.*abuse_disclosure" "$CE"
 assert_grep "Abuse reply gives 911 for immediate danger" \
@@ -262,6 +264,39 @@ assert_grep "scam_concern in the send_alert MCP schema" \
   "\"scam_concern\"" references/mcp-tools.md
 assert_grep "scam_concern covered in family outreach" \
   "scam_concern" "$FO"
+
+echo
+echo "Design decisions: consent, companion tools, family alerts"
+assert_no_grep "AI conversation consent is not a tenant setting (always required)" \
+  "requireAIConsent" references/data-models.md
+assert_grep "Voice-recording and family-sharing consent stay per-tenant settings" \
+  "consent: \{ requireVoiceRecording: boolean; requireFamilySharing: boolean \}" references/data-models.md
+assert_grep "Companion cannot call get_engagement_score" \
+  "^\| \`get_engagement_score\` \| \*\*Not available\*\*" references/mcp-tools.md
+assert_grep "Companion cannot call list_residents" \
+  "^\| \`list_residents\` \| \*\*Not available\*\*" references/mcp-tools.md
+assert_grep "Companion get_resident limited to the session's resident" \
+  "resident_not_in_session" references/mcp-tools.md
+assert_grep "Alerts spec covers family sharing off or withdrawn" \
+  "^## When Family Sharing Is Off or Withdrawn" "$AL"
+assert_grep "Emergency and self-harm still reach the emergency family contact" \
+  "Emergency and self-harm still reach the emergency family contact" "$AL"
+assert_grep "With family sharing off, the emergency family step is held for the real-event check" \
+  "realEventCheck" "$AL"
+assert_grep "Real-event check has its own endpoint" \
+  "^\| POST \| \`/v1/alerts/\{alertId\}/event-check\` \|.*realEvent: boolean" references/caregiver-dashboard.md
+assert_no_grep "Acknowledge stays one tap: no confirmedRealEvent field" \
+  "confirmedRealEvent" references/caregiver-dashboard.md
+assert_grep "Alert model has realEventCheck" \
+  "realEventCheck\?: \{ realEvent: boolean; by: string; at: string \}" references/data-models.md
+assert_grep "Notifications exempt the staff-sent scam notice when family sharing is off" \
+  "staff-sent \`scam_concern\` notice" references/notifications.md
+assert_grep "Companion cannot call generate_outreach_message" \
+  "^\| \`generate_outreach_message\` \| \*\*Not available\*\*" references/mcp-tools.md
+assert_grep "Companion session credential defined in auth.md" \
+  "interface CompanionSessionClaims" references/auth.md
+assert_grep "RBAC table has a Companion (AI, via MCP) row" \
+  "^\| Companion \(AI, via MCP\) \|" references/security.md
 
 echo
 echo "Retired services and models"

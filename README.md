@@ -216,7 +216,7 @@ Then:
 
 - Designed for HIPAA-aligned defaults (encryption, audit logging, tenant isolation); BAAs are planned, and none is signed yet
 - Engagement scores are **connection signals**, not clinical diagnoses
-- Consent-first by design: AI features are planned to require explicit resident/guardian consent (the data model currently lets a tenant switch this off; see question 18 in docs/trust.md)
+- Consent-first by design: the AI companion is planned to always require explicit resident/guardian consent, and no tenant can turn this off (decided; see question 18 in docs/trust.md). Whether voice-recording and family-sharing consent are required stays a per-tenant setting
 - Planned role-based access control (5 roles in the security design; an AAA/Community Worker role is listed but not yet defined)
 - Planned support for elder abuse reporting (state-dependent); the system does not file reports
 - See [`references/security.md`](references/security.md) for the planned controls, and [`docs/trust.md`](docs/trust.md) for what is real today

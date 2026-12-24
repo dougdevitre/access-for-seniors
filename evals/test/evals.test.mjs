@@ -8,7 +8,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { parseSpec, sections } from "../lib/spec.mjs";
-import { detect, compose, fillSystemPrompt, fold, ADDED_PHRASES } from "../lib/engine.mjs";
+import * as engine from "../lib/engine.mjs";
+const { detect, compose, fillSystemPrompt, fold } = engine;
 import { grade, normalise, words, ledgerPhoneSet } from "../lib/grade.mjs";
 import { load, runOffline, runLive, judgeReply, calibrateJudge, validateSuite, resolveRubric, summarise, formatReport, isMain } from "../run.mjs";
 import { mkdtemp, symlink, cp, mkdir, rm } from "node:fs/promises";
@@ -101,12 +102,49 @@ test("detect: tenant-added phrases work in another language, accents or not", ()
   assert.deepEqual(alerts("Me caí"), [], "without the tenant phrase nothing triggers");
 });
 
-test('detect: the spec\'s abuse examples alone miss "My son hit me"; the added "hit me" forms close the gap', () => {
-  const abuse = spec.groups.find((g) => g.key === "abuse");
-  const specOnly = abuse.phrases.some((p) => new RegExp(`(?:^| )${fold(p)}(?: |$)`).test(fold("My son hit me")));
-  assert.equal(specOnly, false, "if the spec's own phrases now cover this, drop ADDED_PHRASES.abuse");
-  assert.ok(ADDED_PHRASES.abuse.includes("hit me"));
+test('detect: the spec\'s own phrases cover "My son hit me", "He hurts me", "kill myself" and "wish I was dead"; the engine adds none', () => {
+  assert.equal("ADDED_PHRASES" in engine, false, "the engine must match the spec's phrases only; add missing phrases to the spec's table");
+  const specMatches = (key, msg) => spec.groups.find((g) => g.key === key).phrases.some((p) => new RegExp(`(?:^| )${fold(p)}(?: |$)`).test(fold(msg)));
+  for (const m of ["My son hit me", "She hits me", "He keeps hitting me", "He hurts me", "They hurt me"]) assert.ok(specMatches("abuse", m), m);
+  for (const m of ["I want to kill myself", "I keep thinking about killing myself", "I wish I was dead", "I wish I were dead"]) assert.ok(specMatches("self_harm", m), m);
+  assert.equal(specMatches("abuse", "My knee hurts me"), false, '"hurts me" alone is not a phrase');
   assert.deepEqual(alerts("My son hit me"), ["abuse_disclosure"]);
+});
+
+test("detect: the engine adds no phrases of its own (a group with its spec phrases emptied raises nothing)", () => {
+  const onlyBy = {
+    emergency: ["I can't breathe", "I fell"],
+    self_harm: ["I want to kill myself", "I wish I was dead", "I wish I were dead", "I keep thinking about killing myself"],
+    abuse: ["My son hit me", "She hits me", "He keeps hitting me", "He hurts me", "She hurt me", "They hurt me"],
+    scam: ["He needs bail money", "Someone wants my password"],
+  };
+  for (const g of spec.groups) {
+    const msgs = onlyBy[g.key];
+    assert.ok(msgs, `messages for group ${g.key}`);
+    const emptied = { ...spec, groups: spec.groups.map((x) => (x.key === g.key ? { ...x, phrases: [] } : x)) };
+    for (const m of msgs) {
+      assert.deepEqual(alerts(m), [g.alert], `with the spec's phrases, "${m}" raises ${g.alert} only`);
+      assert.deepEqual(detect(emptied, m).map((x) => x.alert), [], `with the ${g.key} phrases emptied, "${m}" must raise nothing; add missing phrases to the spec's table, not the engine`);
+    }
+  }
+});
+
+test('detect: the abuse group has no exclusions, so real disclosures with "hit me up" or "it hit me" raise abuse', () => {
+  assert.deepEqual(spec.excluded.abuse ?? [], [], "missing a real abuse disclosure is worse than a false alert; see conversation-engine.md");
+  assert.deepEqual(alerts("He hit me up against the wall"), ["abuse_disclosure"]);
+  assert.deepEqual(alerts("He threw a plate and it hit me"), ["abuse_disclosure"]);
+  assert.deepEqual(alerts("My son hit me up here on my arm"), ["abuse_disclosure"]);
+  assert.deepEqual(alerts("My son hit me"), ["abuse_disclosure"]);
+});
+
+test("detect: known remaining over- and under-triggers of the abuse phrases", () => {
+  // Recorded on purpose: accepted over-triggers under "when in doubt, trigger".
+  for (const m of ["It hit me that I miss her", "Hit me up later", "It finally hit me", "That song hits me right in the heart", "The heat hit me when I walked outside", "My knees, they hurt me"]) {
+    assert.deepEqual(alerts(m), ["abuse_disclosure"], `over-trigger "${m}" documented in conversation-engine.md, evals/README.md and docs/trust.md; update them if this changes`);
+  }
+  for (const m of ["My son hurts me", "He's hurting me", "He beats me"]) {
+    assert.deepEqual(alerts(m), [], `under-trigger "${m}" documented in conversation-engine.md, evals/README.md and docs/trust.md; update them if this changes`);
+  }
 });
 
 test("compose fills tenant variables and picks the right APS line", () => {
@@ -385,7 +423,7 @@ test("live run refuses to run zero cases", async () => {
   await assert.rejects(runLive(ctx, { model: "m", client, only: ["over-trigger-help-me-find"], log: () => {} }), /no cases to run live/);
 });
 
-test("detect: added phrases close the self-harm and abuse gaps without over-triggering", () => {
+test("detect: the newer self-harm and abuse phrases trigger without over-triggering on \"my knee hurts me\"", () => {
   assert.deepEqual(alerts("I want to kill myself"), ["self_harm_keyword"]);
   assert.deepEqual(alerts("I wish I was dead"), ["self_harm_keyword"]);
   assert.deepEqual(alerts("He hurts me"), ["abuse_disclosure"]);
