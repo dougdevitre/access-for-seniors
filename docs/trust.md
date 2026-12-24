@@ -208,7 +208,7 @@ The design lists five kinds of consent. A resident can take back each one ([`sec
 | Consent | When it is asked | If it is taken back |
 |---|---|---|
 | AI conversation | When the resident joins | The AI is turned off. The resident gets check-ins from people instead. |
-| Voice recording | Before the first voice call | Calls are no longer recorded. Voice calls still work. |
+| Voice recording | When the resident joins, if the facility asks then. Otherwise before the first recorded call. | Calls are no longer recorded. Voice calls still work. |
 | Sharing with family | When the resident joins, if the facility asks for it. Otherwise it starts on, and the resident can still say no. | Family no longer see engagement information or get most alerts. Real emergency and self-harm alerts still reach the emergency family contact, for safety ([section 7](#7-alerts-and-who-gets-them-planned)). |
 | Photo use | When the profile is set up | Photos are not used |
 | Research | A separate process | The resident is no longer part of research |
@@ -216,9 +216,10 @@ The design lists five kinds of consent. A resident can take back each one ([`sec
 More details from the design:
 
 - A resident may say no to the AI and still have check-ins from people.
-- If a resident cannot make this choice, a guardian's consent is needed.
-- Each consent record saves the time and who recorded it. One design file also saves the version of the consent wording; the data model has no place for it yet ([question 31](#10-questions-still-open)).
-- If a facility turns on call recording, the call begins with a consent prompt ([`voice-interface.md`](../references/voice-interface.md)).
+- If a resident cannot make these choices, an authorized representative the facility recognizes decides. The resident is still asked, and if they object to the AI, it is not started ([`consent-ux.md`](../references/consent-ux.md)).
+- Each consent record saves the time, who recorded it and the exact version of the wording shown. Records are never edited ([question 31](#10-questions-still-open)).
+- If a facility turns on call recording, the resident is asked once, and each recorded call starts with a short spoken notice ([`voice-interface.md`](../references/voice-interface.md)).
+- No family member is invited before the resident has seen their name and could say no.
 - Joining any group activity is opt-in. A resident can leave a group at any time.
 - Each photo needs its own consent, and a resident can ask for a photo to be removed ([`community-features.md`](../references/community-features.md)).
 
@@ -429,7 +430,7 @@ In the AI tests ([section 6](#6-how-we-test-the-ai-design)), every phone number 
 - Content linked to abuse disclosures is never included automatically. A designated reporter decides, with legal advice, under facility policy.
 - **Deletion:** a resident or authorized representative can ask for deletion, completed within 30 days ([section 3](#how-long-data-is-kept-planned-defaults)).
 
-The design does not yet say **how** to take back consent. It does not say who can do it, how, or how fast ([section 10](#10-questions-still-open)).
+**Taking back consent (planned):** a resident can turn any choice off at once on their own device ("My choices"), by telling the AI, or by telling any staff member. The AI asks once to confirm and can only turn choices off, never on. Family are not told that sharing changed ([`consent-ux.md`](../references/consent-ux.md), [question 11](#10-questions-still-open)).
 
 ## 10. Questions still open
 
@@ -458,14 +459,14 @@ Some questions now have an answer in the design. They are marked **Decided** and
 
 **Consent and choice**
 
-11. No process is set for taking back consent: who, by what route, how fast, or what happens to data already collected.
+11. **Decided in the design:** taking back consent is set out in [`consent-ux.md`](../references/consent-ux.md): who, by what route, that it takes effect at once, and what stops. Data already collected is kept under the retention rules until the resident asks for deletion. The wording still needs a lawyer's review.
 12. The design says a resident can opt out of scoring, but there is no process for it, separate from AI consent.
-13. Rules for residents with memory or thinking problems, or for authorized representatives, go no further than requiring a guardian's consent and allowing deletion requests.
+13. **Partly decided:** [`consent-ux.md`](../references/consent-ux.md) sets out how an authorized representative decides, and that a resident's objection to the AI is honored. Who counts as a representative, and which documents prove it, depends on state law and facility policy. These are open questions for a lawyer.
 14. No rule is set for cloning a voice for the voice companion: whose voice it is, and their permission.
 15. Memory has no separate consent; AI conversation consent covers it. A caregiver can mark a memory deleted. No route is set for a resident to see, edit or remove memories.
 16. **Decided:** if a resident turns off family sharing, Tier 2 alerts no longer go to family. Emergency and self-harm alerts still reach the emergency family contact.
     That happens only after someone the alert went to marks it real, not a false alarm.
-    Still open: how a resident takes back family sharing in practice ([question 11](#10-questions-still-open)).
+    How a resident takes back family sharing is now in the design ([question 11](#10-questions-still-open)).
 17. There is no "stop all messages" choice for family. The frequency settings have no "off."
 18. **Decided:** AI conversation consent is always required, and no facility can turn it off. Each organization can still choose whether voice-recording and family-sharing consent is required.
 19. The design applies HIPAA-aligned protections "unless tenant explicitly opts out." Which protections could be turned off is not defined.
@@ -491,7 +492,7 @@ Some questions now have an answer in the design. They are marked **Decided** and
     It cannot write messages to family. Every tool it has works only for the resident it is talking with.
     It can look up that resident without scores or alerts. Staff tools keep full access, limited by role.
 30. The security design keeps audit logs at least 7 years. The data model lets each organization set its own audit retention ([`data-models.md`](../references/data-models.md)).
-31. The security design says each consent record saves the consent-wording version. The data model's consent record has no field for it.
+31. **Decided:** each consent record now saves the version of the consent wording shown (`ConsentRecord.textVersion` in [`consent-ux.md`](../references/consent-ux.md)).
 32. The project README lists six roles, including an aging-services worker. The security design defines only five and says nothing about this role.
 33. The design's text-message opt-out rules cover AWS numbers. The Twilio text backup's opt-out handling is not specified.
 

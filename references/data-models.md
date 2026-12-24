@@ -39,6 +39,8 @@ erDiagram
 | List caregivers for tenant (filter by facility and permission) | `TENANT#<tenantId>` | `CAREGIVER#<caregiverId>` | — | — |
 | List shift notes for resident | `RESIDENT#<residentId>` | `NOTE#<timestamp>` | `TENANT#<tenantId>` | `NOTE#<timestamp>` |
 | Get a caregiver's draft note | `RESIDENT#<residentId>` | `DRAFT#<authorId>` | — | — |
+| List consent records for resident (append-only) | `RESIDENT#<residentId>` | `CONSENT#<timestamp>#<ulid>` | `TENANT#<tenantId>` | `CONSENT#<timestamp>#<ulid>` |
+| Get approved consent text | `TENANT#<tenantId>` | `CONSENTTEXT#<textId>#<language>#<textVersion>` | — | — |
 | Audit log | `AUDIT#<tenantId>` | `<timestamp>#<eventId>` | — | — |
 
 ### Entity Schemas
@@ -67,7 +69,7 @@ interface TenantConfig {
   };
   notifications: { channels: ('push' | 'sms' | 'email')[]; quietHoursStart?: string; quietHoursEnd?: string };
   consent: { requireVoiceRecording: boolean; requireFamilySharing: boolean }; // AI conversation consent is always required and is not a tenant setting: no tenant can turn it off. requireFamilySharing false: family sharing is on by default without being asked up front (familyDataSharing starts true), but the resident can still decline or withdraw at any time, and familyDataSharing false then applies the family-sharing-off routing
-  dataRetention: { conversationDays: number; alertDays: number; auditDays: number };
+  dataRetention: { conversationDays: number; alertDays: number; auditDays: number; voiceRecordingDays: number }; // voiceRecordingDays default 365
   aiPersonaName: string; // e.g., "Clara", "Sam"
 }
 ```
@@ -96,6 +98,7 @@ interface Resident {
   assignedCaregivers: string[]; // caregiverId[]
   statusReview?: { reviewedBy: string; rationale: string; at: string; scoreAtReview: number }; // Guardrail 3; never changes the score
   emergencyContact: { name: string; phone: string; relationship: string }; // encrypted
+  authorizedRepresentative?: { name: string; relationship: string; authority: 'guardian' | 'health_care_agent' | 'other'; documentOnFile: true; userId?: string; recordedBy: string; recordedAt: string }; // name encrypted; set by staff under facility policy; userId links a family-app login (consent-ux.md)
   createdAt: string;
   updatedAt: string;
 }
@@ -110,6 +113,10 @@ interface ConsentFlags {
   consentCapturedBy: string; // userId who captured consent
 }
 ```
+
+Every change to `ConsentFlags` is also written to an append-only
+`ConsentRecord`, and consent wording is stored as versioned `ConsentText`
+items. Both schemas are in `consent-ux.md`.
 
 #### Conversation
 ```typescript

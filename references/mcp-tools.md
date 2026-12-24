@@ -25,6 +25,7 @@ caller's credential, not from the prompt:
 |------|---------------------------------------------------|--------------------------------------------|
 | `get_resident` | **Restricted:** `sessionResidentId` only; `include` may be `profile`, `memory` or `family`; no scores, no alerts | Full, under normal role-based access (`security.md`) |
 | `log_interaction`, `send_alert`, `save_memory` | **Restricted:** `sessionResidentId` only | Full, under normal role-based access |
+| `withdraw_consent` | **Restricted:** `sessionResidentId` only; turns a choice off, never on; only after the resident confirms (`consent-ux.md`) | Staff use the REST consent routes instead |
 | `get_engagement_score` | **Not available** | Full, under normal role-based access |
 | `list_residents` | **Not available** | Full, under normal role-based access |
 | `generate_outreach_message` | **Not available** (staff and family outreach workflow only) | Full, under normal role-based access |
@@ -37,7 +38,8 @@ scores and never to share information about other residents):
   not in the companion's tool list, and a call to any of them is refused with
   `tool_not_available`.
 - Every tool the companion can call that takes a `residentId`
-  (`get_resident`, `log_interaction`, `send_alert`, `save_memory`) accepts only
+  (`get_resident`, `log_interaction`, `send_alert`, `save_memory`,
+  `withdraw_consent`) accepts only
   the credential's `sessionResidentId`. Any other ID is refused with
   `resident_not_in_session`, without confirming whether it exists.
 - For the companion, `get_resident` refuses `include` values `engagement` and
@@ -202,6 +204,31 @@ Store a memory item for a resident.
   }
 }
 ```
+
+### withdraw_consent
+Take back one of the session resident's consent choices. Companion only.
+
+```json
+{
+  "name": "withdraw_consent",
+  "description": "Turn off one of the resident's consent choices after the resident has said yes to a confirm question. Companion only, for the resident in the current session. It can never turn a choice on. The MCP server records it through the consent service's withdraw route; withdrawing a choice that is already off changes nothing.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "residentId": { "type": "string" },
+      "type": { "type": "string", "enum": ["aiConversation", "voiceRecording", "familyDataSharing", "photoUse", "researchParticipation"] },
+      "channel": { "type": "string", "enum": ["companion_voice", "companion_text"] },
+      "residentConfirmed": { "type": "boolean", "const": true }
+    },
+    "required": ["residentId", "type", "channel", "residentConfirmed"]
+  }
+}
+```
+
+The server checks `residentId` against `sessionResidentId`, then calls
+`POST /v1/residents/{residentId}/consents/{type}/withdraw` as a service, with
+`capturedBy: "companion"`. A staff credential gets `tool_not_available`: staff
+use the REST routes in `consent-ux.md`.
 
 ### list_residents
 List residents for a facility with optional filtering.

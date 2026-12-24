@@ -113,6 +113,9 @@ The tool set backs these rules up. As the companion, Claude cannot call
 every tool that takes `residentId` accepts only the resident in this session;
 and `get_resident` returns no scores or alerts (`mcp-tools.md`). So "no
 access to scores" is true, and other residents' records are out of reach.
+If the resident asks to stop sharing, recording or chatting, the companion asks
+once to confirm and then calls `withdraw_consent`, which can only turn a choice
+off (`consent-ux.md`).
 
 ## Turn Management
 

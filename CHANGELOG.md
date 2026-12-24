@@ -4,6 +4,13 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (consent UX spec, 2026-12-24)
+
+- `references/consent-ux.md`: screen-by-screen consent wording for residents, authorized representatives and family; one choice per screen with equal Yes and No; a notice screen where family sharing isn't asked; "My choices" on the resident's device; taking a choice back by telling the companion (withdraw only, after one confirm question); no message to family when sharing changes; an append-only `ConsentRecord` with the exact wording version shown; API routes, edge cases, test plan and rollout gated on legal review. Open questions for counsel are listed, including who may decide for a resident and voice-recording consent.
+- Linked from `SKILL.md`, `README.md`, `references/modules.md` (Module 1) and `references/security.md`; `scripts/validate.sh` requires it. Roadmap item 38 is 🟡 until counsel reviews it.
+- Related specs updated to match: a companion-only `withdraw_consent` MCP tool that can only turn a choice off (`mcp-tools.md`, `auth.md`, `security.md`, `conversation-engine.md`); `Resident.authorizedRepresentative`, `dataRetention.voiceRecordingDays` and consent-record access patterns (`data-models.md`); what family outreach stops when sharing is off (`family-outreach.md`); "My choices" and "Choices for {name}" screens and dropping the cached summary (`mobile-app.md`); a spoken notice at the start of each recorded call (`voice-interface.md`, `security.md`); trust page section 4, section 9 and questions 11, 13, 16 and 31.
+- Unchanged decision: where a facility doesn't ask about family sharing, it still starts on. The new rule is that no family member is invited until the resident has seen their name and could say no.
+
 ### Added (Vercel hosting settings for the public navigator, 2026-12-23)
 
 - `vercel.json` lets a Vercel project host `apps/web`: it builds with `npm run build`, serves `apps/web/dist`, sends the security headers listed in `apps/web/README.md`, caches only the hashed files in `assets/` for a year, and serves `index.html` for paths with no file extension. Nothing is deployed by this change.

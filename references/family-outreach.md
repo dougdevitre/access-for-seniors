@@ -37,3 +37,16 @@
   family. Clearing the hold is logged with who asked, who confirmed, and why.
   Memory items from a conversation that raised the disclosure are marked
   restricted and are never used for family outreach, even after the hold clears
+
+## When Family Sharing Is Off
+
+When the resident's `familyDataSharing` is false (declined, withdrawn, or not
+yet allowed), no Conversation Highlight, Activity Suggestion or achievement
+Milestone is sent, and no content drawn from conversations, memory items or
+scores reaches family. Connection Reminders, and birthday or anniversary
+Milestones taken from the profile, may continue, with no resident-specific
+detail beyond the name. The same applies to content drawn from conversations
+and memory items when `aiConversation` is withdrawn. Consent is read when each
+message is sent, so a withdrawal also cancels queued messages. Family are never
+told that sharing changed (`consent-ux.md`). An abuse-disclosure hold is
+separate and works as described above.

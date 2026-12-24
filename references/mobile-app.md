@@ -15,6 +15,8 @@
 | Send a Message | Family | Prompt to call/text/visit |
 | Notifications | Family | Alert inbox (if the resident turns family sharing off, only emergency and self-harm alerts that staff mark as real events reach the emergency family contact, plus the scam notice below; never shows `abuse_disclosure` alerts; never shows `scam_concern` alerts, except the one plain notice staff may send after the resident agrees, when the tenant allows it) |
 | Conversation (resident) | Resident | Text-based chat with AI companion |
+| My choices | Resident | Their consent choices; turn any off at once, ask staff to turn one on (`consent-ux.md`) |
+| Choices for {name} | Family who are the resident's authorized representative | The same rows as My choices, with current state and dates only (`consent-ux.md`) |
 
 ## Auth
 
@@ -34,5 +36,5 @@
 
 ## Offline Handling
 
-- Read-only cache of last resident summary (AsyncStorage, 24h TTL)
+- Read-only cache of last resident summary (AsyncStorage, 24h TTL). Dropped as soon as a refresh shows family sharing off; if consent can't be checked, the app shows the neutral "Updates aren't shown here right now" screen instead of cached data (`consent-ux.md`)
 - Queue outgoing caregiver notes for sync on reconnect

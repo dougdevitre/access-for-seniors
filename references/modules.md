@@ -73,7 +73,8 @@ flowchart TB
 - **Key flows:** Create resident → capture consent → build interest profile → assign caregiver(s) → activate AI
 - **Data:** `Resident` record (PK: `TENANT#<tenantId>`, SK: `RESIDENT#<residentId>`)
 - **Consent types:** AI conversation, data sharing with family, voice recording, photo use
-- **Edge cases:** Resident lacks capacity (guardian consent required), resident declines AI but accepts human check-ins
+- **Edge cases:** Resident lacks capacity (an authorized representative decides, and the resident's objection to the companion is honored), resident declines AI but accepts human check-ins
+- **Reference:** `consent-ux.md` (screens, wording, withdrawal)
 
 ### Module 2: AI Conversation Core
 - **Purpose:** Base conversation engine powered by Anthropic Claude API
