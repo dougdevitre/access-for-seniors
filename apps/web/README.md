@@ -53,6 +53,10 @@ npm run size -w apps/web   # gzip size of dist against size-budget.json (after a
   - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow).
   - The white focus ring on the crisis bar, and the skip link.
   - Printing: site chrome hidden, "What to have ready" printed.
+  - Read aloud, with a fake speech engine: starts from the keyboard, never on its own, skips closed lists and collapsed options, has no axe violations while reading, and stops on Escape.
+- **Read aloud.** A "Read aloud" button in the header reads the page with the browser's built-in speech (the Web Speech API), in English or Spanish. It never starts on its own. Press it again ("Stop reading") or press Escape to stop. It also stops on a new page, a new screener step or a language change, and goes back to "Read aloud" if the phone stops the speech (a call, the screen locking). It reads the main content, after the translation notice when that is shown. It does not read the header, crisis bar or footer. It skips anything hidden on screen: closed "What to have ready" lists, collapsed "more options", and screen-reader-only text. Text marked as the other language (official English program names on Spanish pages) gets a voice for that language when the device has one. It reads 911 and 988 digit by digit, a little slower than the default rate, and avoids Apple's novelty voices. If the browser is still loading its voices, it waits up to 1.5 seconds. Browsers without speech don't show the button. Code: `src/components/ReadAloud.tsx` and `src/lib/readAloud.ts`.
+  - **Privacy:** it picks only voices the browser reports as built into the device (`localService: true`). Some browsers also offer online voices that send the text to a speech service, and the results page reflects a person's answers, so those are not chosen. The navigator can't verify the browser's report: on some phones (Android in particular) the phone's own speech settings may still use an online voice. With no built-in voice reported for the language, it says so and reads nothing.
+  - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it fits on one row on most phones.
 - **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 110 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is about 86 kB of JavaScript and 91 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
 
@@ -87,12 +91,14 @@ apps/web/
 │   │   ├── match.ts          ← pure matching logic (+ match.test.ts)
 │   │   ├── aaaLookup.ts      ← ZIP → county → Area Agency on Aging lookup (+ test); no data pack yet
 │   │   ├── readability.ts    ← Flesch–Kincaid grade, used by the plain-language test
+│   │   ├── readAloud.ts      ← what read aloud says, how it is split, which voice (+ readAloud.test.ts)
 │   │   ├── storage.ts        ← sessionStorage answers, localStorage display prefs
 │   │   └── NavigatorContext.tsx
-│   ├── components/           ← Layout, HelpNowBar, DisplaySettings, ProgramCard, ContactLink, Choice
+│   ├── components/           ← Layout, HelpNowBar, DisplaySettings, ReadAloud, ProgramCard, ContactLink, Choice
 │   ├── pages/                ← Home, Screener, Results, Programs, HelpNow, About
 │   ├── test/
 │       ├── app.test.tsx      ← end-to-end flows + axe scan
+│       ├── readAloud.test.tsx ← the read-aloud button, with a fake speech engine
 │       └── contrast.test.ts  ← WCAG contrast of every token pair
 ├── e2e/                      ← Playwright browser tests (navigator.e2e.ts, helpers.ts)
 ├── scripts/check-size.mjs    ← bundle-size budget check (+ check-size.test.mjs)
