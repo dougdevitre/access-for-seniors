@@ -186,7 +186,8 @@ For detailed specs on any module, read `references/modules.md`.
 - **Secrets:** SSM SecureString or Secrets Manager — never `.env` committed to repo
 - **Auth:** Cognito for enterprise (SAML/OIDC); Clerk for staff web; JWT validation on every Lambda
 - **Data Retention:** Configurable per tenant; default 7-year retention for care records
-- **Consent:** Resident/family consent captured and stored before AI interaction begins
+- **Consent:** Resident/family consent captured and stored before AI interaction begins. AI conversation consent is always required; no tenant can turn it off (voice-recording and family-sharing requirements are per-tenant settings)
+- **Companion tools:** As the resident's companion (companion session credential, `references/auth.md`), Claude gets no `get_engagement_score`, `list_residents` or `generate_outreach_message`; every tool that takes `residentId` accepts only the session's resident; `get_resident` returns no scores or alerts. Staff connectors keep the full tools (`references/mcp-tools.md`)
 - **AI Outputs:** Never present engagement scores as clinical diagnoses; always frame as "connection signals"
 - **BAA:** Require a BAA with AWS, Anthropic, Twilio, ElevenLabs, Clerk, and any other sub-processor handling PHI. Confirm BAA availability for each vendor on its own site.
 - **Stripe:** Keep PHI out of Stripe metadata, descriptions and other free-text fields. HHS guidance says a business associate contract is not required when a financial institution processes card payments as a normal financial service; confirm Stripe's own HIPAA position with Stripe before relying on it

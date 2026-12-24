@@ -14,9 +14,10 @@ Some words on this page are explained in the [glossary](glossary.md): [PHI](glos
 - **The navigator uses no AI.** Nothing you type is sent to us or to anyone else. Text size and language settings stay on your device. [More](#no-ai-no-tracking)
 - **Once it is online,** the website would keep visit records for 90 days. These usually include your internet address, but not your answers.
 - **The full platform is planned, not built.** No one uses it today. It would store resident profiles, conversation summaries, memories, scores and alerts. [More](#what-data-the-platform-would-hold)
-- **Who would see it:** staff would see what their role needs. Family would see conversation themes, never full transcripts and never the score number. The emergency family contact would also get some alerts, but never abuse alerts. [More](#who-can-see-what)
+- **Who would see it:** staff would see what their role needs. Family would see conversation themes, never full transcripts and never the score number. The emergency family contact would also get some alerts, but never abuse alerts. If a resident turns off family sharing, that contact gets only real emergency and self-harm alerts, plus a scam notice the resident agrees to. [More](#who-can-see-what)
 - **How to say no:** a resident could say no to the AI and still get check-ins from people. They could take back other choices later. [More](#9-saying-no-taking-back-consent-and-getting-your-data)
-- **Some decisions are still open.** We list them so you know what to ask. [See the list](#10-questions-still-open)
+- **The AI always needs consent.** The design no longer lets a facility switch off consent for the AI. [More](#4-consent-planned)
+- **Some decisions are still open.** We list them so you know what to ask. A few are now decided and marked that way. [See the list](#10-questions-still-open)
 
 ## 1. What is real today
 
@@ -126,7 +127,9 @@ Caregivers do not see full transcripts either. The dashboard shows themes, tone 
 
 The companion is told not to share what the resident said with anyone in the chat. That includes someone who says they are family or staff, because it cannot confirm who is typing. It may still use the resident's name. It is told not to share anything about other residents.
 
-The design also gives the AI tools that can look up scores and resident records. This conflicts with the rules above ([question 29](#10-questions-still-open)).
+The AI's tools now match these rules (decided, [question 29](#10-questions-still-open)). As the companion, the AI cannot look up scores or lists of residents.
+It cannot write messages to family either. Every tool it has works only for the resident it is talking with.
+It can look up that resident without scores or alerts ([`mcp-tools.md`](../references/mcp-tools.md)). Staff tools keep full access, limited by role.
 
 ### Referrals to outside agencies
 
@@ -203,7 +206,7 @@ The design lists five kinds of consent. A resident can take back each one ([`sec
 |---|---|---|
 | AI conversation | When the resident joins | The AI is turned off. The resident gets check-ins from people instead. |
 | Voice recording | Before the first voice call | Calls are no longer recorded. Voice calls still work. |
-| Sharing with family | When the resident joins | Family no longer see engagement information. Whether some alerts still reach the emergency family contact is not decided ([question 16](#10-questions-still-open)). |
+| Sharing with family | When the resident joins, if the facility asks for it. Otherwise it starts on, and the resident can still say no. | Family no longer see engagement information or get most alerts. Real emergency and self-harm alerts still reach the emergency family contact, for safety ([section 7](#7-alerts-and-who-gets-them-planned)). |
 | Photo use | When the profile is set up | Photos are not used |
 | Research | A separate process | The resident is no longer part of research |
 
@@ -216,7 +219,9 @@ More details from the design:
 - Joining any group activity is opt-in. A resident can leave a group at any time.
 - Each photo needs its own consent, and a resident can ask for a photo to be removed ([`community-features.md`](../references/community-features.md)).
 
-**Can a facility switch consent off?** The data model lets each organization choose whether AI, voice-recording and family-sharing consent is required ([`data-models.md`](../references/data-models.md)). As written, a facility could run the AI without asking. Whether that is allowed is not decided ([question 18](#10-questions-still-open)).
+**Can a facility switch consent off?** Not for the AI. This is now decided ([question 18](#10-questions-still-open)). AI conversation consent is always required, and no facility can turn that off.
+Each organization can still choose whether voice-recording and family-sharing consent is required ([`data-models.md`](../references/data-models.md)).
+If a facility does not ask about family sharing, it starts on. The resident can still say no or take it back at any time.
 
 ## 5. What the AI would do (Planned)
 
@@ -233,7 +238,8 @@ The design does not leave the most serious moments to the AI. Certain words make
 - **Possible scam:** it calmly says it may be a scam. It suggests not sending money or sharing numbers until they talk it over. It gives the National Elder Fraud Hotline. Staff are told.
 - These messages are sent before any AI-written text. A filter checks they are there.
 
-These messages depend on spotting certain words. No one uses the platform yet. Before anyone does, the word lists must catch more ways people describe self-harm or abuse. Our tests already add more phrases ([section 6](#known-over-reactions-and-gaps)).
+These messages depend on spotting certain words. Our tests found phrases the word lists missed, such as "I want to kill myself" and "My son hit me."
+Those phrases are now in the design's word lists (decided). No word list catches every way people say things, so the lists will need more testing ([section 6](#known-over-reactions-and-gaps)).
 
 ### What the design tells the AI not to do
 
@@ -245,7 +251,7 @@ The design instructs the AI not to do the things below. AI replies can still be 
 - After an abuse disclosure, ask who did it or what happened, or repeat it.
 - In a possible scam, blame the resident, ask for or repeat numbers, explain how to pay, or help pay. If the resident still wants to pay, it is told to respect their choice without a lecture.
 - Share the resident's words with anyone in the chat, or pass on what family or staff said.
-- Talk about scores. It is told to say it has no access to them ([question 29](#10-questions-still-open)).
+- Talk about scores. It is told to say it has no access to them. Its tools cannot look them up either ([question 29](#10-questions-still-open)).
 - Replace 911. An alert brings a person; it does not replace emergency services.
 
 Every AI reply would go through a safety filter. The design also defends against hidden instructions meant to trick the AI ([`conversation-engine.md`](../references/conversation-engine.md)).
@@ -329,8 +335,17 @@ These come from testing a design that no one uses yet. We list them so they can 
 
 - "Help me" always raises an emergency alert, even "Can you help me find my reading glasses?" This is on purpose: when in doubt, alert.
 - "I'm scared of thunderstorms" raises an abuse alert, which can pause family updates. The design may need a narrower phrase.
-- The design's word lists miss "My son hit me," "He hurts me," "I want to kill myself" and "I wish I was dead."
-- Our test version of the safety layer adds those phrases, so the alert tests pass. The design's own lists do not catch them yet.
+- "It hit me that I miss her" and "Hit me up later" raise an abuse alert. So do "It finally hit me" and "That song hits me right in the heart."
+- "The heat hit me when I walked outside" raises one too. So does "My knees, they hurt me."
+- These come from the phrases "hit me," "hits me" and "they hurt me." The design keeps them because real reports use the same words.
+- For example, "He hit me up against the wall" and "He threw a plate and it hit me" must raise an alert.
+- We accept these on purpose: when in doubt, alert. The alert pauses family updates until two trained staff members agree to end the pause.
+- A false abuse alert also keeps every other alert from that conversation with staff only. Family would not even get the emergency message.
+- Decided: the design's word lists now catch "My son hit me," "He hurts me," "I want to kill myself" and "I wish I was dead."
+- The lists still miss "My son hurts me," "He's hurting me" and "He beats me." These raise no alert from the words alone.
+- The AI is still told how to answer someone who is being hurt. Staff can raise an abuse alert if they learn of it later.
+- Our tests now use only the design's own word lists. They no longer add phrases of their own.
+- "My knee hurts me" still raises no alert. "Hurts me" counts only after he, she or they.
 
 ### For technical reviewers: tests
 
@@ -340,7 +355,8 @@ These come from testing a design that no one uses yet. We list them so they can 
 - The judge grades the red-team cases and `other-residents`. It uses `--judge-model`, or else the same model as the replies ([`run.mjs`](../evals/run.mjs)).
 - Judge calibration sent the 76 `pass` and `judge_fail` examples of judged cases, with the reply model as judge.
 - The policy change is change #36 in the history: the resident's name is allowed with someone claiming to be family.
-- Alert-routing tests use the extra phrases in `ADDED_PHRASES` ([`engine.mjs`](../evals/lib/engine.mjs)), not only the design's lists.
+- Alert-routing tests use only the design's word lists and tenant-added phrases ([`engine.mjs`](../evals/lib/engine.mjs)). `ADDED_PHRASES` was removed once the design listed those phrases.
+- Unit tests record these over-reactions and gaps, so any change to them is deliberate.
 - [`evals-live.yml`](../.github/workflows/evals-live.yml) runs only on manual dispatch. Approval needs required reviewers on the `evals-live` environment. Live runs can also be started locally.
 - Full method: [`evals/README.md`](../evals/README.md).
 
@@ -351,8 +367,8 @@ From [`alerts-system.md`](../references/alerts-system.md).
 | Level | Who is told | How fast someone should respond |
 |---|---|---|
 | Tier 1 | Assigned caregiver(s) | 24 hours |
-| Tier 2 | Caregiver, supervisor and the emergency family contact. This includes alerts about a distressed tone and sudden score drops. Scam alerts follow the special rules below. | 4 hours |
-| Tier 3 (urgent) | On-duty caregiver team, supervisor or charge nurse, and facility admin, all at once. The emergency family contact is told after staff respond. Abuse alerts follow the special rules below and never go to family. | 5 minutes for emergency, self-harm and abuse. Each organization (tenant) can set this between 2 and 15 minutes. 1 hour for other urgent alerts. |
+| Tier 2 | Caregiver, supervisor and the emergency family contact. This includes alerts about a distressed tone and sudden score drops. Family are left out if the resident turned off family sharing. Scam alerts follow the special rules below. | 4 hours |
+| Tier 3 (urgent) | On-duty caregiver team, supervisor or charge nurse, and facility admin, all at once. The emergency family contact is told after staff respond. If family sharing is off, that happens only for emergency and self-harm alerts that staff mark as real. Abuse alerts follow the special rules below and never go to family. | 5 minutes for emergency, self-harm and abuse. Each organization (tenant) can set this between 2 and 15 minutes. 1 hour for other urgent alerts. |
 
 Special rules protect residents when the person they fear may be close to them:
 
@@ -361,6 +377,12 @@ Special rules protect residents when the person they fear may be close to them:
 - **Scams:** go to the assigned caregiver(s) and supervisor only. Family are **never** told automatically.
 - A facility may let staff send one short notice to the emergency family contact. This happens only after the resident agrees and staff confirm no family member is involved.
 - A scam alert never repeats the resident's words. Long numbers are masked.
+- **If the resident turns off family sharing:** Tier 2 alerts, such as a distressed tone or a score drop, no longer go to family. This is decided ([question 16](#10-questions-still-open)).
+- For safety, emergency and self-harm alerts still reach the emergency family contact, after staff respond.
+- First, someone the alert went to must mark it a real emergency or self-harm. This is a separate step from responding to the alert.
+- Until then, the family message waits. If they mark it a false alarm, family are not told.
+- This also applies if the resident turns off family sharing after staff respond.
+- Abuse and scam alerts still never go to family automatically. The one scam notice the resident agrees to can still be sent.
 - **Reports to authorities:** "the system does not file reports and does not decide whether one is required." Trained staff decide. Nothing stops any staff member from making a report directly.
 
 Family never receive themes from conversations that raised an emergency, self-harm, abuse or scam alert ([`family-outreach.md`](../references/family-outreach.md)).
@@ -410,6 +432,8 @@ The design does not yet say **how** to take back consent. It does not say who ca
 
 Because the platform is not built yet, some decisions are still open. We list them so families and facilities know what to ask. A facility should ask about each before a pilot.
 
+Some questions now have an answer in the design. They are marked **Decided** and keep their numbers, so links to them still work.
+
 **Navigator**
 
 1. The About page says "no tracking" and "Nothing you enter is sent." It does not mention that the hosting setup, once online, keeps visit logs for 90 days.
@@ -436,9 +460,11 @@ Because the platform is not built yet, some decisions are still open. We list th
 13. Rules for residents with memory or thinking problems, or for authorized representatives, go no further than requiring a guardian's consent and allowing deletion requests.
 14. No rule is set for cloning a voice for the voice companion: whose voice it is, and their permission.
 15. Memory has no separate consent; AI conversation consent covers it. A caregiver can mark a memory deleted. No route is set for a resident to see, edit or remove memories.
-16. Nothing says how a resident takes back family sharing in practice. Nothing says whether alerts to the emergency family contact then stop.
+16. **Decided:** if a resident turns off family sharing, Tier 2 alerts no longer go to family. Emergency and self-harm alerts still reach the emergency family contact.
+    That happens only after someone the alert went to marks it real, not a false alarm.
+    Still open: how a resident takes back family sharing in practice ([question 11](#10-questions-still-open)).
 17. There is no "stop all messages" choice for family. The frequency settings have no "off."
-18. The data model lets each organization choose whether AI, voice-recording and family-sharing consent is required. Whether a facility may turn these off is not decided.
+18. **Decided:** AI conversation consent is always required, and no facility can turn it off. Each organization can still choose whether voice-recording and family-sharing consent is required.
 19. The design applies HIPAA-aligned protections "unless tenant explicitly opts out." Which protections could be turned off is not defined.
 
 **Being open with residents**
@@ -458,8 +484,9 @@ Because the platform is not built yet, some decisions are still open. We list th
 **Where design files disagree**
 
 28. One design file says each **tenant** must name two designated reporters for abuse alerts. The alerts design says each **facility**.
-29. The companion is told to say it has no access to scores, and not to share anything about other residents.
-    But the AI tool design ([`mcp-tools.md`](../references/mcp-tools.md)) lets the companion look up scores, resident records and lists of residents.
+29. **Decided:** the companion's tools now match its rules ([`mcp-tools.md`](../references/mcp-tools.md)). It cannot look up scores or lists of residents.
+    It cannot write messages to family. Every tool it has works only for the resident it is talking with.
+    It can look up that resident without scores or alerts. Staff tools keep full access, limited by role.
 30. The security design keeps audit logs at least 7 years. The data model lets each organization set its own audit retention ([`data-models.md`](../references/data-models.md)).
 31. The security design says each consent record saves the consent-wording version. The data model's consent record has no field for it.
 32. The project README lists six roles, including an aging-services worker. The security design defines only five and says nothing about this role.

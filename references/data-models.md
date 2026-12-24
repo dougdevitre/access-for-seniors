@@ -66,7 +66,7 @@ interface TenantConfig {
     scamFamilySharing?: 'never' | 'staff_after_consent'; // default 'never'; 'staff_after_consent' lets staff who acknowledged a scam_concern alert send one plain notice to emergency family after the resident agrees. Never automatic
   };
   notifications: { channels: ('push' | 'sms' | 'email')[]; quietHoursStart?: string; quietHoursEnd?: string };
-  consent: { requireAIConsent: boolean; requireVoiceRecording: boolean; requireFamilySharing: boolean };
+  consent: { requireVoiceRecording: boolean; requireFamilySharing: boolean }; // AI conversation consent is always required and is not a tenant setting: no tenant can turn it off. requireFamilySharing false: family sharing is on by default without being asked up front (familyDataSharing starts true), but the resident can still decline or withdraw at any time, and familyDataSharing false then applies the family-sharing-off routing
   dataRetention: { conversationDays: number; alertDays: number; auditDays: number };
   aiPersonaName: string; // e.g., "Clara", "Sam"
 }
@@ -101,9 +101,9 @@ interface Resident {
 }
 
 interface ConsentFlags {
-  aiConversation: boolean;
+  aiConversation: boolean; // always required before the companion is used; false: human-only check-ins
   voiceRecording: boolean;
-  familyDataSharing: boolean;
+  familyDataSharing: boolean; // false (declined or withdrawn, whatever requireFamilySharing says): family get no engagement data, no Tier 2 alerts and no other Tier 3 family step; only emergency_keyword and self_harm_keyword alerts still reach the emergency family contact after staff acknowledge, held until Alert.realEventCheck.realEvent is true and skipped while it is false (a false alarm); the staff-sent scam notice the resident agrees to at the time is still allowed (alerts-system.md)
   photoUse: boolean;
   researchParticipation: boolean;
   consentCapturedAt: string;
@@ -186,6 +186,7 @@ interface Alert {
   notes: { authorId: string; text: string; at: string }[];
   familyNoticeSentAt?: string; // scam_concern only: the one notice staff sent after the resident agreed
   familyNoticeSentBy?: string;
+  realEventCheck?: { realEvent: boolean; by: string; at: string }; // emergency_keyword and self_harm_keyword only, whatever the consent state; set by any recipient with POST /v1/alerts/{alertId}/event-check, separate from acknowledge; first set allowed any time; changeable until the family step is sent; every change audit-logged. With familyDataSharing false when the family step would be sent, the step is held until realEvent is true and skipped while it is false (alerts-system.md)
   reportOutcome?: {    // restricted alerts only; required to resolve them
     kind: 'report_made' | 'no_report';
     agency?: 'state_survey_agency' | 'adult_protective_services' | 'ombudsman' | 'law_enforcement' | 'other';

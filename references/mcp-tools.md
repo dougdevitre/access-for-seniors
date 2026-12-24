@@ -8,6 +8,48 @@ AI companion or when integrated into workflows via Claude.ai connectors.
 **Server type:** SSE (Server-Sent Events)
 **Auth:** API key in header (`X-API-Key`) + tenant context in JWT
 
+## Who can call which tools
+
+The server gives two callers different tool sets. It enforces this from the
+caller's credential, not from the prompt:
+
+- **Companion:** a companion session credential issued by the conversation
+  service (the Conversation Lambda) when a resident's conversation starts. Its
+  claims carry `callerType: "companion"`, `tenantId` and `sessionResidentId`,
+  and it expires with the session (`CompanionSessionClaims` in `auth.md`). It
+  is not a user login and carries no `UserRole`.
+- **Staff:** a Clerk or Cognito user token, normalized to `NormalizedClaims`
+  (`callerType: "user"`), as for the REST API.
+
+| Tool | Companion (acting as the resident's AI companion) | Staff (Claude.ai connectors and workflows) |
+|------|---------------------------------------------------|--------------------------------------------|
+| `get_resident` | **Restricted:** `sessionResidentId` only; `include` may be `profile`, `memory` or `family`; no scores, no alerts | Full, under normal role-based access (`security.md`) |
+| `log_interaction`, `send_alert`, `save_memory` | **Restricted:** `sessionResidentId` only | Full, under normal role-based access |
+| `get_engagement_score` | **Not available** | Full, under normal role-based access |
+| `list_residents` | **Not available** | Full, under normal role-based access |
+| `generate_outreach_message` | **Not available** (staff and family outreach workflow only) | Full, under normal role-based access |
+
+**Companion restrictions** (decision; matches the system prompt in
+`conversation-engine.md`, which tells the companion to say it has no access to
+scores and never to share information about other residents):
+
+- `get_engagement_score`, `list_residents` and `generate_outreach_message` are
+  not in the companion's tool list, and a call to any of them is refused with
+  `tool_not_available`.
+- Every tool the companion can call that takes a `residentId`
+  (`get_resident`, `log_interaction`, `send_alert`, `save_memory`) accepts only
+  the credential's `sessionResidentId`. Any other ID is refused with
+  `resident_not_in_session`, without confirming whether it exists.
+- For the companion, `get_resident` refuses `include` values `engagement` and
+  `alerts` with `section_not_available`, and the `profile` section leaves out
+  `engagementScore`, `engagementTrend`, `lastAlertAt` and any zone or status
+  review. Nothing about other residents is ever returned.
+
+Staff use through Claude.ai connectors keeps the full tools, scoped by the
+caller's role, facility and tenant as for the REST API. Restricted
+`abuse_disclosure` alerts are still returned only to designated reporters and
+supervisors (`alerts-system.md`).
+
 ## Call sequence
 
 ```mermaid
@@ -20,7 +62,13 @@ sequenceDiagram
 
     C->>MCP: tools/call get_resident<br/>{residentId, include}
     MCP->>Auth: X-API-Key + JWT
-    Auth-->>MCP: NormalizedClaims (tenantId, role)
+    alt Staff connector
+        Auth-->>MCP: NormalizedClaims (callerType user, tenantId, role)
+        MCP->>MCP: role-based access check
+    else Companion session
+        Auth-->>MCP: CompanionSessionClaims (callerType companion, tenantId, sessionResidentId)
+        MCP->>MCP: companion tool set; residentId must equal sessionResidentId<br/>else tool_not_available / resident_not_in_session
+    end
     MCP->>API: GET /residents/{id} (scoped to tenantId)
     API->>DDB: Query PK=TENANT#t, SK=RESIDENT#r
     DDB-->>API: record
@@ -36,7 +84,7 @@ Retrieve resident profile and current engagement data.
 ```json
 {
   "name": "get_resident",
-  "description": "Get a resident's profile, interests, engagement score, and recent activity summary.",
+  "description": "Get a resident's profile, interests, engagement score, and recent activity summary. When called by the AI companion: only the resident in the current session, and never engagement scores or alerts.",
   "input_schema": {
     "type": "object",
     "properties": {
@@ -58,7 +106,7 @@ Record a conversation or check-in event.
 ```json
 {
   "name": "log_interaction",
-  "description": "Log a conversation, check-in, or activity participation event for a resident.",
+  "description": "Log a conversation, check-in, or activity participation event for a resident. When called by the AI companion: only the resident in the current session.",
   "input_schema": {
     "type": "object",
     "properties": {
@@ -81,7 +129,7 @@ Retrieve current engagement score and trend.
 ```json
 {
   "name": "get_engagement_score",
-  "description": "Get a resident's current engagement score, trend, and contributing signal breakdown.",
+  "description": "Get a resident's current engagement score, trend, and contributing signal breakdown. Staff only; not available to the AI companion.",
   "input_schema": {
     "type": "object",
     "properties": {
@@ -99,7 +147,7 @@ Create and route an alert for a resident.
 ```json
 {
   "name": "send_alert",
-  "description": "Trigger an alert for a resident. Routes to appropriate responders based on severity and tenant config. abuse_disclosure alerts go to designated reporters and the supervisor only and never to family or emergency contacts. scam_concern alerts go to the assigned caregiver(s) and supervisor only and are never sent to family automatically; the description is a fixed template with no numbers from the conversation.",
+  "description": "Trigger an alert for a resident. Routes to appropriate responders based on severity and tenant config. abuse_disclosure alerts go to designated reporters and the supervisor only and never to family or emergency contacts. scam_concern alerts go to the assigned caregiver(s) and supervisor only and are never sent to family automatically; the description is a fixed template with no numbers from the conversation. When called by the AI companion: only the resident in the current session.",
   "input_schema": {
     "type": "object",
     "properties": {
@@ -120,7 +168,7 @@ Generate a family outreach message using Claude.
 ```json
 {
   "name": "generate_outreach_message",
-  "description": "Generate a warm, personalized outreach message for a resident's family member.",
+  "description": "Generate a warm, personalized outreach message for a resident's family member. Staff and outreach workflow only; not available to the AI companion.",
   "input_schema": {
     "type": "object",
     "properties": {
@@ -140,7 +188,7 @@ Store a memory item for a resident.
 ```json
 {
   "name": "save_memory",
-  "description": "Save a memory item extracted from conversation or caregiver input.",
+  "description": "Save a memory item extracted from conversation or caregiver input. When called by the AI companion: only the resident in the current session.",
   "input_schema": {
     "type": "object",
     "properties": {
@@ -161,7 +209,7 @@ List residents for a facility with optional filtering.
 ```json
 {
   "name": "list_residents",
-  "description": "List residents for the authenticated tenant, with optional filters.",
+  "description": "List residents for the authenticated tenant, with optional filters. Staff only; not available to the AI companion.",
   "input_schema": {
     "type": "object",
     "properties": {
@@ -179,7 +227,7 @@ List residents for a facility with optional filtering.
 
 Full trip from Claude's tool call to the JSON response the server returns. The shape below is what MCP clients should expect; tenant context is resolved server-side from the JWT, so it never appears in the tool input.
 
-**Claude invokes `get_resident`:**
+**Claude invokes `get_resident`** (as a staff connector; the companion could not ask for `engagement` or `alerts`):
 ```json
 {
   "name": "get_resident",

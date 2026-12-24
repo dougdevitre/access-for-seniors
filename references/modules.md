@@ -105,6 +105,7 @@ flowchart TB
 - **Trigger types:** Emergency keywords, self-harm keywords, abuse disclosure, scam concern, negative-sentiment pattern, score drop below threshold, missed check-in streak, family-requested wellness check
 - **Routing:** Alert → (Caregiver AND/OR Family) based on tenant config and alert severity. Exception: `abuse_disclosure` goes to the designated reporter(s) and supervisor only, never to family or emergency contacts, and holds family Conversation Highlights for that resident until staff clear it. `scam_concern` (Tier 2, 4h, overrides quiet hours; unacknowledged after 4h it escalates to Tier 3 with the 1-hour target) is staff only: assigned caregiver(s) and supervisor. Family and emergency contacts are never notified automatically, at any tier or on escalation. If the tenant allows it, a staff member may send one plain notice to emergency family after the resident agrees
 - **Escalation:** Tier 1 (caregiver, 24h) → Tier 2 (supervisor + emergency family, 4h) → Tier 3 Urgent (on-duty team + supervisor + facility admin, 5-minute default target, configurable; emergency family after staff acknowledge)
+- **Family sharing off or withdrawn:** no Tier 2 alert (`distress_sentiment`, `score_drop` or any other) goes to family. Only `emergency_keyword` and `self_harm_keyword` still reach the emergency family contact, after staff acknowledge; the family step is held until a recipient marks the alert a real event with the separate real-event check (`realEventCheck`; acknowledge stays one tap), and skipped while it is marked a false alarm. Abuse and scam routing is unchanged; the staff-sent scam notice the resident agrees to is still allowed
 - **Delivery:** Push notification, SMS, email, dashboard badge — configurable per tenant
 
 ### Module 6: Caregiver Dashboard
@@ -171,7 +172,7 @@ flowchart TB
 - **Reference:** `multi-tenant.md`
 - **Isolation model:** DynamoDB: `tenantId` in every PK; RDS: row-level security; S3: prefix-based
 - **Provisioning:** `POST /internal/tenants` → DynamoDB record + Stripe customer + Cognito pool
-- **Config:** Per-tenant settings for alerts, notifications, consent, branding, data retention
+- **Config:** Per-tenant settings for alerts, notifications, consent (whether voice-recording and family-sharing consent is required; AI conversation consent is always required and cannot be turned off), branding, data retention
 - **Tenant types:** Single facility, multi-facility org, enterprise (health system)
 
 ### Module 14: Auth & SSO
@@ -245,7 +246,7 @@ flowchart TB
 - **Purpose:** External API for integrations + MCP server for Claude AI
 - **Reference:** `mcp-tools.md`
 - **REST API:** CRUD for residents, conversations, alerts, reports — API key + JWT auth
-- **MCP server:** Tool schemas for `get_resident`, `log_interaction`, `get_engagement_score`, `send_alert`, `generate_outreach_message`
+- **MCP server:** Tool schemas for `get_resident`, `log_interaction`, `get_engagement_score`, `send_alert`, `generate_outreach_message`, `save_memory`, `list_residents`. The AI companion (companion session credential, `auth.md`) gets a restricted set: no `get_engagement_score`, `list_residents` or `generate_outreach_message`; every tool that takes `residentId` accepts only its own session's resident; `get_resident` returns no scores or alerts. Staff connectors keep the full set under role-based access
 - **Rate limiting:** Per-tenant, per-endpoint
 
 ### Module 23: Integrations Hub

@@ -13,7 +13,7 @@
 | Resident Profile | Family | Photo, bio, interests |
 | Connection History | Family | Recent conversation themes (no transcripts; never themes from a conversation that raised `abuse_disclosure` or `scam_concern`) |
 | Send a Message | Family | Prompt to call/text/visit |
-| Notifications | Family | Alert inbox (never shows `abuse_disclosure` alerts; never shows `scam_concern` alerts, except the one plain notice staff may send after the resident agrees, when the tenant allows it) |
+| Notifications | Family | Alert inbox (if the resident turns family sharing off, only emergency and self-harm alerts that staff mark as real events reach the emergency family contact, plus the scam notice below; never shows `abuse_disclosure` alerts; never shows `scam_concern` alerts, except the one plain notice staff may send after the resident agrees, when the tenant allows it) |
 | Conversation (resident) | Resident | Text-based chat with AI companion |
 
 ## Auth

@@ -91,7 +91,7 @@ Every request is scoped by `tenantId` and `facilityIds` from the normalized clai
 ### 3. Alert inbox (`/alerts`)
 - Tabs: Open, Acknowledged, Escalated, Resolved (last 30 days).
 - Each alert: tier, type in plain words (for example, `scam_concern` shows as "Possible scam"), resident, time raised, **time left against its response target** (text and icon, not color alone), assigned person.
-- Actions: Acknowledge (one tap), Resolve (note required), Reassign (supervisor), Add note.
+- Actions: Acknowledge (one tap), Resolve (note required), Reassign (supervisor), Add note, and for emergency and self-harm alerts "Real event?" (yes / false alarm; separate from Acknowledge, can be set any time; the answer can be changed until the family step is sent).
 - Tier 3 alerts pin to the top, show a full-width banner on every dashboard page until acknowledged, and play an optional sound (off by default per user, on by default per facility at the nursing station).
 - **Restricted alerts** (`abuse_disclosure`, `restricted: true`) appear only for the facility's designated reporters and supervisors, in a separate "Restricted" tab. Their titles and descriptions never name the reported person in list views.
   - Supervisors can acknowledge and add notes. Only a designated reporter records the outcome and resolves, because the designated reporter decides on any report (`alerts-system.md`).
@@ -220,12 +220,13 @@ All routes take the bearer token, derive `tenantId` and `facilityIds` from it, l
 | POST | `/v1/residents/{residentId}/notes` | assigned caregiver | Submit a shift note (idempotency key required) |
 | PATCH | `/v1/residents/{residentId}/notes/{noteId}` | author, within 24h | Edit, keeping the previous version |
 | GET | `/v1/alerts?status&tier&restricted&cursor` | staff; operator (non-restricted, read-only) | Inbox |
-| POST | `/v1/alerts/{alertId}/acknowledge` | a recipient | Acknowledge (idempotent) |
+| POST | `/v1/alerts/{alertId}/acknowledge` | a recipient | Acknowledge (idempotent; one tap, no required field) |
+| POST | `/v1/alerts/{alertId}/event-check` | a recipient | `emergency_keyword` and `self_harm_keyword` only (400 for other types). Body `{ realEvent: boolean }`: was this a real emergency or self-harm event? Sets `realEventCheck` with the caller and time; the first set is always allowed; changing an existing answer returns 409 once the family step is sent. Every set and change is audit-logged. With family sharing off when the family step would be sent, `true` sends it and `false` skips it (`alerts-system.md`) |
 | POST | `/v1/alerts/{alertId}/resolve` | a recipient; designated reporter only when restricted | Resolve; `note` required; `reportOutcome` required when restricted, and then the alert resolves only after `/confirm` |
 | POST | `/v1/alerts/{alertId}/confirm` | designated reporter or supervisor, not the requester | Confirm a restricted alert's outcome or a hold-clear request |
 | POST | `/v1/alerts/{alertId}/assign` | supervisor | Reassign; a restricted alert only to a designated reporter |
 | POST | `/v1/alerts/{alertId}/notes` | a recipient | Add a note |
-| POST | `/v1/alerts/{alertId}/family-notice` | a recipient who acknowledged it | `scam_concern` only. Send the one plain notice to emergency family; `residentAgreed` and `noFamilyInvolved` required. 403 unless the tenant's `scamFamilySharing` is `staff_after_consent`, or when the conversation raised `abuse_disclosure` or an outreach hold is active; 409 if already sent |
+| POST | `/v1/alerts/{alertId}/family-notice` | a recipient who acknowledged it | `scam_concern` only. Send the one plain notice to emergency family; `residentAgreed` and `noFamilyInvolved` required. Allowed even when the resident's family sharing is off, because `residentAgreed` is a fresh, specific consent. 403 unless the tenant's `scamFamilySharing` is `staff_after_consent`, or when the conversation raised `abuse_disclosure` or an outreach hold is active; 409 if already sent |
 | POST | `/v1/alerts/{alertId}/clear-outreach-hold` | designated reporter | Ask to clear the family outreach hold; `reason` required; takes effect after `/confirm` |
 | POST | `/v1/alerts` | staff | Raise a manual alert. `type` is required; tier, routing and `respondBy` follow `alerts-system.md` for that type, and `abuse_disclosure` is always restricted and starts the outreach hold |
 | GET | `/v1/reports/facility?from&to` | admin, operator | Aggregates, small groups suppressed |
@@ -267,6 +268,7 @@ Errors use one shape: `{ "error": { "code": "...", "message": "..." } }` with 40
 - **Tier 3 for an unassigned resident:** every on-duty caregiver in the facility can open that resident's detail until the alert is resolved; access is audited. This never applies to `abuse_disclosure`: it stays with designated reporters and supervisors.
 - **The designated reporter is the person reported:** the alert also goes to the backup designated reporter and supervisor, which is why two reporters are required. Closing a restricted alert or clearing the hold always needs a second person, so one reporter can't close their own report. Anyone can still say "I'm named in this report", which removes them from the alert.
 - **Resident discharged with open alerts:** alerts stay open in the inbox until resolved; the resident shows as discharged.
+- **Family sharing off or withdrawn:** the consent summary shows it. Tier 2 alerts and other Tier 3 alerts send no family step. Emergency and self-harm alerts still notify the emergency family contact after staff acknowledge, but the family step is held until a recipient marks it a real event with the separate real-event check (`event-check`), and skipped while it is marked a false alarm. Acknowledging stays one tap. This also applies when family sharing is withdrawn after the alert was acknowledged. The alert shows "Family step waiting: was this a real event?" until someone answers. The staff-sent scam notice the resident agrees to is still allowed (`alerts-system.md`).
 - **Scoring paused or no consent:** no zone, no AI signals; the list shows the manual-monitoring status, and shift notes still work.
 - **Network drops mid-note:** the unsaved text stays in the open page only; the app shows "Not saved yet" and retries. Submits use an idempotency key, so duplicates create one note.
 - **Clock and time zones:** response targets and "this shift" use the facility's time zone; timestamps are stored in UTC.
