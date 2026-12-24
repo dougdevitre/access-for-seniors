@@ -4,6 +4,11 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Security (GitHub Actions pinned, 2026-12-24)
+
+- `actions/setup-node` (validate, web, deploy) is pinned to `49933ea…` (v4.4.0) and `actions/download-artifact` (deploy) to `d3f86a1…` (v4.3.0), the commits their `v4` tags point to today, so the code that runs does not change. A tag can be moved to other code; a commit SHA cannot. The deploy job can request AWS credentials, so this matters most there.
+- `tests/content-checks.sh` now fails if any workflow uses an action that is not pinned to a full commit SHA. `references/cicd.md` says how to update a pin; the roadmap's maintainer action is done.
+
 ### Changed (design decisions: consent, companion access, family alerts, crisis phrases, 2026-12-24)
 
 Four open questions from `docs/trust.md` are now decided in the design. The platform is still specified, not built.

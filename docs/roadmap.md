@@ -98,7 +98,6 @@ The 50 highest-value improvements identified for this repo, with their status as
 
 ## Maintainer actions (not code)
 
-- Pin `actions/setup-node` and `actions/download-artifact` to full commit SHAs in `.github/workflows/`.
 - Arrange the Spanish review (item 16) and usability sessions (item 19).
 - Decide on an AWS account for a `dev` deploy (item 46); see `infra/README.md`.
 - Choose the second state (item 26).

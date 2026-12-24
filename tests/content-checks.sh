@@ -299,6 +299,13 @@ assert_grep "RBAC table has a Companion (AI, via MCP) row" \
   "^\| Companion \(AI, via MCP\) \|" references/security.md
 
 echo
+echo "GitHub Actions pinned to commit SHAs"
+for f in .github/workflows/*.yml; do
+  assert_no_grep "Every action is pinned to a full commit SHA (a tag can be moved): $f" \
+    'uses:[[:space:]]*[^[:space:]#]+@([0-9a-f]{0,39}([^0-9a-f]|$)|[0-9a-f]{40}[^[:space:]])' "$f"
+done
+
+echo
 echo "Retired services and models"
 for f in SKILL.md references/*.md docs/*.md; do
   assert_no_grep "No Amazon Pinpoint as a provider (end of support 2026-10-30): $f" \
