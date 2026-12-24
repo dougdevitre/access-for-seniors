@@ -32,12 +32,19 @@ let synth: {
   speak: ReturnType<typeof vi.fn>;
   cancel: ReturnType<typeof vi.fn>;
   getVoices: () => SpeechSynthesisVoice[];
-  addEventListener: () => void;
-  removeEventListener: () => void;
+  addEventListener: (type: string, fn: () => void) => void;
+  removeEventListener: (type: string, fn: () => void) => void;
+};
+let listeners: Set<() => void>;
+/** The browser finishes loading its voices. */
+const voicesArrive = (list: SpeechSynthesisVoice[]) => {
+  voices = list;
+  act(() => [...listeners].forEach((fn) => fn()));
 };
 
 function installSpeech() {
   spoken = [];
+  listeners = new Set();
   voices = [voice("en-US", false), voice("en-US"), voice("es-ES"), voice("es-MX")];
   synth = {
     speaking: false,
@@ -50,8 +57,8 @@ function installSpeech() {
       synth.speaking = false;
     }),
     getVoices: () => voices,
-    addEventListener: () => {},
-    removeEventListener: () => {},
+    addEventListener: (type, fn) => type === "voiceschanged" && listeners.add(fn),
+    removeEventListener: (_type, fn) => listeners.delete(fn),
   };
   Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true, writable: true });
   Object.defineProperty(window, "SpeechSynthesisUtterance", { value: FakeUtterance, configurable: true, writable: true });
@@ -181,18 +188,68 @@ describe("read aloud", () => {
     renderAt("/");
     await user.click(readButton());
     expect(synth.speak).not.toHaveBeenCalled();
-    expect(within(header()).getByRole("status")).toHaveTextContent(/needs an English voice that is built into this device/);
+    expect(await within(header()).findByText(/needs an English voice that is built into this device/)).toBeInTheDocument();
+    // A second press shows the message again (cleared first, so screen readers announce it again).
+    await user.click(readButton());
+    expect(within(header()).getByRole("status")).toHaveTextContent("");
+    expect(await within(header()).findByText(/needs an English voice/)).toBeInTheDocument();
+  });
+
+  it("waits for voices that load after the page, instead of saying there are none", async () => {
+    voices = [];
+    const user = userEvent.setup();
+    renderAt("/");
+    await user.click(readButton());
+    expect(synth.speak).not.toHaveBeenCalled();
+    voicesArrive([voice("en-US")]);
+    await screen.findByRole("button", { name: /^stop reading$/i });
+    expect(at(0).text).toBe("Find help for an older adult");
+  });
+
+  it("clears the 'no voice' message when a built-in voice arrives later", async () => {
+    voices = [voice("en-US", false)];
+    const user = userEvent.setup();
+    renderAt("/");
+    await user.click(readButton());
+    expect(await within(header()).findByText(/needs an English voice/)).toBeInTheDocument();
+    voicesArrive([voice("en-US")]);
+    expect(within(header()).getByRole("status")).toHaveTextContent("");
   });
 
   it("says so when the device's voice fails, but not when reading is stopped", async () => {
     const user = userEvent.setup();
     renderAt("/");
     await user.click(readButton());
-    act(() => at(0).onerror?.({ error: "interrupted" }));
-    expect(stopButton()).toBeInTheDocument();
     act(() => at(0).onerror?.({ error: "synthesis-failed" }));
     expect(readButton()).toBeInTheDocument();
-    expect(within(header()).getByRole("status")).toHaveTextContent(/problem with this device's voice/);
+    expect(await within(header()).findByText(/problem with this device's voice/)).toBeInTheDocument();
+
+    // Events from a reading the button stopped itself are ignored.
+    await user.click(readButton());
+    const old = at(-1);
+    await user.click(stopButton());
+    act(() => old.onerror?.({ error: "interrupted" }));
+    expect(within(header()).getByRole("status")).toHaveTextContent("");
+  });
+
+  it("goes back to 'Read aloud', with no message, when the phone stops the speech (a call, the screen locking)", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+    await user.click(readButton());
+    act(() => at(0).onerror?.({ error: "interrupted" }));
+    expect(readButton()).toBeInTheDocument();
+    expect(within(header()).getByRole("status")).toHaveTextContent("");
+  });
+
+  it("stops when the screener moves to its next step", async () => {
+    const user = userEvent.setup();
+    renderAt("/find-help");
+    await user.click(screen.getByLabelText(/no, not right now/i));
+    await user.click(readButton());
+    synth.cancel.mockClear();
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    expect(synth.cancel).toHaveBeenCalled();
+    expect(readButton()).toBeInTheDocument();
   });
 
   it("stops cleanly when the browser refuses to speak", async () => {
@@ -204,7 +261,7 @@ describe("read aloud", () => {
     await user.click(readButton());
     expect(synth.cancel).toHaveBeenCalled();
     expect(readButton()).toBeInTheDocument();
-    expect(within(header()).getByRole("status")).toHaveTextContent(/problem with this device's voice/);
+    expect(await within(header()).findByText(/problem with this device's voice/)).toBeInTheDocument();
   });
 
   it("works in Spanish, with a Spanish voice", async () => {
@@ -212,9 +269,23 @@ describe("read aloud", () => {
     const user = userEvent.setup();
     renderAt("/");
     await user.click(within(header()).getByRole("button", { name: /^leer en voz alta$/i }));
-    expect(at(0).text).toBe("Encuentre ayuda para una persona mayor");
+    // The notice that the translation is not yet reviewed is read first.
+    expect(at(0).text).toMatch(/traducci/i);
+    const h1 = spoken.findIndex((u) => u.text === "Encuentre ayuda para una persona mayor");
+    expect(h1).toBeGreaterThan(0);
+    expect(spoken.slice(0, h1).map((u) => u.text).join(" ")).toMatch(/inglés\.$/);
     expect(spoken.every((u) => u.lang === "es-MX")).toBe(true);
     expect(within(header()).getByRole("button", { name: /^dejar de leer$/i })).toBeInTheDocument();
+  });
+
+  it("reads official English program names on Spanish pages with an English voice", async () => {
+    localStorage.setItem("afs.navigator.prefs.v1", JSON.stringify({ lang: "es" }));
+    const user = userEvent.setup();
+    renderAt("/programs");
+    await user.click(within(header()).getByRole("button", { name: /^leer en voz alta$/i }));
+    const english = spoken.filter((u) => u.lang === "en-US");
+    expect(english.length).toBeGreaterThan(0);
+    expect(spoken.filter((u) => u.lang === "es-MX").length).toBeGreaterThan(english.length);
   });
 
   it("stops when the language changes", async () => {

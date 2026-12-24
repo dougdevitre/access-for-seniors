@@ -15,6 +15,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const { t, lang } = useT();
   const mainRef = useRef<HTMLElement>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
 
   useEffect(() => {
@@ -55,7 +56,8 @@ export function Layout({ children }: { children: ReactNode }) {
           </Link>
           <div className="flex flex-wrap items-start gap-2">
             <LanguageSwitch />
-            <ReadAloud mainRef={mainRef} />
+            {/* Reads the translation notice (when shown) and then the main content. */}
+            <ReadAloud getRoots={() => [noticeRef.current, mainRef.current].filter((e): e is HTMLElement => !!e)} />
             <DisplaySettings />
           </div>
         </div>
@@ -81,7 +83,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </header>
 
       {lang === "es" && !SPANISH_REVIEWED && (
-        <div className="border-b border-line bg-accent-soft" role="note">
+        <div ref={noticeRef} className="border-b border-line bg-accent-soft" role="note">
           <p className="mx-auto max-w-5xl px-4 py-2 text-accent-ink">{t.translationNotice}</p>
         </div>
       )}

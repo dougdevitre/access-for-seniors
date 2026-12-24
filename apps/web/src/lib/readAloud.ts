@@ -43,37 +43,83 @@ function isSkipped(el: Element): boolean {
   if (parent?.tagName === "DETAILS" && !parent.hasAttribute("open") && el.tagName !== "SUMMARY") return true;
   // Anything the browser doesn't show (display: none, visibility: hidden, collapsed content).
   const check = (el as Element & { checkVisibility?: (o?: object) => boolean }).checkVisibility;
-  if (typeof check === "function" && !check.call(el, { visibilityProperty: true })) return true;
-  return false;
+  if (typeof check === "function") return !check.call(el, { visibilityProperty: true });
+  // Browsers without checkVisibility (Safari before 17.4): ask for the computed style.
+  // Both checks run on every element on the way down, so a hidden parent hides its children.
+  const style = typeof getComputedStyle === "function" ? getComputedStyle(el) : null;
+  return !!style && (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse");
 }
 
 /**
- * The visible text inside `root`, one entry per block (heading, paragraph,
- * list item and so on), in reading order, with whitespace collapsed.
+ * True when an element starts a new spoken block: a block tag, or anything the
+ * page's CSS lays out as a block, flex or grid item (a `block` span, a button
+ * in a row), so it is read as its own phrase, with a pause.
  */
-export function collectSpeechBlocks(root: Element): string[] {
-  const blocks: string[] = [];
+function isBlock(el: Element): boolean {
+  if (BLOCK_TAGS.has(el.tagName.toUpperCase())) return true;
+  const display = typeof getComputedStyle === "function" ? getComputedStyle(el).display : "";
+  return !!display && !display.startsWith("inline") && display !== "contents";
+}
+
+/** A piece of text to read, and the language it is written in (null: not English or Spanish). */
+export interface SpeechBlock {
+  text: string;
+  lang: Lang | null;
+}
+
+/** The language an element's text is in, from the nearest lang attribute. */
+function langOf(el: Element): Lang | null {
+  const tag = (el.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase();
+  if (tag === "en" || tag.startsWith("en-")) return "en";
+  if (tag === "es" || tag.startsWith("es-")) return "es";
+  return null;
+}
+
+/**
+ * The visible text inside `roots`, one entry per block (heading, paragraph,
+ * list item and so on), in reading order, with whitespace collapsed. A block
+ * is also split where the language changes, so a program's official English
+ * name on a Spanish page is read with an English voice.
+ */
+export function collectSpeechBlocks(roots: Element | readonly Element[]): SpeechBlock[] {
+  const blocks: SpeechBlock[] = [];
   let buf = "";
+  let bufLang: Lang | null = null;
   const flush = () => {
-    const text = buf.replace(/\s+/g, " ").trim();
-    if (text) blocks.push(text);
+    // The spaces added around inline elements must not end up before punctuation ("bold .").
+    const text = buf.replace(/\s+/g, " ").replace(/ ([.,;:!?…)\]])/g, "$1").replace(/([(\[¿¡]) /g, "$1").trim();
+    if (text) blocks.push({ text, lang: bufLang });
     buf = "";
   };
   const walk = (node: Node) => {
     if (node.nodeType === Node.TEXT_NODE) {
-      buf += node.textContent ?? "";
+      const text = node.textContent ?? "";
+      if (!text.trim()) {
+        buf += text;
+        return;
+      }
+      const lang = node.parentElement ? langOf(node.parentElement) : null;
+      if (lang !== bufLang && buf.trim()) flush();
+      bufLang = lang;
+      buf += text;
       return;
     }
     if (node.nodeType !== Node.ELEMENT_NODE) return;
     const el = node as Element;
     if (isSkipped(el)) return;
-    const block = BLOCK_TAGS.has(el.tagName.toUpperCase());
+    const block = isBlock(el);
+    // Inline elements get a space on each side: JSX leaves none between
+    // <span>Meals</span><span>Help with food</span>, and the words would run together.
     if (block) flush();
+    else buf += " ";
     for (const child of el.childNodes) walk(child);
     if (block) flush();
+    else buf += " ";
   };
-  walk(root);
-  flush();
+  for (const root of Array.isArray(roots) ? roots : [roots]) {
+    walk(root as Element);
+    flush();
+  }
   return blocks;
 }
 
@@ -101,11 +147,12 @@ const CLAUSES = /[\s\S]*?[,;:](?=\s|$)\s*|[\s\S]+$/g;
  * engines (Chrome's) stop a single long utterance part way, so a long block is
  * split at sentence ends, then at commas, then at spaces.
  */
-export function splitIntoChunks(blocks: readonly string[], max = 200): string[] {
-  const out: string[] = [];
+export function splitIntoChunks(blocks: readonly SpeechBlock[], max = 200): SpeechBlock[] {
+  const out: SpeechBlock[] = [];
+  let lang: Lang | null = null;
   const push = (piece: string) => {
     const p = piece.trim();
-    if (p) out.push(p);
+    if (p) out.push({ text: p, lang });
   };
   // Patterns match whole pieces (not split points) and use no lookbehind, which
   // Safari before 16.4 can't parse: one such regex anywhere stops the whole app loading.
@@ -131,7 +178,8 @@ export function splitIntoChunks(blocks: readonly string[], max = 200): string[] 
   };
   const byClauses = (text: string) => (text.length <= max ? push(text) : splitBy(text, CLAUSES, byWords));
   for (const block of blocks) {
-    const text = speakable(block);
+    lang = block.lang;
+    const text = speakable(block.text);
     if (!text) continue;
     if (text.length <= max) push(text);
     else splitBy(text, SENTENCES, byClauses);
@@ -149,6 +197,20 @@ const PREFERRED: Record<Lang, string[]> = {
 };
 
 /**
+ * Voices made for fun or effect (Apple's novelty and Eloquence voices). They
+ * are hard to understand, so they are used only when nothing else is built in.
+ */
+const NOVELTY = new Set(
+  [
+    "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos", "deranged", "good news", "hysterical",
+    "jester", "organ", "pipe organ", "superstar", "trinoids", "whisper", "wobble", "zarvox",
+    "eddy", "flo", "grandma", "grandpa", "reed", "rocko", "sandy", "shelley",
+  ],
+);
+const isNovelty = (v: SpeechSynthesisVoice) =>
+  NOVELTY.has((v.name ?? "").replace(/\s*\(.*\)\s*$/, "").trim().toLowerCase()) || /eloquence|novelty/i.test(v.voiceURI ?? "");
+
+/**
  * The best voice built into this device for `lang`, or null when there is
  * none. Online voices (`localService: false`) are never chosen.
  */
@@ -161,7 +223,7 @@ export function pickVoice(voices: readonly SpeechSynthesisVoice[], lang: Lang): 
   if (!candidates.length) return null;
   const rank = (v: SpeechSynthesisVoice) => {
     const i = prefs.indexOf(normalizeTag(v.lang));
-    return (i === -1 ? prefs.length : i) * 2 + (v.default ? 0 : 1);
+    return (isNovelty(v) ? 1000 : 0) + (i === -1 ? prefs.length : i) * 2 + (v.default ? 0 : 1);
   };
   return [...candidates].sort((a, b) => rank(a) - rank(b))[0] ?? null;
 }

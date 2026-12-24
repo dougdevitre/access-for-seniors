@@ -227,7 +227,19 @@ test.describe("read aloud", () => {
     expect(hiddenItem.length).toBeGreaterThan(0);
     expect(spoken.join(" ")).not.toContain(hiddenItem);
 
+    // Programs collapsed under "Show N more options" are not read either.
+    const collapsed = page.locator("main [id$='-more']").first();
+    await expect(collapsed).toBeHidden();
+    const collapsedTitle = (await collapsed.locator("h3").first().textContent())?.trim() ?? "";
+    expect(collapsedTitle.length).toBeGreaterThan(0);
+    expect(spoken).not.toContain(collapsedTitle);
+
+    // No axe violations while reading, color contrast included.
+    expect(await axeViolations(page)).toEqual([]);
+
+    const cancelsBefore = await page.evaluate(() => (window as unknown as { __cancels: number }).__cancels);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("banner").getByRole("button", { name: "Read aloud", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { __cancels: number }).__cancels)).toBeGreaterThan(cancelsBefore);
   });
 });

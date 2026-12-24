@@ -52,7 +52,7 @@ The navigator helps older adults, families and caregivers find free and low-cost
 - Only the answers listed above are saved.
 - If your browser blocks saving, for example in private mode, the navigator still works. It just does not remember anything.
 - The local agency list covers Missouri only, so far. Your first ZIP lookup loads that list from the navigator's own website. Your ZIP code is not sent. The lookup itself happens in your browser.
-- The "Read aloud" button reads the page with a voice built into your device. Some browsers also have online voices that send text to a speech service. The navigator never uses those. If your device has no built-in voice for the language, it says so and reads nothing.
+- The "Read aloud" button reads the page with a voice that your browser says is built into your device. Some browsers also offer online voices that send the text to a speech service. The navigator does not choose those. But the browser's label is all it can check: on some phones (Android in particular), the phone's own speech settings may still use an online voice. If the browser reports no built-in voice for the language, read aloud says so and reads nothing.
 
 ### No AI, no tracking
 
@@ -64,7 +64,7 @@ The navigator's About page says these things, in English and Spanish:
 - "Your answers are kept in this browser tab only and are cleared when you close it."
 - "Nothing you enter is sent to us or anyone else."
 - "Text size, contrast and language settings are saved on this device so the site looks right next time."
-- "Read aloud uses only voices built into your device, so the page is not sent anywhere to be read."
+- "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice."
 - "Links to program websites open in a new tab. Those sites have their own privacy policies."
 
 The navigator is not legal, medical, mental health, financial or safety advice. Using it creates no professional relationship. Program details come from official sources. Phone numbers are checked against their source and rechecked on a schedule ([section 8](#8-facts-and-sources-in-use-today)). The list it shows is "a starting point, not a decision about eligibility."
@@ -84,7 +84,7 @@ The website setup is written, but its README says: "Nothing here has been deploy
 
 - Answers are in `sessionStorage`, key `afs.navigator.answers.v1`. Display settings are in `localStorage`, key `afs.navigator.prefs.v1`. Both are in [`storage.ts`](../apps/web/src/lib/storage.ts).
 - When saved answers are read back, any unexpected value is dropped. A code comment in `storage.ts` says: "Nothing is sent to a server."
-- Read aloud is in [`ReadAloud.tsx`](../apps/web/src/components/ReadAloud.tsx) and [`readAloud.ts`](../apps/web/src/lib/readAloud.ts). It uses the browser's `speechSynthesis` and picks only voices with `localService: true`. It starts only from a button press.
+- Read aloud is in [`ReadAloud.tsx`](../apps/web/src/components/ReadAloud.tsx) and [`readAloud.ts`](../apps/web/src/lib/readAloud.ts). It uses the browser's `speechSynthesis` and picks only voices with `localService: true`, a value the browser reports and the navigator cannot verify. It starts only from a button press.
 - The ZIP lookup is in [`LocalAgencyFinder.tsx`](../apps/web/src/components/LocalAgencyFinder.tsx). The ZIP stays in component memory. The Missouri pack (`mo.json`) is a separate file, loaded from the same site on first use.
 - The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx).
 - "No AI, analytics or calls to other sites" comes from a search of the navigator's source code. The code has no written statement about AI.

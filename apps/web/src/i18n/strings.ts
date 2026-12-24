@@ -301,7 +301,7 @@ const en = {
       "Your answers are kept in this browser tab only and are cleared when you close it.",
       "Nothing you enter is sent to us or anyone else.",
       "Text size, contrast and language settings are saved on this device so the site looks right next time.",
-      "Read aloud uses only voices built into your device, so the page is not sent anywhere to be read.",
+      "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice.",
       "Links to program websites open in a new tab. Those sites have their own privacy policies.",
     ],
     accuracyTitle: "How we check information",
@@ -362,7 +362,7 @@ const es: Strings = {
     start: "Leer en voz alta",
     stop: "Dejar de leer",
     noVoice:
-      "Leer en voz alta necesita una voz en español incluida en este dispositivo, y este navegador no tiene ninguna. Puede agregar una en la configuración de su dispositivo.",
+      "Leer en voz alta necesita una voz en español incluida en este dispositivo, y este navegador no tiene ninguna. Es posible que pueda agregar una en la configuración de su dispositivo.",
     failed: "La lectura se detuvo por un problema con la voz de este dispositivo. Intente de nuevo.",
   },
 
@@ -612,7 +612,7 @@ const es: Strings = {
       "Sus respuestas se guardan solo en esta pestaña del navegador y se borran al cerrarla.",
       "Nada de lo que escribe se nos envía a nosotros ni a nadie más.",
       "Las opciones de tamaño de letra, contraste e idioma se guardan en este dispositivo para que el sitio se vea bien la próxima vez.",
-      "Leer en voz alta usa solo voces incluidas en su dispositivo, así que la página no se envía a ningún lado para leerla.",
+      "Leer en voz alta usa solo voces que su navegador indica que están incluidas en su dispositivo. En algunos teléfonos, la configuración de voz del teléfono puede usar una voz en línea.",
       "Los enlaces a sitios de programas se abren en una pestaña nueva. Esos sitios tienen sus propias políticas de privacidad.",
     ],
     accuracyTitle: "Cómo revisamos la información",
