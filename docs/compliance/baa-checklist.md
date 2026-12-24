@@ -15,7 +15,7 @@ Each row is a term the HIPAA rules require in a business associate contract, as 
 | 3 | Use appropriate safeguards, and comply with the Security Rule (45 CFR part 164, subpart C) for electronic PHI | 164.504(e)(2)(ii)(B); 164.314(a)(2)(i)(A) | Encryption, audit logs, MFA, least privilege ([`security.md`](../../references/security.md)) | A security risk analysis of the deployed system |
 | 4 | Report any use or disclosure not allowed by the contract, including breaches of unsecured PHI under 164.410 | 164.504(e)(2)(ii)(C) | [`incident-runbook.md`](incident-runbook.md) | Named contacts at each facility |
 | 5 | Report any security incident, including breaches of unsecured PHI | 164.314(a)(2)(i)(C) | [`incident-runbook.md`](incident-runbook.md) | Agree with each facility which low-level events (for example, blocked login attempts) are reported in summary |
-| 6 | Make sure subcontractors that handle PHI agree to the same restrictions and conditions, by a written contract | 164.504(e)(2)(ii)(D); 164.314(a)(2)(i)(B); 164.502(e)(1)(ii) | [`subprocessors.md`](subprocessors.md) | No subcontractor BAA is signed |
+| 6 | Make sure subcontractors that handle PHI agree to the same restrictions and conditions, by a written contract | 164.504(e)(2)(ii)(D); 164.314(a)(2)(i)(B); 164.502(e)(1)(ii) and (e)(2) | [`subprocessors.md`](subprocessors.md) | No subcontractor BAA is signed |
 | 7 | Make PHI available for a person's right of access (164.524) | 164.504(e)(2)(ii)(E) | Data export in Module 19 ([`modules.md`](../../references/modules.md)) | How a facility's request reaches the platform, and in what time |
 | 8 | Make PHI available for amendment, and make the amendments (164.526) | 164.504(e)(2)(ii)(F) | Staff can correct profiles; memories can be marked deleted | No route for a resident to see or correct memories ([`trust.md`](../trust.md), question 15) |
 | 9 | Make available the information needed for an accounting of disclosures (164.528) | 164.504(e)(2)(ii)(G) | The application audit log records PHI access ([`security.md`](../../references/security.md)) | A report that lists disclosures outside the facility (for example, to family and research partners) |
@@ -36,15 +36,15 @@ These are common in BAAs. They are proposals for discussion, not requirements.
 | Security incidents that didn't touch PHI | Reported in a monthly summary, not one by one | Keeps reports useful |
 | Who notifies residents and families | The facility, unless the BAA says otherwise | The facility has the relationship and the legal duty |
 | De-identified data | Only for research residents agreed to (Module 24), using a method counsel approves | Matches the consent design ([`consent-ux.md`](../../references/consent-ux.md)) |
-| AI providers | No PHI used to train AI models; confirm the provider's terms in its own BAA | Residents' conversations are PHI |
+| AI providers | No PHI used to train AI models; confirm the provider's terms in its own BAA, and which of its products (API, Claude.ai connectors) the BAA covers | Residents' conversations are PHI |
 | Where data is stored | United States AWS regions; the region is still to be decided ([`trust.md`](../trust.md), question 7) | Some facilities require it |
 | Cyber insurance | Amount to be agreed | Often asked for in procurement |
 
-**Legal outer limit.** A business associate notifies the covered entity without unreasonable delay and no later than 60 calendar days after discovery of a breach of unsecured PHI (45 CFR 164.410(b)). A breach counts as discovered on the first day it is known, or would have been known with reasonable diligence, to any employee, officer or other agent other than the person who caused it (164.410(a)(2)). The BAA can set a shorter time.
+**Legal outer limit.** A business associate notifies the covered entity without unreasonable delay and no later than 60 calendar days after discovery of a breach of unsecured PHI (45 CFR 164.410(b)). A breach counts as discovered on the first day it is known, or would have been known with reasonable diligence, to any employee, officer or other agent other than the person who caused it, with "agent" decided under the federal common law of agency (164.410(a)(2)). A subcontractor may count as an agent; counsel decides this for each vendor. The BAA can set a shorter time.
 
 ## Subcontractor BAAs (Access For Seniors and its vendors)
 
-The same required terms apply between Access For Seniors and each subcontractor that handles PHI (164.314(a)(2)(iii); 164.502(e)(1)(ii)). For each vendor in [`subprocessors.md`](subprocessors.md):
+The same required terms apply between Access For Seniors and each subcontractor that handles PHI: the Privacy Rule terms under 164.504(e)(5), and the Security Rule terms under 164.314(a)(2)(iii). For each vendor in [`subprocessors.md`](subprocessors.md):
 
 1. Confirm the vendor offers a BAA, and for which of its products or services. Record where this was confirmed and the date.
 2. Use only the products and settings the BAA covers. Many vendors cover only some services or plans.

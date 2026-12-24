@@ -7,7 +7,7 @@ All notable changes to Access For Seniors will be documented in this file.
 ### Added (HIPAA documentation pack, 2026-12-24)
 
 - `docs/compliance/`: a BAA checklist that maps each term the HIPAA rules require (45 CFR 164.504(e)(2), 164.314(a)(2)) to the design and its gaps; a PHI data-flow diagram and table with 15 flows and the consent gate for each; a subprocessor list with BAA status (none signed, availability to confirm); and an incident runbook (safety first, severity, containment steps for this platform, the four-factor breach risk assessment, the business associate notice deadline, records, a template). Planning documents, not a compliance claim; roles are labeled as an assumption.
-- Every rule cited was checked on govinfo.gov (2025 CFR edition). Two new fact-ledger entries track the business associate notice deadline and the 6-year documentation rule.
+- Every rule cited was checked on govinfo.gov (2025 CFR edition). Three new fact-ledger entries track the business associate notice deadline, the law enforcement delay and the 6-year documentation rule. An adversarial review corrected citations (164.504(e)(5), 164.502(e)(2), 164.404(c)), added early notice to the facility whatever the breach decision, the law enforcement delay steps, vendor-key revocation, evidence holds and a feared-person check, and added the MCP connector, live transcript, Cognito, BI and referral flows.
 - Linked from `docs/README.md`, `references/security.md` and the trust page (question 26). Roadmap item 37 is 🟡 until counsel reviews it.
 
 ### Added (consent UX spec, 2026-12-24)

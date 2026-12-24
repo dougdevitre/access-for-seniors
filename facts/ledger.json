@@ -648,13 +648,27 @@
       "value": "6 years",
       "match": [
         "6 years from the date of its creation or the date when it last was in effect",
-        "at least 6 years (45 CFR 164.316(b)(2)(i))"
+        "at least 6 years (45 CFR 164.308(a)(6)(ii); 164.316(b)(2)(i))"
       ],
       "source": "https://www.govinfo.gov/app/details/CFR-2025-title45-vol2/CFR-2025-title45-vol2-sec164-316",
       "verified_on": "2026-12-24",
       "recheck_days": 180,
       "files": [
         "docs/compliance/README.md",
+        "docs/compliance/incident-runbook.md"
+      ]
+    },
+    {
+      "id": "hipaa-law-enforcement-delay",
+      "claim": "HIPAA 45 CFR 164.412: if law enforcement states that a breach notice would impede a criminal investigation or damage national security, a written statement giving a time delays the notice for that time; an oral statement must be documented, including the official's identity, and delays the notice no longer than 30 days from the oral statement unless a written statement follows (2025 CFR edition, as of 2025-10-01)",
+      "value": "no longer than 30 days from the statement",
+      "match": [
+        "delays the notice no longer than 30 days from the statement unless a written one follows"
+      ],
+      "source": "https://www.govinfo.gov/app/details/CFR-2025-title45-vol2/CFR-2025-title45-vol2-sec164-412",
+      "verified_on": "2026-12-24",
+      "recheck_days": 180,
+      "files": [
         "docs/compliance/incident-runbook.md"
       ]
     }
