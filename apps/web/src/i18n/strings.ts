@@ -50,6 +50,14 @@ const en = {
     highContrast: "High contrast",
   },
 
+  readAloud: {
+    start: "Read aloud",
+    stop: "Stop reading",
+    noVoice:
+      "Read aloud needs an English voice that is built into this device, and this browser has none. Your device settings may let you add one.",
+    failed: "Reading stopped because of a problem with this device's voice. Please try again.",
+  },
+
   footer: {
     disclaimerLead: "Educational information only.",
     disclaimerBody:
@@ -293,6 +301,7 @@ const en = {
       "Your answers are kept in this browser tab only and are cleared when you close it.",
       "Nothing you enter is sent to us or anyone else.",
       "Text size, contrast and language settings are saved on this device so the site looks right next time.",
+      "Read aloud uses only voices built into your device, so the page is not sent anywhere to be read.",
       "Links to program websites open in a new tab. Those sites have their own privacy policies.",
     ],
     accuracyTitle: "How we check information",
@@ -347,6 +356,14 @@ const es: Strings = {
     sizeLarge: "Letra grande",
     sizeLarger: "Letra más grande",
     highContrast: "Alto contraste",
+  },
+
+  readAloud: {
+    start: "Leer en voz alta",
+    stop: "Dejar de leer",
+    noVoice:
+      "Leer en voz alta necesita una voz en español incluida en este dispositivo, y este navegador no tiene ninguna. Puede agregar una en la configuración de su dispositivo.",
+    failed: "La lectura se detuvo por un problema con la voz de este dispositivo. Intente de nuevo.",
   },
 
   footer: {
@@ -595,6 +612,7 @@ const es: Strings = {
       "Sus respuestas se guardan solo en esta pestaña del navegador y se borran al cerrarla.",
       "Nada de lo que escribe se nos envía a nosotros ni a nadie más.",
       "Las opciones de tamaño de letra, contraste e idioma se guardan en este dispositivo para que el sitio se vea bien la próxima vez.",
+      "Leer en voz alta usa solo voces incluidas en su dispositivo, así que la página no se envía a ningún lado para leerla.",
       "Los enlaces a sitios de programas se abren en una pestaña nueva. Esos sitios tienen sus propias políticas de privacidad.",
     ],
     accuracyTitle: "Cómo revisamos la información",

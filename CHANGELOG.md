@@ -4,6 +4,12 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (read aloud in the navigator, 2026-12-24)
+
+- A "Read aloud" button in the navigator's header reads the page's main content in English or Spanish, with the browser's built-in speech. It never starts on its own and stops on a second press, Escape, a new page, a new screener step or a language change. It reads only what is on screen and reads 911 and 988 digit by digit. Browsers without speech don't show it.
+- Privacy: only voices built into the device are used, so the page (including the results, which reflect a person's answers) is never sent to an online speech service. With no built-in voice, it says so. The About page says this in both languages.
+- Tests: `src/lib/readAloud.test.ts`, `src/test/readAloud.test.tsx` (fake speech engine, axe while reading) and a browser test. Roadmap item 15 is 🟡 until a person runs the hand checks with real voices and screen readers (`apps/web/README.md`).
+
 ### Security (GitHub Actions pinned, 2026-12-24)
 
 - `actions/setup-node` (validate, web, deploy) is pinned to `49933ea…` (v4.4.0) and `actions/download-artifact` (deploy) to `d3f86a1…` (v4.3.0), the commits their `v4` tags point to today, so the code that runs does not change. A tag can be moved to other code; a commit SHA cannot. The deploy job can request AWS credentials, so this matters most there.

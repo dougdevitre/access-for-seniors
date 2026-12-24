@@ -38,7 +38,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 12 | 18px+ text, text-size control, high contrast, 44px targets | ✅ | Tested, including contrast ratios for every color pair. | a11y |
 | 13 | One task per screen, labeled buttons, Back and Start over | ✅ | Screener is one question per screen with Back and Start over. | a11y |
 | 14 | "Need help now?" on every page | ✅ | 911 and 988 on every page; tested on three phone sizes. | a11y |
-| 15 | Read-aloud button | ⬜ | Plays the page's main text; works with screen readers off and on; no audio autoplay. | a11y |
+| 15 | Read-aloud button | 🟡 | Built 2026-12-24. A "Read aloud" button reads the page's main content in English or Spanish, only when pressed, and stops on a second press, Escape, a new page or a language change. It uses only voices built into the device, so nothing is sent to a speech service. Tested with a fake speech engine (unit and browser tests, axe in both states). Before ✅, a person runs the hand checks in `apps/web/README.md` (Accessibility): real voices on iPhone, Android and a computer, and with VoiceOver, TalkBack and NVDA on. | a11y |
 | 16 | Language access | 🟡 🔒 | Spanish is complete but unreviewed. Done when a qualified reviewer signs off and `SPANISH_REVIEWED` is `true`. | a11y |
 | 17 | Measurable plain language | ✅ | CI fails above grade 8 on average, 9.5 per longer card, or 25 words per sentence. | a11y |
 | 18 | Forgiving forms | ✅ | No timeouts or CAPTCHAs; answers kept for the tab session. Only two answers are required (danger, kind of help). Each has error text tied to its question, and the error goes away as soon as it is answered. All other questions can be skipped or answered "not sure". | a11y |

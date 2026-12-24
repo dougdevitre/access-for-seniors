@@ -1,0 +1,160 @@
+/**
+ * Read-aloud helpers: which text on the page to read, how to split it for the
+ * browser's speech engine, and which voice to use.
+ *
+ * Privacy: only voices built into the device (`localService: true`) are used.
+ * Some browsers also offer online voices that send the text to a speech
+ * service. The results page reflects a person's answers, so those voices are
+ * never chosen, and read aloud says it is unavailable instead.
+ */
+
+import type { Lang } from "../i18n/strings";
+
+/** True when this browser has the Web Speech API's speech synthesis. */
+export function speechSupported(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    typeof window.speechSynthesis?.speak === "function" &&
+    typeof window.SpeechSynthesisUtterance === "function"
+  );
+}
+
+/** Elements that start a new spoken block, so headings and paragraphs get a pause. */
+const BLOCK_TAGS = new Set([
+  "ADDRESS", "ARTICLE", "ASIDE", "BLOCKQUOTE", "BR", "DD", "DETAILS", "DIV", "DL", "DT", "FIELDSET", "FIGCAPTION",
+  "FIGURE", "FOOTER", "FORM", "H1", "H2", "H3", "H4", "H5", "H6", "HEADER", "HR", "LABEL", "LEGEND", "LI", "MAIN",
+  "NAV", "OL", "P", "PRE", "SECTION", "SUMMARY", "TABLE", "TD", "TH", "TR", "UL",
+]);
+
+/** Elements whose content is never read: code, form values, and option lists. */
+const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "SVG", "INPUT", "TEXTAREA", "SELECT", "OPTION", "DATALIST", "IFRAME", "CANVAS"]);
+
+/** True when an element and its content should not be read. */
+function isSkipped(el: Element): boolean {
+  if (SKIP_TAGS.has(el.tagName.toUpperCase())) return true;
+  if (el.hasAttribute("hidden") || el.hasAttribute("inert")) return true;
+  if (el.getAttribute("aria-hidden") === "true") return true;
+  // Screen-reader-only text repeats or adds to what is on screen ("(opens in a new tab)").
+  if (el.classList.contains("sr-only")) return true;
+  if (el.getAttribute("data-read-aloud") === "skip") return true;
+  // A closed <details> shows only its <summary>.
+  const parent = el.parentElement;
+  if (parent?.tagName === "DETAILS" && !parent.hasAttribute("open") && el.tagName !== "SUMMARY") return true;
+  // Anything the browser doesn't show (display: none, visibility: hidden, collapsed content).
+  const check = (el as Element & { checkVisibility?: (o?: object) => boolean }).checkVisibility;
+  if (typeof check === "function" && !check.call(el, { visibilityProperty: true })) return true;
+  return false;
+}
+
+/**
+ * The visible text inside `root`, one entry per block (heading, paragraph,
+ * list item and so on), in reading order, with whitespace collapsed.
+ */
+export function collectSpeechBlocks(root: Element): string[] {
+  const blocks: string[] = [];
+  let buf = "";
+  const flush = () => {
+    const text = buf.replace(/\s+/g, " ").trim();
+    if (text) blocks.push(text);
+    buf = "";
+  };
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      buf += node.textContent ?? "";
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const el = node as Element;
+    if (isSkipped(el)) return;
+    const block = BLOCK_TAGS.has(el.tagName.toUpperCase());
+    if (block) flush();
+    for (const child of el.childNodes) walk(child);
+    if (block) flush();
+  };
+  walk(root);
+  flush();
+  return blocks;
+}
+
+/**
+ * Text as it should be spoken. Emergency numbers are read digit by digit
+ * ("9 1 1", "9 8 8") the way people say them, and arrows and other
+ * decorative symbols are dropped.
+ */
+export function speakable(text: string): string {
+  return text
+    // Only a number on its own: "1-800-988-1234" stays a phone number.
+    .replace(/(?<![\d-])(911|988)(?![\d-])/g, (n) => n.split("").join(" "))
+    .replace(/[→←↑↓›‹»«•·▸▶■]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Splits blocks into pieces short enough for every speech engine. Some
+ * engines (Chrome's) stop a single long utterance part way, so a long block is
+ * split at sentence ends, then at commas, then at spaces.
+ */
+export function splitIntoChunks(blocks: readonly string[], max = 200): string[] {
+  const out: string[] = [];
+  const push = (piece: string) => {
+    const p = piece.trim();
+    if (p) out.push(p);
+  };
+  const splitBy = (text: string, pattern: RegExp, next: (t: string) => void) => {
+    let cur = "";
+    for (const part of text.split(pattern)) {
+      if (!part) continue;
+      if (cur && (cur + part).length > max) {
+        next(cur);
+        cur = "";
+      }
+      cur += part;
+    }
+    if (cur) next(cur);
+  };
+  const byWords = (text: string) => {
+    if (text.length <= max) return push(text);
+    splitBy(text, /(?<=\s)/, (t) => {
+      // A single word longer than the limit (a long web address) is cut where it must be.
+      if (t.length <= max) return push(t);
+      for (let i = 0; i < t.length; i += max) push(t.slice(i, i + max));
+    });
+  };
+  const byClauses = (text: string) => (text.length <= max ? push(text) : splitBy(text, /(?<=[,;:]\s)/, byWords));
+  for (const block of blocks) {
+    const text = speakable(block);
+    if (!text) continue;
+    if (text.length <= max) push(text);
+    else splitBy(text, /(?<=[.!?…]\s)/, byClauses);
+  }
+  return out;
+}
+
+/** "en_US" and "EN-us" both become "en-us". */
+const normalizeTag = (tag: string) => tag.replace(/_/g, "-").toLowerCase();
+
+/** Regional voices to prefer, in order, for each language. */
+const PREFERRED: Record<Lang, string[]> = {
+  en: ["en-us", "en-ca", "en-gb", "en-au"],
+  es: ["es-us", "es-mx", "es-419", "es-es"],
+};
+
+/**
+ * The best voice built into this device for `lang`, or null when there is
+ * none. Online voices (`localService: false`) are never chosen.
+ */
+export function pickVoice(voices: readonly SpeechSynthesisVoice[], lang: Lang): SpeechSynthesisVoice | null {
+  const prefs = PREFERRED[lang];
+  const candidates = voices.filter((v) => {
+    const tag = normalizeTag(v.lang ?? "");
+    return v.localService === true && (tag === lang || tag.startsWith(`${lang}-`));
+  });
+  if (!candidates.length) return null;
+  const rank = (v: SpeechSynthesisVoice) => {
+    const i = prefs.indexOf(normalizeTag(v.lang));
+    return (i === -1 ? prefs.length : i) * 2 + (v.default ? 0 : 1);
+  };
+  return [...candidates].sort((a, b) => rank(a) - rank(b))[0] ?? null;
+}

@@ -4,6 +4,7 @@ import { SPANISH_REVIEWED } from "../data/content.es";
 import { useT } from "../lib/NavigatorContext";
 import { HelpNowBar } from "./HelpNowBar";
 import { DisplaySettings, LanguageSwitch } from "./DisplaySettings";
+import { ReadAloud } from "./ReadAloud";
 
 /**
  * Page shell: skip link, crisis bar, header, main, footer.
@@ -54,6 +55,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </Link>
           <div className="flex flex-wrap items-start gap-2">
             <LanguageSwitch />
+            <ReadAloud mainRef={mainRef} />
             <DisplaySettings />
           </div>
         </div>
