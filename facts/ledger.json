@@ -625,6 +625,38 @@
         "references/cicd.md",
         "CONTRIBUTING.md"
       ]
+    },
+    {
+      "id": "hipaa-ba-breach-notice-deadline",
+      "claim": "HIPAA 45 CFR 164.410: a business associate notifies the covered entity of a breach of unsecured PHI without unreasonable delay and in no case later than 60 calendar days after discovery; discovery is the first day the breach is known, or by reasonable diligence would have been known, to any employee, officer or other agent other than the person committing it (2025 CFR edition, as of 2025-10-01)",
+      "value": "no later than 60 calendar days after discovery",
+      "match": [
+        "in no case later than 60 calendar days after discovery (45 CFR 164.410(b))",
+        "no later than 60 calendar days after discovery of a breach of unsecured PHI (45 CFR 164.410(b))"
+      ],
+      "source": "https://www.govinfo.gov/app/details/CFR-2025-title45-vol2/CFR-2025-title45-vol2-sec164-410",
+      "verified_on": "2026-12-24",
+      "recheck_days": 180,
+      "files": [
+        "docs/compliance/incident-runbook.md",
+        "docs/compliance/baa-checklist.md"
+      ]
+    },
+    {
+      "id": "hipaa-documentation-retention",
+      "claim": "HIPAA Security Rule 45 CFR 164.316(b)(2)(i): retain required documentation for 6 years from the date of its creation or the date when it last was in effect, whichever is later (2025 CFR edition, as of 2025-10-01)",
+      "value": "6 years",
+      "match": [
+        "6 years from the date of its creation or the date when it last was in effect",
+        "at least 6 years (45 CFR 164.316(b)(2)(i))"
+      ],
+      "source": "https://www.govinfo.gov/app/details/CFR-2025-title45-vol2/CFR-2025-title45-vol2-sec164-316",
+      "verified_on": "2026-12-24",
+      "recheck_days": 180,
+      "files": [
+        "docs/compliance/README.md",
+        "docs/compliance/incident-runbook.md"
+      ]
     }
   ]
 }

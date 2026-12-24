@@ -12,6 +12,7 @@ This folder is for humans working **on** or **with** the skill. The skill runtim
 | Look up a term (OAA, AAA, HCBS, BAA…) | [`glossary.md`](glossary.md) |
 | See what's done and what's next | [`roadmap.md`](roadmap.md) |
 | Read how data, consent and AI are handled (navigator live; platform planned) | [`trust.md`](trust.md) |
+| Review HIPAA planning documents: BAA checklist, data flow, subprocessors, incident runbook | [`compliance/`](compliance/README.md) |
 | Contribute changes | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Report a security issue | [`../SECURITY.md`](../SECURITY.md) |
 | Propose a new module or reference file | Use an issue template in [`../.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/) |
