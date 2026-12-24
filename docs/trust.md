@@ -482,7 +482,7 @@ Some questions now have an answer in the design. They are marked **Decided** and
 
 **Incidents and contact**
 
-26. No commitment is set for telling residents and families about a data breach. The design only summarizes the legal deadlines and says to confirm them with a lawyer.
+26. No commitment is set for telling residents and families about a data breach. A draft incident runbook ([`compliance/incident-runbook.md`](compliance/incident-runbook.md)) proposes telling the facility within 5 business days, and the facility then tells residents. It still needs a lawyer's review.
 27. No privacy contact or complaint route is set for the full platform. The only contacts today are the security email and GitHub ([section 11](#11-how-to-report-a-problem)).
 
 **Where design files disagree**
