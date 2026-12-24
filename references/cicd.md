@@ -89,7 +89,7 @@ Reviewers approve the run, not the diff: the diff only exists after approval. Re
 
 ### Rollback (navigator)
 
-**On Vercel (the live site):** revert the commit on `main` with a pull request; Vercel publishes the revert when it merges. If it is urgent, a team member can roll production back to the previous deployment in the Vercel dashboard, which takes effect in seconds without a rebuild ([Vercel: roll back a production deployment](https://vercel.com/docs/deployments/rollback-production-deployment)). Then revert on `main`, and promote the fixed deployment: after a rollback, Vercel stops publishing new merges until a deployment is promoted.
+**On Vercel (the live site):** revert the commit on `main` with a pull request; Vercel publishes the revert when it merges. If it is urgent, a team member can roll production back to an earlier deployment in the Vercel dashboard (Instant Rollback). It points the site's address back at that deployment, usually within seconds, with no rebuild ([Vercel: Instant Rollback](https://vercel.com/docs/instant-rollback)). After a rollback, Vercel still builds new merges to `main` but does not put them live. So revert on `main`, then promote the fixed deployment in the dashboard; that turns automatic publishing back on.
 
 **On AWS (not deployed):** the navigator is a static site: an S3 bucket behind CloudFront. Uploads never delete old files (`prune: false`), and the bucket keeps previous versions for 30 days. The table below is for this path.
 
