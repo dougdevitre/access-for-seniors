@@ -10,9 +10,9 @@ Some words on this page are explained in the [glossary](glossary.md): [PHI](glos
 
 ## Short answers
 
-- **The free "Find Help" navigator is built, but not yet online.** It keeps your answers only in your browser tab. They are gone when you close the tab. [More](#2-the-find-help-navigator-built-not-yet-online)
+- **The free "Find Help" navigator is online** at [seniors.dougdevitre.org](https://seniors.dougdevitre.org), since 2026-12-24. It keeps your answers only in your browser tab. They are gone when you close the tab. [More](#2-the-find-help-navigator-online)
 - **The navigator uses no AI.** Nothing you type is sent to us or to anyone else. Text size and language settings stay on your device. [More](#no-ai-no-tracking)
-- **Once it is online,** the website would keep visit records for 90 days. These usually include your internet address, but not your answers.
+- **The company that hosts the website keeps visit records.** They include your internet address and the address of each page you load. A page address can show a topic or state you picked, or that you answered yes to the danger question. How long the records are kept is not confirmed yet. [More](#where-it-runs)
 - **The full platform is planned, not built.** No one uses it today. It would store resident profiles, conversation summaries, memories, scores and alerts. [More](#what-data-the-platform-would-hold)
 - **Who would see it:** staff would see what their role needs. Family would see conversation themes, never full transcripts and never the score number. The emergency family contact would also get some alerts, but never abuse alerts. If a resident turns off family sharing, that contact gets only real emergency and self-harm alerts, plus a scam notice the resident agrees to. [More](#who-can-see-what)
 - **How to say no:** a resident could say no to the AI and still get check-ins from people. They could take back other choices later. [More](#9-saying-no-taking-back-consent-and-getting-your-data)
@@ -25,19 +25,19 @@ Access For Seniors has two parts. They are at very different stages.
 
 | Part | Status | What that means |
 |---|---|---|
-| The free "Find Help" navigator | **Built, not yet online** | The code is written and tested. It is not on a public website yet. A person has not yet spot-checked the Missouri agency list, and the Spanish text has not been reviewed. |
+| The free "Find Help" navigator | **Online** | It has been on a public website since 2026-12-24: [seniors.dougdevitre.org](https://seniors.dougdevitre.org). A person has not yet spot-checked the Missouri agency list, and the Spanish text has not been reviewed. |
 | The full platform: AI companion, caregiver dashboard, family app, engagement scores, alerts | **Planned (design only)** | It is written down as a design. No resident, family member or facility uses it. |
 
 On this page:
 
-- **Built, not yet online** means the navigator's code does this today.
+- **Online** means the navigator does this today, on its public website.
 - **Planned (design only)** means the platform design says this. It is a design goal, not a working system and not a promise.
 
 Sections 2 and 8 describe things that exist today. Sections 3, 4, 5 and 7 describe the planned design. Section 6 reports real tests, run against that design. Section 9 covers both parts.
 
 Access For Seniors does not claim HIPAA compliance (HIPAA is the US health-privacy law). It has no SOC 2 report (an outside security audit) or any certification. No BAA has been signed with any outside company. The design is written to support the security steps HIPAA requires. It also says these protections apply "unless tenant explicitly opts out." Which ones a facility could turn off is not defined ([question 19](#10-questions-still-open)). A facility must confirm the real controls before any pilot.
 
-## 2. The Find Help navigator (Built, not yet online)
+## 2. The Find Help navigator (Online)
 
 The navigator helps older adults, families and caregivers find free and low-cost programs. It asks a few questions and shows programs that may fit. There is no sign-in.
 
@@ -71,14 +71,19 @@ The navigator is not legal, medical, mental health, financial or safety advice. 
 
 The project [disclaimer](../DISCLAIMER.md) asks people not to enter names, case numbers, addresses or other details that identify a person.
 
-### When it goes online
+### Where it runs
 
-The website setup is written, but its README says: "Nothing here has been deployed." If it goes online as written:
+The navigator has been online since 2026-12-24 at [seniors.dougdevitre.org](https://seniors.dougdevitre.org). A hosting company, Vercel, serves it. Each change merged into the project's main branch is published there automatically.
 
-- The site would use only its own files. It would not load code from other websites.
-- Connections would be private (HTTPS). Other sites could not show the page inside theirs. The page could not use your camera, microphone or location.
-- **Visit records would be kept for 90 days.** Like most websites, the hosting service would log each request. These logs usually include your internet (IP) address.
-- Loading the Missouri agency list would show up in those logs. Your ZIP code would not. The About page does not mention these logs yet ([question 1](#10-questions-still-open)).
+- The site uses only its own files. It does not load code from other websites.
+- Connections are private (HTTPS). Other sites cannot show the page inside theirs. The page cannot use your camera, microphone or location.
+- **The hosting company keeps visit records.** Like most websites, the host logs requests. Vercel says it collects information about traffic to the websites it hosts, such as the visitor's internet (IP) address and a rough location worked out from it ([Vercel privacy notice](https://vercel.com/legal/privacy-notice)).
+- **How long they are kept is not confirmed for this site.** Vercel's documentation says the request logs a site owner can see are kept for 1 day on the plan this site uses, or 30 days if an add-on called Observability Plus is on ([Vercel runtime logs](https://vercel.com/docs/logs/runtime)). Its privacy notice gives no fixed period for the rest ([question 1](#10-questions-still-open)).
+- **What a visit record can show:** the address of each page your browser loads from the site, and when. Moving between pages inside the navigator does not load a new page, so most of what you do is not recorded. But if you reload a page or open a saved link, its address is recorded. On the "All programs" page, that address includes the topic and state you picked. On the "Urgent help" page, it shows if you got there by answering yes to the danger question. Your other answers and your ZIP code are never in an address.
+- Loading the Missouri agency list shows up in those records. Your ZIP code does not. The About page does not mention these records yet ([question 1](#10-questions-still-open)).
+- No visitor-counting service is used. Vercel's Web Analytics is off for this site.
+
+A second hosting setup, for Amazon Web Services, is written but not in use. Its README says: "Nothing here has been deployed." If the navigator moved there, visit records would be kept for 90 days.
 
 ### For technical reviewers: the navigator
 
@@ -88,9 +93,10 @@ The website setup is written, but its README says: "Nothing here has been deploy
 - The ZIP lookup is in [`LocalAgencyFinder.tsx`](../apps/web/src/components/LocalAgencyFinder.tsx). The ZIP stays in component memory. The Missouri pack (`mo.json`) is a separate file, loaded from the same site on first use.
 - The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx).
 - "No AI, analytics or calls to other sites" comes from a search of the navigator's source code. The code has no written statement about AI.
-- Hosting is in [`infra/`](../infra/) and [`web-stack.ts`](../infra/lib/web-stack.ts). The Content-Security-Policy includes `connect-src 'self'` and `frame-ancestors 'none'`.
-- Headers force HTTPS, send no referrer, deny framing, and block camera, microphone and location. Site files sit in a private, encrypted bucket.
-- The hosting service and bucket write access logs to a private, encrypted bucket. The logs are deleted after 90 days.
+- The live site is hosted on Vercel, with its settings in [`vercel.json`](../vercel.json). The Content-Security-Policy includes `connect-src 'self'` and `frame-ancestors 'none'`.
+- Headers force HTTPS, send no referrer, deny framing, and block camera, microphone and location. [`vercel-config.test.ts`](../infra/test/vercel-config.test.ts) fails if they stop matching the AWS setup's.
+- Choices that reach a page address: `need` and `state` on `/programs` ([`ProgramsPage.tsx`](../apps/web/src/pages/ProgramsPage.tsx)), `from=screener` on `/help-now` after a yes to the danger question ([`ScreenerPage.tsx`](../apps/web/src/pages/ScreenerPage.tsx)), and the step name on `/find-help`. The host sees an address only when the browser loads that page from the site, not on a move inside the app.
+- The AWS setup, not deployed, is in [`infra/`](../infra/) and [`web-stack.ts`](../infra/lib/web-stack.ts). There, site files sit in a private, encrypted bucket. The hosting service and bucket write access logs to a private, encrypted bucket, and the logs are deleted after 90 days.
 
 ## 3. The full platform (Planned): data and who sees it
 
@@ -407,7 +413,7 @@ In the AI tests ([section 6](#6-how-we-test-the-ai-design)), every phone number 
 
 ## 9. Saying no, taking back consent, and getting your data
 
-**Navigator (Built, not yet online):**
+**Navigator (Online):**
 
 - Close the tab to clear your answers.
 - To remove saved display settings, clear this site's data in your browser. In your browser settings, look for Privacy, then "Clear browsing data" or "Cookies and site data."
@@ -440,8 +446,8 @@ Some questions now have an answer in the design. They are marked **Decided** and
 
 **Navigator**
 
-1. The About page says "no tracking" and "Nothing you enter is sent." It does not mention that the hosting setup, once online, keeps visit logs for 90 days.
-2. The navigator is not online yet. The hosting setup is written but has not been deployed.
+1. The About page says "no tracking" and "Nothing you enter is sent." It does not mention the hosting company's visit records, or that a reloaded page address can show a topic, a state, or a yes to the danger question ([section 2](#where-it-runs)). How long Vercel keeps those records for this site is not confirmed.
+2. **Decided:** the navigator went online on 2026-12-24, hosted on Vercel ([section 2](#where-it-runs)). The Amazon Web Services setup is written but has not been deployed.
 
 **Keeping and deleting data**
 

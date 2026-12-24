@@ -140,7 +140,9 @@ npm install && npm run dev     # http://localhost:5173
 npm test                       # unit, content guardrails, axe accessibility scan
 ```
 
-See [`apps/web/README.md`](apps/web/README.md) for routes and content rules, and [`infra/README.md`](infra/README.md) for AWS hosting (a CDK stack; not deployed yet).
+**Online at [seniors.dougdevitre.org](https://seniors.dougdevitre.org)** since 2026-12-24, hosted on Vercel. Every merge to `main` is published there.
+
+See [`apps/web/README.md`](apps/web/README.md) for routes, content rules and hosting, and [`infra/README.md`](infra/README.md) for the AWS setup (a CDK stack; not deployed).
 
 ## Use as a Claude Skill
 

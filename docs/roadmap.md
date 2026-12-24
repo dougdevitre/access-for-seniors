@@ -90,14 +90,15 @@ The 50 highest-value improvements identified for this repo, with their status as
 
 | # | Item | Status | Done when | Label |
 |---|---|---|---|---|
-| 46 | Public demo site and 2-minute video | 🟡 🔒 | Hosting is ready in `infra/` but not deployed; needs an AWS account. | gtm |
+| 46 | Public demo site and 2-minute video | 🟡 🔒 | The navigator has been online at <https://seniors.dougdevitre.org> since 2026-12-24, hosted on Vercel. The 2-minute video is not made. The AWS setup in `infra/` is not deployed; whether it is still needed is a maintainer's decision. | gtm |
 | 47 | Persona landing pages | ⬜ | Executive Director, Activities Director, family member, AAA; based on `references/gtm.md`. | gtm |
 | 48 | Case-study and ROI template | ⬜ | A template only; never invented results. | gtm |
 | 49 | Roadmap and issue backlog | 🟡 | This file. Done when each open item is a labeled GitHub issue. | repo |
-| 50 | Repo health | ✅ | README lists every reference file; this roadmap exists. Add screenshots once a site is deployed. | repo |
+| 50 | Repo health | ✅ | README lists every reference file; this roadmap exists. The site is online now, so screenshots can be added. | repo |
 
 ## Maintainer actions (not code)
 
 - Arrange the Spanish review (item 16) and usability sessions (item 19).
-- Decide on an AWS account for a `dev` deploy (item 46); see `infra/README.md`.
+- Decide whether the navigator stays on Vercel, where every merge to `main` goes live with no approval step, or whether an AWS account is still wanted for the reviewed deploy in `infra/README.md` (item 46). `references/cicd.md` ("Deploying the navigator") lists how the two differ.
+- Decide what the About page should say about the hosting company's visit records, and whether choices should stay out of page addresses (`docs/trust.md`, question 1).
 - Choose the second state (item 26).

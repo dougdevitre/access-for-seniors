@@ -30,7 +30,7 @@ Roles are an assumption; see [`README.md`](README.md#how-the-roles-fit-assumptio
 
 | Company | Role | Would it get PHI? | Notes |
 |---|---|---|---|
-| Vercel or AWS (S3 + CloudFront) | Hosting the public navigator, `apps/web` | No. Answers stay in the visitor's browser | Hosting keeps standard request logs (IP address, page, time); see [`trust.md`](../trust.md), question 1 |
+| Vercel | Hosting the public navigator, `apps/web`, online since 2026-12-24 | No. Answers stay in the visitor's browser | Hosting keeps standard request logs (IP address, page, time); see [`trust.md`](../trust.md), question 1. An AWS setup (S3 + CloudFront) is written in `infra/` but not deployed |
 | GitHub | Source code and CI | No. Code and made-up test data only | Never put real resident data in issues, pull requests or test fixtures |
 
 ## When a vendor changes
