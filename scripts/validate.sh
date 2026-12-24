@@ -25,6 +25,7 @@ REFS=(
   mcp-tools auth billing multi-tenant aws-deployment cicd mobile-app gtm
   notifications alerts-system family-outreach message-generator memory-capture
   voice-interface caregiver-dashboard community-features analytics aging-services
+  consent-ux
 )
 for ref in "${REFS[@]}"; do
   if [[ ! -f "references/${ref}.md" ]]; then

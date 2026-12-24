@@ -128,6 +128,7 @@ For detailed specs on any module, read `references/modules.md`.
 | AWS Deployment | `references/aws-deployment.md` | CDK stacks, Lambda, ECS |
 | CI/CD | `references/cicd.md` | GitHub Actions pipeline |
 | Security | `references/security.md` | HIPAA controls, encryption |
+| Consent UX | `references/consent-ux.md` | Consent screens, wording, withdrawal |
 | Data Models | `references/data-models.md` | DynamoDB + RDS schemas |
 | Mobile App | `references/mobile-app.md` | React Native / Expo |
 
@@ -235,6 +236,7 @@ Load reference files on demand — don't load all at startup.
 | CDK, Lambda, ECS, deployment | `references/aws-deployment.md` |
 | GitHub Actions, deploy pipeline | `references/cicd.md` |
 | HIPAA, encryption, audit, compliance | `references/security.md` |
+| Consent screens, wording, withdrawal, representatives | `references/consent-ux.md` |
 | DynamoDB tables, RDS schemas, types | `references/data-models.md` |
 | Mobile app, React Native, Expo | `references/mobile-app.md` |
 | Module list, module specs (1–28) | `references/modules.md` |

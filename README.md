@@ -183,6 +183,7 @@ access-for-seniors/
 │   ├── analytics.md                  ← Reporting and outcome metrics
 │   ├── caregiver-dashboard.md        ← Staff dashboard views
 │   ├── community-features.md         ← Interest groups, privacy, staff tools
+│   ├── consent-ux.md                 ← Consent screens, wording, withdrawal
 │   ├── family-outreach.md            ← Family connection features
 │   ├── memory-capture.md             ← Memory types and extraction
 │   ├── message-generator.md          ← Suggested family messages

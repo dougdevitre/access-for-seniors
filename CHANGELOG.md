@@ -4,6 +4,11 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (consent UX spec, 2026-12-24)
+
+- `references/consent-ux.md`: screen-by-screen consent wording for residents, authorized representatives and family; one choice per screen with equal Yes and No; a notice screen where family sharing isn't asked; "My choices" on the resident's device; taking a choice back by telling the companion (withdraw only, after one confirm question); no message to family when sharing changes; an append-only `ConsentRecord` with the exact wording version shown; API routes, edge cases, test plan and rollout gated on legal review. Open questions for counsel are listed, including who may decide for a resident and voice-recording consent.
+- Linked from `SKILL.md`, `README.md`, `references/modules.md` (Module 1) and `references/security.md`; `scripts/validate.sh` requires it. Roadmap item 38 is 🟡 until counsel reviews it.
+
 ### Added (read aloud in the navigator, 2026-12-24)
 
 - A "Read aloud" button in the navigator's header reads the page's main content in English or Spanish, with the browser's built-in speech. It never starts on its own and stops on a second press, Escape, a new page, a new screener step or a language change. It skips anything hidden on screen, reads text marked as the other language with a voice for that language, and reads 911 and 988 digit by digit. Browsers without speech don't show it.

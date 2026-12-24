@@ -79,7 +79,7 @@ design (`UserRole` in `auth.md`) are unchanged.
 | Photo Use | Profile setup | Module 1, 10 | Yes |
 | Research Participation | Separate consent flow | Module 24 | Yes |
 
-All consent records stored with timestamp, capturer ID, and version of consent language.
+All consent records stored with timestamp, capturer ID, and version of consent language. Screens, wording, representatives and withdrawal: see `consent-ux.md`.
 
 **Which consents a tenant may make optional (decision):** AI conversation
 consent is always required. No tenant can turn it off, so the companion is
