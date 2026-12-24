@@ -4,6 +4,12 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (family outreach and message generator specs, 2026-12-24)
+
+- `references/message-generator.md` expanded from 30 lines into a full spec: the fact list the model may see (allowed and never-allowed sources, traceable fact IDs), a versioned system prompt that treats resident text as data, templates and fixed-text fallbacks per type, rule-based checks (length, reading level, facts used, numbers, blocked words, names, links), a second-pass classifier, good and bad examples, the `OutreachMessage` record, staff review routes, a send-time re-check, and tests.
+- `references/family-outreach.md`: goals, frequency limits (2 a week by default, 1 a day, priority order, no catch-up, skip after recent contact), family controls with off, pause, per-type and channel settings, STOP and one-click unsubscribe, staff pauses, end of outreach on death, a hold after urgent alerts, and what push, SMS and email may carry (a notice and sign-in link for anything drawn from conversations). Existing privacy, hold and consent rules are unchanged.
+- Related specs updated: `data-models.md` (`outreachPreferences`, `outreachPause`, `outreachEnded`, `TenantConfig.outreach`, outreach access pattern), `mcp-tools.md`, `notifications.md`, the trust page (question 17 decided) and `docs/compliance/data-flow.md`.
+
 ### Added (HIPAA documentation pack, 2026-12-24)
 
 - `docs/compliance/`: a BAA checklist that maps each term the HIPAA rules require (45 CFR 164.504(e)(2), 164.314(a)(2)) to the design and its gaps; a PHI data-flow diagram and table with 15 flows and the consent gate for each; a subprocessor list with BAA status (none signed, availability to confirm); and an incident runbook (safety first, severity, containment steps for this platform, the four-factor breach risk assessment, the business associate notice deadline, records, a template). Planning documents, not a compliance claim; roles are labeled as an assumption.

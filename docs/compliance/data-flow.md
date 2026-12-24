@@ -107,7 +107,7 @@ flowchart LR
 ## Gaps to close
 
 1. **Push content.** The design doesn't yet say what a push notification may contain. Proposed rule: no names, alert types or health details on a lock screen. Add it to [`notifications.md`](../../references/notifications.md) before the mobile app is built, or sign BAAs with the push services.
-2. **SMS and email content.** Text messages and emails also leave the platform's control once sent. Proposed rule: SMS and email say only that there is a new alert or update, with a link that needs sign-in, unless the facility and the resident's consent allow more.
+2. **SMS and email content.** Text messages and emails also leave the platform's control once sent. Proposed rule: SMS and email say only that there is a new alert or update, with a link that needs sign-in, unless the facility and the resident's consent allow more. For family outreach this is now the design default ([`family-outreach.md`](../../references/family-outreach.md), Channels).
 3. **Application logs.** Confirm in code review that conversation text, names and phone numbers are never written to CloudWatch logs.
 4. **Health record import and research export** need their own data-flow review before they are built.
 5. **Backups.** DynamoDB point-in-time recovery and S3 versions hold PHI after deletion. The offboarding procedure needs to say how long, and the BAA needs to say so too ([`baa-checklist.md`](baa-checklist.md), term 12).

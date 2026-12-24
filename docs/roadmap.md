@@ -50,7 +50,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | # | Item | Status | Done when | Label |
 |---|---|---|---|---|
 | 21 | Expand `community-features.md` (22 lines) | ⬜ | Data model, moderation, consent flows, API routes. | spec |
-| 22 | Expand `message-generator.md` and `family-outreach.md` | ⬜ | Prompt templates, tone rules, frequency caps, opt-out, good and bad examples. | spec |
+| 22 | Expand `message-generator.md` and `family-outreach.md` | 🟡 | Written 2026-12-24: a fact list the model may use (with traceable IDs), the system prompt and per-type templates, fixed-text fallbacks, rule-based checks and a second-pass classifier, good and bad examples, frequency limits, family opt-out (including off, STOP and unsubscribe), staff pauses, death and after-alert holds, and what each channel may carry. Done when the checks and limits are built and tested. | spec |
 | 23 | Expand `caregiver-dashboard.md` | ✅ | Full spec: goals, non-goals, permissions, stories, views, data model, API routes, security, edge cases, test plan, rollout. Open questions are listed in the spec. | spec |
 | 24 | Expand `billing.md` (39 lines) | ⬜ | Tiers, pricing basis, trial, dunning, nonprofit/AAA pricing. | spec |
 | 25 | Expand `cicd.md` | ✅ | Describes every workflow that runs today, the manual deploy, rollback for the navigator, PHI-safe previews, and the planned platform pipeline. | spec |

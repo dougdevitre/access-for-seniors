@@ -422,9 +422,9 @@ In the AI tests ([section 6](#6-how-we-test-the-ai-design)), every phone number 
 - **Groups:** a resident can leave any group at any time.
 - **Text messages:** the design says to keep an opt-out list on each text-message number ([`aws-deployment.md`](../references/aws-deployment.md)).
 - It also says to keep automatic STOP and HELP handling on, unless the app tracks opt-outs itself. Opt-outs for the Twilio text backup are not specified ([question 33](#10-questions-still-open)).
-- **Family messages:** family choose the channel, how often (right away, daily or weekly), and quiet hours.
-- By default, family get a reminder to connect once a week and an activity idea every two weeks ([`family-outreach.md`](../references/family-outreach.md)).
-- They also get highlights after meaningful conversations, and messages on milestones such as birthdays. If family ask for fewer, the design says to respect that ([`notifications.md`](../references/notifications.md)).
+- **Family messages:** family choose the channel, how often (normal, less, paused until a date, or off), which kinds of message, and quiet hours. Outreach settings are separate from alert settings, so turning messages off doesn't stop alerts ([`family-outreach.md`](../references/family-outreach.md)).
+- By default, family get at most 2 messages a week: a reminder to connect, an activity idea every two weeks, a highlight after meaningful conversations, and milestones such as birthdays. Replying STOP to a text or using the unsubscribe link in an email stops that channel at once.
+- How messages are written and checked (no scores, no health details, no guilt) is in [`message-generator.md`](../references/message-generator.md).
 - **Getting a copy of your data:** residents and families could get a copy of the resident's profile, conversation themes and engagement history. It would come as a PDF or CSV file.
 - The design cites the HIPAA rule to act within 30 days, with one 30-day extension ([`modules.md`](../references/modules.md), Module 19).
 - Content linked to abuse disclosures is never included automatically. A designated reporter decides, with legal advice, under facility policy.
@@ -467,7 +467,7 @@ Some questions now have an answer in the design. They are marked **Decided** and
 16. **Decided:** if a resident turns off family sharing, Tier 2 alerts no longer go to family. Emergency and self-harm alerts still reach the emergency family contact.
     That happens only after someone the alert went to marks it real, not a false alarm.
     How a resident takes back family sharing is now in the design ([question 11](#10-questions-still-open)).
-17. There is no "stop all messages" choice for family. The frequency settings have no "off."
+17. **Decided:** family can turn outreach off, pause it until a date, or turn off single message types. STOP and unsubscribe work on texts and emails ([`family-outreach.md`](../references/family-outreach.md)). Alerts have separate settings.
 18. **Decided:** AI conversation consent is always required, and no facility can turn it off. Each organization can still choose whether voice-recording and family-sharing consent is required.
 19. The design applies HIPAA-aligned protections "unless tenant explicitly opts out." Which protections could be turned off is not defined.
 

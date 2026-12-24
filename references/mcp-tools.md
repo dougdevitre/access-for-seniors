@@ -170,7 +170,7 @@ Generate a family outreach message using Claude.
 ```json
 {
   "name": "generate_outreach_message",
-  "description": "Generate a warm, personalized outreach message for a resident's family member. Staff and outreach workflow only; not available to the AI companion.",
+  "description": "Preview a warm, personalized outreach message for a resident's family member. Runs the eligibility rules in family-outreach.md and every check in message-generator.md, and returns the draft with the facts it used; it never sends. Staff and outreach workflow only; not available to the AI companion.",
   "input_schema": {
     "type": "object",
     "properties": {

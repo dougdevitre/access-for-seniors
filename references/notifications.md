@@ -54,6 +54,8 @@ s3://access-for-seniors-templates/defaults/email/alert.hbs
 
 ## Preferences Schema
 
+These are alert preferences. Family outreach has its own settings, limits and opt-out (`FamilyMember.outreachPreferences`, `family-outreach.md`), so turning outreach off never turns off alerts.
+
 ```typescript
 interface NotificationPreferences {
   channels: ('push' | 'sms' | 'email')[];

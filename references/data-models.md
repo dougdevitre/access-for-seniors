@@ -40,6 +40,7 @@ erDiagram
 | List shift notes for resident | `RESIDENT#<residentId>` | `NOTE#<timestamp>` | `TENANT#<tenantId>` | `NOTE#<timestamp>` |
 | Get a caregiver's draft note | `RESIDENT#<residentId>` | `DRAFT#<authorId>` | — | — |
 | List consent records for resident (append-only) | `RESIDENT#<residentId>` | `CONSENT#<timestamp>#<ulid>` | `TENANT#<tenantId>` | `CONSENT#<timestamp>#<ulid>` |
+| List outreach messages for resident | `RESIDENT#<residentId>` | `OUTREACH#<timestamp>#<messageId>` | `FAMILY#<familyId>` | `<timestamp>` |
 | Get approved consent text | `TENANT#<tenantId>` | `CONSENTTEXT#<textId>#<language>#<textVersion>` | — | — |
 | Audit log | `AUDIT#<tenantId>` | `<timestamp>#<eventId>` | — | — |
 
@@ -71,6 +72,7 @@ interface TenantConfig {
   consent: { requireVoiceRecording: boolean; requireFamilySharing: boolean }; // AI conversation consent is always required and is not a tenant setting: no tenant can turn it off. requireFamilySharing false: family sharing is on by default without being asked up front (familyDataSharing starts true), but the resident can still decline or withdraw at any time, and familyDataSharing false then applies the family-sharing-off routing
   dataRetention: { conversationDays: number; alertDays: number; auditDays: number; voiceRecordingDays: number }; // voiceRecordingDays default 365
   aiPersonaName: string; // e.g., "Clara", "Sam"
+  outreach: { enabled: boolean; weeklyLimit: 1 | 2 | 3; minGapHours: number; reviewRequired: Record<'connection_reminder' | 'conversation_highlight' | 'activity_suggestion' | 'milestone', boolean>; fullTextChannels: ('sms' | 'email')[]; blockedPhrases: string[] }; // family-outreach.md; enabled false and every type reviewed by default
 }
 ```
 
@@ -94,7 +96,9 @@ interface Resident {
   lastConversationAt?: string;
   lastAlertAt?: string; // non-restricted alerts only; restricted alert times stay on the alert
   consentFlags: ConsentFlags;
-  status: 'active' | 'inactive' | 'discharged';
+  status: 'active' | 'inactive' | 'discharged'; // inactive or discharged stops all family outreach (family-outreach.md)
+  outreachPause?: { reason: 'hospital' | 'end_of_life' | 'family_request' | 'other'; note?: string; setBy: string; setAt: string; until?: string }; // staff pause, invisible to family
+  outreachEnded?: { reason: 'deceased'; setBy: string; setAt: string }; // permanent: cancels queued outreach and all future Milestones
   assignedCaregivers: string[]; // caregiverId[]
   statusReview?: { reviewedBy: string; rationale: string; at: string; scoreAtReview: number }; // Guardrail 3; never changes the score
   emergencyContact: { name: string; phone: string; relationship: string }; // encrypted
@@ -264,7 +268,13 @@ interface FamilyMember {
   email?: string;    // encrypted
   phone?: string;    // encrypted
   relationship: string;
-  notificationPreferences: { channels: ('push' | 'sms' | 'email')[]; frequency: 'daily' | 'weekly' | 'immediate_alerts_only' };
+  notificationPreferences: { channels: ('push' | 'sms' | 'email')[]; frequency: 'daily' | 'weekly' | 'immediate_alerts_only' }; // alerts only
+  outreachPreferences: { // family outreach only (family-outreach.md); separate from alerts, so turning outreach off never stops alerts
+    frequency: 'normal' | 'less' | 'paused' | 'off'; pausedUntil?: string;
+    types: Record<'connection_reminder' | 'conversation_highlight' | 'activity_suggestion' | 'milestone', boolean>;
+    channels: ('push' | 'sms' | 'email')[]; quietHoursStart: string; quietHoursEnd: string; timezone: string;
+    optOuts: { channel: 'sms' | 'email'; at: string; via: 'stop_keyword' | 'unsubscribe_link' | 'app' }[];
+  };
   clerkUserId?: string;
   lastContactAt?: string;
   status: 'active' | 'invited' | 'inactive';
