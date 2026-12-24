@@ -47,7 +47,7 @@ Access For Seniors handles Protected Health Information (PHI) including resident
 | Caregiver | Full | Assigned residents (supervisors: all residents in their facilities; designated reporters: also residents with an open restricted alert) | Manage (restricted `abuse_disclosure` alerts: designated reporters and supervisors only) | — | — | — |
 | Admin | Full | All facility residents | Manage (restricted alerts: designated reporters only) | View/Manage | Manage | API key |
 | Operator | Full | Cross-facility (aggregated) | View all (never restricted `abuse_disclosure` alerts) | View all | View all | Full API |
-| Companion (AI, via MCP) | — | Session's resident only (`sessionResidentId`): profile without scores or status, memory, family; may log interactions, save memories and raise alerts for that resident | Raise only (`send_alert`); cannot read alerts | — | — | MCP companion tool set only (`mcp-tools.md`) |
+| Companion (AI, via MCP) | — | Session's resident only (`sessionResidentId`): profile without scores or status, memory, family; may log interactions, save memories, raise alerts and take back (never grant) consent choices for that resident (`withdraw_consent`) | Raise only (`send_alert`); cannot read alerts | — | — | MCP companion tool set only (`mcp-tools.md`) |
 
 The Companion row is a service caller, not a user role: it has no `UserRole`
 and uses the companion session credential in `auth.md`, so the five roles in this
@@ -74,7 +74,7 @@ design (`UserRole` in `auth.md`) are unchanged.
 | Consent Type | When Captured | Required for | Revocable |
 |-------------|--------------|-------------|-----------|
 | AI Conversation | Onboarding; always required (no tenant can turn it off) | Module 2, 3, 4 | Yes — disables AI, enables human-only check-ins |
-| Voice Recording | Before first voice call | Module 8 | Yes — disables recording, voice still works |
+| Voice Recording | At onboarding where the tenant requires it; otherwise before the first recorded call. Each recorded call also starts with a short spoken notice | Module 8 | Yes — disables recording, voice still works |
 | Family Data Sharing | Onboarding (asked only where the tenant requires it; otherwise on by default) | Module 7, 9, 26 | Yes — the resident can decline or withdraw at any time; family loses access to engagement data and stops getting Tier 2 alerts and other Tier 3 alerts; only Tier 3 emergency and self-harm alerts still reach the emergency family contact after staff acknowledge, once a recipient marks them a real event (see below) |
 | Photo Use | Profile setup | Module 1, 10 | Yes |
 | Research Participation | Separate consent flow | Module 24 | Yes |

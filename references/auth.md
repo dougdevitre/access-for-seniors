@@ -121,7 +121,18 @@ type CallerClaims = (NormalizedClaims & { callerType: 'user' }) | CompanionSessi
 A companion credential has no `UserRole`, so it never gets the Resident role's
 access. The MCP server gives it the companion tool set only, and every
 `residentId` must equal `sessionResidentId` (`mcp-tools.md`; RBAC row
-"Companion (AI, via MCP)" in `security.md`).
+"Companion (AI, via MCP)" in `security.md`). It never calls the REST API.
+Its `withdraw_consent` tool is carried out by the MCP server, which calls the
+consent withdraw route as a service after checking `sessionResidentId`
+(`consent-ux.md`).
+
+### Authorized representatives
+
+There is no representative role. A user with `role: 'family'` acts as a
+resident's authorized representative only when their `userId` equals
+`Resident.authorizedRepresentative.userId` (`data-models.md`), which staff set
+under facility policy. The authorizer checks this on the consent routes in
+`consent-ux.md`; it gives no other access beyond the family role.
 
 ## Security Requirements
 
