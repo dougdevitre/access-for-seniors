@@ -45,7 +45,7 @@ sequenceDiagram
 - Same content and distress filters as text conversation
 - Voice distress detection: keywords + tone analysis (if available)
 - Hotline numbers in fixed safety replies are read slowly, digit by digit (for example, the National Elder Fraud Hotline, 1-833-372-8311)
-- Call recording: configurable per tenant. Recording needs the resident's one-time consent (`consent-ux.md`), and each recorded call starts with a short spoken notice: "This call is recorded. Say 'stop recording' at any time."
+- Call recording: configurable per tenant. Recording needs the resident's one-time consent (`consent-ux.md`), and each recorded call starts with a short spoken notice: "This call is recorded. Say 'stop recording' at any time." Saying it stops recording at once and deletes the recording of that call
 - Max call duration: 30 minutes (configurable); gentle close at limit
 
 ## Accessibility

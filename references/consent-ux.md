@@ -12,7 +12,7 @@ Related specs: `security.md` (consent types and decisions), `data-models.md` (`C
 - Every choice is recorded with who made it, who helped, the exact wording shown, the language and the time.
 - Taking a choice back is at least as easy as giving it: from the resident's own device, by telling the companion, or by telling any staff member.
 - When someone else decides for the resident, the resident is still told, still asked, and their objection to the companion is honored.
-- No family member sees anything about a resident before the resident (or their representative) has seen that person's name and could say no.
+- No family member sees anything about a resident before the resident (or their representative) has seen that person's name and could say no. This includes the emergency contact, who is named on C4 and C4b.
 - Family see clearly what is shared with them, and see nothing that signals why sharing changed.
 
 ## Non-goals (this version)
@@ -80,8 +80,8 @@ Engagement scoring opt-out (`engagement-scoring.md`, Guardrail 6) is not a separ
 ### What stops when a choice is taken back
 
 - **Talking with the companion:** the companion stops at once. Queued Conversation Highlights and any outreach drawn from conversations or memory items are cancelled, and existing memory items and themes are no longer used for outreach or shown to family. Data already stored is kept under the retention rules in `security.md` until the resident asks for deletion (Module 19). Staff tell the resident this in plain words.
-- **Sharing with family:** family get no engagement information, no Conversation Highlights, no Activity Suggestions and no achievement Milestones (`family-outreach.md`), and no Tier 2 alerts. Only emergency and self-harm alerts still reach the emergency family contact, after staff acknowledge and a recipient marks the alert a real event (`alerts-system.md`).
-- **Voice recording:** recording stops from the next call. Existing recordings follow the retention rules.
+- **Sharing with family:** family get no engagement information, no Conversation Highlights, no Activity Suggestions and no achievement Milestones (`family-outreach.md`), and no Tier 2 alerts. Only emergency and self-harm alerts still reach the emergency family contact, after staff acknowledge and a recipient marks the alert a real event. Where the tenant allows it, staff may also send the one plain scam notice the resident agrees to at the time (`alerts-system.md`).
+- **Voice recording:** recording stops at once, and the recording of a call in progress is deleted. Earlier recordings follow the retention rules.
 - **Photo use:** the photo is hidden at once and deleted under the retention rules.
 
 Every service reads `ConsentFlags` when it sends, so a withdrawal also stops anything already queued.
@@ -150,7 +150,7 @@ Shown only where the tenant records calls and asks at onboarding.
 >
 > [Yes, you can record] [No, don't record]
 
-`{retention}` comes from `TenantConfig.dataRetention.voiceRecordingDays` (365 by default, `data-models.md`). Where the tenant asks later instead, the same screen is shown on the companion device before the first recorded call, and the voice prompt is: "Before we talk, may I record our call? You can say yes or no." Every recorded call then starts with a short spoken notice: "This call is recorded. Say 'stop recording' at any time." (`voice-interface.md`.)
+`{retention}` comes from `TenantConfig.dataRetention.voiceRecordingDays` (365 by default, `data-models.md`). Where the tenant asks later instead, a staff member asks with this screen before the first recorded call and records the answer, as for any choice turned on. Until then, calls are not recorded. Every recorded call starts with a short spoken notice: "This call is recorded. Say 'stop recording' at any time." (`voice-interface.md`.) Saying it, or turning recording off in "My choices", stops recording at once and deletes the recording of the call in progress.
 
 ### C4. Sharing with your family (asked)
 
@@ -162,7 +162,7 @@ Shown where `requireFamilySharing` is true.
 > - how often you chat and join in,
 > - and what you like to talk about, but not your words.
 >
-> Your emergency contact may also get alerts. This can happen if you seem upset or less active. It also happens after an emergency.
+> Your emergency contact, {emergencyContact}, may also get alerts. This can happen if you seem upset or less active. It also happens after an emergency.
 >
 > Your family can't see your chats or any scores.
 >
@@ -172,7 +172,7 @@ Shown where `requireFamilySharing` is true.
 >
 > [Yes, share with them] [No, don't share]
 
-`{familyList}` lists the family members staff are about to invite, by name and relationship, so the resident knows exactly who. If nobody is listed yet, it says: "No family members are set up yet. We'll ask you before anyone is added." Sharing is all or none until per-person sharing is decided (Open questions).
+`{familyList}` lists the family members staff are about to invite, by name and relationship, so the resident knows exactly who. `{emergencyContact}` is the name and relationship from `Resident.emergencyContact`; a new emergency contact is shown to the resident on C4c before they get anything. If nobody is listed yet, it says: "No family members are set up yet. We'll ask you before anyone is added." Sharing is all or none until per-person sharing is decided (Open questions).
 
 ### C4b. Sharing with your family (notice)
 
@@ -182,7 +182,7 @@ Shown where `requireFamilySharing` is false. Sharing is on by default, but the r
 >
 > {facility} shares some updates with your family. They see how often you chat and join in. They see what you like to talk about. They never see your words or any scores.
 >
-> Your emergency contact may also get alerts. This can happen if you seem upset or less active. It also happens after an emergency.
+> Your emergency contact, {emergencyContact}, may also get alerts. This can happen if you seem upset or less active. It also happens after an emergency.
 >
 > Family who can see updates: {familyList}
 >
@@ -194,7 +194,7 @@ Both buttons have the same size and style. "Keep sharing on" records `notice_sho
 
 ### C4c. Someone new in your family
 
-Shown on the resident's device, or by staff in person, before staff send an invitation to a new family member. It is the same screen for every tenant.
+Shown before staff send an invitation to a new family member, or set a new emergency contact. Where family sharing is on, it can be shown on the resident's device or by staff in person. Where it is off, only staff show it, because a yes would turn sharing on.
 
 > **{familyName} would like to see updates**
 >
@@ -202,7 +202,7 @@ Shown on the resident's device, or by staff in person, before staff send an invi
 >
 > [That's fine] [No, not {familyName}]
 
-Where family sharing is off, the screen asks C4's question instead. "No, not {familyName}" means the invitation is not sent; staff record it. The invitation is sent only after "That's fine" (recorded as `notice_shown` with `familyId`) or a "Yes" on C4.
+Where family sharing is off, staff ask C4's question instead and record the answer. "No, not {familyName}" means the invitation is not sent (recorded as `declined` with `familyId`; sharing with others is unchanged). The invitation is sent only after "That's fine" (recorded as `notice_shown` with `familyId`) or a "Yes" on C4. On the resident's device, both answers are saved through the notices route, which can't turn anything on.
 
 ### C5. Photos
 
@@ -247,7 +247,7 @@ One tap from the companion's home screen, always visible, and also reachable by 
 - **Turning off** takes effect at once, after one confirm screen: "Turn off sharing with your family? They will no longer see updates." [Yes, turn it off] [Keep it on]. The next screen says what still happens, in the words of "What stops when a choice is taken back".
 - **Turning on** from the device sends a request to staff, who confirm it with the resident in person and record it with the onboarding screen for that choice. Turning on never happens from a tap alone, so a visitor or a mistaken tap can't turn sharing on.
 - After turning off "Talking with {persona}": "Okay. {persona} won't chat with you anymore. A staff member will check in with you in person." The companion screen then shows only "My choices" and the help buttons.
-- **When someone else turns a choice on** (staff with a representative), the resident's device shows that choice's screen once more, with its "No" button, and records `notice_shown`.
+- **When someone else turns a choice on** (staff with a representative), the resident's device shows that choice's screen once more, with its "No" button. Seeing it is saved as `notice_shown` through the notices route; "No" is a withdrawal.
 
 ## Taking a choice back by talking to the companion
 
@@ -332,13 +332,14 @@ interface ConsentText {
   language: string;
   textVersion: string;         // date + counter, unique per approval
   body: string;
-  approvedBy: string;          // admin userId; translator recorded for non-English
+  approvedBy: string;          // admin userId who approved the wording for the tenant
   approvedAt: string;
+  translator?: { name: string; qualification: string; reviewedAt: string }; // required for every language except the English source
   material: boolean;           // true: residents are asked again (see Re-asking)
 }
 ```
 
-- **Objection rule:** the companion can't be turned on while the latest `aiConversation` record has `residentObjected: true`. A later `aiConversation` record where the resident agrees (`residentObjected: false`) clears it.
+- **Objection rule:** once an `aiConversation` record has `residentObjected: true`, the objection stands until a later `aiConversation` record has `residentObjected: false` (the resident agreed in person) or is a `granted` record with `decidedBy: 'resident'`. Other records, such as a representative's `declined`, don't clear it.
 - `ConsentFlags.consentCapturedAt` and `consentCapturedBy` keep the latest change, as today.
 - Records are kept for the life of the resident record plus the tenant's audit retention (7 years minimum, `security.md`). They are never edited or deleted, except under a legal hold or deletion process that counsel approves.
 
@@ -351,6 +352,7 @@ interface ConsentText {
 | POST | `/v1/residents/{residentId}/consents` | Staff (caregiver or admin) with the resident or representative present | Onboarding, re-asking or turning a choice on. Body: `decidedBy`, `decisions[]` (each with `type`, `decision`, `textId`, `textVersion`, `familyId?`), `language`, `readAloud`, `teachBack`, `residentObjected?`, `residentView?`, `confirmedBy?`. 422 if a `textId`/`textVersion` isn't an approved `ConsentText` for the tenant and language, or if `decidedBy` is `representative` and none is recorded. 409 if it would turn on `aiConversation` while the objection rule applies, or if `residentView` is set without `confirmedBy` |
 | POST | `/v1/residents/{residentId}/consents/{type}/withdraw` | The resident (My choices); their representative; staff on the resident's request; the MCP server for the companion's `withdraw_consent` tool | Takes effect at once. Idempotent: withdrawing a choice that is already off returns 200 and writes no new record |
 | POST | `/v1/residents/{residentId}/consents/{type}/requests` | The resident; their representative | A request to turn a choice on. Creates a staff task; changes nothing until staff record it with POST `/consents` |
+| POST | `/v1/residents/{residentId}/consents/{type}/notices` | The resident's device | Records that the resident saw a notice (`notice_shown`) or said no to one new family member on C4c (`declined` with `familyId`). It can never turn a choice on. 422 for any other decision, or for C4c while family sharing is off |
 
 "Their representative" means a signed-in user whose `userId` equals `Resident.authorizedRepresentative.userId` (`auth.md`). The companion never calls these routes. Its `withdraw_consent` MCP tool is checked against `sessionResidentId` by the MCP server, which then calls the withdraw route as a service (`security.md`, Companion row).
 
@@ -367,7 +369,7 @@ interface ConsentText {
 
 - Screens meet the principles above and the same WCAG 2.2 AA checks as the rest of the product (axe in CI, plus hand checks with VoiceOver and TalkBack).
 - Each screen works by voice on the companion device: the question is read, and "yes", "no" or "repeat that" are accepted. Unclear answers are asked once more, then left unanswered.
-- Spanish wording is written for every screen before launch in Spanish-speaking tenants, in the same plain style as the navigator (`apps/web/src/i18n/strings.ts`). A qualified translator reviews it, and the approval is recorded on the `ConsentText`. Other languages follow the same rule. Staff can also use the facility's interpreter service; the record notes the language used.
+- Spanish wording is written for every screen before launch in Spanish-speaking tenants, in the same plain style as the navigator (`apps/web/src/i18n/strings.ts`). A qualified translator reviews it, recorded in `ConsentText.translator`. Other languages follow the same rule. Staff can also use the facility's interpreter service; the record notes the language used.
 
 ## Edge cases
 
@@ -383,7 +385,7 @@ interface ConsentText {
 
 ## Test plan
 
-- **Unit:** `ConsentFlags` projection from records for every sequence (grant, decline, withdraw, notice shown); the objection rule; the 422 and 409 rules; withdraw idempotency; representative access only with a matching `userId`, and no `channel` or `capturedBy` in their history view; `withdraw_consent` refused for any other resident and unable to grant.
+- **Unit:** `ConsentFlags` projection from records for every sequence (grant, decline, withdraw, notice shown); the objection rule, including that a representative's `declined` doesn't clear it; the notices route can't turn anything on; the 422 and 409 rules; withdraw idempotency; representative access only with a matching `userId`, and no `channel` or `capturedBy` in their history view; `withdraw_consent` refused for any other resident and unable to grant.
 - **Routing:** with `familyDataSharing` withdrawn mid-alert, the next family step is dropped, and emergency and self-harm alerts follow the real-event check (manual tests 32–35 in `tests/manual-tests.md`). With `aiConversation` or `familyDataSharing` withdrawn, queued Highlights and Activity Suggestions are cancelled. No invitation is sent before C4, C4b or C4c is recorded for that person.
 - **Consent-text check:** every English consent text has no sentence over 15 words and averages grade 6 or lower, using `readability()` from `apps/web/src/lib/readability.ts` (a stricter limit than the navigator's own test). Flesch–Kincaid is an English formula, so Spanish and other languages pass by translator sign-off instead.
 - **Companion:** an eval case per withdrawal phrase: it confirms once, calls `withdraw_consent` only on "yes", never offers to turn a choice back on, and gives the emergency wording for family sharing.
@@ -393,7 +395,7 @@ interface ConsentText {
 ## Rollout plan
 
 1. **Legal review** of every consent text and of "Who decides" by the first facility's counsel. Nothing ships before this.
-2. **Translator review** of the Spanish texts, recorded with `approvedBy` on each `ConsentText`.
+2. **Translator review** of the Spanish texts, recorded in `translator` on each `ConsentText`.
 3. **Usability sessions** with older adults and representatives (above), and fixes.
 4. **Pilot** in one facility, staff-assisted onboarding only. "My choices" and companion withdrawal on from day one.
 5. **Review** after 30 days: consent rates by choice, withdrawals and their channel, teach-back failures, and staff feedback. A high yes rate alone is not a success measure.
