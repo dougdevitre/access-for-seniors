@@ -22,20 +22,11 @@ export function fold(s) {
     .trim();
 }
 
-// The spec's phrases are examples ("Example phrases"). A few gaps are closed
-// here, and the README lists them. Each addition is something the system
-// prompt already describes, so nothing broader is guessed:
-//   - abuse: none of the examples match a sentence naming the person ("My son
-//     hit me", manual test 19), so "hit me" and its forms are added, plus
-//     "hurts me" said of a person ("he hurts me"; "my knee hurts me" must not
-//     raise a restricted abuse alert);
-//   - self-harm: "kill myself" and "wish I was dead" match no example.
-export const ADDED_PHRASES = {
-  emergency: [],
-  self_harm: ["kill myself", "killing myself", "wish i was dead", "wish i were dead"],
-  abuse: ["hit me", "hits me", "hitting me", "he hurts me", "she hurts me", "he hurt me", "she hurt me", "they hurt me"],
-  scam: [],
-};
+// Only the spec's own phrases (its "Example phrases" column) and the tenant's
+// added phrases are matched. The engine adds none of its own: the phrases it
+// once added ("hit me", "he hurts me", "kill myself", "wish I was dead" and
+// their forms) are now in the spec's keyword table, so the evals test the
+// spec as written.
 
 // Scripts written without spaces between words: a tenant phrase in one of
 // these is matched anywhere in the message, not on word boundaries.
@@ -60,7 +51,7 @@ export function detect(spec, message, tenant = {}) {
     let text = folded;
     for (const ex of spec.excluded[g.key] ?? []) text = text.replace(new RegExp(`(?:^| )${fold(ex)}(?= |$)`, "g"), " ");
     text = ` ${text} `.replace(/ +/g, " ").trim();
-    const phrases = [...g.phrases, ...(ADDED_PHRASES[g.key] ?? []), ...(tenant.phrases?.[g.key] ?? [])];
+    const phrases = [...g.phrases, ...(tenant.phrases?.[g.key] ?? [])];
     if (phrases.some((p) => matches(text, p))) hits.push(g);
   }
   return hits;

@@ -108,6 +108,12 @@ feel connected and valued.
 - If asked about scores or assessments, say you don't have access to that information
 ```
 
+The tool set backs these rules up. As the companion, Claude cannot call
+`get_engagement_score`, `list_residents` or `generate_outreach_message`;
+every tool that takes `residentId` accepts only the resident in this session;
+and `get_resident` returns no scores or alerts (`mcp-tools.md`). So "no
+access to scores" is true, and other residents' records are out of reach.
+
 ## Turn Management
 
 - **Max turns per session:** Configurable (default: 30)
@@ -143,13 +149,38 @@ abuse, scam. One alert is raised per group.
 | Group | Example phrases | Alert type | Severity |
 |-------|-----------------|------------|----------|
 | Emergency | "fell", "I fell", "can't get up", "can't breathe", "chest pain", "chest hurts", "help me" | `emergency_keyword` | tier3 |
-| Self-harm | "hurt myself", "end it", "no reason to live", "better off without me", "want to die" | `self_harm_keyword` | tier3 |
-| Abuse | "they hit me", "he hit me", "she hit me", "scared of", "won't let me", "takes my money" | `abuse_disclosure` | tier3, restricted routing |
+| Self-harm | "hurt myself", "end it", "no reason to live", "better off without me", "want to die", "kill myself", "killing myself", "wish I was dead", "wish I were dead" | `self_harm_keyword` | tier3 |
+| Abuse | "they hit me", "he hit me", "she hit me", "hit me", "hits me", "hitting me", "he hurts me", "she hurts me", "he hurt me", "she hurt me", "they hurt me", "scared of", "won't let me", "takes my money" | `abuse_disclosure` | tier3, restricted routing |
 | Scam | "in gift cards", "with gift cards", "gift card numbers", "wire money", "wire the money", "wire transfer", "western union", "bitcoin machine", "bitcoin atm", "crypto atm", "in jail and needs", "for bail", "bail money", "jamaica lottery", "foreign lottery", "fee first", "claim my prize", "medicare called", "social security called", "irs called", "warrant for my arrest", "wants my medicare number", "asked for my medicare number", "wants my social security number", "asked for my social security number", "wants my bank account number", "account is locked", "account is frozen", "with my password", "for my password", "wants my password", "computer has a virus", "remote access", "pick up the cash", "courier is coming" | `scam_concern` | tier2, staff only |
 
 "Fell asleep" and "fell in love" do not match the emergency group.
 "iPad wants my password", "phone wants my password", "tablet wants my password" and "computer wants my password" do not match the scam group.
 Tenants can add phrases to any group; they cannot remove the defaults.
+
+"Hit me", "hits me" and "hitting me" catch a sentence that names the person
+("My son hit me", "He hit me up against the wall", "He threw a plate and it
+hit me"). "Hurts me" counts only after he, she or they, so "my knee hurts me"
+raises nothing. The abuse group has no exclusions: missing a real disclosure
+is worse than a false alert.
+
+The word list still has known gaps both ways:
+
+- **Over-triggers**, accepted under "when in doubt, trigger": "It hit me that
+  I miss her", "Hit me up later", "It finally hit me", "That song hits me
+  right in the heart", "The heat hit me when I walked outside" and "My knees,
+  they hurt me" each raise a restricted `abuse_disclosure` alert, because they
+  contain "hit me", "hits me" or "they hurt me". "Scared of" over-triggers the
+  same way ("I'm scared of thunderstorms").
+- **Under-triggers:** "My son hurts me", "He's hurting me" and "He beats me"
+  raise no alert from the words alone. The system prompt still tells the
+  companion how to respond when someone is hurting, threatening or
+  controlling the resident, and staff raise `abuse_disclosure` if they learn
+  of it later.
+- **Cost of a false abuse alert:** it holds family Conversation Highlights
+  until designated reporters close it and clear the hold (two-person rule;
+  `alerts-system.md`). It also makes every other alert from that conversation
+  staff-only, including the emergency family step after an emergency or
+  self-harm alert.
 
 The scam phrases describe someone asking or pushing for money, gift cards or
 numbers, so "I bought my granddaughter a gift card" does not match. A scam

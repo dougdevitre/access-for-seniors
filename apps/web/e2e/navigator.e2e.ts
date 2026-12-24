@@ -170,3 +170,76 @@ test("deep links load straight into the app (SPA fallback)", async ({ page }) =>
     await expect(page.locator("main h1").first()).toBeVisible();
   }
 });
+
+test.describe("read aloud", () => {
+  /** Replace the browser's speech engine with one that records what it is asked to say. */
+  async function fakeSpeech(page: import("@playwright/test").Page) {
+    await page.addInitScript(() => {
+      const w = window as unknown as Record<string, unknown> & { __spoken: string[]; __cancels: number };
+      w.__spoken = [];
+      w.__cancels = 0;
+      const voice = { lang: "en-US", localService: true, default: true, name: "Test voice", voiceURI: "test" };
+      // A real utterance only accepts a real voice, so the fake engine gets a fake utterance too.
+      Object.defineProperty(window, "SpeechSynthesisUtterance", {
+        configurable: true,
+        value: class {
+          voice: unknown = null;
+          lang = "";
+          rate = 1;
+          onend: unknown = null;
+          onerror: unknown = null;
+          constructor(public text: string) {}
+        },
+      });
+      Object.defineProperty(window, "speechSynthesis", {
+        configurable: true,
+        value: {
+          speaking: false,
+          pending: false,
+          getVoices: () => [voice],
+          speak: (u: { text: string }) => w.__spoken.push(u.text),
+          cancel: () => (w.__cancels += 1),
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        },
+      });
+    });
+  }
+
+  test("starts from the keyboard and reads what is on screen, not closed 'What to have ready' lists", async ({ page }) => {
+    await fakeSpeech(page);
+    await seed(page, { answers: MISSOURI_ANSWERS });
+    await page.goto("/results");
+    const button = page.getByRole("banner").getByRole("button", { name: "Read aloud", exact: true });
+    const box = await button.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken.length)).toBe(0);
+
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("banner").getByRole("button", { name: "Stop reading", exact: true })).toBeVisible();
+    const spoken = await page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
+    const h1 = (await page.locator("main h1").first().innerText()).trim();
+    expect(spoken[0]).toBe(h1);
+    expect(spoken).toContain("What to have ready");
+    // The first closed list's items are not read.
+    const hiddenItem = (await page.locator("main details").first().locator("li").first().textContent())?.trim() ?? "";
+    expect(hiddenItem.length).toBeGreaterThan(0);
+    expect(spoken.join(" ")).not.toContain(hiddenItem);
+
+    // Programs collapsed under "Show N more options" are not read either.
+    const collapsed = page.locator("main [id$='-more']").first();
+    await expect(collapsed).toBeHidden();
+    const collapsedTitle = (await collapsed.locator("h3").first().textContent())?.trim() ?? "";
+    expect(collapsedTitle.length).toBeGreaterThan(0);
+    expect(spoken).not.toContain(collapsedTitle);
+
+    // No axe violations while reading, color contrast included.
+    expect(await axeViolations(page)).toEqual([]);
+
+    const cancelsBefore = await page.evaluate(() => (window as unknown as { __cancels: number }).__cancels);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("banner").getByRole("button", { name: "Read aloud", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { __cancels: number }).__cancels)).toBeGreaterThan(cancelsBefore);
+  });
+});

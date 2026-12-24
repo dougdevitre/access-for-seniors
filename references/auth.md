@@ -95,6 +95,34 @@ interface NormalizedClaims {
 type UserRole = 'resident' | 'family' | 'caregiver' | 'admin' | 'operator';
 ```
 
+User tokens normalize to `NormalizedClaims` with `callerType: 'user'` (the
+field is added by the authorizer, not by Clerk or Cognito).
+
+### Companion session credential (MCP)
+
+When Claude acts as a resident's AI companion, it calls the MCP server with a
+companion session credential, not a user login. The conversation service (the
+Conversation Lambda) issues it when the resident's conversation starts, signs
+it, and lets it expire when the session ends. The authorizer normalizes it to:
+
+```typescript
+interface CompanionSessionClaims {
+  callerType: 'companion';
+  tenantId: string;
+  sessionResidentId: string; // the only resident this credential can act on
+  conversationId: string;
+  facilityId: string;
+  expiresAt: string;         // ISO 8601; no later than the session end
+}
+
+type CallerClaims = (NormalizedClaims & { callerType: 'user' }) | CompanionSessionClaims;
+```
+
+A companion credential has no `UserRole`, so it never gets the Resident role's
+access. The MCP server gives it the companion tool set only, and every
+`residentId` must equal `sessionResidentId` (`mcp-tools.md`; RBAC row
+"Companion (AI, via MCP)" in `security.md`).
+
 ## Security Requirements
 
 - **MFA:** Required for admin + operator; recommended for caregiver; optional for family

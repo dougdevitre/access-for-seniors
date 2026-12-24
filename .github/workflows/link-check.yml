@@ -40,9 +40,10 @@ jobs:
       - name: Collect links
         run: |
           mkdir -p lychee
-          grep -rhoE '(^|[^/@.a-zA-Z0-9-])([a-zA-Z0-9-]+\.)+(gov|org|com|net|us|edu|co|io|uk|au|ca)(/[A-Za-z0-9._~/?#=&%-]*[A-Za-z0-9/_-])?' \
+          # The TLD must end the name: "TenantConfig.consent" or
+          # "vite.config" is not the domain "TenantConfig.co".
+          grep -rhoP '(?<![/@.a-zA-Z0-9-])([a-zA-Z0-9-]+\.)+(gov|org|com|net|us|edu|co|io|uk|au|ca)(?![A-Za-z0-9-])(/[A-Za-z0-9._~/?#=&%-]*[A-Za-z0-9/_-])?' \
               --include='*.md' --exclude-dir=lychee --exclude-dir=.git . \
-            | sed -E 's#^[^a-zA-Z0-9]##' \
             | sort -u | sed 's#^#https://#' > lychee/bare-domains.txt
           wc -l lychee/bare-domains.txt
 

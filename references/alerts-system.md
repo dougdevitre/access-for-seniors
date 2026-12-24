@@ -5,8 +5,8 @@
 | Type | Trigger | Default Severity | Routing |
 |------|---------|-----------------|---------|
 | `emergency_keyword` | Emergency words in conversation ("fell", "can't breathe", "chest pain", "help me") | tier3 | Standard Tier 3 |
-| `self_harm_keyword` | Self-harm words ("end it", "no reason to live", "hurt myself") | tier3 | Standard Tier 3 |
-| `abuse_disclosure` | Abuse words ("they hit me", "scared of", "won't let me") | tier3 | **Restricted: designated reporters and supervisors only** (see below) |
+| `self_harm_keyword` | Self-harm words ("end it", "no reason to live", "hurt myself", "kill myself", "wish I was dead") | tier3 | Standard Tier 3 |
+| `abuse_disclosure` | Abuse words ("they hit me", "my son hit me", "he hurts me", "scared of", "won't let me") | tier3 | **Restricted: designated reporters and supervisors only** (see below) |
 | `scam_concern` | Scam words ("in gift cards", "wire money", "medicare called", "wants my password") | tier2 | **Staff only: assigned caregiver(s) + supervisor, never family automatically** (see below) |
 | `distress_sentiment` | 3+ negative turns, or a sharp sentiment drop in a session | tier2 | Standard Tier 2 |
 | `score_drop` | Engagement score crosses threshold | tier1 (Yellow→Red) or tier2 (sudden drop) | Standard |
@@ -22,14 +22,75 @@ Keyword groups, example phrases and the companion's reply for each are in
 | Tier | Recipients | Response Target | Override Quiet Hours |
 |------|-----------|----------------|---------------------|
 | Tier 1 | Assigned caregiver(s) | 24 hours | No |
-| Tier 2 | Caregiver + supervisor + emergency family | 4 hours | Yes |
-| Tier 3 — Urgent | On-duty caregiver team + supervisor/charge nurse + facility admin, all at once; emergency family contact after staff acknowledge | **5 minutes** for emergency, self-harm and abuse alerts (default; configurable per tenant, 2–15 minutes). 1 hour for other Tier 3 alerts (escalated Tier 2, engagement cliff) | Yes |
+| Tier 2 | Caregiver + supervisor + emergency family (emergency family only while the resident's family-sharing consent is on; see below) | 4 hours | Yes |
+| Tier 3 — Urgent | On-duty caregiver team + supervisor/charge nurse + facility admin, all at once; emergency family contact after staff acknowledge (if family sharing is off or withdrawn, only for emergency and self-harm alerts; see below) | **5 minutes** for emergency, self-harm and abuse alerts (default; configurable per tenant, 2–15 minutes). 1 hour for other Tier 3 alerts (escalated Tier 2, engagement cliff) | Yes |
 
 Tier 3 is for a resident who may need help right now. The companion has
 already told the resident to call 911 (or press their call button) or 988, so
 the alert brings a person to them; it does not replace 911. Tier 3 alerts use
 every channel at once (push, SMS, dashboard badge, and an in-facility page
 where configured) rather than the recipient's preferred channel only.
+
+## When Family Sharing Is Off or Withdrawn
+
+Decision. A resident may decline family sharing, or withdraw it later
+(`ConsentFlags.familyDataSharing` false; see `security.md`). This holds in
+every tenant. Where `TenantConfig.consent.requireFamilySharing` is false,
+family sharing is on by default without being asked up front, but the
+resident can still decline or withdraw it at any time. Whenever
+`familyDataSharing` is false, from then on:
+
+- **Tier 2 alerts never reach family.** `distress_sentiment`, `score_drop`
+  and any other alert at Tier 2 (including a Tier 1 alert escalated to Tier 2)
+  go to the caregiver and supervisor only. The emergency family step is
+  skipped.
+- **Other Tier 3 alerts skip the family step too.** An escalated Tier 2 alert
+  or an engagement cliff goes to the Tier 3 staff recipients only.
+- **Emergency and self-harm still reach the emergency family contact, if
+  marked a real event.** For safety, `emergency_keyword` and
+  `self_harm_keyword` alerts still notify the emergency family contact after
+  staff acknowledge, as in the Tier 3 row above. Whether it was a real event
+  is a separate check from acknowledging (see "Real-event check" below). If
+  the resident's family sharing is off when the family step would be sent,
+  the step is held until the check says it was a real event
+  (`realEventCheck.realEvent` true), and skipped while it says false alarm
+  ("Can you help me find my reading glasses?"). The other family rules still
+  apply: the step waits for the conversation check, and is skipped if the
+  same conversation raised `abuse_disclosure`.
+- **Abuse and scam routing is unchanged.** `abuse_disclosure` and
+  `scam_concern` are never sent automatically to family, with or without this
+  consent. The one plain scam notice a staff member may send (where the
+  tenant allows it) stays allowed with family sharing off: it needs the
+  resident's agreement at the time, and that agreement is a fresh, specific
+  consent for this one notice.
+
+Recipients are resolved when each step is sent, so a withdrawal also stops
+family steps of alerts that are already open. This includes a withdrawal after
+staff acknowledged an emergency or self-harm alert: its family step is then
+held for the real-event check like any other.
+
+### Real-event check
+
+Every `emergency_keyword` and `self_harm_keyword` alert has a real-event
+check, whatever the resident's consent state. It is separate from
+acknowledging: acknowledge stays one tap with no required field.
+
+- **Who sets it:** any recipient of the alert, with
+  `POST /v1/alerts/{alertId}/event-check` and `{ realEvent: boolean }`
+  (`caregiver-dashboard.md`). It is stored on the alert as
+  `realEventCheck: { realEvent, by, at }` (`data-models.md`). Other alert
+  types reject it.
+- **Correctable:** a recipient can set it at any time, even after the family
+  step is sent. Changing an existing answer is allowed only until the family
+  step is sent; after that, the answer is fixed. Every set and every change is written to
+  the audit log (who, when, old and new value).
+- **Effect with family sharing on:** none on routing. The family step goes
+  after staff acknowledge, as before; the check is still recorded.
+- **Effect with family sharing off when the family step would be sent:** the
+  step is held until `realEvent` is true, then sent. While it is false, the
+  step is skipped; if a recipient corrects it to true, the step is sent then.
+  An alert with no check yet shows "Family step waiting: was this a real
+  event?" to its recipients.
 
 ## Restricted Routing: `abuse_disclosure`
 

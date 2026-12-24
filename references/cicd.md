@@ -76,11 +76,7 @@ Reviewers approve the run, not the diff: the diff only exists after approval. Re
   - `link-check.yml` and `facts-recheck.yml`: `issues: write`, to open their issues.
   - `web-deploy.yml` deploy job: `id-token: write`.
 - **Secrets:** one is stored: `ANTHROPIC_API_KEY`, used only by the manual `evals-live.yml`. Keep it as a secret of the `evals-live` environment with required reviewers, not a repository secret, because anyone with write access can start that workflow on a branch whose code then runs with the key. Use a key from a separate Anthropic workspace with a low spend limit, and rotate it if it may have leaked. AWS access is OIDC only, and the deploy settings are environment **variables**, not secrets.
-- **Third-party actions:** pinned to full commit SHAs, except these, which are still to pin:
-  - `actions/setup-node@v4` (validate, web, deploy).
-  - `actions/download-artifact@v4` (deploy).
-
-  Pin the deploy job's actions first, because that job can request the OIDC token.
+- **Third-party actions:** every `uses:` is pinned to a full commit SHA, with the version in a comment (for example `actions/setup-node@49933ea… # v4.4.0`). A tag can be moved to other code; a commit SHA cannot. `tests/content-checks.sh` fails if a workflow adds an unpinned action. To update one, look up the new tag's commit (`git ls-remote --tags https://github.com/<owner>/<repo>.git`) and change the SHA and the comment together.
 - **Infrastructure rules:** cdk-nag (AWS Solutions) runs on every synth. An unacknowledged finding fails CI.
 - **Dependencies:** `npm audit` fails on high or critical advisories in production dependencies.
 
