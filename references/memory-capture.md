@@ -22,7 +22,7 @@ flowchart TD
     Episodic["Episodic<br/>TTL 90 days"]
     Stable["Biographical / Preference / Relational<br/>no TTL"]
 
-    Share["Allowed-topic step<br/>marks what family may see<br/>(after the conversation check)"]
+    Share["Allowed-topic step<br/>marks what family may see<br/>(once every conversation<br/>has been processed)"]
 
     End --> Lambda --> Extract --> Dedup --> Store --> TTL
     Store --> Share
@@ -80,11 +80,11 @@ full rules are in `message-generator.md` (The fact list). In short:
   the extraction step proposed. Each one first runs the rule-based checks in
   `message-generator.md`. One that fails is not sent to the step and is not
   marked.
-- The service applies the mark only after the conversation has ended and
-  passed the abuse-disclosure check (`alerts-system.md`), and only if the
-  resident's `familyDataSharing` and `aiConversation` were both on the whole
-  time it was held and still are. So nothing from a conversation held while
-  family sharing is off is marked by the service, then or later.
+- The service applies the mark only once every conversation of the resident's
+  has been processed (below), and only if `familyDataSharing` and
+  `aiConversation` were both on the whole time this one was held and still are.
+  So nothing from a conversation held while family sharing is off is marked by
+  the service, then or later.
 - The service ignores the mark for any item that does not meet every rule,
   and for every item from a conversation that raised an emergency, self-harm,
   abuse or scam alert. If one of those alerts is raised for the conversation
@@ -107,7 +107,14 @@ full rules are in `message-generator.md` (The fact list). In short:
   this conversation or a later one. What is already shared about it is turned
   off, except when the resident asked in a conversation that raised an abuse
   disclosure. Then what family can already see stays, and no new note uses it.
-- **If the extraction step fails,** it is tried again until it succeeds. Until
-  then, nothing from the conversation or from a later one is marked for family,
-  and no note goes out with a theme, a memory item or an interest, because the
-  conversation may hold a request to keep something private.
+- **If the extraction step fails,** it is tried again, while `aiConversation` is
+  on, until it succeeds. The abuse-disclosure check does not wait for it.
+- **Until every conversation of the resident's has been processed,** one of them
+  may hold a request to keep something private that has not been applied. So
+  nothing is newly shared for that resident: nothing from any conversation is
+  marked for family, no sharing switch can be turned on, and no note goes out
+  with a theme, a memory item or an interest. A conversation has been processed
+  when it has ended, the extraction step and the abuse-disclosure check have both
+  finished, and what they found is stored (`Conversation.processedAt`). While the
+  new run for a marked item is still going, the same holds
+  (`MemoryItem.keepPrivateAppliedAt`).

@@ -132,10 +132,12 @@ tier recipients.
   any such alert.
 - **Family steps wait for the conversation check:** family and
   emergency-contact steps for any alert raised during a conversation are held
-  until that conversation has ended and been checked for an abuse disclosure.
-  Staff steps go out at once. If a disclosure is found, the held family steps
-  are cancelled. This stops an earlier alert in the same conversation from
-  reaching family before the disclosure is detected.
+  until that conversation has ended and been checked for an abuse disclosure
+  (`Conversation.disclosureCheckedAt`). The check does not wait for memory
+  extraction, and it is tried again if it fails. Staff steps go out at once. If
+  a disclosure is found, the held family steps are cancelled. This stops an
+  earlier alert in the same conversation from reaching family before the
+  disclosure is detected.
 - **Reporting:** the system does not file reports and does not decide whether
   one is required. The designated reporter coordinates the facility's response
   under its reporting policy and records what was reported, to whom and when
