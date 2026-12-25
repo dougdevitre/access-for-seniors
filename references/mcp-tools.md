@@ -28,7 +28,7 @@ caller's credential, not from the prompt:
 | `withdraw_consent` | **Restricted:** `sessionResidentId` only; turns a choice off, never on; only after the resident confirms (`consent-ux.md`) | Staff use the REST consent routes instead |
 | `get_engagement_score` | **Not available** | Full, under normal role-based access |
 | `list_residents` | **Not available** | Full, under normal role-based access |
-| `generate_outreach_message` | **Not available** (staff and family outreach workflow only) | Full, under normal role-based access |
+| `generate_outreach_message` | **Not available** (staff preview only) | Preview only, for staff who can open the resident's outreach (`message-generator.md`, API routes) |
 
 **Companion restrictions** (decision; matches the system prompt in
 `conversation-engine.md`, which tells the companion to say it has no access to
@@ -44,8 +44,16 @@ scores and never to share information about other residents):
   `resident_not_in_session`, without confirming whether it exists.
 - For the companion, `get_resident` refuses `include` values `engagement` and
   `alerts` with `section_not_available`, and the `profile` section leaves out
-  `engagementScore`, `engagementTrend`, `lastAlertAt` and any zone or status
-  review. Nothing about other residents is ever returned.
+  `engagementScore`, `engagementTrend`, `lastAlertAt`, any zone or status
+  review, and the outreach fields `outreachPause`, `outreachEnded` and
+  `interestSharing`. Nothing about other residents is ever returned.
+- For the companion, the `family` section returns each family member's first
+  name and relationship only. It never returns contact details, `status`,
+  `callsResident`, outreach settings, pauses or contact dates
+  (`family-outreach.md`).
+- For the companion, `save_memory` always stores `source: "conversation"` with
+  the session's `conversationId`, whatever `source` it asks for (see the tool
+  below).
 
 Staff use through Claude.ai connectors keeps the full tools, scoped by the
 caller's role, facility and tenant as for the REST API. Restricted
@@ -125,6 +133,11 @@ Record a conversation or check-in event.
 }
 ```
 
+A `family_contact` logged here counts for the Family Contact Score only
+(`engagement-scoring.md`). It names no family member, so it never sets
+`FamilyMember.lastContactAt`. That field is set only by the two contact routes
+in `family-outreach.md` (API Routes).
+
 ### get_engagement_score
 Retrieve current engagement score and trend.
 
@@ -165,7 +178,7 @@ Create and route an alert for a resident.
 ```
 
 ### generate_outreach_message
-Generate a family outreach message using Claude.
+Preview a family outreach note. It never sends.
 
 ```json
 {
@@ -204,6 +217,13 @@ Store a memory item for a resident.
   }
 }
 ```
+
+For the companion, the server ignores the `source` argument. It stores
+`source: "conversation"` with the credential's `conversationId` (`auth.md`), so
+the item follows that conversation's check, alert and `restricted` rules
+(`message-generator.md`, The fact list). `caregiver_note`, `family_input` and
+`intake` are accepted from staff callers only. No caller can set
+`familyShareable` through this tool.
 
 ### withdraw_consent
 Take back one of the session resident's consent choices. Companion only.

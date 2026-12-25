@@ -210,7 +210,7 @@ The design lists five kinds of consent. A resident can take back each one ([`sec
 |---|---|---|
 | AI conversation | When the resident joins | The AI is turned off. The resident gets check-ins from people instead. |
 | Voice recording | When the resident joins, if the facility asks then. Otherwise before the first recorded call. | Calls are no longer recorded. Voice calls still work. |
-| Sharing with family | When the resident joins, if the facility asks for it. Otherwise it starts on, and the resident can still say no. | Family no longer see engagement information or get most alerts. Real emergency and self-harm alerts still reach the emergency family contact, for safety ([section 7](#7-alerts-and-who-gets-them-planned)). |
+| Sharing with family | When the resident joins, if the facility asks for it. Otherwise it starts on, and the resident can still say no. | Family no longer see engagement information or get most alerts. Real emergency and self-harm alerts still reach the emergency family contact, for safety ([section 7](#7-alerts-and-who-gets-them-planned)). Family may still get a plain reminder to call or visit, or a birthday note, with the resident's first name and nothing else about them. |
 | Photo use | When the profile is set up | Photos are not used |
 | Research | A separate process | The resident is no longer part of research |
 
@@ -269,7 +269,8 @@ Beyond the companion, the design uses AI or prediction in these places. None of 
 - The design says these predictions are advisory and never override caregiver judgment. Whether residents or family are told is not decided ([question 24](#10-questions-still-open)).
 - **Group matching and moderation.** AI would suggest groups based on resident profiles. Group conversations could be moderated by AI or by a caregiver.
 - **Rating conversations.** AI would rate each conversation's tone, depth and range of topics. This makes up 25% of the engagement score.
-- **Drafting family messages.** AI would write short messages to family, such as reminders and highlights. Depending on a setting, a caregiver reviews them first or they go out directly.
+- **Drafting family messages.** AI would write short messages to family, such as reminders and highlights. A caregiver always reviews highlights and activity ideas before they go. Reminders and birthday notes are also reviewed during a pilot; after that a facility may let those two go without review.
+- **Checking family messages and topics.** A second AI step would check each draft. A separate step would check each topic or memory note against a list of allowed topics, such as hobbies and favorite music, before family can see it. Staff can always stop a topic from being shared.
 - **Memory notes.** After a conversation, AI picks out short facts to remember next time.
 
 Sources: [`modules.md`](../references/modules.md) (Module 27), [`community-features.md`](../references/community-features.md), [`engagement-scoring.md`](../references/engagement-scoring.md), [`message-generator.md`](../references/message-generator.md).
@@ -380,7 +381,7 @@ Special rules protect residents when the person they fear may be close to them:
 - **Abuse:** goes only to the facility's designated reporters (staff trained to handle abuse reports) and supervisors. Each facility must have at least two.
 - An abuse alert is **never** sent to family or emergency contacts. While it is open, family updates about conversations are paused, until two staff members agree to lift the pause.
 - **Scams:** go to the assigned caregiver(s) and supervisor only. Family are **never** told automatically.
-- A facility may let staff send one short notice to the emergency family contact. This happens only after the resident agrees and staff confirm no family member is involved.
+- A facility may let staff send one short notice to the emergency family contact. This happens only after the resident agrees, staff confirm no family member is involved, and a second staff member approves it.
 - A scam alert never repeats the resident's words. Long numbers are masked.
 - **If the resident turns off family sharing:** Tier 2 alerts, such as a distressed tone or a score drop, no longer go to family. This is decided ([question 16](#10-questions-still-open)).
 - For safety, emergency and self-harm alerts still reach the emergency family contact, after staff respond.
@@ -425,7 +426,7 @@ In the AI tests ([section 6](#6-how-we-test-the-ai-design)), every phone number 
 - It also says to keep automatic STOP and HELP handling on, unless the app tracks opt-outs itself. Opt-outs for the Twilio text backup are not specified ([question 33](#10-questions-still-open)).
 - **Family messages:** family choose the channel, how often (normal, less or off), a pause until a date, which kinds of message, and quiet hours. Outreach settings are separate from alert settings, so turning messages off doesn't stop alerts ([`family-outreach.md`](../references/family-outreach.md)).
 - By default, family get usually no more than 2 messages a week and never more than 1 a day. A birthday note can be one extra. The kinds are a reminder to connect, an activity idea every two weeks, a highlight after a meaningful conversation, and a birthday note.
-- Replying STOP to a text or using the unsubscribe link in an email stops that channel at once. Outreach texts use their own number, so STOP does not block alert texts. A family member can also ask staff to send fewer messages or none. Staff can never turn messages on for them.
+- Replying STOP to a text or using the unsubscribe link in an email stops that channel at once. Outreach texts use their own number, so STOP does not block alert texts. A family member can also ask staff to send fewer messages or none. The app then tells the family member what was changed and lets them change it back. Staff can never turn messages on for them.
 - By default, a text, email or push notification says only that there is a new note. It does not name the resident or say what the note is about. The note itself is read in the app after sign-in.
 - How messages are written and checked (no scores, no health details, no guilt, nothing about other people) is in [`message-generator.md`](../references/message-generator.md). Staff review every message during a pilot.
 - **Getting a copy of your data:** residents and families could get a copy of the resident's profile, conversation themes and engagement history. It would come as a PDF or CSV file.

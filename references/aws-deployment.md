@@ -56,8 +56,10 @@ projects, campaigns, journeys or endpoints. Use the successor for each channel:
   AWS-managed STOP/HELP handling on unless the app tracks opt-outs itself.
   Family outreach texts use their own number (or pool) and their own opt-out
   list, separate from alert texts, so STOP to an outreach text never blocks an
-  alert text (`family-outreach.md`). How an opted-out number is opted back in
-  is confirmed for the number type before a pilot.
+  alert text (`family-outreach.md`). The code that confirms a family member's
+  number for full-text notes is sent from the outreach number too. How an
+  opted-out number is opted back in is confirmed for the number type before a
+  pilot.
 - **Secrets:** Twilio credentials, if Twilio is the SMS fallback, live in SSM
   SecureString and are read at runtime, never in code or CDK context. No
   family outreach text goes through the Twilio fallback until its opt-out

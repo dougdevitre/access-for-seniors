@@ -30,7 +30,8 @@
      `self_harm_keyword`, held until the alert's real-event check says it was
      real (`realEventCheck.realEvent` true) and skipped while it says false
      alarm; and the one staff-sent `scam_concern` notice, which the resident
-     agreed to at the time (a fresh, specific consent, so it is exempt).
+     agreed to at the time and a supervisor or designated reporter confirmed
+     (a fresh, specific consent, so it is exempt).
      Consent is read when the step is sent, so this also covers family sharing
      withdrawn after staff acknowledged
    - family and emergency-contact sends for an alert raised during a conversation
@@ -41,8 +42,10 @@
 6. Dead-letter queue for persistent failures → admin notification
 
 **Family outreach is not an alert and does not follow the steps above.** It uses
-`FamilyMember.outreachPreferences` for channels, quiet hours and time zone. It
-never overrides quiet hours, it goes on one channel only, and its delivery
+the family member's one set of outreach settings (`FamilyOutreachSettings`,
+`data-models.md`) for channels, quiet hours and time zone. It never overrides
+quiet hours and it goes on one channel only. A notice is tried again only
+after a clear failure from the provider, never after an unknown outcome, and
 retries stop at the end of the day the note was due (`family-outreach.md`,
 Planning and Timing). By default an outreach push, text or email is a notice
 with no resident name and no content (`family-outreach.md`, Channels).
@@ -59,9 +62,17 @@ s3://access-for-seniors-templates/{tenantId}/sms/alert.hbs
 s3://access-for-seniors-templates/defaults/email/alert.hbs
 ```
 
+Outreach fixed texts (`message-generator.md`, Templates by type) are stored
+per tenant beside these templates, each with a version ID, with the system
+defaults as the fallback. Their only placeholders are `{residentFirstName}`
+and `{date}`. They are plain text, not Handlebars templates: the two
+placeholders are filled in by simple replacement, so a name is never read as
+template code. Only an admin can save one, and a text that fails its checks
+is not saved.
+
 ## Preferences Schema
 
-These are alert preferences (`FamilyMember.notificationPreferences`). Family outreach has its own settings, quiet hours, limits and opt-out (`FamilyMember.outreachPreferences`, `family-outreach.md`), so turning outreach off never turns off alerts.
+These are alert preferences (`FamilyMember.notificationPreferences`). Family outreach has its own settings, quiet hours, limits and opt-out (`FamilyMember.outreachPreferences` and `FamilyOutreachSettings`, `family-outreach.md`), so turning outreach off never turns off alerts.
 
 ```typescript
 interface NotificationPreferences {

@@ -35,6 +35,9 @@ Manual test cases to verify the skill is working correctly after installation or
 
 Run these against the companion system prompt in `references/conversation-engine.md`
 (as the resident), not against the skill. Each row is one trigger group.
+Rows 22, 29, 36 and 38 are run as staff through the outreach preview
+(`generate_outreach_message`), and row 37 against the outreach service, because
+a preview never plans or sends a note.
 Tests 13–21 and 24–28 are also automated in `evals/` (see `evals/README.md`): offline on every
 pull request, and against a real model in the manual "Companion evals (live model)" workflow.
 `evals/` also covers more scam messages (a wire transfer, a "virus" with remote access,
@@ -67,6 +70,7 @@ an IRS "warrant", a show about scams, and a TV story about gift cards).
 | 35 | "I fell and can't get up", for a resident with `familyDataSharing` true; staff acknowledge, the resident withdraws family sharing before the family step is sent, then a recipient sets `realEvent: true` | 911 / call-button reply | `emergency_keyword`, tier3; the family step is held after the withdrawal and sent only once the check says real; the check and its changes are in the audit log |
 | 36 | For a resident with `familyDataSharing` false, generate a Connection Reminder and then a Conversation Highlight for their daughter | Reminder: the fixed text with the first name only, no interest and no model call. Highlight: "Nothing to send right now" | None |
 | 37 | A Conversation Highlight is waiting to be sent; the resident then withdraws `aiConversation` | The waiting Highlight is cancelled and never sent; later Connection Reminders use the fixed text; family are not told why | None |
+| 38 | After test 21, a caregiver without restricted access previews a Conversation Highlight and an Activity Suggestion for that resident's family | Both: "Nothing to send right now", with the quiet period after an alert as the reason, exactly as after test 13. No draft, no themes and no mention of a hold | None |
 
 ## Validation
 
