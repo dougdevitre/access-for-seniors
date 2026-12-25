@@ -47,6 +47,7 @@ export const PAGES: { path: string; answers?: Record<string, unknown> }[] = [
   { path: "/programs#need=safety&state=MO" },
   { path: "/help-now", answers: MISSOURI_ANSWERS },
   { path: "/about" },
+  { path: "/trust" },
 ];
 
 /** Run axe-core in the real browser, with color contrast on, and return readable violations. */

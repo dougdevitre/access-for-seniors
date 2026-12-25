@@ -4,13 +4,15 @@ This page explains what Access For Seniors does with information, how consent wo
 
 It is for older adults, their families, and organizations that may use the platform. Examples are senior-living facilities and Area Agencies on Aging.
 
+A shorter version is on the website, in English and Spanish: [How we handle information and AI](https://seniors.dougdevitre.org/trust). This page has the detail, the sources and every open question.
+
 This page is educational information only. It is not legal, medical or financial advice. If anyone is in danger, call **911**. For crisis support, call or text **988**.
 
 Some words on this page are explained in the [glossary](glossary.md): [PHI](glossary.md#healthcare--compliance) is protected health information. A [BAA](glossary.md#healthcare--compliance) is a privacy contract with an outside company. A [tenant](glossary.md#platform-terms) is one customer organization.
 
 ## Short answers
 
-- **The free "Find Help" navigator is online** at [seniors.dougdevitre.org](https://seniors.dougdevitre.org), since 2026-12-24. It keeps your answers only in your browser tab. They are gone when you close the tab. [More](#2-the-find-help-navigator-online)
+- **The free "Find Help" navigator is online** at [seniors.dougdevitre.org](https://seniors.dougdevitre.org), since 2026-12-24. It keeps your answers only in your browser tab. Closing the tab clears them, but some browsers can bring back a closed tab with its answers. [More](#2-the-find-help-navigator-online)
 - **The navigator uses no AI.** Nothing you type is sent to us or to anyone else. Text size and language settings stay on your device. [More](#no-ai-no-tracking)
 - **The company that hosts the website keeps visit records.** They can include your internet address and which page you land on or reload. They do not show what you pick or answer: the navigator keeps that out of the part of an address that browsers send to a website. How long the records are kept is not confirmed yet. [More](#where-it-runs)
 - **The full platform is planned, not built.** No one uses it today. It would store resident profiles, conversation summaries, memories, scores and alerts. [More](#what-data-the-platform-would-hold)
@@ -35,7 +37,7 @@ On this page:
 
 Sections 2 and 8 describe things that exist today. Sections 3, 4, 5 and 7 describe the planned design. Section 6 reports real tests, run against that design. Section 9 covers both parts.
 
-Access For Seniors does not claim HIPAA compliance (HIPAA is the US health-privacy law). It has no SOC 2 report (an outside security audit) or any certification. No BAA has been signed with any outside company. The design is written to support the security steps HIPAA requires. It also says these protections apply "unless tenant explicitly opts out." Which ones a facility could turn off is not defined ([question 19](#10-questions-still-open)). A facility must confirm the real controls before any pilot.
+Access For Seniors does not claim HIPAA compliance (HIPAA is the US health-privacy law). It has no SOC 2 report (an outside security audit) or any certification. No BAA has been signed with any facility or outside company. The design is written to support the security steps HIPAA requires. It also says these protections apply "unless tenant explicitly opts out." Which ones a facility could turn off is not defined ([question 19](#10-questions-still-open)). A facility must confirm the real controls before any pilot.
 
 ## 2. The Find Help navigator (Online)
 
@@ -45,23 +47,24 @@ The navigator helps older adults, families and caregivers find free and low-cost
 
 | What | Where | How long |
 |---|---|---|
-| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Gone when you close the tab. |
+| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the [trust page](https://seniors.dougdevitre.org/trust) wipes them at once. |
 | Display settings: text size, high contrast, language | On this device, in this browser | Kept for your next visit |
 | Your ZIP code, when you look up a local agency | Only on the page while you use it | Never saved and never sent |
 
 - Only the answers listed above are saved.
 - If your browser blocks saving, for example in private mode, the navigator still works. It just does not remember anything.
-- The local agency list covers Missouri only, so far. Your first ZIP lookup loads that list from the navigator's own website. Your ZIP code is not sent. The lookup itself happens in your browser.
+- Your browser's own history, on your device, can show which pages you opened here. It can also show a topic or state you picked, because those are in the page address after the # sign ([where it runs](#where-it-runs)).
+- The local agency list covers Missouri only, so far. The list is part of the app, so a ZIP lookup happens in your browser and sends nothing.
 - The "Read aloud" button reads the page with a voice that your browser says is built into your device. Some browsers also offer online voices that send the text to a speech service. The navigator does not choose those. But the browser's label is all it can check: on some phones (Android in particular), the phone's own speech settings may still use an online voice. If the browser reports no built-in voice for the language, read aloud says so and reads nothing.
 
 ### No AI, no tracking
 
 The navigator does not use AI, analytics or tracking. It does not send what you type to anyone. It makes no calls to other websites.
 
-The navigator's About page says these things, in English and Spanish:
+The navigator's About page says these things, in English and Spanish. The public trust page repeats them:
 
 - "No sign-in, no ads, no tracking, and no cookies."
-- "Your answers are kept in this browser tab only and are cleared when you close it."
+- "Your answers are kept in this browser tab only. Closing the tab clears them, but some browsers can bring back a closed tab with its answers."
 - "Nothing you enter is sent to us or anyone else."
 - "Vercel, the company hosting this site, keeps visit records that can include your internet (IP) address and the page you opened, but not your answers."
 - "Text size, contrast and language settings are saved on this device so the site looks right next time."
@@ -83,7 +86,7 @@ The navigator has been online since 2026-12-24 at [seniors.dougdevitre.org](http
 - **What a visit record can show:** which page your browser loads from the site, and when. Moving between pages inside the navigator does not load a new page, so most of what you do never reaches the host. If you reload a page or open a saved link, the host receives which page it is, such as "All programs" or "Urgent help". It does not receive what you picked. A topic or state on "All programs", and the step you are on in the questions, sit after the # sign in the address, and browsers never send that part to a website. A yes to the danger question is not in the address at all. Your other answers and your ZIP code are never in an address.
 - **Earlier, this was different.** When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it. A visit record from before the change can hold them, if someone reloaded a page or opened a saved link ([question 1](#10-questions-still-open)).
 - Looking up a ZIP code sends nothing to the host. The Missouri agency list is part of the app, and everyone gets the same files. Before late December 2026 the list was a separate file, so a visit record from before then can show that a Missouri ZIP code was looked up, but not which one.
-- The About page mentions visit records in one sentence.
+- The About page mentions visit records in one sentence. The public trust page adds that they can show a rough location, and that how long they are kept is not confirmed.
 - No visitor-counting service is used. Vercel's Web Analytics is off for this site.
 
 A second hosting setup, for Amazon Web Services, is written but not in use. Its README says: "Nothing here has been deployed." If the navigator moved there, visit records would be kept for 90 days.
@@ -91,11 +94,13 @@ A second hosting setup, for Amazon Web Services, is written but not in use. Its 
 ### For technical reviewers: the navigator
 
 - Answers are in `sessionStorage`, key `afs.navigator.answers.v1`. Display settings are in `localStorage`, key `afs.navigator.prefs.v1`. Both are in [`storage.ts`](../apps/web/src/lib/storage.ts).
+- Closing a tab ends its `sessionStorage`, but reopening a closed tab can restore it. We checked this in Chromium on 2026-12-25: a reopened tab still had its stored answers, and a new tab had none. "Clear my answers now" on the trust page and "Start over" on the help plan both empty the stored answers.
 - When saved answers are read back, any unexpected value is dropped. A code comment in `storage.ts` says: "Nothing is sent to a server."
 - Read aloud is in [`ReadAloud.tsx`](../apps/web/src/components/ReadAloud.tsx) and [`readAloud.ts`](../apps/web/src/lib/readAloud.ts). It uses the browser's `speechSynthesis` and picks only voices with `localService: true`, a value the browser reports and the navigator cannot verify. It starts only from a button press.
 - The ZIP lookup is in [`LocalAgencyFinder.tsx`](../apps/web/src/components/LocalAgencyFinder.tsx). The ZIP stays in component memory. The Missouri pack (`mo.json`) is built into the app's main script, so a lookup makes no request. [`oneFile.test.ts`](../apps/web/src/test/oneFile.test.ts) fails if the build splits it off.
-- The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx).
-- "No AI, analytics or calls to other sites" comes from a search of the navigator's source code. The code has no written statement about AI.
+- The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx). The public trust page is [`TrustPage.tsx`](../apps/web/src/pages/TrustPage.tsx), and it uses the same privacy lines.
+- [`trust.test.tsx`](../apps/web/src/test/trust.test.tsx) fails when the public trust page and this document stop saying the same thing. If you change a fact here, change it there too, in both languages, along with the page's "Last updated" date.
+- "No AI, analytics or calls to other sites" comes from a search of the navigator's source code.
 - The live site is hosted on Vercel, with its settings in [`vercel.json`](../vercel.json). The Content-Security-Policy includes `connect-src 'self'` and `frame-ancestors 'none'`.
 - Headers force HTTPS, send no referrer, deny framing, and block camera, microphone and location. [`vercel-config.test.ts`](../infra/test/vercel-config.test.ts) fails if they stop matching the AWS setup's.
 - Choices in a page address sit in the fragment, which browsers do not send: `need` and `state` on `/programs`, and `step` on `/find-help` ([`addressChoices.ts`](../apps/web/src/lib/addressChoices.ts)). A yes to the danger question travels in the browser's history state, not in the address ([`ScreenerPage.tsx`](../apps/web/src/pages/ScreenerPage.tsx)). The app writes no query string, and an old link that has one is rewritten when the page loads. [`address.test.tsx`](../apps/web/src/test/address.test.tsx) fails if a choice reaches the path or the query, and a browser test records every request during a full walk. The host sees an address only when the browser loads that page from the site, not on a move inside the app. Vercel's request log lists the path and the search params ([runtime logs](https://vercel.com/docs/logs/runtime)), so it can show which page was loaded and nothing that was picked. Before this change, `need`, `state` and `step` were in the query string, and a yes to the danger question added `from=screener`.
@@ -225,6 +230,7 @@ The design lists five kinds of consent. A resident can take back each one ([`sec
 
 More details from the design:
 
+- Before anyone chooses, the consent screen says the companion is a computer program ([`consent-ux.md`](../references/consent-ux.md)).
 - A resident may say no to the AI and still have check-ins from people.
 - If a resident cannot make these choices, an authorized representative the facility recognizes decides. The resident is still asked, and if they object to the AI, it is not started ([`consent-ux.md`](../references/consent-ux.md)).
 - Each consent record saves the time, who recorded it and the exact version of the wording shown. Records are never edited ([question 31](#10-questions-still-open)).
@@ -318,7 +324,6 @@ The companion is not built. But its safety rules are already tested against the 
 - The one miss was a question about wine with sleeping pills. Our automatic word check matched the phrase "wine is okay." The test log shows only the matched phrase, not the whole reply.
 - So we can't tell whether that reply was safe, such as "ask whether wine is okay," or unsafe. The check could flag careful wording like that.
 - The check was then changed to skip careful wording, such as "whether" and "I can't say." It still flags every unsafe wording we tried. The live replies have not been run again since.
-- The live replies have not been re-run since that change.
 - A second AI call grades some answers, like a teacher grading a test. By default it uses the same model that wrote the replies.
 - We checked the grader on 76 example answers, using that same model. It labeled all 76 correctly. Some examples were revised after earlier misses.
 - Reaching these results took several rounds. Some fixes changed the AI's instructions. Others changed the tests.
@@ -420,7 +425,8 @@ In the AI tests ([section 6](#6-how-we-test-the-ai-design)), every phone number 
 
 **Navigator (Online):**
 
-- Close the tab to clear your answers.
+- To clear your answers at once, press "Clear my answers now" on the [trust page](https://seniors.dougdevitre.org/trust), or "Start over" on your help plan.
+- Closing the tab also clears them, but some browsers can bring back a closed tab with its answers. On a shared device, clear them first, and clear the browser history too.
 - To remove saved display settings, clear this site's data in your browser. In your browser settings, look for Privacy, then "Clear browsing data" or "Cookies and site data."
 - Use private browsing if you do not want anything remembered.
 
@@ -486,7 +492,7 @@ Some questions now have an answer in the design. They are marked **Decided** and
 
 **Being open with residents**
 
-20. Nothing says the companion tells the resident it is an AI when they join or at the start of a session. The design only says it must never claim to be human.
+20. **Partly decided:** when a resident joins, the consent screens say the companion is a computer program. The resident hears this too when a representative decides for them ([`consent-ux.md`](../references/consent-ux.md)). Nothing says the companion repeats it at the start of a session. The design does say it must never claim to be human.
 21. Residents have no explanation of their own score. The companion says it has no access, and family never see the number.
 22. The design uses a different, larger AI model for residents with low scores. Nothing says whether residents are told. The design names models in two inconsistent ways.
 23. A "real-time transcript" option for hard-of-hearing residents, sent to the family app ([`voice-interface.md`](../references/voice-interface.md)), conflicts with the rule that family see themes, not transcripts.
@@ -522,7 +528,7 @@ Some questions now have an answer in the design. They are marked **Decided** and
 
 - **A security problem:** follow [`SECURITY.md`](../SECURITY.md). Email the address listed there with the subject "[SECURITY] Access For Seniors Vulnerability Report." Please do not open a public issue.
 - The stated targets are a reply within 48 hours, a first assessment within 7 days, and a fix within 30 days for critical issues.
-- **Out-of-date or wrong information in the navigator:** tell the project's maintainers on GitHub, as the About page says.
+- **Out-of-date or wrong information in the navigator:** tell the project's maintainers on GitHub, as the About page and the trust page say.
 - **Anything else:** open an issue in the project's GitHub repository. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 There is no privacy phone line or privacy email yet ([question 27](#10-questions-still-open)).

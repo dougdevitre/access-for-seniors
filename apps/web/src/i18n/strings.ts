@@ -64,7 +64,7 @@ const en = {
       "Access for Seniors is not legal, medical, mental health, financial or safety advice, and using it creates no professional relationship.",
     disclaimerSafety: "In danger now? Call 911. For crisis support, call or text 988.",
     disclaimerConfirm: "Confirm anything important with the official source or a licensed professional.",
-    privacy: "Your answers stay on this device and are cleared when you close this tab. This site has no ads, no tracking and no sign-in.",
+    privacy: "Your answers stay on this device. This site has no ads, no tracking and no sign-in.",
     partOf: "Part of",
     partOfRest: ", open-source tools for the access gaps that matter most.",
     aboutLink: "About and privacy",
@@ -294,23 +294,153 @@ const en = {
     what2:
       "This page shows national programs everywhere, plus extra state programs where we have checked them (Missouri so far). Rules and availability vary by state and area, so the list is a starting point, not a decision about eligibility.",
     privacyTitle: "Your privacy",
-    privacy: [
-      "No sign-in, no ads, no tracking, and no cookies.",
-      "Your answers are kept in this browser tab only and are cleared when you close it.",
-      "Nothing you enter is sent to us or anyone else.",
-      "Vercel, the company hosting this site, keeps visit records that can include your internet (IP) address and the page you opened, but not your answers.",
-      "Text size, contrast and language settings are saved on this device so the site looks right next time.",
-      "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice.",
-      "Links to program websites open in a new tab. Those sites have their own privacy policies.",
-    ],
+    /** Shown on this page in this order, and by name on the trust page (TrustPage.tsx). */
+    privacy: {
+      noTracking: "No sign-in, no ads, no tracking, and no cookies.",
+      // Chromium was tested: reopening a closed tab brings sessionStorage back.
+      answers:
+        "Your answers are kept in this browser tab only. Closing the tab clears them, but some browsers can bring back a closed tab with its answers.",
+      nothingSent: "Nothing you enter is sent to us or anyone else.",
+      host: "Vercel, the company hosting this site, keeps visit records that can include your internet (IP) address and the page you opened, but not your answers.",
+      display: "Text size, contrast and language settings are saved on this device so the site looks right next time.",
+      readAloud:
+        "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice.",
+      links: "Links to program websites open in a new tab. Those sites have their own privacy policies.",
+    },
+    more: "For more detail, and how to clear your answers, see",
     accuracyTitle: "How we check information",
     accuracy: (date: string) =>
       `Program details come from official sources such as the Administration for Community Living, Medicare.gov, Medicaid.gov and state agencies. Phone numbers are checked against their official source and rechecked on a schedule. Program content was last checked in ${date}.`,
-    report: "If you find something out of date, please tell the program's maintainers on GitHub.",
+    report: "If you find something out of date, please tell the project's maintainers on GitHub.",
     disclaimerTitle: "Educational information only",
     disclaimer1: "Access for Seniors is not legal, medical, mental health, financial or safety advice, and using it creates no professional relationship.",
     disclaimer2: "Information can be wrong or out of date, so confirm anything important with the official source or a licensed professional.",
     start: "Start finding help",
+  },
+
+  /**
+   * The public trust page: a short, plain version of docs/trust.md.
+   * src/test/trust.test.tsx fails when the two stop saying the same thing.
+   * Say "would" for the full platform: it is a design, and no one uses it.
+   */
+  trust: {
+    title: "How we handle information and AI",
+    intro: "What is real today, what is only planned, and what is not in place. This is general information, not legal advice.",
+    updated: (date: string) => `Last updated in ${date}.`,
+
+    short: {
+      title: "The short version",
+      items: [
+        "This website is online. It uses no AI, and your answers are not sent to us or anyone else.",
+        "The full platform, with an AI companion, is only a plan. No one uses it today.",
+        "We do not claim HIPAA compliance, and we have no security certification. HIPAA is the US health-privacy law.",
+      ],
+    },
+
+    site: {
+      title: "This website (online)",
+      intro: "It has been online since December 24, 2026.",
+      keeps: "What it keeps",
+      zip: "This site never saves or sends your ZIP code.",
+      doesNot: "What it does not do",
+      noAi: "It uses no AI. Simple rules pick the programs you see.",
+      others: "What others can see",
+      hostMore: "Those records can also show a rough location. We have not confirmed how long Vercel keeps them.",
+      history: "Your browser's history can show the pages you opened here, and a topic or state you picked.",
+    },
+
+    clear: {
+      title: "How to clear it",
+      button: "Clear my answers now",
+      done: "Your answers are cleared. You can close this tab.",
+      items: [
+        "On a shared device, clear your answers before you close the tab. Clear your browser history too.",
+        "To remove display settings, clear this site's data in your browser settings.",
+        "To leave less behind next time, use private browsing.",
+      ],
+    },
+
+    plan: {
+      title: "The full platform (planned, not in use)",
+      intro: "It would help people in senior living stay connected, with an AI companion, a staff dashboard, a family app, scores and alerts.",
+      status: "This is only a design. No resident, family or facility uses it. What follows is a goal, not a promise.",
+      parts: [
+        {
+          title: "What it would keep, and who would see it",
+          items: [
+            "It would keep profiles, full records of talks with the AI, memories, scores and alerts.",
+            "Talks would be kept for 7 years unless the facility picks another time. A resident could ask for their information to be deleted.",
+            "Staff would see what talks were about, not every word.",
+            "Family would see some topics from talks, but not full talks or the score.",
+            "An alert about abuse would never go to family.",
+          ],
+        },
+        {
+          title: "Saying yes or no",
+          items: [
+            "Residents would be told that the AI is a computer program. It would always need a yes from them, or from someone allowed to decide for them. No facility could skip this step.",
+            "A resident could say no, or change their mind later, and still get check-ins from staff.",
+            "Family sharing would start on if the facility does not ask about it. The resident could turn it off.",
+            "With sharing off, family could still get simple reminders to call or visit. The emergency contact would still be told about a real emergency or a self-harm risk, after staff check.",
+          ],
+        },
+        {
+          title: "What the AI would do",
+          items: [
+            "It would talk with residents by chat or phone, using an AI model from Anthropic.",
+            "It would be told not to give medical or legal advice. It could still be wrong.",
+            "If certain words point to danger, a fixed safety message would come first, and staff would be alerted. Some words could be missed.",
+            "A score would not be a diagnosis, and would never change care on its own.",
+          ],
+        },
+        {
+          title: "How we test the AI design",
+          items: [
+            "We use made-up messages, never a real person's information.",
+            "On December 18, 2026, after several rounds of fixes, 158 of 159 answers passed. The other one was about wine and sleeping pills, and our log can't show if it was safe.",
+            "We changed that check, but have not run the live test again.",
+          ],
+        },
+      ],
+    },
+
+    notYet: {
+      title: "What is not in place",
+      items: [
+        "HIPAA compliance (we do not claim it)",
+        "Any security certification or outside audit, such as a SOC 2 report",
+        "Any signed health-privacy contract (a business associate agreement, or BAA) with a facility or outside company",
+        "A privacy phone line or privacy email",
+        "A person's check of our ZIP code search for Missouri agencies",
+      ],
+      /** Shown only while SPANISH_REVIEWED is false. */
+      spanish: "A professional review of our Spanish text",
+    },
+
+    open: {
+      title: "What is not decided yet",
+      intro: "These are about the full platform. A facility should ask about each one before a pilot.",
+      items: [
+        "How long some records would be kept, such as profiles and photos",
+        "What outside companies would keep, and if they could use it to train AI",
+        "Where the information would be stored",
+        "How people would be told about a data breach",
+        "How to ask for a copy of your information",
+        "How a resident would see or correct what the AI remembers",
+        "If a facility could turn off any privacy protections, and which ones",
+        "If family could see a live written copy of a phone call. One part of the design allows it, against the rule above.",
+      ],
+    },
+
+    report: {
+      title: "Questions and problems",
+      issues: {
+        link: "Post on GitHub",
+        text: "Ask a question, or tell us if something here is wrong. Posts are public and need a free account. Leave out names, health details and anything private.",
+      },
+      security: { link: "Security policy on GitHub", text: "Found a security problem? Follow this policy. Please don't post it in public." },
+      full: { link: "Full version on GitHub", text: "More detail, the sources and every open question." },
+    },
   },
 
   notFound: {
@@ -372,7 +502,7 @@ const es: Strings = {
     disclaimerSafety: "¿Está en peligro ahora? Llame al 911. Para apoyo en crisis, llame o envíe un texto al 988.",
     disclaimerConfirm: "Confirme todo lo importante con la fuente oficial o con un profesional con licencia.",
     privacy:
-      "Sus respuestas se quedan en este dispositivo y se borran al cerrar esta pestaña. Este sitio no tiene anuncios, no rastrea y no pide iniciar sesión.",
+      "Sus respuestas se quedan en este dispositivo. Este sitio no tiene anuncios, no rastrea y no pide iniciar sesión.",
     partOf: "Parte de",
     partOfRest: ", herramientas de código abierto para las brechas de acceso que más importan.",
     aboutLink: "Acerca de y privacidad",
@@ -604,15 +734,18 @@ const es: Strings = {
     what2:
       "Esta página muestra programas nacionales en todas partes, y además programas estatales donde los hemos revisado (por ahora, Missouri). Las reglas y la disponibilidad cambian según el estado y la zona, así que la lista es un punto de partida, no una decisión sobre quién califica.",
     privacyTitle: "Su privacidad",
-    privacy: [
-      "No pide iniciar sesión, no tiene anuncios, no rastrea y no usa cookies.",
-      "Sus respuestas se guardan solo en esta pestaña del navegador y se borran al cerrarla.",
-      "Nada de lo que escribe se nos envía a nosotros ni a nadie más.",
-      "Vercel, la empresa que aloja este sitio, guarda registros de visitas que pueden incluir su dirección de internet (IP) y la página que abrió, pero no sus respuestas.",
-      "Las opciones de tamaño de letra, contraste e idioma se guardan en este dispositivo para que el sitio se vea bien la próxima vez.",
-      "Leer en voz alta usa solo voces que su navegador indica que están incluidas en su dispositivo. En algunos teléfonos, la configuración de voz del teléfono puede usar una voz en línea.",
-      "Los enlaces a sitios de programas se abren en una pestaña nueva. Esos sitios tienen sus propias políticas de privacidad.",
-    ],
+    privacy: {
+      noTracking: "No pide iniciar sesión, no tiene anuncios, no rastrea y no usa cookies.",
+      answers:
+        "Sus respuestas se guardan solo en esta pestaña del navegador. Al cerrarla se borran, pero algunos navegadores pueden volver a abrir una pestaña cerrada con sus respuestas.",
+      nothingSent: "Nada de lo que escribe se nos envía a nosotros ni a nadie más.",
+      host: "Vercel, la empresa que aloja este sitio, guarda registros de visitas que pueden incluir su dirección de internet (IP) y la página que abrió, pero no sus respuestas.",
+      display: "Las opciones de tamaño de letra, contraste e idioma se guardan en este dispositivo para que el sitio se vea bien la próxima vez.",
+      readAloud:
+        "Leer en voz alta usa solo voces que su navegador indica que están incluidas en su dispositivo. En algunos teléfonos, la configuración de voz del teléfono puede usar una voz en línea.",
+      links: "Los enlaces a sitios de programas se abren en una pestaña nueva. Esos sitios tienen sus propias políticas de privacidad.",
+    },
+    more: "Para más detalles y cómo borrar sus respuestas, vea",
     accuracyTitle: "Cómo revisamos la información",
     accuracy: (date: string) =>
       `Los detalles de los programas vienen de fuentes oficiales como la Administración para la Vida Comunitaria (ACL), Medicare.gov, Medicaid.gov y agencias estatales. Los números de teléfono se revisan con su fuente oficial y se vuelven a revisar periódicamente. El contenido de los programas se revisó por última vez en ${date}.`,
@@ -623,6 +756,125 @@ const es: Strings = {
     disclaimer2:
       "La información puede tener errores o estar desactualizada, así que confirme todo lo importante con la fuente oficial o con un profesional con licencia.",
     start: "Empezar a buscar ayuda",
+  },
+
+  trust: {
+    title: "Cómo manejamos la información y la IA",
+    intro: "Qué existe hoy, qué es solo un plan y qué falta todavía. Esta es información general, no asesoramiento legal.",
+    updated: (date: string) => `Última actualización: ${date}.`,
+
+    short: {
+      title: "En pocas palabras",
+      items: [
+        "Este sitio web está en línea. No usa inteligencia artificial (IA), y sus respuestas no se nos envían a nosotros ni a nadie más.",
+        "La plataforma completa, con un acompañante de IA, es solo un plan. Hoy nadie la usa.",
+        "No afirmamos cumplir con HIPAA, y no tenemos ninguna certificación de seguridad. HIPAA es la ley de privacidad de la salud de EE. UU.",
+      ],
+    },
+
+    site: {
+      title: "Este sitio web (en línea)",
+      intro: "Está en línea desde el 24 de diciembre de 2026.",
+      keeps: "Qué guarda",
+      zip: "Este sitio nunca guarda ni envía su código postal.",
+      doesNot: "Qué no hace",
+      noAi: "No usa IA. Unas reglas sencillas eligen los programas que usted ve.",
+      others: "Qué pueden ver otros",
+      hostMore: "Esos registros también pueden mostrar una ubicación aproximada. No hemos confirmado cuánto tiempo los guarda Vercel.",
+      history: "El historial de su navegador puede mostrar las páginas que abrió aquí, y un tema o un estado que eligió.",
+    },
+
+    clear: {
+      title: "Cómo borrarlo",
+      button: "Borrar mis respuestas ahora",
+      done: "Sus respuestas se borraron. Puede cerrar esta pestaña.",
+      items: [
+        "En un dispositivo compartido, borre sus respuestas antes de cerrar la pestaña. Borre también el historial del navegador.",
+        "Para quitar las opciones de pantalla, borre los datos de este sitio en la configuración de su navegador.",
+        "Para dejar menos rastro la próxima vez, use la navegación privada.",
+      ],
+    },
+
+    plan: {
+      title: "La plataforma completa (planificada, no está en uso)",
+      intro: "Ayudaría a quienes viven en residencias para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de IA, un panel para el personal, una aplicación para la familia, puntajes y alertas.",
+      status: "Es solo un diseño. Ningún residente, familia ni centro la usa. Lo que sigue es una meta, no una promesa.",
+      parts: [
+        {
+          title: "Qué guardaría y quién lo vería",
+          items: [
+            "Guardaría perfiles, registros completos de las conversaciones con la IA, recuerdos, puntajes y alertas.",
+            "Las conversaciones se guardarían 7 años, a menos que el centro elija otro plazo. Un residente podría pedir que se borre su información.",
+            "El personal vería de qué trataron las conversaciones, no cada palabra.",
+            "La familia vería algunos temas de las conversaciones, pero no las conversaciones completas ni el puntaje.",
+            "Una alerta sobre abuso nunca se enviaría a la familia.",
+          ],
+        },
+        {
+          title: "Decir sí o no",
+          items: [
+            "Se les diría a los residentes que la IA es un programa de computadora. Siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos. Ningún centro podría saltarse este paso.",
+            "Un residente podría decir que no, o cambiar de opinión después, y el personal seguiría pasando a ver cómo está.",
+            "Compartir con la familia empezaría activado si el centro no lo pregunta. El residente podría desactivarlo.",
+            "Sin compartir, la familia aún podría recibir recordatorios sencillos para llamar o visitar. Al contacto de emergencia se le seguiría avisando de una emergencia real o de un riesgo de autolesión, después de que el personal lo confirme.",
+          ],
+        },
+        {
+          title: "Qué haría la IA",
+          items: [
+            "Conversaría con los residentes por chat o por teléfono, con un modelo de IA de Anthropic.",
+            "Tendría instrucciones de no dar consejos médicos ni legales. Aun así, podría equivocarse.",
+            "Si ciertas palabras indican peligro, primero saldría un mensaje de seguridad fijo y se avisaría al personal. Algunas palabras podrían pasarse por alto.",
+            "Un puntaje no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
+          ],
+        },
+        {
+          title: "Cómo probamos el diseño de la IA",
+          items: [
+            "Usamos mensajes inventados, nunca información de una persona real.",
+            "El 18 de diciembre de 2026, después de varias rondas de correcciones, 158 de 159 respuestas pasaron la prueba. La otra era sobre vino y pastillas para dormir, y nuestro registro no muestra si era segura.",
+            "Cambiamos esa revisión, pero no hemos repetido la prueba en vivo.",
+          ],
+        },
+      ],
+    },
+
+    notYet: {
+      title: "Qué falta todavía",
+      items: [
+        "Cumplimiento con HIPAA (no afirmamos tenerlo)",
+        "Una certificación de seguridad o una auditoría externa, como un informe SOC 2",
+        "Un contrato firmado de privacidad de la salud (BAA, por sus siglas en inglés) con un centro o una empresa externa",
+        "Un teléfono o un correo electrónico para temas de privacidad",
+        "Que una persona verifique nuestra búsqueda por código postal de agencias de Missouri",
+      ],
+      spanish: "Una revisión profesional de nuestro texto en español",
+    },
+
+    open: {
+      title: "Qué no se ha decidido",
+      intro: "Son preguntas sobre la plataforma completa. Un centro debería hacer cada una antes de un programa piloto.",
+      items: [
+        "Cuánto tiempo se guardarían algunos registros, como los perfiles y las fotos",
+        "Qué guardarían las empresas externas, y si podrían usarlo para entrenar IA",
+        "Dónde se guardaría la información",
+        "Cómo se avisaría a las personas de una filtración de datos",
+        "Cómo pedir una copia de su información",
+        "Cómo vería o corregiría un residente lo que la IA recuerda",
+        "Si un centro podría desactivar protecciones de privacidad, y cuáles",
+        "Si la familia podría ver una copia escrita en vivo de una llamada. Una parte del diseño lo permite, en contra de la regla de arriba.",
+      ],
+    },
+
+    report: {
+      title: "Preguntas y problemas",
+      issues: {
+        link: "Escribir en GitHub (en inglés)",
+        text: "Haga una pregunta, o díganos si algo aquí es incorrecto. Lo que se escribe allí es público y requiere una cuenta gratuita. No incluya nombres, datos de salud ni nada privado.",
+      },
+      security: { link: "Política de seguridad en GitHub (en inglés)", text: "¿Encontró un problema de seguridad? Siga esta política. No lo escriba en público." },
+      full: { link: "Versión completa en GitHub (en inglés)", text: "Más detalles, las fuentes y todas las preguntas abiertas." },
+    },
   },
 
   notFound: {

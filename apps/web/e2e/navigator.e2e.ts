@@ -172,7 +172,7 @@ test.describe("printing the help plan", () => {
 
 test("deep links load straight into the app (SPA fallback)", async ({ page }) => {
   await seed(page, { answers: MISSOURI_ANSWERS });
-  for (const path of ["/results", "/programs#need=food", "/find-help#step=needs", "/help-now", "/about"]) {
+  for (const path of ["/results", "/programs#need=food", "/find-help#step=needs", "/help-now", "/about", "/trust"]) {
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
     await expect(page.locator("main h1").first()).toBeVisible();
@@ -184,7 +184,7 @@ test.describe("choices stay out of what the host receives", () => {
   // can keep them in its visit records. It never sends the part after the "#". So the topic, the
   // state and the step live after the "#", and a "yes" to the danger question is not in the
   // address at all (src/lib/addressChoices.ts, docs/trust.md).
-  const ROUTES = ["/", "/find-help", "/results", "/programs", "/help-now", "/about"];
+  const ROUTES = ["/", "/find-help", "/results", "/programs", "/help-now", "/about", "/trust"];
 
   test("through the programs list, the questions, a 'yes' to the danger question, reloads and Back", async ({ page, baseURL }) => {
     const origin = new URL(baseURL ?? "http://localhost:4173").origin;

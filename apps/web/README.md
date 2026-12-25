@@ -2,7 +2,7 @@
 
 The first shipped piece of **Module 28: Aging-Services Navigation**. It is a public, no-login web app that helps older adults, families and caregivers find free and low-cost programs for meals, rides, Medicare, medicine costs, help at home, caregiver support, utilities and housing, and safety.
 
-It holds **no PHI**: there is no sign-in, no server and no analytics. Answers live in `sessionStorage` and are cleared when the tab closes.
+It holds **no PHI**: there is no sign-in, no server and no analytics. Answers live in `sessionStorage`, which is cleared when the tab closes. A browser that reopens a closed tab can bring them back, so the trust page has a "Clear my answers now" button.
 
 > Educational information only. Not legal, medical, financial or safety advice. In danger now? Call 911. For crisis support, call or text 988.
 
@@ -30,6 +30,7 @@ npm run size -w apps/web   # gzip size of dist against size-budget.json (after a
 | `/programs#need=…&state=…` | Every program, filterable and shareable by URL |
 | `/help-now` | 911, 988 (including Spanish), Adult Protective Services, ombudsman, and the Senior Medicare Patrol |
 | `/about` | Privacy, how information is checked, disclaimer |
+| `/trust` | How information and AI are handled: what is real today, what is only planned, what is not in place, and how to clear your answers. The short version of [`docs/trust.md`](../../docs/trust.md) |
 
 ### What goes in a page address
 
@@ -58,7 +59,7 @@ The host receives the path and the query string of every page it serves, and can
 - The print stylesheet turns results into a clean "My Help Plan" with the URLs written out.
 - `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
 - Browser tests (`npm run e2e`, Playwright with Chromium) check what jsdom can't, against the production build:
-  - axe with **color contrast on**, on 9 pages, in both languages and both themes.
+  - axe with **color contrast on**, on 10 pages, in both languages and both themes.
   - The crisis bar keeps every link on screen with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5. It stays on one row on the wider phones. On the 320px iPhone SE it may take a second row when the device font is wide, as it is on CI's Linux machines.
   - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow).
   - The white focus ring on the crisis bar, and the skip link.
@@ -69,7 +70,9 @@ The host receives the path and the query string of every page it serves, and can
   - **Privacy:** it picks only voices the browser reports as built into the device (`localService: true`). Some browsers also offer online voices that send the text to a speech service, and the results page reflects a person's answers, so those are not chosen. The navigator can't verify the browser's report: on some phones (Android in particular) the phone's own speech settings may still use an online voice. With no built-in voice reported for the language, it says so and reads nothing.
   - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it fits on one row on most phones.
-- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 110 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is about 86 kB of JavaScript and 91 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 112 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is about 111 kB of JavaScript and 116 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+  - The JavaScript limit was 110 kB until 2026-12-25. The trust page's text, in two languages, adds about 4.6 kB. It can't go in a file of its own, because the host would then see who opened that page (`src/test/oneFile.test.ts`).
+  - Before raising a limit again, look at the Missouri agency list (`src/data/aaa/mo.json`, about 7 kB). A tighter format would save about 1 kB.
 
 ### Spanish (Español)
 
@@ -100,16 +103,17 @@ apps/web/
 │   │   └── data-integrity.test.ts
 │   ├── lib/
 │   │   ├── match.ts          ← pure matching logic (+ match.test.ts)
-│   │   ├── aaaLookup.ts      ← ZIP → county → Area Agency on Aging lookup (+ test); no data pack yet
+│   │   ├── aaaLookup.ts      ← ZIP → county → Area Agency on Aging lookup (+ test)
 │   │   ├── readability.ts    ← Flesch–Kincaid grade, used by the plain-language test
 │   │   ├── readAloud.ts      ← what read aloud says, how it is split, which voice (+ readAloud.test.ts)
 │   │   ├── storage.ts        ← sessionStorage answers, localStorage display prefs
 │   │   └── NavigatorContext.tsx
 │   ├── components/           ← Layout, HelpNowBar, DisplaySettings, ReadAloud, ProgramCard, ContactLink, Choice
-│   ├── pages/                ← Home, Screener, Results, Programs, HelpNow, About
+│   ├── pages/                ← Home, Screener, Results, Programs, HelpNow, About, Trust
 │   ├── test/
 │       ├── app.test.tsx      ← end-to-end flows + axe scan
 │       ├── readAloud.test.tsx ← the read-aloud button, with a fake speech engine
+│       ├── trust.test.tsx    ← the trust page and docs/trust.md say the same thing
 │       └── contrast.test.ts  ← WCAG contrast of every token pair
 ├── e2e/                      ← Playwright browser tests (navigator.e2e.ts, helpers.ts)
 ├── scripts/check-size.mjs    ← bundle-size budget check (+ check-size.test.mjs)
@@ -132,11 +136,22 @@ apps/web/
 
 `src/data/plain-language.test.ts` fails the build when the English text gets harder to read. It uses the Flesch–Kincaid grade (`src/lib/readability.ts`, no dependencies):
 
-- Program cards, the needs list and the interface strings must each average grade 8 or lower. They currently score about 7.1, 5.6 and 5.6.
+- Program cards, the needs list, the interface strings and the trust page must each average grade 8 or lower. They currently score about 6.6, 5.7, 5.0 and 5.0. The trust page is part of the interface strings, and is also scored on its own so that legal wording there can't hide in the average.
 - Any program card with 30 or more words must be grade 9.5 or lower. Shorter cards are too noisy to score alone; they still count toward the average and the sentence limit.
 - No sentence may be longer than 25 words.
 
 Program and agency names (Medicare, Area Agency on Aging) stay as they are, because people must ask for them by name. When the test fails, shorten sentences and use shorter words; don't raise a limit without a reviewer agreeing. Spanish is not scored, because the formula is for English.
+
+### Changing the trust page
+
+`/trust` is the short version of [`docs/trust.md`](../../docs/trust.md). When a fact changes (a contract is signed, a live AI test is run, an open question is decided):
+
+1. Change `docs/trust.md`.
+2. Change the `trust` text in `src/i18n/strings.ts`, in English and Spanish. The privacy lines are shared with the About page (`about.privacy`).
+3. Set `TRUST_LAST_UPDATED` in `src/pages/TrustPage.tsx`.
+4. Update the claims table in `src/test/trust.test.tsx`. It checks each fact in all three places, and fails when they stop matching.
+
+Never add a compliance or certification claim that isn't true today.
 
 ### Adding or changing a program
 
@@ -170,5 +185,5 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 - A professional review of the Spanish text (then set `SPANISH_REVIEWED = true`), and other languages.
 - More state packs beyond Missouri.
-- ZIP-to-AAA lookup. For now this links to the Eldercare Locator rather than copying its data.
+- ZIP-to-AAA lookup beyond Missouri. Other states get the Eldercare Locator.
 - An `apps/api` and infrastructure. They aren't needed until the logged-in caregiver dashboard.

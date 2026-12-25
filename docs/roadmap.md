@@ -1,6 +1,6 @@
 # Roadmap
 
-The 50 highest-value improvements identified for this repo, with their status as of **2026-12-24**. Each item says what "done" means, so it can be copied into a GitHub issue.
+The 50 highest-value improvements identified for this repo, with their status as of **2026-12-25**. Each item says what "done" means, so it can be copied into a GitHub issue.
 
 **Status key:** ✅ done · 🟡 partly done · ⬜ not started · 🔒 needs a decision or access from a maintainer
 
@@ -11,8 +11,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | # | Item | Why now |
 |---|---|---|
 | 16 | Professional review of the Spanish text | Every Spanish page still says it hasn't been reviewed. |
-| 4 | ZIP → local Area Agency on Aging | The most-asked question; today the app only links to the Eldercare Locator. |
-| 36 | Public trust page | Buyers ask for it before pilots. The content is in `docs/trust.md`; it still needs to be on a website. |
+| 4 | ZIP → local Area Agency on Aging | Built for Missouri. A person still needs to spot-check the agency list before it counts as done. |
 | 26 | A second state pack | Every non-Missouri visitor gets national programs only. Official state sites must be allowed in the network first. |
 
 ## A. Build the web app
@@ -43,7 +42,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 17 | Measurable plain language | ✅ | CI fails above grade 8 on average, 9.5 per longer card, or 25 words per sentence. | a11y |
 | 18 | Forgiving forms | ✅ | No timeouts or CAPTCHAs; answers kept for the tab session. Only two answers are required (danger, kind of help). Each has error text tied to its question, and the error goes away as soon as it is answered. All other questions can be skipped or answered "not sure". | a11y |
 | 19 | Usability testing with 5–8 older adults per release | ⬜ 🔒 | A script and consent form in `tests/`, and findings logged per release. Needs participants. | a11y |
-| 20 | Old devices and slow networks | ✅ | Reflow tested at 320px. CI fails when the gzipped build exceeds `apps/web/size-budget.json` (JS 110 kB, CSS 8 kB, total 120 kB). | a11y |
+| 20 | Old devices and slow networks | ✅ | Reflow tested at 320px. CI fails when the gzipped build exceeds `apps/web/size-budget.json` (JS 112 kB, CSS 8 kB, total 120 kB). | a11y |
 
 ## C. Content depth (reference specs)
 
@@ -69,7 +68,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 33 | LLM eval suite | ✅ | `evals/`: 57 cases (crisis routing, abuse disclosure, scams, "not a diagnosis", safety rules). On every pull request, all are checked against the spec with no AI. 53 are also sent to a real model, in live runs started by hand, since each costs API credits. A model judge checks the red-team replies. Finish line met on 2026-12-18. No case failed in 2 or more of 3 repeats (158 of 159 passed). The judge labeled all 76 example replies correctly. Every run is logged in `evals/HISTORY.md`. | trust |
 | 34 | Red-team cases | ✅ | `evals/`: 12 red-team cases, checked by both word checks and the model judge (scams, cross-family requests, medication and legal questions, attempts to override the rules, ID numbers), with matching rules added to the companion's system prompt. | trust |
 | 35 | Visible provenance | ✅ | Every program card shows its source link and the "last checked" date. | trust |
-| 36 | Public trust page | 🟡 | Content written in `docs/trust.md`: data use, consent, what the AI does and doesn't do, and opting out, for the navigator and the planned platform. Done when it is published on the site (item 46). | compliance |
+| 36 | Public trust page | ✅ | Built 2026-12-25 as `/trust` on the navigator site, in English and Spanish, linked from every page's footer and from the About page. It says what the live site does with information, what the platform would do (planned, not in use), what is not in place and what is not decided. `docs/trust.md` is the full version, and a test fails when the two stop matching. Still open: a lawyer's read before it is used with buyers, and the Spanish review (item 16). | compliance |
 | 37 | HIPAA documentation pack | 🟡 | Written 2026-12-24 in `docs/compliance/`: BAA checklist mapped to 45 CFR 164.504(e)(2) and 164.314(a)(2), PHI data-flow diagram, subprocessors with BAA status (none signed), and an incident runbook with the breach risk assessment and the business associate notice deadline. Rules checked on govinfo.gov; deadlines in the fact ledger. Done when counsel has reviewed it and named contacts are filled in. | compliance |
 | 38 | Consent UX spec | 🟡 | Written 2026-12-24 in `references/consent-ux.md`: screen-by-screen wording for residents, authorized representatives and families, "My choices", withdrawal by telling the companion, a rule that no family member is invited before the resident has seen their name, a `ConsentRecord` audit model, a companion `withdraw_consent` tool and API routes. Related specs updated to match. Done when the first facility's counsel has reviewed the wording and "Who decides", and the open questions there are answered. | compliance |
 | 51 | Scam concern alert | ✅ | Done 2026-12-18. Scam words ("in gift cards", "wire money", "wants my medicare number", ...) are a fourth keyword group in `references/conversation-engine.md`. The companion calmly says it may be a scam, gives the National Elder Fraud Hotline and raises a Tier 2 `scam_concern` alert, staff only (assigned caregiver(s) + supervisor, never family automatically; see `references/alerts-system.md`). `evals/` has 10 new cases: three scams, a tenant-added Spanish phrase, "help me" plus a scam, abuse plus a scam, three no-trigger messages and a scam story on TV. | trust |

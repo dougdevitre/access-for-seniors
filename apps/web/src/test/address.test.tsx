@@ -215,6 +215,7 @@ describe("links between pages", () => {
       ["/help-now", done],
       [{ pathname: "/help-now", state: { from: "screener" } }, done],
       ["/about", undefined],
+      ["/trust", undefined],
       ["/missing-page", undefined],
     ];
     let checked = 0;

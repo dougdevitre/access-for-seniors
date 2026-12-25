@@ -1,7 +1,7 @@
 {
   "$comment": "Gzip size limits for the built site, in kB (1 kB = 1000 bytes, the unit Vite uses), measured at zlib's default gzip level, so figures can differ slightly from Vite's build log. Checked in CI by scripts/check-size.mjs after the build. Many older adults use older phones and slow or metered connections, so raise a limit only on purpose and say why in the pull request.",
   "gzipKB": {
-    "js": 110,
+    "js": 112,
     "css": 8,
     "total": 120
   }

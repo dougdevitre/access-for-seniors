@@ -92,6 +92,14 @@ describe("plain language (English)", () => {
     expect(readability(uiSentences).grade).toBeLessThanOrEqual(OVERALL_MAX_GRADE);
   });
 
+  // Scored on its own, because privacy and AI text drifts toward legal wording
+  // and the rest of the interface would hide it in the average.
+  it(`the trust page averages grade ${OVERALL_MAX_GRADE} or lower`, () => {
+    const lines = stringValues(STRINGS.en.trust).filter((s) => s.split(/\s+/).length >= 6);
+    expect(lines.length).toBeGreaterThan(40);
+    expect(readability(lines).grade).toBeLessThanOrEqual(OVERALL_MAX_GRADE);
+  });
+
   it(`no sentence is longer than ${SENTENCE_MAX_WORDS} words`, () => {
     const all = [...PROGRAMS.flatMap(cardText), ...NEEDS.map((n) => n.hint), ...uiSentences];
     const long = all
