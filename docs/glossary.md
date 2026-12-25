@@ -31,7 +31,7 @@ Domain and acronym reference for anyone working on Access For Seniors. Citations
 |------|---------|
 | **PHI** | Protected Health Information under HIPAA — any individually identifiable health information. |
 | **PII** | Personally Identifiable Information — broader than PHI. |
-| **HIPAA** | Health Insurance Portability and Accountability Act. AFS operates under HIPAA-aligned defaults. |
+| **HIPAA** | Health Insurance Portability and Accountability Act. The AFS platform is designed with HIPAA-aligned defaults. It is not built yet, and we do not claim HIPAA compliance. |
 | **BAA** | Business Associate Agreement — contract required with every sub-processor handling PHI (AWS, Anthropic, Twilio, ElevenLabs, Clerk). Keep PHI out of Stripe; card processing is generally outside HIPAA's business-associate rules. |
 | **RBAC** | Role-based access control. |
 | **Minimum necessary** | HIPAA principle: only access the least PHI required to do the job. |

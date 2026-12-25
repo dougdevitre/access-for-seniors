@@ -1,8 +1,31 @@
 import { createRequire } from "node:module";
-import type { Page } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 
 const require = createRequire(import.meta.url);
 const AXE_PATH = require.resolve("axe-core/axe.min.js");
+
+/**
+ * Every test that uses the usual `page` also checks the site's main privacy promise: it sends what people type or
+ * pick to no one. Code can send something with fetch, a beacon, an image, an added script or a WebSocket, and each of
+ * those shows up here. The only things the browser may ask for are this site's own pages and files.
+ */
+export const test = base.extend<{ ownRequestsOnly: void }>({
+  ownRequestsOnly: [
+    async ({ context, baseURL }, use) => {
+      const others: string[] = [];
+      context.on("request", (r) => {
+        const url = new URL(r.url());
+        const file = url.search === "" && /^\/(assets\/index-[\w-]+\.(js|css)|favicon\.svg)$/.test(url.pathname);
+        const own = url.origin === new URL(baseURL!).origin && r.method() === "GET" && (file || r.isNavigationRequest());
+        if (!own) others.push(`${r.method()} ${r.url()}`);
+      });
+      context.on("page", (page) => page.on("websocket", (socket) => others.push(`WebSocket ${socket.url()}`)));
+      await use();
+      expect(others, "requests for something other than this site's own pages and files").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 export type Lang = "en" | "es";
 

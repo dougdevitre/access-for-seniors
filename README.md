@@ -8,7 +8,9 @@
 > AI-powered platform for senior connection, loneliness mitigation, and aging-services navigation.
 > Part of **[Access To](https://dougdevitre.org)** — open-source tools for the access gaps that matter most. [See all projects →](https://dougdevitre.org/about.html#pillars)
 
-Access For Seniors helps senior living communities, home health agencies, health systems, and AAAs detect isolation early, keep families connected, and route older adults to the programs and benefits they've earned.
+Access For Seniors is designed to help senior living communities, home health agencies, health systems, and AAAs detect isolation early, keep families connected, and route older adults to the programs and benefits they've earned.
+
+**Online today: the [public navigator](#public-navigator-web-app).** The full platform, with an AI companion, is only a plan, and no one uses it yet. See [`docs/trust.md`](docs/trust.md).
 
 ## Contents
 
@@ -44,6 +46,8 @@ Access For Seniors helps senior living communities, home health agencies, health
 **Shared values:** Equity, trauma-informed design, community-grounded, evidence-based, plain language.
 
 ## What It Does
+
+This is the plan for the full platform. Only a first piece of Aging-Services Navigation is online today: the [public navigator](#public-navigator-web-app).
 
 - **AI Companion** — Memory-aware conversations with seniors via text and voice (Anthropic Claude)
 - **Engagement Signals** — Multi-signal detection of reduced social connection (not diagnoses — connection signals)

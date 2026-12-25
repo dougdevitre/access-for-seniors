@@ -1,5 +1,5 @@
-import { devices, expect, test, type Page } from "@playwright/test";
-import { axeViolations, MISSOURI_ANSWERS, PAGES, seed, type Lang } from "./helpers";
+import { devices, expect, type Page } from "@playwright/test";
+import { axeViolations, MISSOURI_ANSWERS, PAGES, seed, test, type Lang } from "./helpers";
 
 const LANGS: Lang[] = ["en", "es"];
 
@@ -264,6 +264,16 @@ test.describe("choices stay out of what the host receives", () => {
       expect(url.search, url.href).toBe("");
       if (isPage) expect(ROUTES, url.href).toContain(url.pathname);
     }
+
+    // Everything the browser has saved by now: the answers in this tab and the display settings.
+    const saved = await page.evaluate(async () => [
+      ...Object.keys(sessionStorage),
+      ...Object.keys(localStorage),
+      ...(await indexedDB.databases()).map((d) => `database ${d.name}`),
+      ...(await caches.keys()).map((name) => `cache ${name}`),
+    ]);
+    expect(saved).toEqual(["afs.navigator.answers.v1", "afs.navigator.prefs.v1"]);
+    expect(await page.context().cookies()).toEqual([]);
   });
 
   test("an old link with a query string still works, and the query is removed at once", async ({ page }) => {

@@ -5,8 +5,9 @@
  * ("/programs?need=food") and can keep them in its visit records. It never
  * receives the part after the "#". These tests walk the app and fail if a
  * choice, a step or a "yes" to the danger question shows up in the path or
- * the query. The last one fails if the app's code calls fetch or another way to
- * send data in the background. See src/lib/addressChoices.ts and docs/trust.md,
+ * the query. The last two search the app's code for the common ways to send data,
+ * or to save it somewhere else. The browser tests check what the browser really
+ * asks for (e2e/helpers.ts). See src/lib/addressChoices.ts and docs/trust.md,
  * "Where it runs".
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -292,12 +293,22 @@ describe("the app's source", () => {
     expect(found).toEqual([]);
   });
 
-  it("saves only through lib/storage.ts, and never calls anything that sends data in the background or sets a cookie", () => {
-    const found = sourceFiles(SRC).filter((file) => {
-      const text = readFileSync(file, "utf8");
-      if (/\b(fetch|sendBeacon)\(|\b(XMLHttpRequest|WebSocket|EventSource|indexedDB)\b|document\.cookie/.test(text)) return true;
-      return /\b(local|session)Storage\./.test(text) && relative(SRC, file) !== join("lib", "storage.ts");
-    });
-    expect(found.map((file) => relative(SRC, file))).toEqual([]);
+  /** Each place in the app's code that a pattern matches, as "file: match". */
+  const hits = (pattern: RegExp) =>
+    sourceFiles(SRC).flatMap((file) => (readFileSync(file, "utf8").match(pattern) ?? []).map((hit) => `${relative(SRC, file)}: ${hit}`));
+
+  it("uses no package but React and React Router, and adds no other script", () => {
+    const packages = hits(/\b(from|import)\s*\(?\s*["'`][^."'`][^"'`]*["'`]/g).map((hit) => hit.split(/["'`]/)[1]);
+    expect([...new Set(packages)].sort()).toEqual(["react", "react-dom/client", "react-router"]);
+    expect(hits(/<script|["'`]script["'`]/g)).toEqual([]);
+    const page = readFileSync(join(SRC, "../index.html"), "utf8");
+    expect(page.match(/<script.*?>/g)).toEqual(['<script type="module" src="/src/main.tsx">']);
+  });
+
+  it("uses none of the common ways to send data in the background or set a cookie, and saves only in lib/storage.ts", () => {
+    // The names alone, because "navigator.sendBeacon?.(" and 'localStorage["x"] =' work too.
+    expect(hits(/\b(fetch|sendBeacon|XMLHttpRequest|WebSocket|EventSource|new Image|indexedDB|cookieStore)\b|document\.cookie/g)).toEqual([]);
+    const storage = hits(/\b(local|session)Storage\s*[?.[;,)}]/g);
+    expect(storage.filter((hit) => !hit.startsWith(`${join("lib", "storage.ts")}:`))).toEqual([]);
   });
 });

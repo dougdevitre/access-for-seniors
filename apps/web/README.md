@@ -40,7 +40,9 @@ The host receives the path and the query string of every page it serves, and can
 - The app writes no query string. An old link that has one still works: `main.tsx` moves its choices after the `#` before the app starts.
 - A **yes** to the danger question is not in the address at all. It travels in the browser's history entry.
 - The skip link moves focus itself. A jump to `#main` would replace the choices in the address.
-- `src/test/address.test.tsx` and a browser test fail if a choice reaches the path or the query. The first also fails if the app's code calls `fetch` or another way to send data in the background, sets a cookie, or saves anywhere but in `src/lib/storage.ts`.
+- `src/test/address.test.tsx` and a browser test fail if a choice reaches the path or the query.
+- The browser tests also fail if the browser asks for anything but the site's own pages and files (`e2e/helpers.ts`). That includes a beacon, an image, an added script or a WebSocket. The one that walks through the site fails if anything is saved but the answers and the display settings.
+- `address.test.tsx` searches the app's code as well. It fails if it finds another package or script, a common way to send data in the background (such as `fetch`) or to set a cookie, or saving outside `src/lib/storage.ts`.
 
 ### Safety behavior (from `SKILL.md`, aging-services navigation)
 
@@ -150,13 +152,13 @@ Program and agency names (Medicare, Area Agency on Aging) stay as they are, beca
 1. Change `docs/trust.md`.
 2. Change the `trust` text in `src/i18n/strings.ts`, in English and Spanish. The privacy lines are shared with the About page (`about.privacy`).
 3. Set `TRUST_LAST_UPDATED` in `src/pages/TrustPage.tsx`.
-4. Update the claims table in `src/test/trust.test.tsx`. It quotes each fact word for word from the English page, the Spanish page and `docs/trust.md`. It fails when a quote is no longer there, or when any words in a paragraph or point on the page are in no quote.
+4. Update the claims table in `src/test/trust.test.tsx`. It quotes each fact word for word from the English page, the Spanish page and `docs/trust.md`. It fails when a quote is no longer there, when a fact moves, or when any words in a paragraph or point on the page are in no quote.
    - From `docs/trust.md`, quote whole sentences or table rows. If one means something only under its heading, as with "Not tested yet", quote the heading first. Every fact in its short answers must be quoted too.
-   - Keep the table in page order, because a sentence that moves can say something else.
+   - Keep the table in page order, because a sentence that moves can say something else. If a section starts with a new fact, update the list of first facts too.
    - If a sentence was only reworded, check that all three still say the same thing. Then paste in the new wording.
    - The same file also checks, word for word, the headings, the date line, the button and its message, the links and the whole footer.
 
-Anywhere else in the app, a line about "this site", or one that makes a promise about people's information, must be in the `PROMISES` list in that file. Check it against `docs/trust.md` before you add it.
+Anywhere else in the app's texts (`src/i18n/strings.ts` and `src/data/`), a line about "this site", or one that makes a promise about people's information, must be in the `PROMISES` list in that file. Check it against `docs/trust.md` before you add it.
 
 Never add a compliance or certification claim that isn't true today.
 

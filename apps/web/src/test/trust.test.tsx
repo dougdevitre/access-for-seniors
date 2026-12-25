@@ -14,7 +14,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-import { SPANISH_REVIEWED } from "../data/content.es";
+import * as contacts from "../data/contacts";
+import { CONTACTS_ES, NEEDS_ES, PROGRAMS_ES, SPANISH_REVIEWED } from "../data/content.es";
+import { NEEDS } from "../data/needs";
+import { PROGRAMS } from "../data/programs";
 import { STRINGS, type Lang } from "../i18n/strings";
 import { EMPTY_ANSWERS, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
@@ -33,7 +36,7 @@ const DOC = TRUST_DOC.replace(/\n {2,}/g, " ")
   .replace(/\*\*/g, "")
   .replace(/ \(\[((question|section) \d+|where it runs|(Vercel )?(privacy notice|runtime logs)|`[^`]+`)\]\([^)]+\)\)/g, "")
   .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-  .replace(/(?<=repeats them:\n\n)(- "[^"]*"\n)+/, (list) => list.replaceAll('"', ""))
+  .replace(/^- "(.*)"$/gm, (line, words) => (Object.values(STRINGS.en.about.privacy).includes(words) ? `- ${words}` : line))
   .split("\n")
   .flatMap((line) => (/^[#|]/.test(line) ? line : line.replace(/^(-|\d+\.) /, "").split(/(?<=[.?!]["”)]*) /)))
   .filter(Boolean);
@@ -168,6 +171,28 @@ describe("the trust page", () => {
     expect(document.title).toContain(HEADINGS[lang][0]);
   });
 
+  it.each(["en", "es"] as const)("has every fact under its own heading, because the heading changes what the words say (%s)", (lang) => {
+    // The first fact under each heading. The facts are in order (checked below), so none can slide past a heading.
+    const page = `\n${mainText(lang)}\n`;
+    expect(HEADINGS[lang].map((h) => CLAIMS.find((c) => page.indexOf(c[lang]) > page.indexOf(`\n${h}\n`))?.fact)).toEqual([
+      "the page is general information, not legal advice",
+      "in short: online, no AI, and no answers sent",
+      "the website went online on December 24, 2026",
+      "answers stay in this browser tab, and a reopened tab can bring them back",
+      "the website uses no AI, only simple rules",
+      "visit records can hold the internet address and the page, not the answers",
+      "the button clears this tab and tries the site's other open tabs",
+      "what the full platform is",
+      "full records of talks, memories and staff notes would be kept",
+      "residents are told the companion is a computer program",
+      "the companion would use an Anthropic model, by chat or phone",
+      "the tests are real, but the companion is not built",
+      "not in place: HIPAA compliance",
+      "the page lists only some of the open questions",
+      "posts on GitHub are public",
+    ]);
+  });
+
   it("says on the Spanish page that the Spanish is not reviewed", () => {
     renderAt("/trust", "es");
     expect(screen.getByText(STRINGS.es.translationNotice)).toBeInTheDocument();
@@ -234,7 +259,11 @@ describe("the footer", () => {
 });
 
 describe("the privacy promises outside this page", () => {
-  /** Every line in the app's text that makes a promise about people's information (see PROMISE), apart from the trust page and the privacy lines on the About page. */
+  /**
+   * Every line in the app's texts (strings.ts, and the programs, phone lines and topics in src/data) that makes a promise
+   * about people's information (see PROMISE). Left out: the trust page and the About page's privacy lines, which have their
+   * own checks. The lines that say "confidential" are about another organization's service.
+   */
   const PROMISES = {
     en: [
       "This site does not send your answers to anyone. It has no ads, no tracking and no sign-in.",
@@ -243,6 +272,9 @@ describe("the privacy promises outside this page", () => {
       "Free, confidential support by phone or text, any time. You do not have to be in crisis to call.",
       "5 digits, for example 65101. This site never saves or sends your ZIP code.",
       "Your privacy",
+      "Free and confidential. For Spanish, call 988 and press 2.",
+      "A free, confidential advocate who helps residents with problems about care, rights, or being asked to leave.",
+      "Free, confidential support by phone or text, 24 hours a day, for anyone going through a hard time, not only a crisis.",
     ],
     es: [
       "Este sitio no envía a nadie lo que usted responde. No tiene anuncios, no rastrea y no pide iniciar sesión.",
@@ -251,8 +283,13 @@ describe("the privacy promises outside this page", () => {
       "Apoyo gratuito y confidencial por teléfono o texto, a cualquier hora. No tiene que estar en crisis para llamar.",
       "5 dígitos, por ejemplo 65101. Este sitio nunca guarda ni envía su código postal.",
       "Su privacidad",
+      "Gratis y confidencial. Para español, llame al 988 y marque 2.",
+      "Apoyo gratuito y confidencial por teléfono o texto, las 24 horas, para cualquier persona que esté pasando por un momento difícil, no solo en una crisis.",
+      "Un defensor gratuito y confidencial que ayuda a los residentes con problemas de cuidado, de derechos o si les piden que se vayan.",
     ],
   };
+
+  const DATA = { en: [contacts, PROGRAMS, NEEDS], es: [CONTACTS_ES, PROGRAMS_ES, NEEDS_ES] };
 
   /** Words that make a line a promise about people's information. */
   const PROMISE = {
@@ -262,7 +299,8 @@ describe("the privacy promises outside this page", () => {
 
   /** The lines made by a function, such as the ZIP code answers, with "…" in the gaps. */
   function made(o: unknown): string[] {
-    return typeof o === "function" ? [o("…", "…")] : o && typeof o === "object" ? Object.values(o).flatMap(made) : [];
+    // "self" and 1 as well, because some lines have another wording for "yourself" or for one program.
+    return typeof o === "function" ? ["…", "self", 1].map((gap) => o(gap, "…")) : o && typeof o === "object" ? Object.values(o).flatMap(made) : [];
   }
 
   it("are kept: a ZIP code search saves nothing, sends nothing and sets no cookie", async () => {
@@ -285,7 +323,7 @@ describe("the privacy promises outside this page", () => {
 
   it.each(["en", "es"] as const)("are exactly these (%s)", (lang) => {
     const { trust, about: { privacy, ...about }, ...rest } = STRINGS[lang];
-    const lines = [...strings({ ...rest, about }), ...made({ ...rest, about })].filter((s) => PROMISE[lang].test(s));
+    const lines = [...strings({ ...rest, about }), ...made({ ...rest, about }), ...strings(DATA[lang])].filter((s) => PROMISE[lang].test(s));
     expect([...new Set(lines)]).toEqual(PROMISES[lang]);
   });
 
