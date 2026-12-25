@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import moPack from "../data/aaa/mo.json";
 import { type Contact, ELDERCARE_LOCATOR_PHONE, MO_SENIOR_RESOURCE_LINE } from "../data/contacts";
 import { type AaaLookupResult, type Agency, type County, lookupAaa, normalizeZip, type StateAaaPack } from "../lib/aaaLookup";
 import { useT } from "../lib/NavigatorContext";
@@ -15,10 +16,12 @@ import { ContactLink } from "./ContactLink";
  *   still with "Not your county?");
  * - unknown ZIP: show the Missouri Senior Resource Line and the Eldercare Locator.
  * The ZIP code is kept only in this component's memory: never stored or sent anywhere.
- * Packs load on first use, so they don't add to the first page load.
+ * Packs are part of the app's main file on purpose. A pack loaded on first use is a request the
+ * website's host can record, and it would show that someone looked up a ZIP code in that state.
+ * src/test/oneFile.test.ts fails if the build splits one off. See docs/trust.md, "Where it runs".
  */
-const PACKS: Record<string, () => Promise<StateAaaPack>> = {
-  MO: () => import("../data/aaa/mo.json").then((m) => m.default as unknown as StateAaaPack),
+const PACKS: Record<string, StateAaaPack> = {
+  MO: moPack as unknown as StateAaaPack,
 };
 
 /** States that have a verified ZIP → agency pack. */
@@ -33,19 +36,16 @@ export function LocalAgencyFinder({ state }: { state: string }) {
   const [zip, setZip] = useState("");
   // A flag, not the text: the message is translated when shown, so it follows a language switch.
   const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
   const [lookup, setLookup] = useState<Lookup | null>(null);
   // County the person chose: from the "which county?" question or the "Not your county?" list.
   const [chosen, setChosen] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  const request = useRef(0);
   const zipRef = useRef<HTMLInputElement>(null);
 
-  const load = PACKS[state];
-  if (!load) return null;
+  const pack = PACKS[state];
+  if (!pack) return null;
 
-  const onSubmit = async (e: FormEvent) => {
+  const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!normalizeZip(zip)) {
       setError(true);
@@ -56,22 +56,9 @@ export function LocalAgencyFinder({ state }: { state: string }) {
       return;
     }
     setError(false);
-    setLoadFailed(false);
     setChosen(null);
     setPicking(false);
-    setLoading(true);
-    const id = ++request.current;
-    try {
-      const pack = await load();
-      if (id === request.current) setLookup({ pack, result: lookupAaa(zip, pack) });
-    } catch {
-      if (id === request.current) {
-        setLookup(null);
-        setLoadFailed(true);
-      }
-    } finally {
-      if (id === request.current) setLoading(false);
-    }
+    setLookup({ pack, result: lookupAaa(zip, pack) });
   };
 
   const errorId = "zip-error";
@@ -108,8 +95,8 @@ export function LocalAgencyFinder({ state }: { state: string }) {
             aria-describedby={error ? `zip-hint ${errorId}` : "zip-hint"}
             className="min-h-12 w-40 rounded-lg border-2 border-line bg-surface px-3 text-ink"
           />
-          <button type="submit" disabled={loading} className="btn min-h-12 rounded-lg border-2 border-brand bg-brand px-5 font-bold text-brand-ink">
-            {loading ? la.loading : la.find}
+          <button type="submit" className="btn min-h-12 rounded-lg border-2 border-brand bg-brand px-5 font-bold text-brand-ink">
+            {la.find}
           </button>
         </div>
         {error && (
@@ -120,12 +107,6 @@ export function LocalAgencyFinder({ state }: { state: string }) {
       </form>
 
       <div aria-live="polite" className="space-y-4">
-        {loadFailed && (
-          <>
-            <p>{la.loadFailed}</p>
-            <Fallbacks />
-          </>
-        )}
         {lookup && (
           <LookupResult
             lookup={lookup}

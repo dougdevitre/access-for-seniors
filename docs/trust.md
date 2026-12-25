@@ -82,7 +82,8 @@ The navigator has been online since 2026-12-24 at [seniors.dougdevitre.org](http
 - **How long they are kept is not confirmed for this site.** Vercel's documentation says the request logs a site owner can see are kept for 1 day on the plan this site uses, or 30 days if an add-on called Observability Plus is on ([Vercel runtime logs](https://vercel.com/docs/logs/runtime)). Its privacy notice gives no fixed period for the rest ([question 1](#10-questions-still-open)).
 - **What a visit record can show:** which page your browser loads from the site, and when. Moving between pages inside the navigator does not load a new page, so most of what you do never reaches the host. If you reload a page or open a saved link, the host receives which page it is, such as "All programs" or "Urgent help". It does not receive what you picked. A topic or state on "All programs", and the step you are on in the questions, sit after the # sign in the address, and browsers never send that part to a website. A yes to the danger question is not in the address at all. Your other answers and your ZIP code are never in an address.
 - **Earlier, this was different.** When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it. A visit record from before the change can hold them, if someone reloaded a page or opened a saved link ([question 1](#10-questions-still-open)).
-- Loading the Missouri agency list shows up in those records. Your ZIP code does not. The About page mentions these records in one sentence.
+- Looking up a ZIP code sends nothing to the host. The Missouri agency list is part of the app, and everyone gets the same files. Before late December 2026 the list was a separate file, so a visit record from before then can show that a Missouri ZIP code was looked up, but not which one.
+- The About page mentions visit records in one sentence.
 - No visitor-counting service is used. Vercel's Web Analytics is off for this site.
 
 A second hosting setup, for Amazon Web Services, is written but not in use. Its README says: "Nothing here has been deployed." If the navigator moved there, visit records would be kept for 90 days.
@@ -92,7 +93,7 @@ A second hosting setup, for Amazon Web Services, is written but not in use. Its 
 - Answers are in `sessionStorage`, key `afs.navigator.answers.v1`. Display settings are in `localStorage`, key `afs.navigator.prefs.v1`. Both are in [`storage.ts`](../apps/web/src/lib/storage.ts).
 - When saved answers are read back, any unexpected value is dropped. A code comment in `storage.ts` says: "Nothing is sent to a server."
 - Read aloud is in [`ReadAloud.tsx`](../apps/web/src/components/ReadAloud.tsx) and [`readAloud.ts`](../apps/web/src/lib/readAloud.ts). It uses the browser's `speechSynthesis` and picks only voices with `localService: true`, a value the browser reports and the navigator cannot verify. It starts only from a button press.
-- The ZIP lookup is in [`LocalAgencyFinder.tsx`](../apps/web/src/components/LocalAgencyFinder.tsx). The ZIP stays in component memory. The Missouri pack (`mo.json`) is a separate file, loaded from the same site on first use.
+- The ZIP lookup is in [`LocalAgencyFinder.tsx`](../apps/web/src/components/LocalAgencyFinder.tsx). The ZIP stays in component memory. The Missouri pack (`mo.json`) is built into the app's main script, so a lookup makes no request. [`oneFile.test.ts`](../apps/web/src/test/oneFile.test.ts) fails if the build splits it off.
 - The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx).
 - "No AI, analytics or calls to other sites" comes from a search of the navigator's source code. The code has no written statement about AI.
 - The live site is hosted on Vercel, with its settings in [`vercel.json`](../vercel.json). The Content-Security-Policy includes `connect-src 'self'` and `frame-ancestors 'none'`.
@@ -448,7 +449,7 @@ Some questions now have an answer in the design. They are marked **Decided** and
 
 **Navigator**
 
-1. How long does Vercel keep visit records for this site? They can hold a visitor's internet address and which page was loaded ([section 2](#where-it-runs)). The About page now says so, but gives no length of time, because it is not confirmed. Records from before the navigator kept choices out of the sent part of the address can hold a topic, a state or a yes to the danger question.
+1. How long does Vercel keep visit records for this site? They can hold a visitor's internet address and which page was loaded ([section 2](#where-it-runs)). The About page now says so, but gives no length of time, because it is not confirmed. Records from before the navigator kept choices out of the sent part of the address can hold a topic, a state, a yes to the danger question, or that a Missouri ZIP code was looked up.
 2. **Decided:** the navigator went online on 2026-12-24, hosted on Vercel ([section 2](#where-it-runs)). The Amazon Web Services setup is written but has not been deployed.
 
 **Keeping and deleting data**
