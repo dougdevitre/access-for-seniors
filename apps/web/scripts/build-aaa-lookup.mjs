@@ -6,7 +6,9 @@
  *     --relationship <Census 2020 ZCTA-to-county relationship file (pipe-delimited .txt)> \
  *     --census-retrieved YYYY-MM-DD \
  *     --agencies <agency list JSON, e.g. data-sources/aaa/mo-agencies.json> \
- *     --out <output JSON, e.g. src/data/aaa/mo.json>
+ *     --out <output JSON, e.g. data-sources/aaa/mo-lookup.json>
+ *
+ * The output is the readable list. scripts/pack-aaa-lookup.mjs then writes the app's small copy of it.
  *
  * It fetches nothing. Download the Census file yourself from
  * https://www.census.gov/geographies/reference-files/time-series/geo/relationship-files.html

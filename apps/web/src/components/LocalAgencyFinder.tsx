@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import moPack from "../data/aaa/mo.json";
 import { type Contact, ELDERCARE_LOCATOR_PHONE, MO_SENIOR_RESOURCE_LINE } from "../data/contacts";
-import { type AaaLookupResult, type Agency, type County, lookupAaa, normalizeZip, type StateAaaPack } from "../lib/aaaLookup";
+import { type AaaLookupResult, type Agency, type County, lookupAaa, normalizeZip, type StateAaaPack, unpackAaa } from "../lib/aaaLookup";
 import { useT } from "../lib/NavigatorContext";
 import { Choice } from "./Choice";
 import { ContactLink } from "./ContactLink";
@@ -21,7 +21,7 @@ import { ContactLink } from "./ContactLink";
  * src/test/oneFile.test.ts fails if the build splits one off. See docs/trust.md, "Where it runs".
  */
 const PACKS: Record<string, StateAaaPack> = {
-  MO: moPack as unknown as StateAaaPack,
+  MO: unpackAaa(moPack),
 };
 
 /** States that have a verified ZIP → agency pack. */

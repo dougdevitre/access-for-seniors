@@ -6,9 +6,9 @@
  * - the Eldercare Locator number without its hours
  * - "elderly" or diagnostic language in user-facing copy
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validatePack, type StateAaaPack } from "../lib/aaaLookup";
+import { type PackedAaa, unpackAaa, validatePack, type StateAaaPack } from "../lib/aaaLookup";
 import { describe, expect, it } from "vitest";
 import * as contacts from "./contacts";
 import { NEEDS } from "./needs";
@@ -136,17 +136,40 @@ describe("Spanish content", () => {
 
 describe("Area Agency on Aging packs (src/data/aaa/*.json)", () => {
   const dir = resolve(__dirname, "aaa");
-  const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")) : [];
+  const sources = resolve(__dirname, "../../data-sources/aaa");
+  const read = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  const states = files.map((f) => f.replace(".json", ""));
 
-  it.each(files.length ? files : ["(none yet)"])("%s is consistent and every phone number is verified", (file) => {
-    if (file === "(none yet)") return;
-    const pack = JSON.parse(readFileSync(resolve(dir, file), "utf8")) as StateAaaPack;
+  it("has one for each readable list, and each readable list has one", () => {
+    expect(states).toContain("mo");
+    const lists = readdirSync(sources).flatMap((f) => f.match(/^(.+)-lookup\.json$/)?.[1] ?? []);
+    expect(lists.sort()).toEqual([...states].sort());
+  });
+
+  // The app's copy is packed small, so nobody can check it by eye. These two tests compare it with files people can read.
+  it.each(states)("%s: the app's copy says exactly what the readable list says", (state) => {
+    expect(unpackAaa(read(resolve(dir, `${state}.json`)) as PackedAaa)).toStrictEqual(read(resolve(sources, `${state}-lookup.json`)));
+  });
+
+  it.each(states)("%s: every county has the agency that the state's own list gives it", (state) => {
+    const pack = unpackAaa(read(resolve(dir, `${state}.json`)) as PackedAaa);
+    const official = read(resolve(sources, `${state}-agencies.json`)) as { agencies: { id: string; name: string; phone: string; url?: string; counties: string[] }[] };
+    expect(pack.agencies).toStrictEqual(official.agencies.map(({ counties: _, ...agency }) => agency));
+    for (const a of official.agencies) {
+      const served = pack.counties.filter((c) => c.agencyId === a.id).map((c) => c.name);
+      expect(served.sort(), a.id).toEqual([...a.counties].sort());
+    }
+  });
+
+  it.each(files)("%s is consistent and every phone number is verified", (file) => {
+    const pack: StateAaaPack = unpackAaa(read(resolve(dir, file)) as PackedAaa);
     expect(validatePack(pack)).toEqual([]);
-    const rel = `apps/web/src/data/aaa/${file}`;
+    const listed = [`apps/web/src/data/aaa/${file}`, `apps/web/data-sources/aaa/${file.replace(".json", "-lookup.json")}`];
     for (const a of pack.agencies) {
       const fact = ledger.facts.find((f) => f.value === a.phone);
       expect(fact, `${a.name} ${a.phone} is not in facts/ledger.json`).toBeDefined();
-      expect(fact!.files, `${a.phone} ledger entry should list ${rel}`).toContain(rel);
+      for (const rel of listed) expect(fact!.files, `${a.phone} ledger entry should list ${rel}`).toContain(rel);
       if (a.url) {
         const host = new URL(a.url).hostname.replace(/^www\./, "");
         expect(agingServices.includes(host), `${a.url}: ${host} is not listed in references/aging-services.md`).toBe(true);

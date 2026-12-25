@@ -73,9 +73,9 @@ The host receives the path and the query string of every page it serves, and can
   - **Privacy:** it picks only voices the browser reports as built into the device (`localService: true`). Some browsers also offer online voices that send the text to a speech service, and the results page reflects a person's answers, so those are not chosen. The navigator can't verify the browser's report: on some phones (Android in particular) the phone's own speech settings may still use an online voice. With no built-in voice reported for the language, it says so and reads nothing.
   - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it fits on one row on most phones.
-- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 113.4 kB of JavaScript, so there is little room left, and 118.5 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 109.4 kB of JavaScript and 114.6 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
   - The JavaScript limit was 110 kB until 2026-12-25. The trust page, nearly all of it text in two languages, adds about 7 kB. It can't go in a file of its own, because the host would then see who opened that page (`src/test/oneFile.test.ts`).
-  - Before raising a limit again, look at the Missouri agency list (`src/data/aaa/mo.json`). It takes about 8.6 kB of the JavaScript, and a tighter format would save about 4 kB.
+  - The Missouri agency list is stored twice. People read and check `data-sources/aaa/mo-lookup.json`. The app carries a small copy that a script makes from it (`src/data/aaa/mo.json`), which takes 4 kB less. A test opens the small copy and fails if it says anything the readable list doesn't. See [`data-sources/aaa/README.md`](data-sources/aaa/README.md).
 
 ### Spanish (Español)
 
@@ -120,8 +120,9 @@ apps/web/
 │       └── contrast.test.ts  ← WCAG contrast of every token pair
 ├── e2e/                      ← Playwright browser tests (navigator.e2e.ts, helpers.ts)
 ├── scripts/check-size.mjs    ← bundle-size budget check (+ check-size.test.mjs)
-├── scripts/build-aaa-lookup.mjs ← builds a ZIP → county → Area Agency on Aging pack (+ test)
-├── data-sources/aaa/         ← how to build an agency pack; sources and steps
+├── scripts/build-aaa-lookup.mjs ← builds a ZIP → county → Area Agency on Aging list (+ test)
+├── scripts/pack-aaa-lookup.mjs  ← makes the app's small copy of that list (+ test)
+├── data-sources/aaa/         ← the readable agency lists, their sources, and how to build them
 ├── size-budget.json          ← gzip limits checked in CI
 ├── playwright.config.ts
 ```

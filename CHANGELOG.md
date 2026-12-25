@@ -4,6 +4,10 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (the Missouri agency list takes less room, 2026-12-25)
+
+- The app now carries a small copy of the Missouri ZIP code and county list, and the download is 4 kB smaller. The readable list that people check is the same file as before, moved to `apps/web/data-sources/aaa/mo-lookup.json`. `apps/web/scripts/pack-aaa-lookup.mjs` makes the small copy from it. A test opens the small copy and fails if it says anything the readable list doesn't.
+
 ### Added (public trust page, 2026-12-25)
 
 - New page `/trust` on the navigator, in English and Spanish (roadmap item 36): "How we handle information and AI". It is the short, plain version of `docs/trust.md`. The live website comes first. The full platform is under "planned, not in use". Then come what is not in place (no HIPAA compliance claim, no certification, no signed BAA, no privacy contact), what is not decided, and where to ask. Links to it are in the footer of every page and on the About page. The Spanish text still needs the professional review, and the page says so.
