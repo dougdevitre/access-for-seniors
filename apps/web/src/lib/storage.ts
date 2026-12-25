@@ -59,7 +59,11 @@ function save(kind: "session" | "local", key: string, value: unknown): void {
 }
 
 export function loadAnswers(): Answers {
-  return parseAnswers(safeStorage("session")?.getItem(ANSWERS_KEY) ?? null);
+  try {
+    return parseAnswers(safeStorage("session")?.getItem(ANSWERS_KEY) ?? null);
+  } catch {
+    return { ...EMPTY_ANSWERS }; // the read was refused: start empty, and keep the 911 and 988 links on the page
+  }
 }
 
 export function saveAnswers(answers: Answers): void {
@@ -67,7 +71,11 @@ export function saveAnswers(answers: Answers): void {
 }
 
 export function clearAnswers(): void {
-  safeStorage("session")?.removeItem(ANSWERS_KEY);
+  try {
+    safeStorage("session")?.removeItem(ANSWERS_KEY);
+  } catch {
+    // Refused. The caller still empties the answers on the page.
+  }
 }
 
 /** Where this site's open pages in one browser hear each other. Nothing leaves the device. */
@@ -81,7 +89,7 @@ function clearChannel(): BroadcastChannel | null {
 
 /**
  * Asks this site's other open tabs to clear their answers too. A tab that is asleep, or that has moved on
- * to another site, can miss it. So the page also says to clear them in other tabs.
+ * to another site, can miss it. So the page also says to check other tabs.
  */
 export function clearOtherPages(): void {
   const channel = clearChannel();

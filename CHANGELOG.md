@@ -7,9 +7,9 @@ All notable changes to Access For Seniors will be documented in this file.
 ### Added (public trust page, 2026-12-25)
 
 - New page `/trust` on the navigator, in English and Spanish (roadmap item 36): "How we handle information and AI". It is the short, plain version of `docs/trust.md`. The live website comes first. The full platform is under "planned, not in use". Then come what is not in place (no HIPAA compliance claim, no certification, no signed BAA, no privacy contact), what is not decided, and where to ask. Links to it are in the footer of every page and on the About page. The Spanish text still needs the professional review, and the page says so.
-- "Clear my answers now" button on that page. It wipes the saved answers at once, and asks this site's other open tabs to clear theirs. A page that the Back button brings back reads the saved answers again, so cleared answers don't return. A sleeping tab can miss the message, so the page also says to clear other tabs by hand.
-- `apps/web/src/test/trust.test.tsx` checks 63 facts in three places: the English page, the Spanish page and `docs/trust.md`. It fails when they stop saying the same thing, or when a sentence on the page has no check. `web.yml` now also runs when `docs/trust.md` changes.
-- The reading-level test scores the trust page on its own (grade 4.9; the limit is 8).
+- "Clear my answers now" button on that page. It wipes the saved answers at once, and asks this site's other open tabs to clear theirs. A page that the Back button brings back reads the saved answers again, so cleared answers don't return. A sleeping tab can miss the message, so the page also says to check other tabs.
+- `apps/web/src/test/trust.test.tsx` checks 76 facts in three places: the English page, the Spanish page and `docs/trust.md`. It fails when they stop saying the same thing, or when any words in a sentence on the page are in no check. `web.yml` now also runs when `docs/trust.md` changes.
+- The reading-level test scores the trust page on its own (grade 4.9; the limit is 8). The page's Spanish sentences keep to the same 25-word limit as the English ones.
 
 ### Fixed (closing the tab does not always clear answers, 2026-12-25)
 
@@ -18,11 +18,14 @@ All notable changes to Access For Seniors will be documented in this file.
 - If the browser refused to save (its storage full, for example), the whole site went blank, with its 911 and 988 links. It now carries on without saving.
 - After "Clear my answers now", the "Urgent help" page reached with the Back button no longer shows that someone had answered "yes" to the danger question.
 - Read aloud: the About page now says that if the phone uses an online voice, the words it reads go to the company behind that voice.
+- For the same reason, the footer, the home page, the ZIP code hint and the About page no longer say that what you enter stays on this device or goes to no one. They now say what this site does: it does not send your answers to anyone, and it never saves or sends your ZIP code.
+- Spanish: the footer link and the title of the About page read "Acerca de y privacidad", which is not correct Spanish. They now read "Acerca de este sitio y la privacidad".
 - `docs/trust.md`: "No BAA has been signed" now covers facilities as well as outside companies; the consent section says the companion is introduced as a computer program (question 20, partly decided); a line about browser history was added; a stale line about the Missouri list and a repeated test result were fixed. The short answers now say that full transcripts would be kept and that outside companies would handle full conversations. Two uses of AI that the design has were missing and are now listed (reading staff notes, and staff looking up residents), and two open questions about sharing with family were added.
+- `docs/trust.md` also left out parts of the design, now added: family would see a short life story and a photo; staff would see what is behind a score and the facts the AI remembers; any other alert from a talk about abuse goes to staff only; and a full written transcript is kept even when a call is not recorded. The planned consent screens do not say that last part, so it is a new open question (39). `docs/compliance/data-flow.md` now says that the live-transcript option conflicts with the rule for staff as well as the rule for family.
 
 ### Changed (JavaScript size limit, 2026-12-25)
 
-- `apps/web/size-budget.json`: JavaScript 110 → 113 kB. The limit for the whole download stays at 120 kB. The trust page adds about 6.3 kB, nearly all of it text in two languages, and it can't be a separate file without showing the host who opened it. A tighter format for the Missouri agency list would win back about 4 kB.
+- `apps/web/size-budget.json`: JavaScript 110 → 113 kB. The limit for the whole download stays at 120 kB. The trust page adds about 6.5 kB, nearly all of it text in two languages, and it can't be a separate file without showing the host who opened it. The build no longer includes a Vite helper that only matters when there are several scripts (0.3 kB). Even so, only 0.04 kB is left. A tighter format for the Missouri agency list would win back about 4 kB.
 
 ### Added (family outreach and message generator specs, 2026-12-24)
 

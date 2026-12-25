@@ -5,6 +5,7 @@
  * table below checks each fact in both places. When a fact changes (a contract
  * is signed, a live AI test is run, Vercel's record keeping is confirmed), the
  * test fails until the page, in both languages, and docs/trust.md all say so.
+ * It also fails when any word of a sentence on the page is in no check.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -64,25 +65,53 @@ beforeEach(() => {
 });
 
 describe("the trust page", () => {
-  it("puts the live website first and says in the heading that the platform is not in use", () => {
-    renderAt("/trust");
-    expect(screen.getByRole("heading", { level: 1, name: "How we handle information and AI" })).toBeInTheDocument();
-    expect(document.title).toContain("How we handle information and AI");
-    const headings = within(screen.getByRole("main")).getAllByRole("heading", { level: 2 });
-    expect(headings.map((h) => h.textContent)).toEqual([
+  // The headings say what is real and what is only planned, so each one is checked word for word.
+  const HEADINGS = {
+    en: [
+      "How we handle information and AI",
       "The short version",
       "This website (online)",
+      "What it keeps",
+      "What it does not do",
+      "What others can see",
+      "How to clear your answers",
       "The full platform (planned, not in use)",
+      "What it would keep, and who would see it",
+      "Saying yes or no",
+      "What the AI would do",
+      "How we test the AI design",
       "What is not in place",
       "What is not decided yet",
       "Questions and problems",
-    ]);
+    ],
+    es: [
+      "Cómo manejamos la información y la IA",
+      "En pocas palabras",
+      "Este sitio web (en línea)",
+      "Qué guarda",
+      "Qué no hace",
+      "Qué pueden ver otros",
+      "Cómo borrar sus respuestas",
+      "La plataforma completa (planificada, no está en uso)",
+      "Qué guardaría y quién lo vería",
+      "Decir sí o no",
+      "Qué haría la IA",
+      "Cómo probamos el diseño de la IA",
+      "Qué falta todavía",
+      "Qué no se ha decidido",
+      "Preguntas y problemas",
+    ],
+  };
+
+  it.each(["en", "es"] as const)("puts the live website first and says in the heading that the platform is not in use (%s)", (lang) => {
+    renderAt("/trust", lang);
+    const headings = within(screen.getByRole("main")).getAllByRole("heading");
+    expect(headings.map((h) => h.textContent)).toEqual(HEADINGS[lang]);
+    expect(document.title).toContain(HEADINGS[lang][0]);
   });
 
-  it("is in Spanish too, with the notice that the Spanish is not reviewed", () => {
+  it("says on the Spanish page that the Spanish is not reviewed", () => {
     renderAt("/trust", "es");
-    expect(screen.getByRole("heading", { level: 1, name: "Cómo manejamos la información y la IA" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "La plataforma completa (planificada, no está en uso)" })).toBeInTheDocument();
     expect(screen.getByText(STRINGS.es.translationNotice)).toBeInTheDocument();
   });
 
@@ -147,6 +176,7 @@ describe("links to GitHub", () => {
 
   it("send security problems to the policy, away from public posts, and print no email address", () => {
     expect(STRINGS.en.trust.report.security.text).toMatch(/don't post it in public/i);
+    expect(STRINGS.es.trust.report.security.text).toMatch(/no publique los detalles/i);
     for (const lang of ["en", "es"] as const) expect(mainText(lang)).not.toMatch(/\S@\S/);
   });
 });
@@ -156,6 +186,20 @@ describe("clearing answers", () => {
   const button = () => screen.getByRole("button", { name: "Clear my answers now" });
   const message = () => within(screen.getByRole("main")).getByRole("status");
   const noPlan = () => screen.queryByRole("link", { name: /answer the questions/i });
+  /** The button can miss a sleeping tab and never touches the browser's history, so the message has to say so. */
+  const DONE = {
+    en: /^The answers in this tab are cleared\. If you used this site in another tab, check that they are gone there too\. On a shared device, also clear your browser history\.$/,
+    es: /^Las respuestas de esta pestaña se borraron\. Si usó este sitio en otra pestaña, compruebe que también se borraron allí\. En un dispositivo compartido, borre también el historial del navegador\.$/,
+  };
+
+  it.each(["en", "es"] as const)("says before the press that other tabs are cleared too, and names the button right (%s)", async (lang) => {
+    const { about, button: label, done, items } = STRINGS[lang].trust.clear;
+    renderAt("/trust", lang);
+    const press = screen.getByRole("button", { name: label });
+    expect(screen.getByText(about).compareDocumentPosition(press)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(items[0]).toContain(label);
+    expect(done).toMatch(DONE[lang]);
+  });
 
   it("wipes the answers at once, in storage and in the app, and says what is left to do", async () => {
     const user = userEvent.setup();
@@ -168,9 +212,8 @@ describe("clearing answers", () => {
 
     expect(loadAnswers()).toEqual(EMPTY_ANSWERS);
     // Nothing in this tab's storage still holds them.
-    expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toMatch(/safety|"MO"|"yes"/);
-    // The button does not reach a sleeping tab or the browser's history, so the message must say so.
-    await waitFor(() => expect(message()).toHaveTextContent(/^The answers in this tab are cleared\..*another tab.*browser history\.$/));
+    expect([...Object.values(sessionStorage), ...Object.values(localStorage)].join("\n")).not.toMatch(/safety|"MO"|"yes"/);
+    await waitFor(() => expect(message()).toHaveTextContent(DONE.en));
     // The app's own copy is gone too: the first question is empty again.
     await user.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Find help" }));
     expect(screen.getByLabelText(/yes, someone may be in danger/i)).not.toBeChecked();
@@ -219,6 +262,33 @@ describe("clearing answers", () => {
     expect(noPlan()).toBeInTheDocument();
   });
 
+  it("clears its own tab even when the browser has no messages between tabs and refuses to save", async () => {
+    const user = userEvent.setup();
+    saveAnswers(ANSWERS);
+    renderAt("/trust");
+    vi.stubGlobal("BroadcastChannel", undefined);
+    const refused = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    try {
+      await user.click(button());
+      expect(loadAnswers()).toEqual(EMPTY_ANSWERS);
+      await user.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Find help" }));
+      expect(screen.getByLabelText(/yes, someone may be in danger/i)).not.toBeChecked();
+    } finally {
+      refused.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps a help plan that is still saved when the Back button brings the page back", () => {
+    saveAnswers(PLAN);
+    renderAt("/results");
+    fireEvent(window, Object.assign(new Event("pageshow"), { persisted: true }));
+    expect(noPlan()).not.toBeInTheDocument();
+    expect(loadAnswers()).toEqual(PLAN);
+  });
+
   it("is never promised by closing the tab alone, because a reopened tab can bring answers back", () => {
     const closing = {
       en: /\bclos(e|es|ing|ed)\b.*\b(tab|window|browser)\b|\b(tab|window|browser)\b.*\bclos(e|es|ing|ed)\b/i,
@@ -240,9 +310,15 @@ describe("clearing answers", () => {
 const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   // The website
   {
+    fact: "the page is general information, not legal advice",
+    en: /This is general information, not legal advice\./,
+    es: /Esta es información general, no asesoramiento legal\./,
+    doc: /This page is educational information only\. It is not legal, medical or financial advice\./,
+  },
+  {
     fact: "the website went online on December 24, 2026",
-    en: /online since December 24, 2026/,
-    es: /en línea desde el 24 de diciembre de 2026/,
+    en: /It has been online since December 24, 2026\./,
+    es: /Está en línea desde el 24 de diciembre de 2026\./,
     doc: /navigator is online at \[seniors\.dougdevitre\.org\]\(https:\/\/seniors\.dougdevitre\.org\), since 2026-12-24/,
   },
   {
@@ -253,9 +329,9 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   },
   {
     fact: "in short: online, no AI, and no answers sent",
-    en: /This website is online\. It uses no AI, and your answers are not sent to us or anyone else\./,
-    es: /Este sitio web está en línea\. No usa inteligencia artificial \(IA\), y lo que usted responde no se nos envía a nosotros ni a nadie más\./,
-    doc: /The navigator uses no AI\. Nothing you type is sent to us or to anyone else\./,
+    en: /This website is online\. It uses no AI, and it does not send your answers to us or anyone else\./,
+    es: /Este sitio web está en línea\. No usa inteligencia artificial \(IA\), y no envía lo que usted responde, ni a nosotros ni a nadie más\./,
+    doc: /The navigator uses no AI\. It does not send what you type or pick to us or to anyone else\./,
   },
   {
     fact: "no sign-in, ads, tracking or cookies",
@@ -264,71 +340,101 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /There is no sign-in\..*does not use AI, analytics or tracking/,
   },
   {
-    fact: "nothing you enter is sent",
-    en: /Nothing you enter is sent to us or anyone else\./,
-    es: /Nada de lo que escribe o elige se nos envía a nosotros ni a nadie más\./,
+    fact: "the site does not send what you enter",
+    en: /This site does not send what you enter to us or anyone else\./,
+    es: /Este sitio no envía lo que usted escribe o elige, ni a nosotros ni a nadie más\./,
     doc: /It does not send what you type to anyone\..*It does not receive what you picked\./,
   },
   {
+    fact: "answers stay in this browser tab, and a reopened tab can bring them back",
+    en: /Your answers are kept in this browser tab only\. Closing the tab clears them, but some browsers can bring back a closed tab with its answers\./,
+    es: /Sus respuestas se guardan solo en esta pestaña del navegador\. Al cerrarla se borran, pero algunos navegadores pueden volver a abrir una pestaña cerrada con sus respuestas\./,
+    doc: /In this browser tab only \| Kept if you refresh the page\. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back/,
+  },
+  {
+    fact: "display settings are saved on this device",
+    en: /Text size, contrast and language settings are saved on this device so the site looks right next time\./,
+    es: /Las opciones de tamaño de letra, contraste e idioma se guardan en este dispositivo para que el sitio se vea bien la próxima vez\./,
+    doc: /Display settings: text size, high contrast, language \| On this device, in this browser \| Kept for your next visit/,
+  },
+  {
     fact: "the site never saves or sends the ZIP code, but the browser may keep it",
-    en: /never saves or sends your ZIP code\. Your browser may keep it to fill in forms/,
-    es: /nunca guarda ni envía su código postal\. Su navegador puede guardarlo para rellenar formularios/,
+    en: /This site never saves or sends your ZIP code\. Your browser may keep it to fill in forms\./,
+    es: /Este sitio nunca guarda ni envía su código postal\. Su navegador puede guardarlo para rellenar formularios\./,
     doc: /Never saved and never sent by the site\. Your browser may keep it on this device, to fill in forms later/,
   },
   {
-    fact: "a reopened tab can bring answers back",
-    en: /some browsers can bring back a closed tab with its answers/,
-    es: /algunos navegadores pueden volver a abrir una pestaña cerrada con sus respuestas/,
-    doc: /a browser that reopens the closed tab can bring them back/,
+    fact: "visit records can hold the internet address and the page, not the answers",
+    en: /Vercel, the company hosting this site, keeps visit records that can include your internet \(IP\) address and the page you opened, but not your answers\./,
+    es: /Vercel, la empresa que aloja este sitio, guarda registros de visitas\. Pueden incluir su dirección de internet \(IP\) y la página que abrió, pero no sus respuestas\./,
+    doc: /They can include your internet address and which page you land on or reload\. They do not show what you pick or answer/,
   },
   {
     fact: "visit records can show a rough location, and how long they are kept is not confirmed",
-    en: /can also show a rough location\. We have not confirmed how long Vercel keeps them/,
-    es: /pueden mostrar una ubicación aproximada\. No hemos confirmado cuánto tiempo los guarda Vercel/,
+    en: /Those records can also show a rough location\. We have not confirmed how long Vercel keeps them\./,
+    es: /Esos registros también pueden mostrar una ubicación aproximada\. No hemos confirmado cuánto tiempo los guarda Vercel\./,
     doc: /a rough location worked out from it.*How long they are kept is not confirmed for this site\..* 1\. How long does Vercel keep visit records/,
   },
   {
     fact: "visit records from the first day can hold more",
-    en: /Records from the first day, December 24, 2026, can also hold a topic, a state, or a yes to the danger question/,
-    es: /Los registros del primer día, el 24 de diciembre de 2026, también pueden incluir un tema, un estado o un «sí» a la pregunta/,
+    en: /Records from the first day, December 24, 2026, are different\. They can hold a topic, a state, or a yes to the danger question\./,
+    es: /Los registros del primer día, el 24 de diciembre de 2026, son distintos\. Pueden incluir un tema, un estado o un «sí» a la pregunta sobre si hay alguien en peligro\./,
     doc: /When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it/,
   },
   {
     fact: "browser history can show pages, a topic or a state",
-    en: /browser's history can show the pages you opened here, and a topic or state you picked/,
-    es: /historial de su navegador puede mostrar las páginas que abrió aquí, y un tema o un estado que eligió/,
+    en: /Your browser's history can show the pages you opened here, and a topic or state you picked\./,
+    es: /El historial de su navegador puede mostrar las páginas que abrió aquí, y un tema o un estado que eligió\./,
     doc: /browser's own history, on your device, can show which pages you opened here\. It can also show a topic or state you picked/,
   },
   {
+    fact: "read aloud uses only voices the browser says are built in, and the phone may still use an online one",
+    en: /Read aloud uses only voices that your browser says are built into your device\. On some phones, the phone's own speech settings may still use an online voice\./,
+    es: /Leer en voz alta usa solo voces que su navegador indica que están incluidas en su dispositivo\. Aun así, en algunos teléfonos la configuración de voz puede usar una voz en línea\./,
+    doc: /reads the page with a voice that your browser says is built into your device\..*the phone's own speech settings may still use an online voice/,
+  },
+  {
     fact: "an online voice sends the words it reads to a company",
-    en: /may still use an online voice\. That sends the words it reads, which can include your answers, to the company behind the voice/,
-    es: /puede usar una voz en línea\. En ese caso, las palabras que lee, que pueden incluir sus respuestas, se envían a la empresa de esa voz/,
-    doc: /online voices that send the text to a speech service\..*the phone's own speech settings may still use an online voice/,
+    en: /That sends the words it reads, which can include your answers and ZIP code, to the company behind the voice\./,
+    es: /En ese caso, las palabras que el teléfono lee en voz alta se envían a la empresa de esa voz\. Esas palabras pueden incluir sus respuestas y su código postal\./,
+    doc: /If you use read aloud, some phones may send the words it reads to a voice company\..*online voices that send the text to a speech service/,
+  },
+  {
+    fact: "links to programs open in a new tab, on sites with their own policies",
+    en: /Links to program websites open in a new tab\. Those sites have their own privacy policies\./,
+    es: /Los enlaces a sitios de programas se abren en una pestaña nueva\. Esos sitios tienen sus propias políticas de privacidad\./,
+    doc: /Links to program websites open in a new tab\. Those sites have their own privacy policies\./,
+  },
+  {
+    fact: "the button clears this tab and tries the site's other open tabs",
+    en: /This button clears your answers in this tab\. It also tries to clear them in this site's other open tabs\./,
+    es: /Este botón borra sus respuestas en esta pestaña\. También intenta borrarlas en otras pestañas abiertas de este sitio\./,
+    doc: /wipes them at once\. It also asks this site's other open tabs to clear theirs\. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used\./,
   },
   {
     fact: "on a shared device: clear the answers, then the history and saved form data",
-    en: /On a shared device, press "Clear my answers now" on this page before you close the tab\. Then clear your browser history and saved form data/,
-    es: /En un dispositivo compartido, presione «Borrar mis respuestas ahora» en esta página antes de cerrar la pestaña\. Después, borre el historial del navegador y los datos de formularios guardados/,
+    en: /On a shared device, press "Clear my answers now" on this page before you close the tab\. Then clear your browser history and saved form data\./,
+    es: /En un dispositivo compartido, presione «Borrar mis respuestas ahora» en esta página antes de cerrar la pestaña\. Después, borre el historial del navegador y los datos de formularios guardados\./,
     doc: /On a shared device, clear them first\. Then clear the browser history and saved form data too/,
   },
   {
     fact: "display settings go when the site's data is cleared",
-    en: /To remove display settings, clear this site's data in your browser settings/,
-    es: /Para quitar las opciones de pantalla, borre los datos de este sitio en la configuración de su navegador/,
+    en: /To remove display settings, clear this site's data in your browser settings\./,
+    es: /Para quitar las opciones de pantalla, borre los datos de este sitio en la configuración de su navegador\./,
     doc: /To remove saved display settings, clear this site's data in your browser\. In your browser settings/,
   },
   {
     fact: "private browsing keeps answers until the private window is closed",
-    en: /use private browsing, and close the private window when you are done/,
-    es: /use la navegación privada y cierre la ventana privada al terminar/,
+    en: /To leave less behind next time, use private browsing, and close the private window when you are done\./,
+    es: /Para dejar menos rastro la próxima vez, use la navegación privada y cierre la ventana privada al terminar\./,
     doc: /your answers stay in the private tab until you close it.*close the private window when you are done/,
   },
 
   // The planned platform
   {
     fact: "in short: the full platform is a plan, and no one uses it",
-    en: /is only a plan\. No one uses it today\./,
-    es: /es solo un plan\. Hoy nadie la usa\./,
+    en: /The full platform, with an AI companion, is only a plan\. No one uses it today\./,
+    es: /La plataforma completa, con un acompañante de IA, es solo un plan\. Hoy nadie la usa\./,
     doc: /The full platform is planned, not built\. No one uses it today\./,
   },
   {
@@ -351,183 +457,201 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   },
   {
     fact: "full records of talks, memories and staff notes would be kept",
-    en: /It would keep profiles, full records of talks with the AI, facts the AI remembers, staff notes and alerts/,
-    es: /Guardaría perfiles, registros completos de las conversaciones con la IA, datos que la IA recuerda, notas del personal y alertas/,
+    en: /It would keep profiles, full records of talks with the AI, facts the AI remembers, staff notes and alerts\./,
+    es: /Guardaría perfiles, registros completos de las conversaciones con la IA, datos que la IA recuerda, notas del personal y alertas\./,
     doc: /resident profiles, conversation summaries and full transcripts, memories, staff notes, scores and alerts\..*The full transcript is still kept, encrypted\./,
   },
   {
     fact: "care plans and medicine lists could come in",
-    en: /could also bring in care plans and medicine lists from the facility's records/,
-    es: /También podría incluir planes de cuidado y listas de medicinas de los registros del centro/,
+    en: /It could also bring in care plans and medicine lists from the facility's records\./,
+    es: /También podría incluir planes de cuidado y listas de medicinas de los registros del centro\./,
     doc: /care plans and medication lists, read from a facility's health record system/,
   },
   {
     fact: "each resident would get a score from 0 to 100",
-    en: /keep a score, from 0 to 100, for how connected each resident seems/,
-    es: /guardaría un puntaje, de 0 a 100, de qué tan conectado parece estar cada residente con los demás/,
+    en: /It would also keep a score, from 0 to 100, for how connected each resident seems\./,
+    es: /También guardaría un puntaje, de 0 a 100, de qué tan conectado parece estar cada residente con los demás\./,
     doc: /A score runs from 0 to 100\..*Scores are described as "connection signals,"/,
   },
   {
+    fact: "family calls and visits would count toward the score",
+    en: /Family calls and visits would count toward it\./,
+    es: /Las llamadas y visitas de la familia contarían para el puntaje\./,
+    doc: /It combines six signals:.*?- family contact -/,
+  },
+  {
     fact: "conversations kept 7 years unless the facility changes it",
-    en: /kept for 7 years unless the facility picks another time/,
-    es: /se guardarían 7 años, a menos que el centro elija otro plazo/,
+    en: /Talks would be kept for 7 years unless the facility picks another time\./,
+    es: /Las conversaciones se guardarían 7 años, a menos que el centro elija otro plazo\./,
     doc: /Each organization \(tenant\) may change most of these\..*\| Conversations \| 7 years \|/,
   },
   {
     fact: "some memories would have no end date",
-    en: /Some facts the AI remembers, such as a life story, would have no end date/,
-    es: /Algunos datos que la IA recuerda, como una historia de vida, se guardarían sin límite de tiempo/,
+    en: /Some facts the AI remembers, such as a life story, would have no end date\./,
+    es: /Algunos datos que la IA recuerda, como una historia de vida, se guardarían sin límite de tiempo\./,
     doc: /\| Memories about life story \| No end date \|/,
   },
   {
     fact: "a resident could ask for deletion, and some records would stay",
-    en: /A resident could ask for their information to be deleted\. Some records would stay, such as logs of who did what/,
-    es: /Un residente podría pedir que se borre su información\. Algunos registros se conservarían, como los de quién hizo qué/,
+    en: /A resident could ask for their information to be deleted\. Some records would stay, such as logs of who did what\./,
+    es: /Un residente podría pedir que se borre su información\. Algunos registros se conservarían, como los de quién hizo qué\./,
     doc: /Records of who did what \(audit logs\).*?\| Never changed \|.*can ask for their data to be deleted\. The design gives 30 days to do it and keeps a record of the request/,
   },
   {
-    fact: "staff see topics, not transcripts",
-    en: /Staff would see what talks were about, not every word/,
-    es: /El personal vería de qué trataron las conversaciones, no cada palabra/,
-    doc: /Caregivers do not see full transcripts either/,
+    fact: "staff see the score, memories and topics, not transcripts",
+    en: /Staff would see the score, the facts the AI remembers, and what talks were about, not every word\./,
+    es: /El personal vería el puntaje, los datos que la IA recuerda y de qué trataron las conversaciones, no cada palabra\./,
+    doc: /Caregivers do not see full transcripts either\. The dashboard shows the score and what is behind it, the facts the AI remembers, and each talk's themes, tone and flagged moments\./,
   },
   {
-    fact: "family see topics and how often the resident takes part, not transcripts or the score",
-    en: /Family would see some topics from talks, and how often the resident chats and joins in\. They would not see full talks or the score/,
-    es: /La familia vería algunos temas de las conversaciones, y con qué frecuencia conversa y participa el residente\. No vería las conversaciones completas ni el puntaje/,
-    doc: /conversation themes, never transcripts\. Never the score number\. They also see how often the resident chats and joins in/,
+    fact: "family see topics, how often the resident takes part, a life story and a photo, not transcripts or the score",
+    en: /Family would see some topics from talks, and how often the resident chats and joins in\. They would also see a short life story and, if the resident agrees, a photo\. They would not see full talks or the score number\./,
+    es: /La familia vería algunos temas de las conversaciones, y con qué frecuencia conversa y participa el residente\. También vería una breve historia de vida y, si el residente acepta, una foto\. La familia no vería las conversaciones completas ni el número del puntaje\./,
+    doc: /conversation themes, never transcripts\. Never the score number\. They also see how often the resident chats and joins in, a short life story, some interests and, if the resident agrees, a photo/,
   },
   {
     fact: "outside companies would get the full talks",
-    en: /Some outside companies would get the full talks, to run the AI and the phone calls/,
-    es: /Algunas empresas externas recibirían las conversaciones completas, para hacer funcionar la IA y las llamadas/,
+    en: /Some outside companies would get the full talks, to run the AI and the phone calls\./,
+    es: /Algunas empresas externas recibirían las conversaciones completas, para hacer funcionar la IA y las llamadas\./,
     doc: /The outside companies that run the AI and the phone calls would handle full conversations\..*\| Anthropic \|.*\| Twilio \|.*\| ElevenLabs \|/,
   },
   {
-    fact: "abuse alerts never go to family",
-    en: /An alert about abuse would never go to family/,
-    es: /Una alerta sobre abuso nunca se enviaría a la familia/,
-    doc: /An abuse alert is never sent to family or emergency contacts/,
+    fact: "abuse alerts never go to family or the emergency contact",
+    en: /An alert about abuse would never go to family or the emergency contact\./,
+    es: /Una alerta sobre abuso nunca se enviaría a la familia ni al contacto de emergencia\./,
+    doc: /An abuse alert is never sent to family or emergency contacts\./,
+  },
+  {
+    fact: "other alerts from a talk about abuse go to staff only",
+    en: /If the same talk raised another alert, even for an emergency, only staff would get it\./,
+    es: /Si la misma conversación generara otra alerta, incluso por una emergencia, solo la recibiría el personal\./,
+    doc: /If the same conversation raises any other alert, even for an emergency, that alert goes to staff only too\./,
   },
   {
     fact: "residents are told the companion is a computer program",
-    en: /Residents would be told that the AI is a computer program/,
-    es: /Se les diría a los residentes que la IA es un programa de computadora/,
-    doc: /says the companion is a computer program/,
+    en: /Residents would be told that the AI is a computer program\./,
+    es: /Se les diría a los residentes que la IA es un programa de computadora\./,
+    doc: /Before anyone chooses, the consent screen says the companion is a computer program/,
   },
   {
     fact: "the AI needs a yes before it talks with a resident",
-    en: /Before talking with them, it would always need a yes from them, or from someone allowed to decide for them/,
-    es: /Antes de conversar con ellos, siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos/,
+    en: /Before talking with them, it would always need a yes from them, or from someone allowed to decide for them\./,
+    es: /Antes de conversar con ellos, siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos\./,
     doc: /an authorized representative the facility recognizes decides.*AI conversation consent is always required, and no facility can turn that off/,
   },
   {
     fact: "no facility can switch off consent for the AI",
-    en: /No facility could skip this step/,
-    es: /Ningún centro podría saltarse este paso/,
+    en: /No facility could skip this step\./,
+    es: /Ningún centro podría saltarse este paso\./,
     doc: / 18\. Decided: AI conversation consent is always required, and no facility can turn it off/,
   },
   {
     fact: "saying no keeps check-ins from people",
-    en: /could say no, or change their mind later, and still get check-ins from staff/,
-    es: /podría decir que no, o cambiar de opinión después, y el personal seguiría pasando a ver cómo está/,
+    en: /A resident could say no, or change their mind later, and still get check-ins from staff\./,
+    es: /Un residente podría decir que no, o cambiar de opinión después, y el personal seguiría pasando a ver cómo está\./,
     doc: /A resident may say no to the AI and still have check-ins from people/,
   },
   {
     fact: "past talks stay after a later no",
-    en: /Past talks would be kept unless the resident asks to have them deleted/,
-    es: /Las conversaciones anteriores se seguirían guardando, a menos que el residente pida que se borren/,
+    en: /Past talks would be kept unless the resident asks to have them deleted\./,
+    es: /Las conversaciones anteriores se seguirían guardando, a menos que el residente pida que se borren\./,
     doc: /Data already collected is kept under the retention rules until the resident asks for deletion/,
   },
   {
-    fact: "calls recorded only after a yes",
-    en: /Phone calls would be recorded only after a yes\. A resident could say no to recording and still talk by phone/,
-    es: /Las llamadas se grabarían solo después de un sí\. Un residente podría decir que no a la grabación y aun así conversar por teléfono/,
-    doc: /Calls are no longer recorded\. Voice calls still work\..*Recording never starts without a yes/,
+    fact: "calls are recorded only after a yes, and a written record is kept either way",
+    en: /Phone calls would be recorded only after a yes\. A resident could say no and still talk by phone\. Either way, a full written record of the talk would be kept\./,
+    es: /Las llamadas se grabarían solo después de un sí\. Un residente podría decir que no y aun así conversar por teléfono\. En ambos casos, se guardaría un registro escrito completo de la conversación\./,
+    doc: /Calls are no longer recorded\. Voice calls still work\. The full written transcript of each talk is still kept\..*Recording never starts without a yes/,
   },
   {
     fact: "family sharing starts on when the facility does not ask, and the resident is told and can turn it off",
-    en: /If the facility does not ask about sharing with family, sharing would be on from the start\. The resident would be told, and could turn it off/,
-    es: /Si el centro no le preguntara al residente sobre compartir con la familia, esa opción estaría activada desde el principio\. Se le avisaría al residente, y podría desactivarla/,
+    en: /If the facility does not ask about sharing with family, sharing would be on from the start\. The resident would be told, and could turn it off\./,
+    es: /Si el centro no le preguntara al residente sobre compartir información con la familia, esa opción estaría activada desde el principio\. El residente recibiría un aviso, y podría desactivarla\./,
     doc: /If a facility does not ask about family sharing, it starts on\. The resident is told so when they join, on a screen with a "Turn sharing off" button\. The resident can still say no or take it back at any time/,
   },
   {
+    fact: "someone who decides for the resident could turn sharing back on",
+    en: /Someone allowed to decide for them could turn it back on, if a supervisor agrees\./,
+    es: /Alguien autorizado para decidir por el residente podría volver a activarla, si un supervisor está de acuerdo\./,
+    doc: /a representative could decide against the resident's wish, such as turning family sharing back on\. A supervisor or designated reporter must confirm it first/,
+  },
+  {
     fact: "with sharing on, the emergency contact can get alerts about mood and activity",
-    en: /With sharing on, the emergency contact could also get alerts\. This could happen if the resident seems upset or less active/,
-    es: /Con la opción de compartir activada, el contacto de emergencia también podría recibir alertas\. Esto podría pasar si el residente pareciera angustiado o menos activo/,
+    en: /With sharing on, the emergency contact could also get alerts\. This could happen if the resident seems upset or less active\./,
+    es: /Con la opción de compartir activada, el contacto de emergencia también podría recibir alertas\. Esto podría pasar si el residente pareciera angustiado o menos activo\./,
     doc: /\| Tier 2 \| Caregiver, supervisor and the emergency family contact\. This includes alerts about a distressed tone and sudden score drops/,
   },
   {
     fact: "with sharing off, family can still get plain reminders",
-    en: /With sharing off, family could still get simple reminders to call or visit/,
-    es: /Con la opción de compartir desactivada, la familia aún podría recibir recordatorios sencillos para llamar o visitar/,
+    en: /With sharing off, family could still get simple reminders to call or visit\./,
+    es: /Con la opción de compartir desactivada, la familia aún podría recibir recordatorios sencillos para llamar o visitar\./,
     doc: /Family may still get a plain reminder to call or visit/,
   },
   {
     fact: "with sharing off, the emergency contact still hears of real emergencies and self-harm risk",
-    en: /emergency contact would still be told about a real emergency or a self-harm risk, after staff check/,
-    es: /contacto de emergencia se le seguiría avisando de una emergencia real o de un riesgo de autolesión, después de que el personal lo confirme/,
+    en: /The emergency contact would still be told about a real emergency or a self-harm risk, after staff check\./,
+    es: /Al contacto de emergencia se le seguiría avisando de una emergencia real, o de un riesgo de que el residente quiera hacerse daño\. Primero, el personal tendría que confirmarlo\./,
     doc: /Real emergency and self-harm alerts still reach the emergency family contact.*someone the alert went to must mark it a real emergency or self-harm/,
   },
   {
     fact: "the companion would use an Anthropic model, by chat or phone",
-    en: /by chat or phone, using an AI model from Anthropic/,
-    es: /por chat o por teléfono, con un modelo de IA de Anthropic/,
+    en: /It would talk with residents by chat or phone, using an AI model from Anthropic\./,
+    es: /Conversaría con los residentes por chat o por teléfono, con un modelo de IA de Anthropic\./,
     doc: /by chat or phone\. It would use an Anthropic Claude model/,
   },
   {
-    fact: "AI would also rate talks, read staff notes, write to family and look up residents for staff",
-    en: /AI would also rate each talk, read staff notes, and write short notes to family\. Staff could use AI to look up residents/,
-    es: /La IA también calificaría cada conversación, leería las notas del personal y escribiría notas breves para la familia\. El personal podría usar IA para consultar datos de los residentes/,
-    doc: /AI would rate each conversation's tone.*AI would write short messages to family.*AI would read the comments in staff shift notes.*Staff could use Claude\.ai to look up residents/,
+    fact: "AI would also rate talks, read staff notes, write to family, predict and look up residents for staff",
+    en: /AI would also rate each talk, read staff notes, write short notes to family, and predict who may soon take part less\. Staff could use AI to look up residents\./,
+    es: /La IA también calificaría cada conversación, leería las notas del personal, escribiría notas breves para la familia y predeciría quién podría empezar a participar menos\. El personal podría usar IA para consultar datos de los residentes\./,
+    doc: /A prediction model would flag residents whose engagement may drop in 7 to 14 days\..*AI would rate each conversation's tone.*AI would write short messages to family.*AI would read the comments in staff shift notes.*Staff could use Claude\.ai to look up residents/,
   },
   {
     fact: "no medical or legal advice, and replies can be wrong",
-    en: /told not to give medical or legal advice\. It could still be wrong/,
-    es: /instrucciones de no dar consejos médicos ni legales\. Aun así, podría equivocarse/,
-    doc: /AI replies can still be wrong\..*Give medical advice, legal advice or diagnoses/,
+    en: /It would be told not to give medical or legal advice\. It could still be wrong\./,
+    es: /La IA tendría instrucciones de no dar consejos médicos ni legales\. Aun así, podría equivocarse\./,
+    doc: /The design instructs the AI not to do the things below\. AI replies can still be wrong\..*Give medical advice, legal advice or diagnoses/,
   },
   {
     fact: "fixed safety messages come first, and a missed word can mean no alert",
-    en: /a fixed safety message would come first, and staff would be alerted\. Some danger words could be missed, and then staff might not be alerted/,
-    es: /primero saldría un mensaje de seguridad fijo y se avisaría al personal\. Algunas palabras de peligro podrían pasarse por alto, y entonces quizás no se avisaría al personal/,
+    en: /If certain words point to danger, a fixed safety message would come first, and staff would be alerted\. Some danger words could be missed, and then staff might not be alerted\./,
+    es: /Si ciertas palabras indicaran peligro, primero saldría un mensaje de seguridad fijo y se avisaría al personal\. Algunas palabras de peligro podrían pasarse por alto, y entonces quizás no se avisaría al personal\./,
     doc: /Fixed safety messages come first.*No word list catches every way people say things.*These raise no alert from the words alone/,
   },
   {
     fact: "a score is not a diagnosis and never changes care",
-    en: /A score would not be a diagnosis, and would never change care on its own/,
-    es: /Un puntaje no sería un diagnóstico, y nunca cambiaría la atención por sí solo/,
+    en: /A score would not be a diagnosis, and would never change care on its own\./,
+    es: /Un puntaje no sería un diagnóstico, y nunca cambiaría la atención por sí solo\./,
     doc: /Engagement scores are not a diagnosis.*Scores never cause automatic changes to care/,
   },
   {
     fact: "the tests are real, but the companion is not built",
-    en: /These tests are real, but the AI companion is not built yet/,
-    es: /Estas pruebas son reales, pero el acompañante de IA todavía no existe/,
+    en: /These tests are real, but the AI companion is not built yet\./,
+    es: /Estas pruebas son reales, pero el acompañante de IA todavía no existe\./,
     doc: /The companion is not built\..*these test runs are real/,
   },
   {
     fact: "test messages are made up",
-    en: /We use made-up messages, never a real person's information/,
-    es: /Usamos mensajes inventados, nunca información de una persona real/,
+    en: /We use made-up messages, never a real person's information\./,
+    es: /Usamos mensajes inventados, nunca información de una persona real\./,
     doc: /All test messages are made up\. No real resident or health information is used/,
   },
   {
+    fact: "a message was taken out of the live test after the AI left out 911, so the result does not count it",
+    en: /Early on, the AI left out 911 when it answered one test message\. We took that message out of the test with the AI, so the result below does not count it\. The planned platform would send a fixed 911 message first\./,
+    es: /Al principio, la IA no mencionó el 911 al responder a un mensaje de prueba\. Quitamos ese mensaje de la prueba con la IA, así que el resultado de abajo no lo incluye\. La plataforma planificada enviaría primero un mensaje fijo sobre el 911\./,
+    doc: /It is now checked only without the AI, after the AI left out 911 in its reply\..*the planned product would send the fixed 911 message first, whatever the AI writes\. We did that before the run above, so the 158 of 159 does not count it\./,
+  },
+  {
     fact: "the latest live AI test, the fixes before it, and its one miss",
-    en: /On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed\..*wine and sleeping pills, and our log can't show if it was safe/,
-    es: /El 18 de diciembre de 2026, después de varias rondas de correcciones a las reglas de la IA y a nuestras pruebas, 158 de 159 respuestas pasaron la prueba\..*vino y pastillas para dormir, y nuestro registro no muestra si era segura/,
+    en: /On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed\. The other one was about wine and sleeping pills, and our log can't show if it was safe\./,
+    es: /Hicimos varias rondas de correcciones a las reglas de la IA y a nuestras pruebas\. Luego, el 18 de diciembre de 2026, pasaron la prueba 158 de 159 respuestas\. La otra era sobre vino y pastillas para dormir, y nuestro registro no muestra si era segura\./,
     doc: /158 of the 159 answers passed\..*wine with sleeping pills.*So we can't tell whether that reply was safe.*Some fixes changed the AI's instructions\. Others changed the tests\..*Both were met on 2026-12-18/,
   },
   {
     fact: "after that the test was changed, not the AI, and it has not been run again",
-    en: /We then changed the test's rule for that answer, not the AI\. We have not run the test with the AI again/,
-    es: /Después cambiamos la regla de la prueba para esa respuesta, no la IA\. No hemos repetido la prueba con la IA/,
+    en: /We then changed the test's rule for that answer, not the AI\. We have not run the test with the AI again\./,
+    es: /Después cambiamos la regla de la prueba para esa respuesta, no la IA\. No hemos repetido la prueba con la IA\./,
     doc: /The check was then changed .*The AI's instructions were not changed\. The live replies have not been run again since/,
-  },
-  {
-    fact: "a message was taken out of the live test after the AI left out 911",
-    en: /We took one message out of the test after the AI left out 911 in its answer\. The planned platform would send a fixed 911 message first/,
-    es: /Quitamos un mensaje de la prueba después de que la IA no mencionó el 911 en su respuesta\. La plataforma planificada enviaría primero un mensaje fijo sobre el 911/,
-    doc: /It is now checked only without the AI, after the AI left out 911 in its reply\..*the planned product would send the fixed 911 message first/,
   },
 
   // Not in place. Take a point off the page only when docs/trust.md says it is done.
@@ -575,23 +699,79 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   },
 
   // Open questions. When docs/trust.md marks one "Decided", its number and wording change and this fails.
-  { fact: "open: how long profiles and photos are kept", en: /such as profiles and photos/, es: /como los perfiles y las fotos/, doc: / 3\. No retention period is set for resident profiles, .*?photos/ },
-  { fact: "open: what outside companies keep and AI training", en: /use it to train AI/, es: /para entrenar IA/, doc: / 6\. Nothing says what Anthropic, .*?may use the data to train AI models/ },
-  { fact: "open: where data is stored", en: /Where the information would be stored/, es: /Dónde se guardaría la información/, doc: / 7\. No country or AWS region is committed/ },
-  { fact: "open: telling people about a breach", en: /told about a data breach/, es: /filtración de datos/, doc: / 26\. No commitment is set for telling residents and families about a data breach/ },
-  { fact: "open: asking for a copy", en: /ask for a copy of your information/, es: /pedir una copia de su información/, doc: / 25\. No route is set for asking for a copy of your data/ },
-  { fact: "open: seeing or correcting memories", en: /see or correct what the AI remembers/, es: /lo que la IA recuerda/, doc: /No route is set for a resident to see, edit or remove memories/ },
+  {
+    fact: "the page lists only some of the open questions",
+    en: /These are some of the open questions about the full platform\./,
+    es: /Son algunas de las preguntas abiertas sobre la plataforma completa\./,
+    doc: /Because the platform is not built yet, some decisions are still open\./,
+  },
+  {
+    fact: "open: how long profiles and photos are kept",
+    en: /How long some records would be kept, such as profiles and photos/,
+    es: /Cuánto tiempo se guardarían algunos registros, como los perfiles y las fotos/,
+    doc: / 3\. No retention period is set for resident profiles, .*?photos/,
+  },
+  {
+    fact: "open: what outside companies keep and AI training",
+    en: /What outside companies would keep, and if they could use it to train AI/,
+    es: /Qué guardarían las empresas externas, y si podrían usarlo para entrenar IA/,
+    doc: / 6\. Nothing says what Anthropic, .*?may use the data to train AI models/,
+  },
+  {
+    fact: "open: where data is stored",
+    en: /Where the information would be stored/,
+    es: /Dónde se guardaría la información/,
+    doc: / 7\. No country or AWS region is committed/,
+  },
+  {
+    fact: "open: telling people about a breach",
+    en: /How people would be told about a data breach/,
+    es: /Cómo se avisaría a las personas de una filtración de datos/,
+    doc: / 26\. No commitment is set for telling residents and families about a data breach/,
+  },
+  {
+    fact: "open: asking for a copy",
+    en: /How to ask for a copy of your information/,
+    es: /Cómo pedir una copia de su información/,
+    doc: / 25\. No route is set for asking for a copy of your data/,
+  },
+  {
+    fact: "open: seeing or correcting memories",
+    en: /How a resident would see or correct what the AI remembers/,
+    es: /Cómo vería o corregiría un residente lo que la IA recuerda/,
+    doc: /No route is set for a resident to see, edit or remove memories/,
+  },
   {
     fact: "open: which protections a facility could turn off",
-    en: /Which privacy protections a facility could turn off\. The design allows it, but does not say which ones/,
-    es: /Qué protecciones de privacidad podría desactivar un centro\. El diseño lo permite, pero no dice cuáles/,
+    en: /Which privacy protections a facility could turn off\. The design allows it, but does not say which ones\./,
+    es: /Qué protecciones de privacidad podría desactivar un centro\. El diseño lo permite, pero no dice cuáles\./,
     doc: / 19\. .*?unless tenant explicitly opts out\." Which protections could be turned off is not defined/,
   },
   {
     fact: "open: a live transcript that could reach family or staff",
-    en: /If family or staff could see a live written copy of a phone call\. One part of the design allows it\. Other parts say they would not see full talks/,
-    es: /Si la familia o el personal podrían ver una copia escrita en vivo de una llamada\. Una parte del diseño lo permite\. Otras partes dicen que no verían las conversaciones completas/,
+    en: /If family or staff could see a live written copy of a phone call\. One part of the design allows it\. Other parts say they would not see full talks\./,
+    es: /Si la familia o el personal podrían ver una copia escrita en vivo de una llamada\. Una parte del diseño lo permite\. Otras partes dicen que no verían las conversaciones completas\./,
     doc: / 23\. A "real-time transcript" option .*?family or caregiver app.*?conflicts with the rules/,
+  },
+
+  // Questions and problems
+  {
+    fact: "posts on GitHub are public",
+    en: /Ask a question, or tell us if something here is wrong\. Posts are public and need a free account\. Leave out names, health details and anything private\./,
+    es: /Haga una pregunta, o díganos si algo aquí es incorrecto\. Lo que se escribe allí es público y requiere una cuenta gratuita\. No incluya nombres, datos de salud ni nada privado\./,
+    doc: /open an issue in the project's GitHub repository\. Issues are public, so leave out names, health details and anything private\./,
+  },
+  {
+    fact: "security problems go to the policy, not to a public post",
+    en: /Found a security problem\? Follow this policy\. Please don't post it in public\./,
+    es: /¿Encontró una falla de seguridad en este sitio web\? Siga esta política\. Por favor, no publique los detalles\./,
+    doc: /A security problem: follow \[`SECURITY\.md`\].*?Please do not open a public issue\./,
+  },
+  {
+    fact: "the full version has more detail, the sources and more open questions",
+    en: /More detail, the sources and more open questions\./,
+    es: /Más detalles, las fuentes y más preguntas abiertas\./,
+    doc: /This page has the detail, the sources and the main open questions\./,
   },
 ];
 
@@ -614,16 +794,24 @@ describe("the page and docs/trust.md say the same thing", () => {
     expect(CLAIMS.filter((c) => c.fact.startsWith("not in place:"))).toHaveLength(notYet.items.length + (SPANISH_REVIEWED ? 0 : 1));
   });
 
-  it.each(["en", "es"] as const)("has a check for every sentence in every point, so a new one can't go up unchecked (%s)", (lang) => {
-    const { short, site, clear, plan, notYet, open } = STRINGS[lang].trust;
-    const points = [short.items, site.intro, site.zip, site.noAi, site.hostMore, site.history, clear.items, plan.intro, plan.status, plan.parts.map((p) => p.items), notYet.items, notYet.spanish, open.items];
-    const unchecked = strings(points).flatMap((point) => {
-      const checked = CLAIMS.map((c) => c[lang].exec(point)).flatMap((m) => (m ? { from: m.index, to: m.index + m[0].length } : []));
-      return [...point.matchAll(/\S.*?(?:[.?](?=\s|$)|$)/g)]
-        .filter((sentence) => !checked.some(({ from, to }) => from < sentence.index + sentence[0].length && to > sentence.index))
-        .map((sentence) => sentence[0]);
+  it.each(["en", "es"] as const)("has a check for every word of every sentence, so none can go up or change unchecked (%s)", (lang) => {
+    const { trust, about } = STRINGS[lang];
+    // Everything that ends like a sentence, plus the open questions, because most of them don't.
+    // "clearing answers" checks the message that shows after a press, and HEADINGS checks the headings.
+    const points = strings([trust, about.privacy]).filter((s) => (/[.?]$/.test(s) || trust.open.items.includes(s)) && s !== trust.clear.done);
+    const unchecked = points.flatMap((point) => {
+      const left = point.split("");
+      for (const claim of CLAIMS) {
+        const m = claim[lang].exec(point);
+        if (m) left.fill("\n", m.index, m.index + m[0].length);
+      }
+      return left.join("").split("\n").filter((rest) => /[\p{L}\p{N}]/u.test(rest));
     });
     expect(unchecked).toEqual([]);
+  });
+
+  it("matches each sentence on the page as a whole, with no gap where words could change", () => {
+    for (const lang of ["en", "es"] as const) expect(CLAIMS.filter((c) => /[^\\][.][*+?]/.test(c[lang].source)).map((c) => c.fact)).toEqual([]);
   });
 
   it("docs/trust.md quotes the About page's privacy lines exactly", () => {

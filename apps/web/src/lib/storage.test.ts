@@ -83,6 +83,16 @@ describe("when the browser won't save", () => {
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);
   });
 
+  it("carries on when stored answers can't be read or removed", () => {
+    for (const method of ["getItem", "removeItem"] as const) {
+      vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+        throw new DOMException("denied", "SecurityError");
+      });
+    }
+    expect(loadAnswers()).toEqual(EMPTY_ANSWERS);
+    expect(() => clearAnswers()).not.toThrow();
+  });
+
   it("carries on when pages can't send each other messages", () => {
     vi.stubGlobal("BroadcastChannel", undefined);
     expect(() => {

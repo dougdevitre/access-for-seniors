@@ -10,6 +10,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     sourcemap: false,
+    // This helper only matters when a build has several scripts. Ours is always one (src/test/oneFile.test.ts).
+    modulePreload: { polyfill: false },
   },
   test: {
     environment: "jsdom",

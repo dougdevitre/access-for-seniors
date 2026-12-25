@@ -8,7 +8,8 @@
  * Aging) are kept as they are, because people must ask for them by name; the
  * limits below leave room for them.
  *
- * Spanish text is not scored: Flesch–Kincaid is an English formula.
+ * Spanish text is not scored: Flesch–Kincaid is an English formula. The Spanish
+ * trust page and privacy lines keep to the same sentence limit.
  * When a test fails, shorten sentences and use shorter words; do not raise
  * the limit without a reviewer agreeing.
  */
@@ -71,6 +72,16 @@ describe("readability helper", () => {
   });
 });
 
+/** Sentences with more words than the limit. */
+const tooLong = (texts: string[]): string[] =>
+  texts.flatMap((t) => t.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).filter(Boolean).length > SENTENCE_MAX_WORDS);
+
+describe("plain language (Spanish)", () => {
+  it(`no sentence on the trust page or in the privacy lines is longer than ${SENTENCE_MAX_WORDS} words`, () => {
+    expect(tooLong(stringValues([STRINGS.es.trust, STRINGS.es.about.privacy]))).toEqual([]);
+  });
+});
+
 describe("plain language (English)", () => {
   it(`program cards average grade ${OVERALL_MAX_GRADE} or lower`, () => {
     expect(readability(PROGRAMS.flatMap(cardText)).grade).toBeLessThanOrEqual(OVERALL_MAX_GRADE);
@@ -102,9 +113,6 @@ describe("plain language (English)", () => {
 
   it(`no sentence is longer than ${SENTENCE_MAX_WORDS} words`, () => {
     const all = [...PROGRAMS.flatMap(cardText), ...NEEDS.map((n) => n.hint), ...uiSentences];
-    const long = all
-      .flatMap((t) => t.split(/(?<=[.!?])\s+/))
-      .filter((s) => s.split(/\s+/).filter(Boolean).length > SENTENCE_MAX_WORDS);
-    expect(long).toEqual([]);
+    expect(tooLong(all)).toEqual([]);
   });
 });

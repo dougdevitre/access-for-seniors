@@ -65,14 +65,14 @@ The host receives the path and the query string of every page it serves, and can
   - The white focus ring on the crisis bar, and the skip link.
   - Every request during a walk through the programs list and the screener, with reloads: known pages only, never a query string.
   - Printing: site chrome hidden, "What to have ready" printed.
-  - "Clear my answers now": it also clears a help plan open in another tab, and the Back button shows no sign of a "yes" to the danger question.
+  - "Clear my answers now": it also clears a help plan open in another tab, its message is fully on screen on a small phone, and the Back button shows no sign of a "yes" to the danger question.
   - Read aloud, with a fake speech engine: starts from the keyboard, never on its own, skips closed lists and collapsed options, has no axe violations while reading, and stops on Escape.
 - **Read aloud.** A "Read aloud" button in the header reads the page with the browser's built-in speech (the Web Speech API), in English or Spanish. It never starts on its own. Press it again ("Stop reading") or press Escape to stop. It also stops on a new page, a new screener step or a language change, and goes back to "Read aloud" if the phone stops the speech (a call, the screen locking). It reads the main content, after the translation notice when that is shown. It does not read the header, crisis bar or footer. It skips anything hidden on screen: closed "What to have ready" lists, collapsed "more options", and screen-reader-only text. Text marked as the other language (official English program names on Spanish pages) gets a voice for that language when the device has one. It reads 911 and 988 digit by digit, a little slower than the default rate, and avoids Apple's novelty voices. If the browser is still loading its voices, it waits up to 1.5 seconds. Browsers without speech don't show the button. Code: `src/components/ReadAloud.tsx` and `src/lib/readAloud.ts`.
   - **Privacy:** it picks only voices the browser reports as built into the device (`localService: true`). Some browsers also offer online voices that send the text to a speech service, and the results page reflects a person's answers, so those are not chosen. The navigator can't verify the browser's report: on some phones (Android in particular) the phone's own speech settings may still use an online voice. With no built-in voice reported for the language, it says so and reads nothing.
   - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it fits on one row on most phones.
-- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 113 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is about 112.8 kB of JavaScript and 118 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
-  - The JavaScript limit was 110 kB until 2026-12-25. The trust page, nearly all of it text in two languages, adds about 6.3 kB. It can't go in a file of its own, because the host would then see who opened that page (`src/test/oneFile.test.ts`).
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 113 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 112.96 kB of JavaScript, so there is almost no room left, and 118.1 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+  - The JavaScript limit was 110 kB until 2026-12-25. The trust page, nearly all of it text in two languages, adds about 6.5 kB. It can't go in a file of its own, because the host would then see who opened that page (`src/test/oneFile.test.ts`).
   - Before raising a limit again, look at the Missouri agency list (`src/data/aaa/mo.json`). It takes about 8.6 kB of the JavaScript, and a tighter format would save about 4 kB.
 
 ### Spanish (Español)
@@ -141,7 +141,7 @@ apps/web/
 - Any program card with 30 or more words must be grade 9.5 or lower. Shorter cards are too noisy to score alone; they still count toward the average and the sentence limit.
 - No sentence may be longer than 25 words.
 
-Program and agency names (Medicare, Area Agency on Aging) stay as they are, because people must ask for them by name. When the test fails, shorten sentences and use shorter words; don't raise a limit without a reviewer agreeing. Spanish is not scored, because the formula is for English.
+Program and agency names (Medicare, Area Agency on Aging) stay as they are, because people must ask for them by name. When the test fails, shorten sentences and use shorter words; don't raise a limit without a reviewer agreeing. Spanish is not scored, because the formula is for English. Spanish sentences on the trust page and in the privacy lines keep to the 25-word limit.
 
 ### Changing the trust page
 
@@ -150,7 +150,7 @@ Program and agency names (Medicare, Area Agency on Aging) stay as they are, beca
 1. Change `docs/trust.md`.
 2. Change the `trust` text in `src/i18n/strings.ts`, in English and Spanish. The privacy lines are shared with the About page (`about.privacy`).
 3. Set `TRUST_LAST_UPDATED` in `src/pages/TrustPage.tsx`.
-4. Update the claims table in `src/test/trust.test.tsx`. It checks each fact in all three places. It fails when they stop matching, or when a sentence on the page has no check.
+4. Update the claims table in `src/test/trust.test.tsx`. It checks each fact in all three places. It fails when they stop matching, or when any words in a sentence on the page are in no check. Match whole sentences, without `.*`, so that no word can change unnoticed. The headings, and the message after the button, have their own checks in the same file.
 
 Never add a compliance or certification claim that isn't true today.
 

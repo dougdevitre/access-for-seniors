@@ -309,6 +309,20 @@ test.describe("Clear my answers now", () => {
     expect(await saved(page)).not.toMatch(/"MO"|"family"|"yes"/);
   });
 
+  for (const lang of LANGS) {
+    test(`shows its message on a small phone, even from the bottom edge of the screen (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await seed(page, { lang, textSize: "larger" });
+      await page.goto("/trust");
+      const button = page.getByRole("button", { name: lang === "es" ? "Borrar mis respuestas ahora" : "Clear my answers now" });
+      await button.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().bottom - window.innerHeight));
+      await button.click();
+      const message = page.getByText(lang === "es" ? /^Las respuestas de esta pestaña se borraron\./ : /^The answers in this tab are cleared\./);
+      await expect(message).toBeInViewport({ ratio: 1 });
+      await expect(button).toBeFocused();
+    });
+  }
+
   test("leaves no sign of a 'yes' to the danger question for the Back button", async ({ page }) => {
     await seed(page);
     await page.goto("/find-help");

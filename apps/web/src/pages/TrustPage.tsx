@@ -64,11 +64,12 @@ export function TrustPage() {
         <Part title={site.doesNot} items={[site.noAi, about.noTracking, about.nothingSent]} />
         <Part title={site.others} items={[`${about.host} ${site.hostMore}`, site.history, about.readAloud, about.links]} />
         <Part title={clear.title} items={clear.items}>
+          <p className="no-print">{clear.about}</p>
           <button type="button" onClick={clearNow} className="no-print btn min-h-12 rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand">
             {clear.button}
           </button>
           {/* Always on the page, so screen readers announce the message when it appears. */}
-          <p ref={doneRef} role="status" className="scroll-mb-4 font-bold">
+          <p ref={doneRef} role="status" className="no-print scroll-mb-4 font-bold">
             {cleared && clear.done}
           </p>
         </Part>

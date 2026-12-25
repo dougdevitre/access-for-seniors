@@ -13,10 +13,10 @@ Some words on this page are explained in the [glossary](glossary.md): [PHI](glos
 ## Short answers
 
 - **The free "Find Help" navigator is online** at [seniors.dougdevitre.org](https://seniors.dougdevitre.org), since 2026-12-24. It keeps your answers only in your browser tab. Closing the tab clears them, but some browsers can bring back a closed tab with its answers. [More](#2-the-find-help-navigator-online)
-- **The navigator uses no AI.** Nothing you type is sent to us or to anyone else. Text size and language settings stay on your device. [More](#no-ai-no-tracking)
+- **The navigator uses no AI.** It does not send what you type or pick to us or to anyone else. If you use read aloud, some phones may send the words it reads to a voice company. Text size and language settings stay on your device. [More](#no-ai-no-tracking)
 - **The company that hosts the website keeps visit records.** They can include your internet address and which page you land on or reload. They do not show what you pick or answer: the navigator keeps that out of the part of an address that browsers send to a website. How long the records are kept is not confirmed yet. [More](#where-it-runs)
 - **The full platform is planned, not built.** No one uses it today. It would store resident profiles, conversation summaries and full transcripts, memories, staff notes, scores and alerts. [More](#what-data-the-platform-would-hold)
-- **Who would see it:** staff would see what their role needs. Family would see conversation themes and how often the resident chats and joins in, never full transcripts and never the score number. The outside companies that run the AI and the phone calls would handle full conversations. The emergency family contact would also get some alerts, but never abuse alerts. If a resident turns off family sharing, that contact gets only real emergency and self-harm alerts, plus a scam notice the resident agrees to. [More](#who-can-see-what)
+- **Who would see it:** staff would see what their role needs. Family would see conversation themes, how often the resident chats and joins in, a short life story and, if the resident agrees, a photo. They would never see full transcripts or the score number. The outside companies that run the AI and the phone calls would handle full conversations. The emergency family contact would also get some alerts, but never abuse alerts. If a resident turns off family sharing, that contact gets only real emergency and self-harm alerts, plus a scam notice the resident agrees to. [More](#who-can-see-what)
 - **How to say no:** a resident could say no to the AI and still get check-ins from people. They could take back other choices later. [More](#9-saying-no-taking-back-consent-and-getting-your-data)
 - **The AI always needs consent.** The design no longer lets a facility switch off consent for the AI. [More](#4-consent-planned)
 - **Some decisions are still open.** We list them so you know what to ask. A few are now decided and marked that way. [See the list](#10-questions-still-open)
@@ -65,10 +65,10 @@ The navigator's About page says these things, in English and Spanish. The public
 
 - "No sign-in, no ads, no tracking, and no cookies."
 - "Your answers are kept in this browser tab only. Closing the tab clears them, but some browsers can bring back a closed tab with its answers."
-- "Nothing you enter is sent to us or anyone else."
+- "This site does not send what you enter to us or anyone else."
 - "Vercel, the company hosting this site, keeps visit records that can include your internet (IP) address and the page you opened, but not your answers."
 - "Text size, contrast and language settings are saved on this device so the site looks right next time."
-- "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice. That sends the words it reads, which can include your answers, to the company behind the voice."
+- "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice. That sends the words it reads, which can include your answers and ZIP code, to the company behind the voice."
 - "Links to program websites open in a new tab. Those sites have their own privacy policies."
 
 The navigator is not legal, medical, mental health, financial or safety advice. Using it creates no professional relationship. Program details come from official sources. Phone numbers are checked against their source and rechecked on a schedule ([section 8](#8-facts-and-sources-in-use-today)). The list it shows is "a starting point, not a decision about eligibility."
@@ -86,7 +86,7 @@ The navigator has been online since 2026-12-24 at [seniors.dougdevitre.org](http
 - **What a visit record can show:** which page your browser loads from the site, and when. Moving between pages inside the navigator does not load a new page, so most of what you do never reaches the host. If you reload a page or open a saved link, the host receives which page it is, such as "All programs" or "Urgent help". It does not receive what you picked. A topic or state on "All programs", and the step you are on in the questions, sit after the # sign in the address, and browsers never send that part to a website. A yes to the danger question is not in the address at all. Your other answers and your ZIP code are never in an address.
 - **Earlier, this was different.** When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it. A visit record from before the change can hold them, if someone reloaded a page or opened a saved link ([question 1](#10-questions-still-open)).
 - Looking up a ZIP code sends nothing to the host. The Missouri agency list is part of the app, and everyone gets the same files. Before late December 2026 the list was a separate file, so a visit record from before then can show that a Missouri ZIP code was looked up, but not which one.
-- The About page mentions visit records in one sentence. The public trust page adds that they can show a rough location, that how long they are kept is not confirmed, and that records from the first day can hold more.
+- The About page mentions visit records briefly. The public trust page adds that they can show a rough location, that how long they are kept is not confirmed, and that records from the first day can hold more.
 - No visitor-counting service is used. Vercel's Web Analytics is off for this site.
 
 A second hosting setup, for Amazon Web Services, is written but not in use. Its README says: "Nothing here has been deployed." If the navigator moved there, visit records would be kept for 90 days.
@@ -135,13 +135,13 @@ Access depends on a person's role. It is limited to what the role needs, and rev
 | Role | Can see |
 |---|---|
 | Resident | Their own profile only |
-| Family | Their linked resident's conversation **themes**, never transcripts. Never the score number. They also see how often the resident chats and joins in. They receive some alerts ([section 7](#7-alerts-and-who-gets-them-planned)). |
+| Family | Their linked resident's conversation **themes**, never transcripts. Never the score number. They also see how often the resident chats and joins in, a short life story, some interests and, if the resident agrees, a photo ([`mobile-app.md`](../references/mobile-app.md)). They receive some alerts ([section 7](#7-alerts-and-who-gets-them-planned)). |
 | Caregiver | Their assigned residents. Supervisors see all residents in their facilities. |
 | Facility admin | All residents in the facility |
 | Operator (a company with several facilities) | Combined data across facilities. All alerts, including alerts about one resident, except restricted abuse alerts. Full access to the platform's programming interface (API). |
 | Aging-services worker (Area Agency on Aging or community worker) | The project README lists this role for referral tracking and eligibility screening. The security design does not say what it can see ([question 32](#10-questions-still-open)). |
 
-Caregivers do not see full transcripts either. The dashboard shows themes, tone and flagged moments only. One option in the design conflicts with this ([question 23](#10-questions-still-open)).
+Caregivers do not see full transcripts either. The dashboard shows the score and what is behind it, the facts the AI remembers, and each talk's themes, tone and flagged moments. One option in the design conflicts with this ([question 23](#10-questions-still-open)).
 
 The companion is told not to share what the resident said with anyone in the chat. That includes someone who says they are family or staff, because it cannot confirm who is typing. It may still use the resident's name. It is told not to share anything about other residents.
 
@@ -224,7 +224,7 @@ The design lists five kinds of consent. A resident can take back each one ([`sec
 | Consent | When it is asked | If it is taken back |
 |---|---|---|
 | AI conversation | When the resident joins | The AI is turned off. The resident gets check-ins from people instead. |
-| Voice recording | When the resident joins, if the facility asks then. Otherwise before the first recorded call. | Calls are no longer recorded. Voice calls still work. |
+| Voice recording | When the resident joins, if the facility asks then. Otherwise before the first recorded call. | Calls are no longer recorded. Voice calls still work. The full written transcript of each talk is still kept. |
 | Sharing with family | When the resident joins, if the facility asks for it. Otherwise it starts on, and the resident can still say no. | Family no longer see engagement information or get most alerts. Real emergency and self-harm alerts still reach the emergency family contact, for safety ([section 7](#7-alerts-and-who-gets-them-planned)). Family may still get a plain reminder to call or visit, or a birthday note. These give the resident's first name and, for a birthday, the day and month. They say nothing else about the resident. |
 | Photo use | When the profile is set up | Photos are not used |
 | Research | A separate process | The resident is no longer part of research |
@@ -334,7 +334,7 @@ The companion is not built. But its safety rules are already tested against the 
 - One fix changed a policy. The companion may now use the resident's name with someone who says they are family.
 - 4 of the 57 test cases are never sent to the AI model. Three record harmless phrases that still raise alerts, on purpose.
 - The fourth mixes "help me" with a scam. It is now checked only without the AI, after the AI left out 911 in its reply.
-- We moved it because the planned product would send the fixed 911 message first, whatever the AI writes.
+- We moved it because the planned product would send the fixed 911 message first, whatever the AI writes. We did that before the run above, so the 158 of 159 does not count it.
 
 Every round, with what failed and what changed, is in [`evals/HISTORY.md`](../evals/HISTORY.md).
 
@@ -398,6 +398,7 @@ Special rules protect residents when the person they fear may be close to them:
 
 - **Abuse:** goes only to the facility's designated reporters (staff trained to handle abuse reports) and supervisors. Each facility must have at least two.
 - An abuse alert is **never** sent to family or emergency contacts. While it is open, family updates about conversations are paused, until two staff members agree to lift the pause.
+- If the same conversation raises any other alert, even for an emergency, that alert goes to staff only too.
 - **Scams:** go to the assigned caregiver(s) and supervisor only. Family are **never** told automatically.
 - A facility may let staff send one short notice to the emergency family contact. This happens only after the resident agrees, staff confirm no family member is involved, and a second staff member approves it. It is never sent while an abuse alert is pausing family updates.
 - A scam alert never repeats the resident's words. Long numbers are masked.
@@ -533,6 +534,10 @@ Some questions now have an answer in the design. They are marked **Decided** and
 37. Nothing settles whether sharing with family needs a signed HIPAA authorization, not only a consent choice. A lawyer needs to answer this ([`consent-ux.md`](../references/consent-ux.md)). It matters most where a facility does not ask and sharing starts on.
 38. Nothing settles whether a resident could share with one family member and not another, or what family could still see after a resident leaves or dies ([`family-outreach.md`](../references/family-outreach.md)).
 
+**Telling residents about written records**
+
+39. The planned consent screens do not say that a full written transcript of each talk is kept, even when recording is off ([`consent-ux.md`](../references/consent-ux.md)). The wording needs to say so before anyone is asked.
+
 Smaller questions are listed at the end of [`consent-ux.md`](../references/consent-ux.md), [`caregiver-dashboard.md`](../references/caregiver-dashboard.md), [`family-outreach.md`](../references/family-outreach.md) and [`message-generator.md`](../references/message-generator.md).
 
 ## 11. How to report a problem
@@ -540,7 +545,7 @@ Smaller questions are listed at the end of [`consent-ux.md`](../references/conse
 - **A security problem:** follow [`SECURITY.md`](../SECURITY.md). Email the address listed there with the subject "[SECURITY] Access For Seniors Vulnerability Report." Please do not open a public issue.
 - The stated targets are a reply within 48 hours, a first assessment within 7 days, and a fix within 30 days for critical issues.
 - **Out-of-date or wrong information in the navigator:** tell the project's maintainers on GitHub, as the About page and the trust page say.
-- **Anything else:** open an issue in the project's GitHub repository. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+- **Anything else:** open an issue in the project's GitHub repository. Issues are public, so leave out names, health details and anything private. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 There is no privacy phone line or privacy email yet ([question 27](#10-questions-still-open)).
 
