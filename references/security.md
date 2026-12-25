@@ -117,7 +117,7 @@ agreement is a fresh, specific consent. See `alerts-system.md`.
 | Data Type | Default Retention | Configurable | Deletion Method |
 |-----------|-------------------|-------------|----------------|
 | Conversations | 7 years | Yes (per tenant) | Soft delete → hard delete after 90 days |
-| Memory Items | Episodic: 90 days; Biographical: indefinite | Yes | TTL (episodic); manual (biographical) |
+| Memory Items | Episodic: 90 days, except an item marked Keep private (`keepPrivate`), which has no end date; Biographical: indefinite | Yes | TTL (episodic); manual (biographical, and items marked Keep private) |
 | Alerts | 7 years | Yes | Soft delete |
 | Shift Notes | 7 years (drafts: 12 hours) | Yes | Soft delete → hard delete after 90 days |
 | Audit Logs | 7 years | No (minimum) | Immutable |

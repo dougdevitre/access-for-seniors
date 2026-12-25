@@ -63,7 +63,7 @@ allowed-topic step decides (Sharing With Family).
 - Caregiver can mark memories as "confirmed", "disputed", or "deleted"
 - Deleted memories are soft-deleted (audit trail retained)
 - The mark is stored as `MemoryItem.status` (`data-models.md`)
-- An item marked `keepPrivate` is never dropped as a duplicate: if it repeats a stored item, the stored item gets the mark. It never expires, whatever its type. A marked item that is `disputed` still counts. One that staff delete does not, so staff delete it only when the resident never asked for it, or says the topic may be shared
+- An item that the extraction step marks `keepPrivate` is never dropped as a duplicate or merged into a stored item. It is always saved as its own item, with its own conversation's `conversationId` and `restricted` flag, so the step never puts a mark on an item from another conversation. Whether the stored item's sharing is turned off is decided when the allowed-topic step runs again (`message-generator.md`, What makes a fact shareable). A marked item never expires, whatever its type. A marked item that is `disputed` still counts. One that staff delete does not, so staff delete it only when the resident never asked for it, or says the topic may be shared
 
 ## Sharing With Family
 
@@ -103,6 +103,11 @@ full rules are in `message-generator.md` (The fact list). In short:
   extraction step saves an item marked `keepPrivate`, whether or not family
   sharing is on. Staff can add or mark one too. The allowed-topic step runs
   after the extraction step has finished, and it is given the wording of these
-  items with every candidate. So nothing about that topic is shared, from this
-  conversation or a later one. If the extraction step fails, nothing from the
-  conversation is marked for family.
+  items with every candidate. So nothing new about that topic is shared, from
+  this conversation or a later one. What is already shared about it is turned
+  off, except when the resident asked in a conversation that raised an abuse
+  disclosure. Then what family can already see stays, and no new note uses it.
+- **If the extraction step fails,** it is tried again until it succeeds. Until
+  then, nothing from the conversation or from a later one is marked for family,
+  and no note goes out with a theme, a memory item or an interest, because the
+  conversation may hold a request to keep something private.

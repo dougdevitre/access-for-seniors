@@ -147,10 +147,11 @@ interface Conversation {
   turnCount: number;
   topics: string[]; // extracted themes, for staff; never shown to family or used for outreach when the conversation raised scam_concern
   familyTopics?: string[]; // the only themes family may see or outreach may use: the entries of topics that pass the allowed-topic rules in message-generator.md. Set after the conversation has ended and passed the abuse-disclosure check, and only if familyDataSharing and aiConversation were both on the whole time it was held and still are; stays empty when it raised an emergency, self-harm, abuse or scam alert. Staff can remove an entry, and can put one back only from topics, only where every rule in message-generator.md holds and the allowed-topic step says allowed
+  familyTopicsAddedAt?: Record<string, string>; // when each entry of familyTopics was added; read by the family themes route (family-outreach.md)
   familyUseStoppedAt?: string; // set by the alert service when one of those four alerts is raised for this conversation, during it or later. From then on none of its themes or memory items is used in a new note, and staff cannot turn sharing on for one. What family were already shown before a later alert stays (family-outreach.md, API Routes). Returned by no route, because the alert can be restricted
   sentiment: 'positive' | 'neutral' | 'negative' | 'mixed';
   distressDetected: boolean;
-  restricted?: boolean; // set by the alert service when abuse_disclosure is raised for this conversation, during it or later: themes and memory items from it are shown only to designated reporters and supervisors
+  restricted?: boolean; // set by the alert service when abuse_disclosure is raised for this conversation, during it or later: among staff, themes and memory items from it are shown only to designated reporters and supervisors. What family were already shown before a later alert stays (familyUseStoppedAt, above)
   memoryItemsExtracted: number;
   durationSeconds?: number;
   // Raw transcript stored in S3, not in DynamoDB
@@ -172,9 +173,10 @@ interface MemoryItem {
   conversationId?: string; // when source is 'conversation'
   restricted?: boolean;    // from a conversation that raised abuse_disclosure: staff with restricted access only; never used for family outreach
   status?: 'confirmed' | 'disputed' | 'deleted'; // caregiver review (memory-capture.md); absent: not reviewed yet
-  familyShareable?: boolean; // default false. True only for preference or biographical items from a conversation or intake, about an allowed topic, not restricted, disputed or deleted (message-generator.md). Set by the post-conversation step or by staff, never by the companion's save_memory tool. The allowed-topic step decides what is an allowed topic, and it runs only while familyDataSharing and aiConversation are both on. Staff can always turn it off, and can turn it on only where every rule holds and that step says allowed. A correction to content or type turns it off
+  familyShareable?: boolean; // default false. Turned on only for preference or biographical items from a conversation or intake, about an allowed topic, not restricted, disputed or deleted (message-generator.md). An alert raised later for the conversation does not turn it off: familyUseStoppedAt and restricted stop new use, and a delivered note stays (family-outreach.md, API Routes). Set by the post-conversation step or by staff, never by the companion's save_memory tool. The allowed-topic step decides what is an allowed topic, and it runs only while familyDataSharing and aiConversation are both on. Staff can always turn it off, and can turn it on only where every rule holds and that step says allowed. A correction to content or type turns it off
   familyUseStoppedAt?: string; // the same mark as on the item's conversation, kept here too so that an item can be checked without finding its conversation. Set by the alert service, and copied from the conversation when an item is saved after the alert. Returned by no route
-  keepPrivate?: boolean; // the resident asked to keep this private. Set by the extraction step (memory-capture.md) or by staff; cleared only by staff, when the resident says it may be shared. Never shareable, never expires, and given to the allowed-topic step so that nothing about it is shared from another conversation or an interest (message-generator.md)
+  keepPrivate?: boolean; // the resident asked to keep this private. Set by the extraction step (memory-capture.md) or by staff; cleared only by staff, when the resident says it may be shared. Never shareable, never expires, and given to the allowed-topic step so that nothing new about it is shared from another conversation or an interest (message-generator.md). Always its own item when the extraction step sets it, never merged into a stored one
+  noNewNoteFacts?: string[]; // only on a keepPrivate item from a conversation that raised abuse_disclosure: the IDs of shared facts about its topic, and of any that could not be checked yet. What family can already see stays, and no new note is offered them (message-generator.md). Restricted, like the item
   confidence: number; // 0–1
   createdAt: string;
   updatedAt: string;
@@ -192,7 +194,7 @@ interface Alert {
   tenantId: string;
   alertId: string;
   residentId: string;
-  conversationId?: string; // the conversation that raised it, when there is one: always set on an alert raised during a conversation; optional on one that staff raise by hand, and passed on when they raise an abuse disclosure from a scam alert (alerts-system.md). Lets the alert service stop new family use of that conversation's themes and memory items (Conversation.familyUseStoppedAt; message-generator.md)
+  conversationId?: string; // the conversation that raised it, when there is one: always set on an alert raised during a conversation; optional on one that staff raise by hand, and passed on when they raise an abuse disclosure from a scam alert (alerts-system.md). Lets the alert service stop new family use of that conversation's themes and memory items (Conversation.familyUseStoppedAt; message-generator.md). Returned only to callers with restricted access, and left out for everyone else on every alert (alerts-system.md)
   type: 'emergency_keyword' | 'self_harm_keyword' | 'abuse_disclosure' | 'scam_concern' | 'distress_sentiment'
       | 'score_drop' | 'missed_checkin' | 'family_request' | 'predictive';
   severity: 'tier1' | 'tier2' | 'tier3';
@@ -308,7 +310,7 @@ interface FamilyOutreachSettings {
   channels: ('push' | 'sms' | 'email')[]; // in order of preference
   quietHoursStart: string; quietHoursEnd: string; // "20:00", "09:00"
   timezone: string; // IANA; the facility's until first sign-in, then the phone's; the family member can change it
-  sms?: { number: string; givenAt: string; confirmedAt?: string; failures?: number; stopped?: { reason: 'out_of_service' | 'failed_deliveries'; at: string } }; // number: encrypted; the one number this person gave for outreach texts. Changing it replaces this whole entry, so a confirmation never carries over to another number. confirmedAt: when a code sent to this number was entered in the app; needed for full text by SMS, and it lasts 12 months. failures: failed deliveries in a row. stopped: no texts go to this number until a new code sent to it is entered
+  sms?: { number: string; givenAt: string; confirmedAt?: string; failures?: number; stopped?: { reason: 'out_of_service' | 'failed_deliveries'; at: string } }; // number: encrypted; the one number this person gave for outreach texts. Changing it replaces this whole entry, so a confirmation never carries over to another number. confirmedAt: when a code sent to this number was entered in the app; needed for full text by SMS, and it lasts 12 months. failures: notices in a row that could not be delivered, each counted once. stopped: no texts go to this number until a new code sent to it is entered
   channelEvents: { channel: 'sms' | 'email'; action: 'opt_in' | 'opt_out'; at: string; via: 'signup' | 'app' | 'stop_keyword' | 'start_keyword' | 'unsubscribe_link' | 'staff_request' }[];
 }
 
@@ -330,7 +332,7 @@ interface OutreachAlertState {
   quietUntil?: string;     // ISO time: 72 hours after the last of them was resolved
   holdActive: boolean;     // true while any abuse_disclosure alert for the resident has familyOutreachHold.active
   pausedFamilyIds?: string[] | 'all'; // everyone covered by a restricted pause on any of those alerts
-  withheldPeriods?: { from: string; to?: string; familyIds?: string[] }[]; // each hold, and each restricted pause (familyIds: the people it names; absent: all family). to is absent while it lasts. The family themes route never shows a conversation that ended inside one (family-outreach.md). Removed 30 days after it ends
+  withheldPeriods?: { from: string; to?: string; familyId?: string }[]; // one entry for each hold (familyId absent: all family), and one for each person a named pause covers (familyId: that person), from when it starts to cover them until their pause is lifted. to is absent while it lasts. An entry is only ever closed, never changed, so lifting one person's pause fills nothing in. A pause for everyone needs no entry of its own, because it never outlasts the hold. The family themes route never shows a conversation that ended inside one, or a theme that was added inside one (family-outreach.md), and the fact list follows it (message-generator.md). Removed 30 days after it ends
   updatedAt: string;
 }
 ```

@@ -189,7 +189,7 @@ Each organization (tenant) may change most of these.
 | Data | Default | Then |
 |---|---|---|
 | Conversations | 7 years | Hidden, then fully deleted after 90 days |
-| Memories about recent events | 90 days | Deleted automatically |
+| Memories about recent events | 90 days. A note of something the resident asked to keep private has no end date, so the request keeps working | Deleted automatically. The private notes are deleted by hand |
 | Memories about life story | No end date | Deleted by hand |
 | Alerts | 7 years | Hidden |
 | Shift notes | 7 years (drafts: 12 hours) | Hidden, then fully deleted after 90 days |

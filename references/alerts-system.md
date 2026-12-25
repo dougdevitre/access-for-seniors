@@ -243,14 +243,20 @@ An alert raised during a conversation always carries that conversation's
 `conversationId`. The conversation service sets it. For the companion's
 `send_alert`, the MCP server takes it from the session credential
 (`mcp-tools.md`). On an alert that staff raise by hand it is optional. An alert
-that no conversation raised, such as `score_drop`, has none.
+that no conversation raised, such as `score_drop`, has none. When staff raise
+an alert from another alert, the server copies it from that alert.
+
+No route, event or tool returns `conversationId` on any alert to a caller
+without restricted access. Leaving it out only where the conversation is
+restricted would show that a disclosure was made.
 
 When an `emergency_keyword`, `self_harm_keyword`, `abuse_disclosure` or
 `scam_concern` alert is raised for a conversation, during it or later, the
 alert service sets `familyUseStoppedAt` on the conversation and on its memory
 items. From then on, nothing from that conversation is used in a new note
 (`message-generator.md`, The fact list). For an `abuse_disclosure`, it also
-marks the conversation and its memory items `restricted`.
+marks the conversation and its memory items `restricted`. It leaves
+`familyTopics` and `familyShareable` as they are.
 
 When the alert comes after the conversation was checked, for example when staff
 raise an `abuse_disclosure` by hand, what family were already shown stays. A
