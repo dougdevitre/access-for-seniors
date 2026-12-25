@@ -101,7 +101,7 @@ flowchart LR
 | 14 | Sign-in | Staff and family names and emails (not resident PHI) | Apps → Clerk; enterprise operators and navigator users → Cognito (SAML or OIDC) | MFA for admins and operators ([`auth.md`](../../references/auth.md)) | — |
 | 15 | Push notifications | **Proposed:** no PHI. The push text says only that there is something new; details load after sign-in in the app | Alert Lambda → (SNS, if used) → Expo, APNs, FCM | Not yet in the design ([`notifications.md`](../../references/notifications.md)) | — |
 | 16 | Staff use through Claude.ai connectors | Resident lists, profiles, scores, alerts | Staff → Claude.ai → Anthropic → MCP server → API | Full staff tools scoped by role ([`mcp-tools.md`](../../references/mcp-tools.md)); needs Anthropic BAA coverage for the product used | — |
-| 17 | Live call transcript (hearing support) | What is said on a call, as it is said | Voice Lambda → WebSocket → caregiver or family app ([`voice-interface.md`](../../references/voice-interface.md)) | Conflicts with "no transcripts to family" (flow 6); see gap 6 | `aiConversation`; for family, `familyDataSharing` at least |
+| 17 | Live call transcript (hearing support) | What is said on a call, as it is said | Voice Lambda → WebSocket → caregiver or family app ([`voice-interface.md`](../../references/voice-interface.md)) | Conflicts with "no transcripts to family" (flow 6) and with the same rule for staff ([`caregiver-dashboard.md`](../../references/caregiver-dashboard.md)); see gap 6 | `aiConversation`; for family, `familyDataSharing` at least |
 | 18 | Referral (Module 28) | Program, eligibility details | Navigator → Area Agency on Aging or other program | Not designed yet ([`trust.md`](../trust.md), question 10) | To decide |
 
 ## Gaps to close
@@ -111,5 +111,5 @@ flowchart LR
 3. **Application logs.** Confirm in code review that conversation text, names and phone numbers are never written to CloudWatch logs.
 4. **Health record import and research export** need their own data-flow review before they are built.
 5. **Backups.** DynamoDB point-in-time recovery and S3 versions hold PHI after deletion. The offboarding procedure needs to say how long, and the BAA needs to say so too ([`baa-checklist.md`](baa-checklist.md), term 12).
-6. **Live transcript to family.** Flow 17 sends call text to the family app, which conflicts with flow 6. Limit it to staff, or settle the family case first ([`trust.md`](../trust.md), question 23).
+6. **Live transcript to family and staff.** Flow 17 sends call text to the family or caregiver app. The design says that both see themes, not transcripts (flow 6; [`caregiver-dashboard.md`](../../references/caregiver-dashboard.md)). Settle who may see it before it is built ([`trust.md`](../trust.md), question 23).
 7. **Referrals and staff connector use** (flows 16 and 18) need their own review of what is shared and under which agreement.

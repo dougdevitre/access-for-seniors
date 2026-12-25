@@ -1,5 +1,5 @@
-import { devices, expect, test } from "@playwright/test";
-import { axeViolations, MISSOURI_ANSWERS, PAGES, seed, type Lang } from "./helpers";
+import { devices, expect, type Page } from "@playwright/test";
+import { axeViolations, MISSOURI_ANSWERS, PAGES, ROUTES, seed, test, type Lang } from "./helpers";
 
 const LANGS: Lang[] = ["en", "es"];
 
@@ -172,7 +172,7 @@ test.describe("printing the help plan", () => {
 
 test("deep links load straight into the app (SPA fallback)", async ({ page }) => {
   await seed(page, { answers: MISSOURI_ANSWERS });
-  for (const path of ["/results", "/programs#need=food", "/find-help#step=needs", "/help-now", "/about"]) {
+  for (const path of ["/results", "/programs#need=food", "/find-help#step=needs", "/help-now", "/about", "/trust"]) {
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
     await expect(page.locator("main h1").first()).toBeVisible();
@@ -184,8 +184,6 @@ test.describe("choices stay out of what the host receives", () => {
   // can keep them in its visit records. It never sends the part after the "#". So the topic, the
   // state and the step live after the "#", and a "yes" to the danger question is not in the
   // address at all (src/lib/addressChoices.ts, docs/trust.md).
-  const ROUTES = ["/", "/find-help", "/results", "/programs", "/help-now", "/about"];
-
   test("through the programs list, the questions, a 'yes' to the danger question, reloads and Back", async ({ page, baseURL }) => {
     const origin = new URL(baseURL ?? "http://localhost:4173").origin;
     const asked: { url: URL; page: boolean }[] = [];
@@ -264,6 +262,16 @@ test.describe("choices stay out of what the host receives", () => {
       expect(url.search, url.href).toBe("");
       if (isPage) expect(ROUTES, url.href).toContain(url.pathname);
     }
+
+    // Everything in the browser's storage by now: the answers in this tab, and the display settings on this device.
+    const saved = await page.evaluate(async () => [
+      ...Object.keys(sessionStorage).map((key) => `tab: ${key}`),
+      ...Object.keys(localStorage).map((key) => `device: ${key}`),
+      ...(await indexedDB.databases()).map((d) => `database ${d.name}`),
+      ...(await caches.keys()).map((name) => `cache ${name}`),
+    ]);
+    expect(saved).toEqual(["tab: afs.navigator.answers.v1", "device: afs.navigator.prefs.v1"]);
+    expect(await page.context().cookies()).toEqual([]);
   });
 
   test("an old link with a query string still works, and the query is removed at once", async ({ page }) => {
@@ -285,6 +293,62 @@ test.describe("choices stay out of what the host receives", () => {
     const [request] = await Promise.all([page.waitForRequest((r) => r.isNavigationRequest()), page.reload()]);
     expect(new URL(request.url()).search).toBe("");
     expect(new URL(request.url()).pathname).toBe("/help-now");
+  });
+});
+
+test.describe("Clear my answers now", () => {
+  const saved = (page: Page) => page.evaluate(() => sessionStorage.getItem("afs.navigator.answers.v1") ?? "");
+  const press = async (page: Page) => {
+    await page.getByRole("button", { name: "Clear my answers now" }).click();
+    await expect(page.getByText(/^The answers in this tab are cleared\./)).toBeVisible();
+  };
+
+  test("also clears a help plan open in another tab", async ({ page, context }) => {
+    await seed(page, { answers: MISSOURI_ANSWERS });
+    await page.goto("/results");
+    await expect(page.getByRole("link", { name: /change my answers/i })).toBeVisible();
+    expect(await saved(page)).toContain('"MO"');
+
+    const other = await context.newPage();
+    await other.goto("/trust");
+    await press(other);
+
+    await expect(page.getByRole("link", { name: /answer the questions/i })).toBeVisible();
+    expect(await saved(page)).not.toMatch(/"MO"|"family"|"yes"/);
+  });
+
+  for (const lang of LANGS) {
+    test(`shows its message on a small phone, even from the bottom edge of the screen (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await seed(page, { lang, textSize: "larger" });
+      await page.goto("/trust");
+      const button = page.getByRole("button", { name: lang === "es" ? "Borrar mis respuestas ahora" : "Clear my answers now" });
+      await button.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().bottom - window.innerHeight));
+      await button.click();
+      const message = page.getByText(lang === "es" ? /^Las respuestas de esta pestaña se borraron\./ : /^The answers in this tab are cleared\./);
+      await expect(message).toBeInViewport({ ratio: 1 });
+      await expect(button).toBeFocused();
+    });
+  }
+
+  test("leaves no sign of a 'yes' to the danger question for the Back button", async ({ page }) => {
+    await seed(page);
+    await page.goto("/find-help");
+    await page.getByLabel(/yes, someone may be in danger/i).check();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    const onward = page.getByRole("link", { name: /continue finding services/i });
+    await expect(onward).toBeVisible();
+
+    await page.getByRole("contentinfo").getByRole("link", { name: "How we handle information and AI" }).click();
+    await press(page);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/help-now$/);
+    await expect(page.getByRole("link", { name: "Find services", exact: true })).toBeVisible();
+    await expect(onward).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/find-help$/);
+    await expect(page.getByLabel(/yes, someone may be in danger/i)).not.toBeChecked();
   });
 });
 

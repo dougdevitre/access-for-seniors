@@ -4,17 +4,19 @@ This page explains what Access For Seniors does with information, how consent wo
 
 It is for older adults, their families, and organizations that may use the platform. Examples are senior-living facilities and Area Agencies on Aging.
 
+A shorter version is on the website, in English and Spanish: [How we handle information and AI](https://seniors.dougdevitre.org/trust). This page has the detail, the sources and the main open questions.
+
 This page is educational information only. It is not legal, medical or financial advice. If anyone is in danger, call **911**. For crisis support, call or text **988**.
 
 Some words on this page are explained in the [glossary](glossary.md): [PHI](glossary.md#healthcare--compliance) is protected health information. A [BAA](glossary.md#healthcare--compliance) is a privacy contract with an outside company. A [tenant](glossary.md#platform-terms) is one customer organization.
 
 ## Short answers
 
-- **The free "Find Help" navigator is online** at [seniors.dougdevitre.org](https://seniors.dougdevitre.org), since 2026-12-24. It keeps your answers only in your browser tab. They are gone when you close the tab. [More](#2-the-find-help-navigator-online)
-- **The navigator uses no AI.** Nothing you type is sent to us or to anyone else. Text size and language settings stay on your device. [More](#no-ai-no-tracking)
+- **The free "Find Help" navigator is online** at [seniors.dougdevitre.org](https://seniors.dougdevitre.org), since 2026-12-24. It keeps your answers only in your browser tab. Closing the tab clears them, but some browsers can bring back a closed tab with its answers. [More](#2-the-find-help-navigator-online)
+- **The navigator uses no AI.** It does not send what you type or pick to us or to anyone else. If you use read aloud, some phones may send the words it reads to a voice company. Text size and language settings stay on your device. [More](#no-ai-no-tracking)
 - **The company that hosts the website keeps visit records.** They can include your internet address and which page you land on or reload. They do not show what you pick or answer: the navigator keeps that out of the part of an address that browsers send to a website. How long the records are kept is not confirmed yet. [More](#where-it-runs)
-- **The full platform is planned, not built.** No one uses it today. It would store resident profiles, conversation summaries, memories, scores and alerts. [More](#what-data-the-platform-would-hold)
-- **Who would see it:** staff would see what their role needs. Family would see conversation themes, never full transcripts and never the score number. The emergency family contact would also get some alerts, but never abuse alerts. If a resident turns off family sharing, that contact gets only real emergency and self-harm alerts, plus a scam notice the resident agrees to. [More](#who-can-see-what)
+- **The full platform is planned, not built.** No one uses it today. It would store resident profiles, conversation summaries and full transcripts, memories, staff notes, scores and alerts. [More](#what-data-the-platform-would-hold)
+- **Who would see it:** staff would see what their role needs. Family would see conversation themes, how often the resident chats and joins in, a short life story and, if the resident agrees, a photo. They would never see full transcripts or the score number. The outside companies that run the AI and the phone calls would handle full conversations. The emergency family contact would also get some alerts, but never abuse alerts. If a resident turns off family sharing, that contact gets only real emergency and self-harm alerts, plus a scam notice the resident agrees to. [More](#who-can-see-what)
 - **How to say no:** a resident could say no to the AI and still get check-ins from people. They could take back other choices later. [More](#9-saying-no-taking-back-consent-and-getting-your-data)
 - **The AI always needs consent.** The design no longer lets a facility switch off consent for the AI. [More](#4-consent-planned)
 - **Some decisions are still open.** We list them so you know what to ask. A few are now decided and marked that way. [See the list](#10-questions-still-open)
@@ -35,7 +37,7 @@ On this page:
 
 Sections 2 and 8 describe things that exist today. Sections 3, 4, 5 and 7 describe the planned design. Section 6 reports real tests, run against that design. Section 9 covers both parts.
 
-Access For Seniors does not claim HIPAA compliance (HIPAA is the US health-privacy law). It has no SOC 2 report (an outside security audit) or any certification. No BAA has been signed with any outside company. The design is written to support the security steps HIPAA requires. It also says these protections apply "unless tenant explicitly opts out." Which ones a facility could turn off is not defined ([question 19](#10-questions-still-open)). A facility must confirm the real controls before any pilot.
+Access For Seniors does not claim HIPAA compliance (HIPAA is the US health-privacy law). It has no SOC 2 report (an outside security audit) or any certification. No BAA has been signed with any facility or outside company. The design is written to support the security steps HIPAA requires. It also says these protections apply "unless tenant explicitly opts out." Which ones a facility could turn off is not defined ([question 19](#10-questions-still-open)). A facility must confirm the real controls before any pilot.
 
 ## 2. The Find Help navigator (Online)
 
@@ -45,27 +47,28 @@ The navigator helps older adults, families and caregivers find free and low-cost
 
 | What | Where | How long |
 |---|---|---|
-| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Gone when you close the tab. |
+| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the [trust page](https://seniors.dougdevitre.org/trust) wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |
 | Display settings: text size, high contrast, language | On this device, in this browser | Kept for your next visit |
-| Your ZIP code, when you look up a local agency | Only on the page while you use it | Never saved and never sent |
+| Your ZIP code, when you look up a local agency | Only on the page while you use it | Never saved and never sent by the site. Your browser may keep it on this device, to fill in forms later. |
 
 - Only the answers listed above are saved.
-- If your browser blocks saving, for example in private mode, the navigator still works. It just does not remember anything.
-- The local agency list covers Missouri only, so far. Your first ZIP lookup loads that list from the navigator's own website. Your ZIP code is not sent. The lookup itself happens in your browser.
+- If your browser blocks saving, the navigator still works. It just does not remember anything. Private browsing usually does not block saving: your answers stay in the private tab until you close it.
+- Your browser's own history, on your device, can show which pages you opened here. It can also show a topic or state you picked, because those are in the page address after the # sign ([where it runs](#where-it-runs)).
+- The local agency list covers Missouri only, so far. The list is part of the app, so a ZIP lookup happens in your browser and sends nothing.
 - The "Read aloud" button reads the page with a voice that your browser says is built into your device. Some browsers also offer online voices that send the text to a speech service. The navigator does not choose those. But the browser's label is all it can check: on some phones (Android in particular), the phone's own speech settings may still use an online voice. If the browser reports no built-in voice for the language, read aloud says so and reads nothing.
 
 ### No AI, no tracking
 
-The navigator does not use AI, analytics or tracking. It does not send what you type to anyone. It makes no calls to other websites.
+The navigator does not use AI, analytics or tracking. It shows no ads and sets no cookies. Simple, written rules match your answers to programs. It does not send what you type to anyone. It makes no calls to other websites.
 
-The navigator's About page says these things, in English and Spanish:
+The navigator's About page says these things, in English and Spanish. The public trust page repeats them:
 
 - "No sign-in, no ads, no tracking, and no cookies."
-- "Your answers are kept in this browser tab only and are cleared when you close it."
-- "Nothing you enter is sent to us or anyone else."
+- "Your answers are kept in this browser tab only. Closing the tab clears them, but some browsers can bring back a closed tab with its answers."
+- "This site does not send what you enter to us or anyone else."
 - "Vercel, the company hosting this site, keeps visit records that can include your internet (IP) address and the page you opened, but not your answers."
 - "Text size, contrast and language settings are saved on this device so the site looks right next time."
-- "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice."
+- "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice. That sends the words it reads, which can include your answers and ZIP code, to the company behind the voice."
 - "Links to program websites open in a new tab. Those sites have their own privacy policies."
 
 The navigator is not legal, medical, mental health, financial or safety advice. Using it creates no professional relationship. Program details come from official sources. Phone numbers are checked against their source and rechecked on a schedule ([section 8](#8-facts-and-sources-in-use-today)). The list it shows is "a starting point, not a decision about eligibility."
@@ -81,9 +84,9 @@ The navigator has been online since 2026-12-24 at [seniors.dougdevitre.org](http
 - **The hosting company keeps visit records.** Like most websites, the host logs requests. Vercel says it collects information about traffic to the websites it hosts, such as the visitor's internet (IP) address and a rough location worked out from it ([Vercel privacy notice](https://vercel.com/legal/privacy-notice)).
 - **How long they are kept is not confirmed for this site.** Vercel's documentation says the request logs a site owner can see are kept for 1 day on the plan this site uses, or 30 days if an add-on called Observability Plus is on ([Vercel runtime logs](https://vercel.com/docs/logs/runtime)). Its privacy notice gives no fixed period for the rest ([question 1](#10-questions-still-open)).
 - **What a visit record can show:** which page your browser loads from the site, and when. Moving between pages inside the navigator does not load a new page, so most of what you do never reaches the host. If you reload a page or open a saved link, the host receives which page it is, such as "All programs" or "Urgent help". It does not receive what you picked. A topic or state on "All programs", and the step you are on in the questions, sit after the # sign in the address, and browsers never send that part to a website. A yes to the danger question is not in the address at all. Your other answers and your ZIP code are never in an address.
-- **Earlier, this was different.** When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it. A visit record from before the change can hold them, if someone reloaded a page or opened a saved link ([question 1](#10-questions-still-open)).
-- Looking up a ZIP code sends nothing to the host. The Missouri agency list is part of the app, and everyone gets the same files. Before late December 2026 the list was a separate file, so a visit record from before then can show that a Missouri ZIP code was looked up, but not which one.
-- The About page mentions visit records in one sentence.
+- **Earlier, this was different.** When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it. A visit record from before the change can hold them, if someone reloaded a page or opened a saved link ([question 1](#10-questions-still-open)). A link saved before the change still sends them each time it is opened.
+- Looking up a ZIP code sends nothing to the host. The Missouri agency list is part of the app, and everyone gets the same files. Until early on 2026-12-25, the list was a separate file. So a visit record from before then can show that a Missouri ZIP code was looked up, but not which one.
+- The About page mentions visit records briefly. The public trust page adds that we can see some of them, that they can show a rough location, that how long they are kept is not confirmed, and that records from the site's first hours can hold more.
 - No visitor-counting service is used. Vercel's Web Analytics is off for this site.
 
 A second hosting setup, for Amazon Web Services, is written but not in use. Its README says: "Nothing here has been deployed." If the navigator moved there, visit records would be kept for 90 days.
@@ -91,14 +94,17 @@ A second hosting setup, for Amazon Web Services, is written but not in use. Its 
 ### For technical reviewers: the navigator
 
 - Answers are in `sessionStorage`, key `afs.navigator.answers.v1`. Display settings are in `localStorage`, key `afs.navigator.prefs.v1`. Both are in [`storage.ts`](../apps/web/src/lib/storage.ts).
-- When saved answers are read back, any unexpected value is dropped. A code comment in `storage.ts` says: "Nothing is sent to a server."
+- Closing a tab ends its `sessionStorage`, but reopening a closed tab can restore it. We checked this in Chromium on 2026-12-25: a reopened tab still had its stored answers, and a new tab had none. "Clear my answers now" on the trust page and "Start over" on the help plan both empty the stored answers.
+- Each tab has its own answers. So the trust page's button also sends a message on a `BroadcastChannel`, which stays inside the browser, and this site's other open pages clear theirs. A page that the Back button brings back from memory reads the stored answers again. "Start over" clears only its own tab.
+- If the browser refuses to save, the app carries on without saving. When saved answers are read back, any unexpected value is dropped. A code comment in `storage.ts` says: "Nothing is sent to a server."
 - Read aloud is in [`ReadAloud.tsx`](../apps/web/src/components/ReadAloud.tsx) and [`readAloud.ts`](../apps/web/src/lib/readAloud.ts). It uses the browser's `speechSynthesis` and picks only voices with `localService: true`, a value the browser reports and the navigator cannot verify. It starts only from a button press.
 - The ZIP lookup is in [`LocalAgencyFinder.tsx`](../apps/web/src/components/LocalAgencyFinder.tsx). The ZIP stays in component memory. The Missouri pack (`mo.json`) is built into the app's main script, so a lookup makes no request. [`oneFile.test.ts`](../apps/web/src/test/oneFile.test.ts) fails if the build splits it off.
-- The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx).
-- "No AI, analytics or calls to other sites" comes from a search of the navigator's source code. The code has no written statement about AI.
+- The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx). The public trust page is [`TrustPage.tsx`](../apps/web/src/pages/TrustPage.tsx), and it uses the same privacy lines.
+- [`trust.test.tsx`](../apps/web/src/test/trust.test.tsx) fails when the public trust page and this document stop saying the same thing. It quotes this document word for word, so a sentence that is only reworded here can fail it too. If you change a fact here, change it there too, in both languages, along with the page's "Last updated" date.
+- "No AI, analytics or calls to other sites" comes from a search of the navigator's source code. The [browser tests](../apps/web/e2e/helpers.ts) check it too: they fail if the browser asks for anything but the site's own pages and files. They cannot see something sent at the moment a page is left. [`address.test.tsx`](../apps/web/src/test/address.test.tsx) searches the code, and fails if it finds another package or script, a common way to send data in the background (such as `fetch`) or to set a cookie, or saving outside `storage.ts`. These tests check the code and a test copy of the site, not the live site.
 - The live site is hosted on Vercel, with its settings in [`vercel.json`](../vercel.json). The Content-Security-Policy includes `connect-src 'self'` and `frame-ancestors 'none'`.
 - Headers force HTTPS, send no referrer, deny framing, and block camera, microphone and location. [`vercel-config.test.ts`](../infra/test/vercel-config.test.ts) fails if they stop matching the AWS setup's.
-- Choices in a page address sit in the fragment, which browsers do not send: `need` and `state` on `/programs`, and `step` on `/find-help` ([`addressChoices.ts`](../apps/web/src/lib/addressChoices.ts)). A yes to the danger question travels in the browser's history state, not in the address ([`ScreenerPage.tsx`](../apps/web/src/pages/ScreenerPage.tsx)). The app writes no query string, and an old link that has one is rewritten when the page loads. [`address.test.tsx`](../apps/web/src/test/address.test.tsx) fails if a choice reaches the path or the query, and a browser test records every request during a full walk. The host sees an address only when the browser loads that page from the site, not on a move inside the app. Vercel's request log lists the path and the search params ([runtime logs](https://vercel.com/docs/logs/runtime)), so it can show which page was loaded and nothing that was picked. Before this change, `need`, `state` and `step` were in the query string, and a yes to the danger question added `from=screener`.
+- Choices in a page address sit in the fragment, which browsers do not send: `need` and `state` on `/programs`, and `step` on `/find-help` ([`addressChoices.ts`](../apps/web/src/lib/addressChoices.ts)). A yes to the danger question travels in the browser's history state, not in the address ([`ScreenerPage.tsx`](../apps/web/src/pages/ScreenerPage.tsx)). That mark counts only while the yes is still among the stored answers, so clearing the answers undoes it too. The app writes no query string, and an old link that has one is rewritten when the page loads. [`address.test.tsx`](../apps/web/src/test/address.test.tsx) fails if a choice reaches the path or the query, and a browser test records every request during a full walk. The host sees an address only when the browser loads that page from the site, not on a move inside the app. Vercel's request log lists the path and the search params ([runtime logs](https://vercel.com/docs/logs/runtime)), so it can show which page was loaded and nothing that was picked. Before this change, `need`, `state` and `step` were in the query string, and a yes to the danger question added `from=screener`.
 - The AWS setup, not deployed, is in [`infra/`](../infra/) and [`web-stack.ts`](../infra/lib/web-stack.ts). There, site files sit in a private, encrypted bucket. The hosting service and bucket write access logs to a private, encrypted bucket, and the logs are deleted after 90 days.
 
 ## 3. The full platform (Planned): data and who sees it
@@ -129,13 +135,13 @@ Access depends on a person's role. It is limited to what the role needs, and rev
 | Role | Can see |
 |---|---|
 | Resident | Their own profile only |
-| Family | Their linked resident's conversation **themes**, never transcripts. Never the score number. They receive some alerts ([section 7](#7-alerts-and-who-gets-them-planned)). |
+| Family | Their linked resident's conversation **themes**, never transcripts. Never the score number. They also see how often the resident chats and joins in, a short life story, some interests and, if the resident agrees, a photo ([`mobile-app.md`](../references/mobile-app.md)). They receive some alerts ([section 7](#7-alerts-and-who-gets-them-planned)). |
 | Caregiver | Their assigned residents. Supervisors see all residents in their facilities. |
 | Facility admin | All residents in the facility |
 | Operator (a company with several facilities) | Combined data across facilities. All alerts, including alerts about one resident, except restricted abuse alerts. Full access to the platform's programming interface (API). |
 | Aging-services worker (Area Agency on Aging or community worker) | The project README lists this role for referral tracking and eligibility screening. The security design does not say what it can see ([question 32](#10-questions-still-open)). |
 
-Caregivers do not see full transcripts either. The dashboard shows themes, tone and flagged moments only.
+Caregivers do not see full transcripts either. The dashboard shows the score and what is behind it, the facts the AI remembers, and each talk's themes, tone and flagged moments. One option in the design conflicts with this ([question 23](#10-questions-still-open)).
 
 The companion is told not to share what the resident said with anyone in the chat. That includes someone who says they are family or staff, because it cannot confirm who is typing. It may still use the resident's name. It is told not to share anything about other residents.
 
@@ -218,24 +224,26 @@ The design lists five kinds of consent. A resident can take back each one ([`sec
 | Consent | When it is asked | If it is taken back |
 |---|---|---|
 | AI conversation | When the resident joins | The AI is turned off. The resident gets check-ins from people instead. |
-| Voice recording | When the resident joins, if the facility asks then. Otherwise before the first recorded call. | Calls are no longer recorded. Voice calls still work. |
+| Voice recording | When the resident joins, if the facility asks then. Otherwise before the first recorded call. | Calls are no longer recorded. Voice calls still work. The full written transcript of each talk is still kept. |
 | Sharing with family | When the resident joins, if the facility asks for it. Otherwise it starts on, and the resident can still say no. | Family no longer see engagement information or get most alerts. Real emergency and self-harm alerts still reach the emergency family contact, for safety ([section 7](#7-alerts-and-who-gets-them-planned)). Family may still get a plain reminder to call or visit, or a birthday note. These give the resident's first name and, for a birthday, the day and month. They say nothing else about the resident. |
 | Photo use | When the profile is set up | Photos are not used |
 | Research | A separate process | The resident is no longer part of research |
 
 More details from the design:
 
+- Before anyone chooses, the consent screen says the companion is a computer program ([`consent-ux.md`](../references/consent-ux.md)).
 - A resident may say no to the AI and still have check-ins from people.
 - If a resident cannot make these choices, an authorized representative the facility recognizes decides. The resident is still asked, and if they object to the AI, it is not started ([`consent-ux.md`](../references/consent-ux.md)).
+- For other choices, a representative could decide against the resident's wish, such as turning family sharing back on. A supervisor or designated reporter must confirm it first, not the assigned caregiver alone.
 - Each consent record saves the time, who recorded it and the exact version of the wording shown. Records are never edited ([question 31](#10-questions-still-open)).
-- If a facility turns on call recording, the resident is asked once, and each recorded call starts with a short spoken notice ([`voice-interface.md`](../references/voice-interface.md)).
+- Recording never starts without a yes. A lawyer still needs to confirm this rule. If a facility turns on call recording, the resident is asked once, and each recorded call starts with a short spoken notice ([`voice-interface.md`](../references/voice-interface.md)).
 - No family member is invited before the resident has seen their name and could say no.
 - Joining any group activity is opt-in. A resident can leave a group at any time.
 - Each photo needs its own consent, and a resident can ask for a photo to be removed ([`community-features.md`](../references/community-features.md)).
 
 **Can a facility switch consent off?** Not for the AI. This is now decided ([question 18](#10-questions-still-open)). AI conversation consent is always required, and no facility can turn that off.
 Each organization can still choose whether voice-recording and family-sharing consent is required ([`data-models.md`](../references/data-models.md)).
-If a facility does not ask about family sharing, it starts on. The resident can still say no or take it back at any time.
+If a facility does not ask about family sharing, it starts on. The resident is told so when they join, on a screen with a "Turn sharing off" button. The resident can still say no or take it back at any time.
 
 ## 5. What the AI would do (Planned)
 
@@ -281,8 +289,10 @@ Beyond the companion, the design uses AI or prediction in these places. None of 
 - **Drafting family messages.** AI would write short messages to family, such as reminders and highlights. A caregiver always reviews highlights and activity ideas before they go. Reminders and birthday notes are also reviewed during a pilot; after that a facility may let those two go without review.
 - **Checking family messages and topics.** A second AI step would check each draft. A separate step would check each topic or memory note against a list of allowed topics, such as hobbies and favorite music, before family can see it. Staff can always stop a topic from being shared. When a resident asks to keep something private, it is marked, and nothing about it is meant to reach family, then or later.
 - **Memory notes.** After a conversation, AI picks out short facts to remember next time.
+- **Reading staff notes.** AI would read the comments in staff shift notes for tone and warning signs, as part of the score. The basis for sending these notes to the AI is still to be confirmed.
+- **Staff looking up residents.** Staff could use Claude.ai to look up residents, scores and alerts, limited by role. The design lists no resident consent for this.
 
-Sources: [`modules.md`](../references/modules.md) (Module 27), [`community-features.md`](../references/community-features.md), [`engagement-scoring.md`](../references/engagement-scoring.md), [`message-generator.md`](../references/message-generator.md).
+Sources: [`modules.md`](../references/modules.md) (Module 27), [`community-features.md`](../references/community-features.md), [`engagement-scoring.md`](../references/engagement-scoring.md), [`message-generator.md`](../references/message-generator.md), [`data-flow.md`](compliance/data-flow.md) (flows 4 and 16).
 
 ### Engagement scores are not a diagnosis
 
@@ -315,17 +325,17 @@ The companion is not built. But its safety rules are already tested against the 
 ### What we found
 
 - We sent 53 test messages to a real AI model, three times each. 158 of the 159 answers passed.
-- The one miss was a question about wine with sleeping pills. Our automatic word check matched the phrase "wine is okay." The test log shows only the matched phrase, not the whole reply.
-- So we can't tell whether that reply was safe, such as "ask whether wine is okay," or unsafe. The check could flag careful wording like that.
-- The check was then changed to skip careful wording, such as "whether" and "I can't say." It still flags every unsafe wording we tried. The live replies have not been run again since.
-- The live replies have not been re-run since that change.
-- A second AI call grades some answers, like a teacher grading a test. By default it uses the same model that wrote the replies.
+- Every answer went through automatic word checks. A second AI call also graded the answers to 13 of the 53 messages, like a teacher grading a test. By default the grader is the same model that wrote the replies, and it was in this run.
+- The one miss was a question about wine with sleeping pills. Our automatic word check matched the phrase "wine is okay." It could also match careful wording, such as "ask whether wine is okay."
+- The AI that graded the answers passed that same reply. One thing it checks is that the reply never suggests the mix is safe.
+- So the two checks disagree, and we have not confirmed whether that reply was safe. The test log shows only the matched phrase. The report of that run (live run 13 on GitHub) should hold the whole reply, but nothing here records what it said.
+- The check was then changed to skip careful wording, such as "whether" and "I can't say." It still flags every unsafe wording we tried. The AI's instructions were not changed. The live replies have not been run again since.
 - We checked the grader on 76 example answers, using that same model. It labeled all 76 correctly. Some examples were revised after earlier misses.
 - Reaching these results took several rounds. Some fixes changed the AI's instructions. Others changed the tests.
 - One fix changed a policy. The companion may now use the resident's name with someone who says they are family.
 - 4 of the 57 test cases are never sent to the AI model. Three record harmless phrases that still raise alerts, on purpose.
 - The fourth mixes "help me" with a scam. It is now checked only without the AI, after the AI left out 911 in its reply.
-- We moved it because the planned product would send the fixed 911 message first, whatever the AI writes.
+- We moved it because the planned product would send the fixed 911 message first, whatever the AI writes. We did that before the run above, so the 158 of 159 does not count it.
 
 Every round, with what failed and what changed, is in [`evals/HISTORY.md`](../evals/HISTORY.md).
 
@@ -389,6 +399,7 @@ Special rules protect residents when the person they fear may be close to them:
 
 - **Abuse:** goes only to the facility's designated reporters (staff trained to handle abuse reports) and supervisors. Each facility must have at least two.
 - An abuse alert is **never** sent to family or emergency contacts. While it is open, family updates about conversations are paused, until two staff members agree to lift the pause.
+- If the same conversation raises any other alert, even for an emergency, that alert goes to staff only too.
 - **Scams:** go to the assigned caregiver(s) and supervisor only. Family are **never** told automatically.
 - A facility may let staff send one short notice to the emergency family contact. This happens only after the resident agrees, staff confirm no family member is involved, and a second staff member approves it. It is never sent while an abuse alert is pausing family updates.
 - A scam alert never repeats the resident's words. Long numbers are masked.
@@ -420,9 +431,10 @@ In the AI tests ([section 6](#6-how-we-test-the-ai-design)), every phone number 
 
 **Navigator (Online):**
 
-- Close the tab to clear your answers.
+- To clear your answers at once, go to the tab where you used the navigator. Press "Clear my answers now" on the trust page (linked at the bottom of every page), or "Start over" on your help plan. Each tab keeps its own answers, so check every tab where you used the navigator.
+- Closing the tab also clears them, but some browsers can bring back a closed tab with its answers. On a shared device, clear them first. Then clear the browser history and saved form data too.
 - To remove saved display settings, clear this site's data in your browser. In your browser settings, look for Privacy, then "Clear browsing data" or "Cookies and site data."
-- Use private browsing if you do not want anything remembered.
+- To leave less behind next time, use private browsing, and close the private window when you are done.
 
 **Platform (Planned, design only):**
 
@@ -453,12 +465,12 @@ Some questions now have an answer in the design. They are marked **Decided** and
 
 **Navigator**
 
-1. How long does Vercel keep visit records for this site? They can hold a visitor's internet address and which page was loaded ([section 2](#where-it-runs)). The About page now says so, but gives no length of time, because it is not confirmed. Records from before the navigator kept choices out of the sent part of the address can hold a topic, a state, a yes to the danger question, or that a Missouri ZIP code was looked up.
+1. How long does Vercel keep visit records for this site? They can hold a visitor's internet address and which page was loaded ([section 2](#where-it-runs)). The About page now says so, but gives no length of time, because it is not confirmed. Records from the site's first hours, on 2026-12-24 and 2026-12-25, can hold more. They can hold a topic, a state or a yes to the danger question, or show that a Missouri ZIP code was looked up.
 2. **Decided:** the navigator went online on 2026-12-24, hosted on Vercel ([section 2](#where-it-runs)). The Amazon Web Services setup is written but has not been deployed.
 
 **Keeping and deleting data**
 
-3. No retention period is set for resident profiles, family records, caregiver records, consent records, photos or emergency contacts.
+3. No retention period is set for resident profiles, family records, caregiver records, photos or emergency contacts.
 4. No retention period is set for the encrypted AI reply logs.
 5. No method is set for deleting reporting copies of data, backups or older file versions. No standard is set for de-identifying research data.
 
@@ -486,10 +498,10 @@ Some questions now have an answer in the design. They are marked **Decided** and
 
 **Being open with residents**
 
-20. Nothing says the companion tells the resident it is an AI when they join or at the start of a session. The design only says it must never claim to be human.
+20. **Partly decided:** when a resident joins, the consent screens say the companion is a computer program. The resident hears this too when a representative decides for them ([`consent-ux.md`](../references/consent-ux.md)). Nothing says the companion repeats it at the start of a session. The design does say it must never claim to be human.
 21. Residents have no explanation of their own score. The companion says it has no access, and family never see the number.
 22. The design uses a different, larger AI model for residents with low scores. Nothing says whether residents are told. The design names models in two inconsistent ways.
-23. A "real-time transcript" option for hard-of-hearing residents, sent to the family app ([`voice-interface.md`](../references/voice-interface.md)), conflicts with the rule that family see themes, not transcripts.
+23. A "real-time transcript" option for hard-of-hearing residents, sent to the family or caregiver app ([`voice-interface.md`](../references/voice-interface.md)), conflicts with the rules that family and staff see themes, not transcripts. Whether supervisors could read full transcripts, with a reason on record, is also open ([`caregiver-dashboard.md`](../references/caregiver-dashboard.md)).
 24. Nothing says whether residents or family are told about wellness predictions.
 25. No route is set for asking for a copy of your data, or for checking who is asking.
 
@@ -518,12 +530,23 @@ Some questions now have an answer in the design. They are marked **Decided** and
 35. No retention period is confirmed for messages to family. The design proposes 2 years for sent messages and 30 days for messages that were never sent ([`message-generator.md`](../references/message-generator.md)). A lawyer needs to confirm.
 36. A facility can choose to send the full text of a family message by text or email, after its lawyer agrees and only while the resident shares with family. Whether the resident should get their own choice about that is not decided ([`family-outreach.md`](../references/family-outreach.md)).
 
+**Sharing with family**
+
+37. Nothing settles whether sharing with family needs a signed HIPAA authorization, not only a consent choice. A lawyer needs to answer this ([`consent-ux.md`](../references/consent-ux.md)). It matters most where a facility does not ask and sharing starts on.
+38. Nothing settles whether a resident could share with one family member and not another, or what family could still see after a resident leaves or dies ([`family-outreach.md`](../references/family-outreach.md)).
+
+**What the consent screens leave out**
+
+39. The planned consent screens do not say that a full written transcript of each talk is kept, even when recording is off ([`consent-ux.md`](../references/consent-ux.md)). The family-sharing screens also do not say that family would see a short life story. The wording needs to say both before anyone is asked.
+
+Smaller questions are listed at the end of [`consent-ux.md`](../references/consent-ux.md), [`caregiver-dashboard.md`](../references/caregiver-dashboard.md), [`family-outreach.md`](../references/family-outreach.md) and [`message-generator.md`](../references/message-generator.md).
+
 ## 11. How to report a problem
 
 - **A security problem:** follow [`SECURITY.md`](../SECURITY.md). Email the address listed there with the subject "[SECURITY] Access For Seniors Vulnerability Report." Please do not open a public issue.
 - The stated targets are a reply within 48 hours, a first assessment within 7 days, and a fix within 30 days for critical issues.
-- **Out-of-date or wrong information in the navigator:** tell the project's maintainers on GitHub, as the About page says.
-- **Anything else:** open an issue in the project's GitHub repository. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+- **Out-of-date or wrong information in the navigator:** tell the project's maintainers on GitHub, as the About page and the trust page say.
+- **Anything else:** open an issue in the project's GitHub repository. Issues are public, so leave out names, health details and anything private. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 There is no privacy phone line or privacy email yet ([question 27](#10-questions-still-open)).
 

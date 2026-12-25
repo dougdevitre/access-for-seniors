@@ -8,7 +8,9 @@
 > AI-powered platform for senior connection, loneliness mitigation, and aging-services navigation.
 > Part of **[Access To](https://dougdevitre.org)** — open-source tools for the access gaps that matter most. [See all projects →](https://dougdevitre.org/about.html#pillars)
 
-Access For Seniors helps senior living communities, home health agencies, health systems, and AAAs detect isolation early, keep families connected, and route older adults to the programs and benefits they've earned.
+Access For Seniors is designed to help senior living communities, home health agencies, health systems, and AAAs detect isolation early, keep families connected, and route older adults to the programs and benefits they've earned.
+
+**Online today: the [public navigator](#public-navigator-web-app).** The full platform, with an AI companion, is only a plan, and no one uses it yet. See [`docs/trust.md`](docs/trust.md).
 
 ## Contents
 
@@ -44,6 +46,8 @@ Access For Seniors helps senior living communities, home health agencies, health
 **Shared values:** Equity, trauma-informed design, community-grounded, evidence-based, plain language.
 
 ## What It Does
+
+This is the plan for the full platform. Only a first piece of Aging-Services Navigation is online today: the [public navigator](#public-navigator-web-app).
 
 - **AI Companion** — Memory-aware conversations with seniors via text and voice (Anthropic Claude)
 - **Engagement Signals** — Multi-signal detection of reduced social connection (not diagnoses — connection signals)
@@ -131,7 +135,7 @@ flowchart LR
 `apps/web` is the first shipped piece of Module 28 (Aging-Services Navigation): a public, no-login site that helps older adults, families and caregivers find meals, rides, Medicare counseling, medicine-cost help, help at home, caregiver support and safety resources.
 
 - **Safety first:** 911 and 988 on every page. A "yes" to "Is anyone in danger right now?" goes straight to urgent help.
-- **Private by design:** no PHI, no sign-in, no tracking. Answers stay in the browser tab.
+- **Private by design:** no PHI, no sign-in, no tracking. The site keeps answers in the browser tab and does not send them to anyone.
 - **Built for older adults:** 18px base text, a text-size control, high contrast, large tap targets, one question per screen, and a printable help plan.
 - **Verified content:** every phone number is tied to [`facts/ledger.json`](facts/ledger.json), and every link to a site listed in [`references/aging-services.md`](references/aging-services.md). Tests fail if either drifts.
 
@@ -213,7 +217,7 @@ Then:
 - **For development:** see [`docs/installation.md`](docs/installation.md) and [`docs/quick-start.md`](docs/quick-start.md)
 - **Contributor architecture overview:** [`docs/architecture.md`](docs/architecture.md)
 - **Domain glossary (OAA, AAA, HCBS, etc.):** [`docs/glossary.md`](docs/glossary.md)
-- **Trust page (data, consent, AI, opting out):** [`docs/trust.md`](docs/trust.md)
+- **Trust page (data, consent, AI, opting out):** [`docs/trust.md`](docs/trust.md), with a short public version at [seniors.dougdevitre.org/trust](https://seniors.dougdevitre.org/trust)
 
 ## Security & Compliance
 

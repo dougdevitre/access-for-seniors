@@ -25,10 +25,13 @@ export function AboutPage() {
           {a.privacyTitle}
         </h2>
         <ul className="list-disc space-y-1 pl-6">
-          {a.privacy.map((p) => (
+          {Object.values(a.privacy).map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
+        <p>
+          {a.more} <Link to="/trust">{t.trust.title}</Link>.
+        </p>
       </section>
 
       <section className="space-y-2" aria-labelledby="accuracy">

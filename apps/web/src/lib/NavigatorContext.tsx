@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { EMPTY_ANSWERS, type Answers } from "./match";
 import { STRINGS } from "../i18n/strings";
-import { clearAnswers, loadAnswers, loadPrefs, saveAnswers, savePrefs, type Prefs } from "./storage";
+import { clearAnswers, loadAnswers, loadPrefs, onClearRequest, saveAnswers, savePrefs, type Prefs } from "./storage";
 
 interface NavigatorState {
   answers: Answers;
@@ -34,6 +34,18 @@ export function NavigatorProvider({ children, initialAnswers }: { children: Reac
     setAnswers({ ...EMPTY_ANSWERS });
   }, []);
   const updatePrefs = useCallback((patch: Partial<Prefs>) => setPrefs((p) => ({ ...p, ...patch })), []);
+
+  // "Clear my answers now", pressed on another open page of this site.
+  useEffect(() => onClearRequest(resetAnswers), [resetAnswers]);
+
+  // The Back button can bring back a whole page as it was left, answers included. Read them again: they may be cleared.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setAnswers(loadAnswers());
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   const value = useMemo(
     () => ({ answers, updateAnswers, resetAnswers, prefs, updatePrefs }),

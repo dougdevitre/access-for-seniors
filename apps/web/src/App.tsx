@@ -6,6 +6,7 @@ import { HomePage } from "./pages/HomePage";
 import { ProgramsPage } from "./pages/ProgramsPage";
 import { ResultsPage } from "./pages/ResultsPage";
 import { ScreenerPage } from "./pages/ScreenerPage";
+import { TrustPage } from "./pages/TrustPage";
 import { usePageTitle } from "./lib/usePageTitle";
 import { useT } from "./lib/NavigatorContext";
 
@@ -19,6 +20,7 @@ export function App() {
         <Route path="/programs" element={<ProgramsPage />} />
         <Route path="/help-now" element={<HelpNowPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/trust" element={<TrustPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>

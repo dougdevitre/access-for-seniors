@@ -2,6 +2,8 @@
 
 Domain and acronym reference for anyone working on Access For Seniors. Citations point to primary sources where applicable.
 
+The full platform is planned, not built yet. The terms about it describe how it would work. See [`trust.md`](trust.md).
+
 ## Aging services & programs
 
 | Term | Full name | What it is |
@@ -31,7 +33,7 @@ Domain and acronym reference for anyone working on Access For Seniors. Citations
 |------|---------|
 | **PHI** | Protected Health Information under HIPAA — any individually identifiable health information. |
 | **PII** | Personally Identifiable Information — broader than PHI. |
-| **HIPAA** | Health Insurance Portability and Accountability Act. AFS operates under HIPAA-aligned defaults. |
+| **HIPAA** | Health Insurance Portability and Accountability Act. The AFS platform is designed with HIPAA-aligned defaults. It is not built yet, and we do not claim HIPAA compliance. |
 | **BAA** | Business Associate Agreement — contract required with every sub-processor handling PHI (AWS, Anthropic, Twilio, ElevenLabs, Clerk). Keep PHI out of Stripe; card processing is generally outside HIPAA's business-associate rules. |
 | **RBAC** | Role-based access control. |
 | **Minimum necessary** | HIPAA principle: only access the least PHI required to do the job. |
@@ -56,12 +58,12 @@ Domain and acronym reference for anyone working on Access For Seniors. Citations
 
 | Term | Meaning |
 |------|---------|
-| **MCP** | Model Context Protocol — the standard AFS uses to expose tools to Claude. |
+| **MCP** | Model Context Protocol — the standard the planned AFS platform would use to expose tools to Claude. |
 | **SSM SecureString** | AWS Systems Manager Parameter Store type used for encrypted secrets. Preferred over `.env`. |
 | **CDK** | AWS Cloud Development Kit — TypeScript infrastructure-as-code. |
-| **SSE** | Server-Sent Events. The MCP server uses SSE transport. |
+| **SSE** | Server-Sent Events. The planned MCP server would use SSE transport. |
 | **STT / TTS** | Speech-to-text / text-to-speech (ElevenLabs). |
-| **SAST / DAST** | Static / Dynamic Application Security Testing — run in CI. |
+| **SAST / DAST** | Static / Dynamic Application Security Testing — planned for CI, not running yet. |
 | **Dunning** | Automated retry + email sequence after a failed Stripe payment. |
 
 ## Voice guardrails (things to say and not say)

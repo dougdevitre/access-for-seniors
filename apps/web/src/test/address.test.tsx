@@ -5,7 +5,10 @@
  * ("/programs?need=food") and can keep them in its visit records. It never
  * receives the part after the "#". These tests walk the app and fail if a
  * choice, a step or a "yes" to the danger question shows up in the path or
- * the query. See src/lib/addressChoices.ts and docs/trust.md, "Where it runs".
+ * the query. The last two search the app's code for the common ways to send data,
+ * or to save it somewhere else. The browser tests check what the browser really
+ * asks for (e2e/helpers.ts). See src/lib/addressChoices.ts and docs/trust.md,
+ * "Where it runs".
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -119,21 +122,30 @@ describe("urgent help", () => {
     expect(screen.queryByRole("link", { name: /continue finding services/i })).not.toBeInTheDocument();
   });
 
+  const MARKED: InitialEntry = { pathname: "/help-now", state: { from: "screener" } };
+  const DANGER: Answers = { ...EMPTY_ANSWERS, danger: "yes" };
+
   it("takes the 'came from the questions' mark from the history entry only, never from the address", () => {
-    const marked = renderAt({ pathname: "/help-now", state: { from: "screener" } });
+    const marked = renderAt(MARKED, DANGER);
     expect(screen.getByRole("link", { name: /continue finding services/i })).toBeInTheDocument();
     marked.unmount();
 
     for (const path of ["/help-now?from=screener", "/help-now#from=screener"]) {
-      const { unmount } = renderAt(path);
+      const { unmount } = renderAt(path, DANGER);
       expect(screen.getByRole("link", { name: "Find services" }), path).toBeInTheDocument();
       unmount();
     }
   });
 
+  it("forgets the mark once the answers are cleared, so the page does not show there was a 'yes'", () => {
+    renderAt(MARKED, EMPTY_ANSWERS);
+    expect(screen.getByRole("link", { name: "Find services" })).toHaveAttribute("href", "/find-help");
+    expect(screen.queryByRole("link", { name: /continue finding services/i })).not.toBeInTheDocument();
+  });
+
   it("shows 911 and 988 first either way", () => {
-    for (const entry of ["/help-now", { pathname: "/help-now", state: { from: "screener" } }] as InitialEntry[]) {
-      const { unmount } = renderAt(entry);
+    for (const entry of ["/help-now", MARKED]) {
+      const { unmount } = renderAt(entry, DANGER);
       const main = screen.getByRole("main");
       const links = [...main.querySelectorAll("a")].map((a) => a.getAttribute("href"));
       expect(links.slice(0, 2)).toEqual(["tel:911", "tel:988"]);
@@ -215,6 +227,7 @@ describe("links between pages", () => {
       ["/help-now", done],
       [{ pathname: "/help-now", state: { from: "screener" } }, done],
       ["/about", undefined],
+      ["/trust", undefined],
       ["/missing-page", undefined],
     ];
     let checked = 0;
@@ -278,5 +291,24 @@ describe("the app's source", () => {
       return hits;
     });
     expect(found).toEqual([]);
+  });
+
+  /** Each place in the app's code that a pattern matches, as "file: match". */
+  const hits = (pattern: RegExp) =>
+    sourceFiles(SRC).flatMap((file) => (readFileSync(file, "utf8").match(pattern) ?? []).map((hit) => `${relative(SRC, file)}: ${hit}`));
+
+  it("uses no package but React and React Router, and adds no other script", () => {
+    const packages = hits(/\b(from|import)\s*\(?\s*["'`][^."'`][^"'`]*["'`]/g).map((hit) => hit.split(/["'`]/)[1]);
+    expect([...new Set(packages)].sort()).toEqual(["react", "react-dom/client", "react-router"]);
+    expect(hits(/<script|["'`]script["'`]/g)).toEqual([]);
+    const page = readFileSync(join(SRC, "../index.html"), "utf8");
+    expect(page.match(/<script.*?>/g)).toEqual(['<script type="module" src="/src/main.tsx">']);
+  });
+
+  it("uses none of the common ways to send data in the background or set a cookie, and saves only in lib/storage.ts", () => {
+    // The names alone, because "navigator.sendBeacon?.(" and 'localStorage["x"] =' work too.
+    expect(hits(/\b(fetch|sendBeacon|XMLHttpRequest|WebSocket|EventSource|new Image|indexedDB|cookieStore)\b|document\.cookie/g)).toEqual([]);
+    const storage = hits(/\b(local|session)Storage\s*[?.[;,)}]/g);
+    expect(storage.filter((hit) => !hit.startsWith(`${join("lib", "storage.ts")}:`))).toEqual([]);
   });
 });

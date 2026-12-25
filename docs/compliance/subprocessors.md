@@ -30,7 +30,7 @@ Roles are an assumption; see [`README.md`](README.md#how-the-roles-fit-assumptio
 
 | Company | Role | Would it get PHI? | Notes |
 |---|---|---|---|
-| Vercel | Hosting the public navigator, `apps/web`, online since 2026-12-24 | No. Answers stay in the visitor's browser | Hosting keeps standard request logs (IP address, page, time); see [`trust.md`](../trust.md), question 1. An AWS setup (S3 + CloudFront) is written in `infra/` but not deployed |
+| Vercel | Hosting the public navigator, `apps/web`, online since 2026-12-24 | No. The site sends it no answers | Hosting keeps standard request logs (IP address, page, time). Records from the site's first hours, on 2026-12-24 and 2026-12-25, can also hold a topic, a state or a yes to the danger question, or show that a Missouri ZIP code was looked up; see [`trust.md`](../trust.md), question 1. An AWS setup (S3 + CloudFront) is written in `infra/` but not deployed |
 | GitHub | Source code and CI | No. Code and made-up test data only | Never put real resident data in issues, pull requests or test fixtures |
 
 ## When a vendor changes

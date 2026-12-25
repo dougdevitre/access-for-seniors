@@ -112,6 +112,11 @@ export function Layout({ children }: { children: ReactNode }) {
           </p>
           <p>{t.footer.privacy}</p>
           <p className="no-print">
+            <Link to="/trust" className="inline-flex min-h-11 items-center">
+              {t.trust.title}
+            </Link>
+          </p>
+          <p className="no-print">
             {t.footer.partOf} <a href="https://dougdevitre.org">Access To</a>
             {t.footer.partOfRest} <Link to="/about">{t.footer.aboutLink}</Link>
           </p>

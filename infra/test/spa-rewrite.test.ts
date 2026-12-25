@@ -10,7 +10,7 @@ const handler = new Function(`${source}\nreturn handler;`)() as (e: { request: {
 const rewrite = (uri: string) => handler({ request: { uri } }).uri;
 
 describe("SPA rewrite (CloudFront Function)", () => {
-  it.each(["/", "/find-help", "/results", "/programs", "/help-now", "/about", "/find-help/"])(
+  it.each(["/", "/find-help", "/results", "/programs", "/help-now", "/about", "/trust", "/find-help/"])(
     "serves the app for the route %s",
     (uri) => expect(rewrite(uri)).toBe("/index.html"),
   );

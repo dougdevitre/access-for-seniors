@@ -1,8 +1,33 @@
 import { createRequire } from "node:module";
-import type { Page } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 
 const require = createRequire(import.meta.url);
 const AXE_PATH = require.resolve("axe-core/axe.min.js");
+
+/**
+ * Every test that uses the usual `page` also checks the site's main privacy promise: it sends what people type or
+ * pick to no one. Code can send something with fetch, a beacon, an image, an added script, a WebSocket, or a page
+ * address with something added to it, and each of those shows up here. The only things the browser may ask for are
+ * this site's own pages and files. One gap: Playwright doesn't report what is sent at the moment a page is left.
+ */
+export const test = base.extend<{ ownRequestsOnly: void }>({
+  ownRequestsOnly: [
+    async ({ context, baseURL }, use) => {
+      const others: string[] = [];
+      context.on("request", (r) => {
+        const url = new URL(r.url());
+        const file = url.search === "" && /^\/(assets\/index-[\w-]+\.(js|css)|favicon\.svg)$/.test(url.pathname);
+        const page = r.isNavigationRequest() && [...ROUTES, ...OLD_LINKS].includes(url.pathname + url.search);
+        const own = url.origin === new URL(baseURL!).origin && r.method() === "GET" && (file || page);
+        if (!own) others.push(`${r.method()} ${r.url()}`);
+      });
+      context.on("page", (page) => page.on("websocket", (socket) => others.push(`WebSocket ${socket.url()}`)));
+      await use();
+      expect(others, "requests for something other than this site's own pages and files").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 export type Lang = "en" | "es";
 
@@ -47,7 +72,14 @@ export const PAGES: { path: string; answers?: Record<string, unknown> }[] = [
   { path: "/programs#need=safety&state=MO" },
   { path: "/help-now", answers: MISSOURI_ANSWERS },
   { path: "/about" },
+  { path: "/trust" },
 ];
+
+/** The address of each page, without the choices after the "#". */
+export const ROUTES = [...new Set(PAGES.map((p) => p.path.split("#")[0]!))];
+
+/** Links from before the choices moved after the "#". One test opens them on purpose. */
+const OLD_LINKS = ["/programs?need=food&state=MO", "/find-help?step=needs", "/help-now?from=screener"];
 
 /** Run axe-core in the real browser, with color contrast on, and return readable violations. */
 export async function axeViolations(page: Page): Promise<string[]> {
