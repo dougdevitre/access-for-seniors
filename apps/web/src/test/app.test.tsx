@@ -648,3 +648,16 @@ describe("planning ahead", () => {
     expect(screen.getByRole("link", { name: /la misma guía en español/i })).toBeInTheDocument();
   });
 });
+
+describe("about page: the host's visit records", () => {
+  it("says what the hosting company can record, in English and Spanish", () => {
+    const { unmount } = renderAt("/about");
+    const line = screen.getByText(/keeps visit records/i);
+    expect(line).toHaveTextContent(/internet \(IP\) address and the page you opened, but not your answers/i);
+    expect(line.closest("section")).toHaveAttribute("aria-labelledby", "privacy");
+    unmount();
+    spanish();
+    renderAt("/about");
+    expect(screen.getByText(/guarda registros de visitas/i)).toHaveTextContent(/dirección de internet \(IP\).*pero no sus respuestas/i);
+  });
+});
