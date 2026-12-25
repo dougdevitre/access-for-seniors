@@ -17,6 +17,12 @@ All notable changes to Access For Seniors will be documented in this file.
 - Related specs updated to match: a companion-only `withdraw_consent` MCP tool that can only turn a choice off (`mcp-tools.md`, `auth.md`, `security.md`, `conversation-engine.md`); `Resident.authorizedRepresentative`, `dataRetention.voiceRecordingDays` and consent-record access patterns (`data-models.md`); what family outreach stops when sharing is off (`family-outreach.md`); "My choices" and "Choices for {name}" screens and dropping the cached summary (`mobile-app.md`); a spoken notice at the start of each recorded call (`voice-interface.md`, `security.md`); trust page section 4, section 9 and questions 11, 13, 16 and 31.
 - Unchanged decision: where a facility doesn't ask about family sharing, it still starts on. The new rule is that no family member is invited until the resident has seen their name and could say no.
 
+### Changed (a ZIP code lookup asks the host for nothing, 2026-12-24)
+
+- The Missouri agency list was a separate file, loaded on the first Missouri ZIP lookup. The host could record that request. The list is now part of the app's main script, so everyone downloads the same files.
+- The "Looking up…" and "the agency list didn't load" messages are gone, because neither can happen now.
+- `apps/web/src/test/oneFile.test.ts` fails if the build splits the app into more than one script.
+
 ### Changed (the About page mentions the host's visit records, 2026-12-24)
 
 - One new line under "Your privacy", in English and Spanish: Vercel, which hosts the site, keeps visit records that can include a visitor's internet address and the page opened, but not their answers. The Spanish line still needs the professional review.
