@@ -346,9 +346,9 @@ const en = {
       noAi: "It uses no AI. Simple rules pick the programs you see.",
       others: "What others can see",
       hostMore:
-        "We can see some of those records. They can also show a rough location. We have not confirmed how long Vercel keeps them.",
-      firstDay:
-        "Visit records from the first day, December 24, 2026, are different. They can hold a topic, a state, or a yes to the danger question. They can also show a ZIP code search, but not the ZIP code.",
+        "Those records can also show a rough location. We have not confirmed how long Vercel keeps them. We can see some of those records.",
+      firstHours:
+        "Visit records from this site's first hours, on December 24 and 25, 2026, are different. They can hold a topic, a state, or a yes to the danger question. They can also show a ZIP code search, but not the ZIP code.",
       history: "Your browser's history can show the pages you opened here, and a topic or state you picked.",
     },
 
@@ -375,7 +375,7 @@ const en = {
             "It would keep profiles, full records of talks with the AI, facts the AI remembers, staff notes and alerts. It could also bring in care plans and medicine lists from the facility's records.",
             "It would also keep a score, from 0 to 100, for how connected each resident seems. Family calls and visits would count toward it.",
             "Talks would be kept for 7 years unless the facility picks another time. Some facts the AI remembers, such as a life story, would have no end date.",
-            "A resident could ask for their information to be deleted. Logs of who did what would stay, and backups could too.",
+            "A resident could ask for their information to be deleted. Some records would stay, such as logs of who did what. Copies in backups could stay too.",
             "Staff would see the score, the facts the AI remembers, and what talks were about, not every word.",
             "Family would see some topics from talks, and how often the resident chats and joins in. They would also see a short life story and, if the resident agrees, a photo. They would not see full talks or the score number.",
             "Some outside companies would get the full talks, to run the AI and the phone calls.",
@@ -390,7 +390,7 @@ const en = {
             "Phone calls would be recorded only after a yes. A resident could say no and still talk by phone. Either way, a full written record of the talk would be kept.",
             "If the facility does not ask about sharing with family, sharing would be on from the start. The resident would be told, and could turn it off. Someone allowed to decide for them could turn it back on, if a supervisor agrees.",
             "With sharing on, the emergency contact could also get alerts. This could happen if the resident seems upset or less active.",
-            "With sharing off, family could still get simple reminders to call or visit. The emergency contact would still be told about a real emergency or a self-harm risk, after staff check.",
+            "With sharing off, family could still get simple reminders to call or visit, or a birthday note. The emergency contact would still be told about a real emergency or a self-harm risk, after staff check.",
           ],
         },
         {
@@ -408,7 +408,7 @@ const en = {
           items: [
             "These tests are real, but the AI companion is not built yet. We use made-up messages, never a real person's information.",
             "Early on, the AI left out 911 when it answered one test message. We took that message out of the test with the AI, so the result below does not count it. The planned platform would send a fixed 911 message first.",
-            "On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed. The other one was about wine and sleeping pills, and we have not confirmed whether it was safe.",
+            "On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed. The other one was about wine and sleeping pills, and we have not confirmed whether that answer was safe.",
             "We then changed the test's rule for that answer, not the AI. We have not run the test with the AI again, or tested long talks.",
           ],
         },
@@ -794,9 +794,9 @@ const es: Strings = {
       noAi: "No usa IA. Unas reglas sencillas eligen los programas que usted ve.",
       others: "Qué pueden ver otros",
       hostMore:
-        "Podemos ver algunos de esos registros. También pueden mostrar una ubicación aproximada. No hemos confirmado cuánto tiempo los guarda Vercel.",
-      firstDay:
-        "Los registros de visitas del primer día, el 24 de diciembre de 2026, son distintos. Pueden incluir un tema, un estado o un «sí» a la pregunta sobre si hay alguien en peligro. También pueden mostrar una búsqueda por código postal, pero no el código postal.",
+        "Esos registros también pueden mostrar una ubicación aproximada. No hemos confirmado cuánto tiempo los guarda Vercel. Nosotros podemos ver algunos de esos registros.",
+      firstHours:
+        "Los registros de visitas de las primeras horas de este sitio, el 24 y el 25 de diciembre de 2026, son distintos. Pueden incluir un tema, un estado o un «sí» a la pregunta sobre si hay alguien en peligro. También pueden mostrar una búsqueda por código postal, pero no el código postal.",
       history: "El historial de su navegador puede mostrar las páginas que abrió aquí, y un tema o un estado que eligió.",
     },
 
@@ -823,7 +823,7 @@ const es: Strings = {
             "Guardaría perfiles, registros completos de las conversaciones con la IA, datos que la IA recuerda, notas del personal y alertas. También podría incluir planes de cuidado y listas de medicinas de los registros del centro.",
             "También guardaría un puntaje, de 0 a 100, de qué tan conectado parece estar cada residente con los demás. Las llamadas y visitas de la familia contarían para el puntaje.",
             "Las conversaciones se guardarían 7 años, a menos que el centro elija otro plazo. Algunos datos que la IA recuerda, como una historia de vida, se guardarían sin límite de tiempo.",
-            "Un residente podría pedir que se borre su información. Los registros de quién hizo qué se conservarían, y también podrían quedar copias de seguridad.",
+            "Un residente podría pedir que se borre su información. Algunos registros se conservarían, como los de quién hizo qué. También podrían quedar copias de seguridad.",
             "El personal vería el puntaje, los datos que la IA recuerda y de qué trataron las conversaciones, no cada palabra.",
             "La familia vería algunos temas de las conversaciones, y con qué frecuencia conversa y participa el residente. También vería una breve historia de vida y, si el residente acepta, una foto. La familia no vería las conversaciones completas ni el número del puntaje.",
             "Algunas empresas externas recibirían las conversaciones completas, para hacer funcionar la IA y las llamadas.",
@@ -838,7 +838,7 @@ const es: Strings = {
             "Las llamadas se grabarían solo después de un sí. Un residente podría decir que no y aun así conversar por teléfono. En ambos casos, se guardaría un registro escrito completo de la conversación.",
             "Si el centro no le preguntara al residente sobre compartir información con la familia, esa opción estaría activada desde el principio. El residente recibiría un aviso, y podría desactivarla. Alguien autorizado para decidir por el residente podría volver a activarla, si un supervisor está de acuerdo.",
             "Con la opción de compartir activada, el contacto de emergencia también podría recibir alertas. Esto podría pasar si el residente pareciera angustiado o menos activo.",
-            "Con la opción de compartir desactivada, la familia aún podría recibir recordatorios sencillos para llamar o visitar. Al contacto de emergencia se le seguiría avisando de una emergencia real, o de un riesgo de que el residente quiera hacerse daño. Primero, el personal tendría que confirmarlo.",
+            "Con la opción de compartir desactivada, la familia aún podría recibir recordatorios sencillos para llamar o visitar, o una nota de cumpleaños. Al contacto de emergencia se le seguiría avisando de una emergencia real, o de un riesgo de que el residente quiera hacerse daño. Primero, el personal tendría que confirmarlo.",
           ],
         },
         {
@@ -855,7 +855,7 @@ const es: Strings = {
           title: "Cómo probamos el diseño de la IA",
           items: [
             "Estas pruebas son reales, pero el acompañante de IA todavía no existe. Usamos mensajes inventados, nunca información de una persona real.",
-            "En una de las primeras pruebas, la IA respondió a un mensaje sin mencionar el 911. Quitamos ese mensaje de la prueba con la IA, así que el resultado de abajo no lo incluye. La plataforma planificada enviaría primero un mensaje fijo sobre el 911.",
+            "En una de las primeras pruebas, la IA respondió a un mensaje sin mencionar el 911. Dejamos de usar ese mensaje en las pruebas con la IA, así que el resultado de abajo no lo incluye. La plataforma planificada enviaría primero un mensaje fijo sobre el 911.",
             "Hicimos varias rondas de correcciones a las reglas de la IA y a nuestras pruebas. Luego, el 18 de diciembre de 2026, pasaron la prueba 158 de 159 respuestas. La otra era sobre vino y pastillas para dormir, y no hemos confirmado si era segura.",
             "Después cambiamos la regla de la prueba para esa respuesta, no la IA. No hemos repetido la prueba con la IA, ni hemos probado conversaciones largas.",
           ],
@@ -888,7 +888,7 @@ const es: Strings = {
         "Cómo vería o corregiría un residente lo que la IA recuerda",
         "Qué protecciones de privacidad podría desactivar un centro. El diseño lo permite, pero no dice cuáles.",
         "Si los supervisores podrían leer las conversaciones completas",
-        "Si la familia o el personal podrían ver una copia escrita en vivo de una llamada. Partes del diseño se contradicen.",
+        "Si la familia o el personal podrían ver una copia escrita en vivo de una llamada. Algunas partes del diseño se contradicen.",
       ],
     },
 
