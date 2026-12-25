@@ -131,7 +131,7 @@ flowchart LR
 `apps/web` is the first shipped piece of Module 28 (Aging-Services Navigation): a public, no-login site that helps older adults, families and caregivers find meals, rides, Medicare counseling, medicine-cost help, help at home, caregiver support and safety resources.
 
 - **Safety first:** 911 and 988 on every page. A "yes" to "Is anyone in danger right now?" goes straight to urgent help.
-- **Private by design:** no PHI, no sign-in, no tracking. Answers stay in the browser tab.
+- **Private by design:** no PHI, no sign-in, no tracking. The site keeps answers in the browser tab and does not send them to anyone.
 - **Built for older adults:** 18px base text, a text-size control, high contrast, large tap targets, one question per screen, and a printable help plan.
 - **Verified content:** every phone number is tied to [`facts/ledger.json`](facts/ledger.json), and every link to a site listed in [`references/aging-services.md`](references/aging-services.md). Tests fail if either drifts.
 

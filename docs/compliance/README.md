@@ -15,7 +15,7 @@ Roadmap item 37. Working documents a facility, its counsel and its privacy offic
 
 - **ASSUMPTION:** a facility that uses the platform is a HIPAA *covered entity*, and Access For Seniors acts as its *business associate*. Outside companies that handle PHI for the platform are *subcontractors* (business associates of Access For Seniors).
 - Not every senior-living facility is a covered entity. A health care provider is one only if it conducts certain standard transactions (such as insurance billing) electronically, so some assisted-living communities may not be. If a facility is not one, the HIPAA business associate rules may not apply to it, but state privacy laws and the facility's own contracts may. Each facility's counsel confirms this before a pilot.
-- The public navigator (`apps/web`) collects no PHI. Answers stay in the visitor's browser, so it is outside this pack except where noted.
+- The public navigator (`apps/web`) collects no PHI. It does not send a visitor's answers to anyone, so it is outside this pack except where noted.
 
 ## Rules cited
 

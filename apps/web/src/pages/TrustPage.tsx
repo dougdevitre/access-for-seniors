@@ -62,7 +62,7 @@ export function TrustPage() {
         <p>{site.intro}</p>
         <Part title={site.keeps} items={[about.answers, about.display, site.zip]} />
         <Part title={site.doesNot} items={[site.noAi, about.noTracking, about.nothingSent]} />
-        <Part title={site.others} items={[`${about.host} ${site.hostMore}`, site.history, about.readAloud, about.links]} />
+        <Part title={site.others} items={[`${about.host} ${site.hostMore}`, site.firstDay, site.history, about.readAloud, about.links]} />
         <Part title={clear.title} items={clear.items}>
           <p className="no-print">{clear.about}</p>
           <button type="button" onClick={clearNow} className="no-print btn min-h-12 rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand">

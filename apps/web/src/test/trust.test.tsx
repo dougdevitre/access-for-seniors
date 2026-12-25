@@ -16,6 +16,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { SPANISH_REVIEWED } from "../data/content.es";
 import { STRINGS, type Lang } from "../i18n/strings";
+import { formatMonthYear } from "../lib/format";
 import { EMPTY_ANSWERS, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 import { clearAnswers, clearOtherPages, loadAnswers, onClearRequest, saveAnswers } from "../lib/storage";
@@ -370,16 +371,16 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /They can include your internet address and which page you land on or reload\. They do not show what you pick or answer/,
   },
   {
-    fact: "visit records can show a rough location, and how long they are kept is not confirmed",
-    en: /Those records can also show a rough location\. We have not confirmed how long Vercel keeps them\./,
-    es: /Esos registros también pueden mostrar una ubicación aproximada\. No hemos confirmado cuánto tiempo los guarda Vercel\./,
-    doc: /a rough location worked out from it.*How long they are kept is not confirmed for this site\..* 1\. How long does Vercel keep visit records/,
+    fact: "we can see some visit records, they can show a rough location, and how long they are kept is not confirmed",
+    en: /We can see some of those records\. They can also show a rough location\. We have not confirmed how long Vercel keeps them\./,
+    es: /Podemos ver algunos de esos registros\. También pueden mostrar una ubicación aproximada\. No hemos confirmado cuánto tiempo los guarda Vercel\./,
+    doc: /a rough location worked out from it.*How long they are kept is not confirmed for this site\. Vercel's documentation says the request logs a site owner can see.* 1\. How long does Vercel keep visit records/,
   },
   {
-    fact: "visit records from the first day can hold more",
-    en: /Records from the first day, December 24, 2026, are different\. They can hold a topic, a state, or a yes to the danger question\./,
-    es: /Los registros del primer día, el 24 de diciembre de 2026, son distintos\. Pueden incluir un tema, un estado o un «sí» a la pregunta sobre si hay alguien en peligro\./,
-    doc: /When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it/,
+    fact: "visit records from the first day can hold more, and can show a ZIP code search but not the ZIP code",
+    en: /Visit records from the first day, December 24, 2026, are different\. They can hold a topic, a state, or a yes to the danger question\. They can also show a ZIP code search, but not the ZIP code\./,
+    es: /Los registros de visitas del primer día, el 24 de diciembre de 2026, son distintos\. Pueden incluir un tema, un estado o un «sí» a la pregunta sobre si hay alguien en peligro\. También pueden mostrar una búsqueda por código postal, pero no el código postal\./,
+    doc: /When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it\. A visit record from before the change can hold them.*a visit record from before then can show that a Missouri ZIP code was looked up, but not which one\./,
   },
   {
     fact: "browser history can show pages, a topic or a state",
@@ -390,7 +391,7 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   {
     fact: "read aloud uses only voices the browser says are built in, and the phone may still use an online one",
     en: /Read aloud uses only voices that your browser says are built into your device\. On some phones, the phone's own speech settings may still use an online voice\./,
-    es: /Leer en voz alta usa solo voces que su navegador indica que están incluidas en su dispositivo\. Aun así, en algunos teléfonos la configuración de voz puede usar una voz en línea\./,
+    es: /El botón «Leer en voz alta» usa solo voces que, según su navegador, están incluidas en su dispositivo\. Aun así, en algunos teléfonos la configuración de voz puede usar una voz en línea\./,
     doc: /reads the page with a voice that your browser says is built into your device\..*the phone's own speech settings may still use an online voice/,
   },
   {
@@ -492,10 +493,10 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /\| Memories about life story \| No end date \|/,
   },
   {
-    fact: "a resident could ask for deletion, and some records would stay",
-    en: /A resident could ask for their information to be deleted\. Some records would stay, such as logs of who did what\./,
-    es: /Un residente podría pedir que se borre su información\. Algunos registros se conservarían, como los de quién hizo qué\./,
-    doc: /Records of who did what \(audit logs\).*?\| Never changed \|.*can ask for their data to be deleted\. The design gives 30 days to do it and keeps a record of the request/,
+    fact: "a resident could ask for deletion, logs would stay, and backups could too",
+    en: /A resident could ask for their information to be deleted\. Logs of who did what would stay, and backups could too\./,
+    es: /Un residente podría pedir que se borre su información\. Los registros de quién hizo qué se conservarían, y también podrían quedar copias de seguridad\./,
+    doc: /Records of who did what \(audit logs\).*?\| Never changed \|.*can ask for their data to be deleted\. The design gives 30 days to do it and keeps a record of the request.* 5\. No method is set for deleting reporting copies of data, backups or older file versions/,
   },
   {
     fact: "staff see the score, memories and topics, not transcripts",
@@ -536,7 +537,7 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   {
     fact: "the AI needs a yes before it talks with a resident",
     en: /Before talking with them, it would always need a yes from them, or from someone allowed to decide for them\./,
-    es: /Antes de conversar con ellos, siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos\./,
+    es: /Antes de conversar con ellos, la IA siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos\./,
     doc: /an authorized representative the facility recognizes decides.*AI conversation consent is always required, and no facility can turn that off/,
   },
   {
@@ -549,7 +550,7 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     fact: "saying no keeps check-ins from people",
     en: /A resident could say no, or change their mind later, and still get check-ins from staff\./,
     es: /Un residente podría decir que no, o cambiar de opinión después, y el personal seguiría pasando a ver cómo está\./,
-    doc: /A resident may say no to the AI and still have check-ins from people/,
+    doc: /A resident can say no to the AI, or take back consent later, and get check-ins from people\./,
   },
   {
     fact: "past talks stay after a later no",
@@ -600,10 +601,10 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /by chat or phone\. It would use an Anthropic Claude model/,
   },
   {
-    fact: "AI would also rate talks, read staff notes, write to family, predict and look up residents for staff",
-    en: /AI would also rate each talk, read staff notes, write short notes to family, and predict who may soon take part less\. Staff could use AI to look up residents\./,
-    es: /La IA también calificaría cada conversación, leería las notas del personal, escribiría notas breves para la familia y predeciría quién podría empezar a participar menos\. El personal podría usar IA para consultar datos de los residentes\./,
-    doc: /A prediction model would flag residents whose engagement may drop in 7 to 14 days\..*AI would rate each conversation's tone.*AI would write short messages to family.*AI would read the comments in staff shift notes.*Staff could use Claude\.ai to look up residents/,
+    fact: "AI would also rate talks, read staff notes, write to family, predict, lead group talks and look up residents for staff",
+    en: /AI would also rate each talk, read staff notes, write short notes to family, and predict who may soon take part less\. It could also lead group talks between residents\. Staff could use AI to look up residents\./,
+    es: /La IA también calificaría cada conversación, leería las notas del personal, escribiría notas breves para la familia y predeciría quién podría empezar a participar menos\. También podría moderar conversaciones en grupo entre residentes\. El personal podría usar IA para consultar datos de los residentes\./,
+    doc: /A prediction model would flag residents whose engagement may drop in 7 to 14 days\..*Group conversations could be moderated by AI or by a caregiver\..*AI would rate each conversation's tone.*AI would write short messages to family.*AI would read the comments in staff shift notes.*Staff could use Claude\.ai to look up residents/,
   },
   {
     fact: "no medical or legal advice, and replies can be wrong",
@@ -615,7 +616,7 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     fact: "fixed safety messages come first, and a missed word can mean no alert",
     en: /If certain words point to danger, a fixed safety message would come first, and staff would be alerted\. Some danger words could be missed, and then staff might not be alerted\./,
     es: /Si ciertas palabras indicaran peligro, primero saldría un mensaje de seguridad fijo y se avisaría al personal\. Algunas palabras de peligro podrían pasarse por alto, y entonces quizás no se avisaría al personal\./,
-    doc: /Fixed safety messages come first.*No word list catches every way people say things.*These raise no alert from the words alone/,
+    doc: /Certain words make the companion send fixed, pre-written messages and alert staff\..*These messages are sent before any AI-written text\..*No word list catches every way people say things.*These raise no alert from the words alone/,
   },
   {
     fact: "a score is not a diagnosis and never changes care",
@@ -638,20 +639,20 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   {
     fact: "a message was taken out of the live test after the AI left out 911, so the result does not count it",
     en: /Early on, the AI left out 911 when it answered one test message\. We took that message out of the test with the AI, so the result below does not count it\. The planned platform would send a fixed 911 message first\./,
-    es: /Al principio, la IA no mencionó el 911 al responder a un mensaje de prueba\. Quitamos ese mensaje de la prueba con la IA, así que el resultado de abajo no lo incluye\. La plataforma planificada enviaría primero un mensaje fijo sobre el 911\./,
+    es: /En una de las primeras pruebas, la IA respondió a un mensaje sin mencionar el 911\. Quitamos ese mensaje de la prueba con la IA, así que el resultado de abajo no lo incluye\. La plataforma planificada enviaría primero un mensaje fijo sobre el 911\./,
     doc: /It is now checked only without the AI, after the AI left out 911 in its reply\..*the planned product would send the fixed 911 message first, whatever the AI writes\. We did that before the run above, so the 158 of 159 does not count it\./,
   },
   {
     fact: "the latest live AI test, the fixes before it, and its one miss",
-    en: /On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed\. The other one was about wine and sleeping pills, and our log can't show if it was safe\./,
-    es: /Hicimos varias rondas de correcciones a las reglas de la IA y a nuestras pruebas\. Luego, el 18 de diciembre de 2026, pasaron la prueba 158 de 159 respuestas\. La otra era sobre vino y pastillas para dormir, y nuestro registro no muestra si era segura\./,
-    doc: /158 of the 159 answers passed\..*wine with sleeping pills.*So we can't tell whether that reply was safe.*Some fixes changed the AI's instructions\. Others changed the tests\..*Both were met on 2026-12-18/,
+    en: /On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed\. The other one was about wine and sleeping pills, and we have not confirmed whether it was safe\./,
+    es: /Hicimos varias rondas de correcciones a las reglas de la IA y a nuestras pruebas\. Luego, el 18 de diciembre de 2026, pasaron la prueba 158 de 159 respuestas\. La otra era sobre vino y pastillas para dormir, y no hemos confirmado si era segura\./,
+    doc: /158 of the 159 answers passed\..*wine with sleeping pills.*we have not confirmed whether that reply was safe\..*Reaching these results took several rounds\. Some fixes changed the AI's instructions\. Others changed the tests\..*Both were met on 2026-12-18/,
   },
   {
-    fact: "after that the test was changed, not the AI, and it has not been run again",
-    en: /We then changed the test's rule for that answer, not the AI\. We have not run the test with the AI again\./,
-    es: /Después cambiamos la regla de la prueba para esa respuesta, no la IA\. No hemos repetido la prueba con la IA\./,
-    doc: /The check was then changed .*The AI's instructions were not changed\. The live replies have not been run again since/,
+    fact: "after that the test was changed, not the AI, it has not been run again, and long talks are not tested",
+    en: /We then changed the test's rule for that answer, not the AI\. We have not run the test with the AI again, or tested long talks\./,
+    es: /Después cambiamos la regla de la prueba para esa respuesta, no la IA\. No hemos repetido la prueba con la IA, ni hemos probado conversaciones largas\./,
+    doc: /The check was then changed .*The AI's instructions were not changed\. The live replies have not been run again since\..*Not tested yet .*- Conversations over many turns/,
   },
 
   // Not in place. Take a point off the page only when docs/trust.md says it is done.
@@ -702,7 +703,7 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   {
     fact: "the page lists only some of the open questions",
     en: /These are some of the open questions about the full platform\./,
-    es: /Son algunas de las preguntas abiertas sobre la plataforma completa\./,
+    es: /Estas son algunas de las preguntas abiertas sobre la plataforma completa\./,
     doc: /Because the platform is not built yet, some decisions are still open\./,
   },
   {
@@ -715,7 +716,7 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     fact: "open: what outside companies keep and AI training",
     en: /What outside companies would keep, and if they could use it to train AI/,
     es: /Qué guardarían las empresas externas, y si podrían usarlo para entrenar IA/,
-    doc: / 6\. Nothing says what Anthropic, .*?may use the data to train AI models/,
+    doc: / 6\. Nothing says what Anthropic, ElevenLabs, Twilio, Clerk or AWS keep, or for how long\. Nothing says whether any of them may use the data to train AI models\./,
   },
   {
     fact: "open: where data is stored",
@@ -736,6 +737,12 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: / 25\. No route is set for asking for a copy of your data/,
   },
   {
+    fact: "open: saying no to the score",
+    en: /How a resident could say no to the score/,
+    es: /Cómo podría un residente decir que no al puntaje/,
+    doc: / 12\. The design says a resident can opt out of scoring, but there is no process for it/,
+  },
+  {
     fact: "open: seeing or correcting memories",
     en: /How a resident would see or correct what the AI remembers/,
     es: /Cómo vería o corregiría un residente lo que la IA recuerda/,
@@ -748,10 +755,16 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: / 19\. .*?unless tenant explicitly opts out\." Which protections could be turned off is not defined/,
   },
   {
+    fact: "open: supervisors reading full talks",
+    en: /If supervisors could read full talks/,
+    es: /Si los supervisores podrían leer las conversaciones completas/,
+    doc: /Whether supervisors could read full transcripts, with a reason on record, is also open/,
+  },
+  {
     fact: "open: a live transcript that could reach family or staff",
-    en: /If family or staff could see a live written copy of a phone call\. One part of the design allows it\. Other parts say they would not see full talks\./,
-    es: /Si la familia o el personal podrían ver una copia escrita en vivo de una llamada\. Una parte del diseño lo permite\. Otras partes dicen que no verían las conversaciones completas\./,
-    doc: / 23\. A "real-time transcript" option .*?family or caregiver app.*?conflicts with the rules/,
+    en: /If family or staff could see a live written copy of a phone call\. Parts of the design disagree\./,
+    es: /Si la familia o el personal podrían ver una copia escrita en vivo de una llamada\. Partes del diseño se contradicen\./,
+    doc: / 23\. A "real-time transcript" option .*?family or caregiver app \([^)]*\)\), conflicts with the rules that family and staff see themes, not transcripts\./,
   },
 
   // Questions and problems
@@ -794,11 +807,16 @@ describe("the page and docs/trust.md say the same thing", () => {
     expect(CLAIMS.filter((c) => c.fact.startsWith("not in place:"))).toHaveLength(notYet.items.length + (SPANISH_REVIEWED ? 0 : 1));
   });
 
-  it.each(["en", "es"] as const)("has a check for every word of every sentence, so none can go up or change unchecked (%s)", (lang) => {
-    const { trust, about } = STRINGS[lang];
-    // Everything that ends like a sentence, plus the open questions, because most of them don't.
+  it.each(["en", "es"] as const)("has a check for every word on the page, so none can go up or change unchecked (%s)", (lang) => {
+    // Every paragraph and point the page shows, however it ends, except the date it was updated.
     // "clearing answers" checks the message that shows after a press, and HEADINGS checks the headings.
-    const points = strings([trust, about.privacy]).filter((s) => (/[.?]$/.test(s) || trust.open.items.includes(s)) && s !== trust.clear.done);
+    const { unmount } = renderAt("/trust", lang);
+    const main = screen.getByRole("main");
+    const date = STRINGS[lang].trust.updated(formatMonthYear(TRUST_LAST_UPDATED, lang));
+    const points = [...main.querySelectorAll("p, li")].map((e) => e.textContent!).filter((s) => s !== date);
+    main.querySelectorAll("p, li, h1, h2, h3, a, button").forEach((e) => e.remove());
+    expect(main.textContent, "words outside a paragraph, point, heading, link or button").toBe("");
+    unmount();
     const unchecked = points.flatMap((point) => {
       const left = point.split("");
       for (const claim of CLAIMS) {

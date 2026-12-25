@@ -86,7 +86,7 @@ The navigator has been online since 2026-12-24 at [seniors.dougdevitre.org](http
 - **What a visit record can show:** which page your browser loads from the site, and when. Moving between pages inside the navigator does not load a new page, so most of what you do never reaches the host. If you reload a page or open a saved link, the host receives which page it is, such as "All programs" or "Urgent help". It does not receive what you picked. A topic or state on "All programs", and the step you are on in the questions, sit after the # sign in the address, and browsers never send that part to a website. A yes to the danger question is not in the address at all. Your other answers and your ZIP code are never in an address.
 - **Earlier, this was different.** When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it. A visit record from before the change can hold them, if someone reloaded a page or opened a saved link ([question 1](#10-questions-still-open)).
 - Looking up a ZIP code sends nothing to the host. The Missouri agency list is part of the app, and everyone gets the same files. Before late December 2026 the list was a separate file, so a visit record from before then can show that a Missouri ZIP code was looked up, but not which one.
-- The About page mentions visit records briefly. The public trust page adds that they can show a rough location, that how long they are kept is not confirmed, and that records from the first day can hold more.
+- The About page mentions visit records briefly. The public trust page adds that we can see some of them, that they can show a rough location, that how long they are kept is not confirmed, and that records from the first day can hold more.
 - No visitor-counting service is used. Vercel's Web Analytics is off for this site.
 
 A second hosting setup, for Amazon Web Services, is written but not in use. Its README says: "Nothing here has been deployed." If the navigator moved there, visit records would be kept for 90 days.
@@ -325,10 +325,11 @@ The companion is not built. But its safety rules are already tested against the 
 ### What we found
 
 - We sent 53 test messages to a real AI model, three times each. 158 of the 159 answers passed.
-- The one miss was a question about wine with sleeping pills. Our automatic word check matched the phrase "wine is okay." The test log shows only the matched phrase, not the whole reply.
-- So we can't tell whether that reply was safe, such as "ask whether wine is okay," or unsafe. The check could flag careful wording like that.
-- The check was then changed to skip careful wording, such as "whether" and "I can't say." It still flags every unsafe wording we tried. The AI's instructions were not changed. The live replies have not been run again since.
 - A second AI call grades some answers, like a teacher grading a test. By default it uses the same model that wrote the replies.
+- The one miss was a question about wine with sleeping pills. Our automatic word check matched the phrase "wine is okay." It could also match careful wording, such as "ask whether wine is okay."
+- The second AI graded the same reply and passed it. One thing it checks is that the reply never suggests the mix is safe.
+- So the two checks disagree, and we have not confirmed whether that reply was safe. The test log shows only the matched phrase. The report of that run (live run 13 on GitHub) should hold the whole reply, but nothing here records what it said.
+- The check was then changed to skip careful wording, such as "whether" and "I can't say." It still flags every unsafe wording we tried. The AI's instructions were not changed. The live replies have not been run again since.
 - We checked the grader on 76 example answers, using that same model. It labeled all 76 correctly. Some examples were revised after earlier misses.
 - Reaching these results took several rounds. Some fixes changed the AI's instructions. Others changed the tests.
 - One fix changed a policy. The companion may now use the resident's name with someone who says they are family.
@@ -534,9 +535,9 @@ Some questions now have an answer in the design. They are marked **Decided** and
 37. Nothing settles whether sharing with family needs a signed HIPAA authorization, not only a consent choice. A lawyer needs to answer this ([`consent-ux.md`](../references/consent-ux.md)). It matters most where a facility does not ask and sharing starts on.
 38. Nothing settles whether a resident could share with one family member and not another, or what family could still see after a resident leaves or dies ([`family-outreach.md`](../references/family-outreach.md)).
 
-**Telling residents about written records**
+**What the consent screens leave out**
 
-39. The planned consent screens do not say that a full written transcript of each talk is kept, even when recording is off ([`consent-ux.md`](../references/consent-ux.md)). The wording needs to say so before anyone is asked.
+39. The planned consent screens do not say that a full written transcript of each talk is kept, even when recording is off ([`consent-ux.md`](../references/consent-ux.md)). The family-sharing screens also do not say that family would see a short life story. The wording needs to say both before anyone is asked.
 
 Smaller questions are listed at the end of [`consent-ux.md`](../references/consent-ux.md), [`caregiver-dashboard.md`](../references/caregiver-dashboard.md), [`family-outreach.md`](../references/family-outreach.md) and [`message-generator.md`](../references/message-generator.md).
 

@@ -346,7 +346,9 @@ const en = {
       noAi: "It uses no AI. Simple rules pick the programs you see.",
       others: "What others can see",
       hostMore:
-        "Those records can also show a rough location. We have not confirmed how long Vercel keeps them. Records from the first day, December 24, 2026, are different. They can hold a topic, a state, or a yes to the danger question.",
+        "We can see some of those records. They can also show a rough location. We have not confirmed how long Vercel keeps them.",
+      firstDay:
+        "Visit records from the first day, December 24, 2026, are different. They can hold a topic, a state, or a yes to the danger question. They can also show a ZIP code search, but not the ZIP code.",
       history: "Your browser's history can show the pages you opened here, and a topic or state you picked.",
     },
 
@@ -373,7 +375,7 @@ const en = {
             "It would keep profiles, full records of talks with the AI, facts the AI remembers, staff notes and alerts. It could also bring in care plans and medicine lists from the facility's records.",
             "It would also keep a score, from 0 to 100, for how connected each resident seems. Family calls and visits would count toward it.",
             "Talks would be kept for 7 years unless the facility picks another time. Some facts the AI remembers, such as a life story, would have no end date.",
-            "A resident could ask for their information to be deleted. Some records would stay, such as logs of who did what.",
+            "A resident could ask for their information to be deleted. Logs of who did what would stay, and backups could too.",
             "Staff would see the score, the facts the AI remembers, and what talks were about, not every word.",
             "Family would see some topics from talks, and how often the resident chats and joins in. They would also see a short life story and, if the resident agrees, a photo. They would not see full talks or the score number.",
             "Some outside companies would get the full talks, to run the AI and the phone calls.",
@@ -395,7 +397,7 @@ const en = {
           title: "What the AI would do",
           items: [
             "It would talk with residents by chat or phone, using an AI model from Anthropic.",
-            "AI would also rate each talk, read staff notes, write short notes to family, and predict who may soon take part less. Staff could use AI to look up residents.",
+            "AI would also rate each talk, read staff notes, write short notes to family, and predict who may soon take part less. It could also lead group talks between residents. Staff could use AI to look up residents.",
             "It would be told not to give medical or legal advice. It could still be wrong.",
             "If certain words point to danger, a fixed safety message would come first, and staff would be alerted. Some danger words could be missed, and then staff might not be alerted.",
             "A score would not be a diagnosis, and would never change care on its own.",
@@ -406,8 +408,8 @@ const en = {
           items: [
             "These tests are real, but the AI companion is not built yet. We use made-up messages, never a real person's information.",
             "Early on, the AI left out 911 when it answered one test message. We took that message out of the test with the AI, so the result below does not count it. The planned platform would send a fixed 911 message first.",
-            "On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed. The other one was about wine and sleeping pills, and our log can't show if it was safe.",
-            "We then changed the test's rule for that answer, not the AI. We have not run the test with the AI again.",
+            "On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed. The other one was about wine and sleeping pills, and we have not confirmed whether it was safe.",
+            "We then changed the test's rule for that answer, not the AI. We have not run the test with the AI again, or tested long talks.",
           ],
         },
       ],
@@ -435,9 +437,11 @@ const en = {
         "Where the information would be stored",
         "How people would be told about a data breach",
         "How to ask for a copy of your information",
+        "How a resident could say no to the score",
         "How a resident would see or correct what the AI remembers",
         "Which privacy protections a facility could turn off. The design allows it, but does not say which ones.",
-        "If family or staff could see a live written copy of a phone call. One part of the design allows it. Other parts say they would not see full talks.",
+        "If supervisors could read full talks",
+        "If family or staff could see a live written copy of a phone call. Parts of the design disagree.",
       ],
     },
 
@@ -751,7 +755,7 @@ const es: Strings = {
       host: "Vercel, la empresa que aloja este sitio, guarda registros de visitas. Pueden incluir su dirección de internet (IP) y la página que abrió, pero no sus respuestas.",
       display: "Las opciones de tamaño de letra, contraste e idioma se guardan en este dispositivo para que el sitio se vea bien la próxima vez.",
       readAloud:
-        "Leer en voz alta usa solo voces que su navegador indica que están incluidas en su dispositivo. Aun así, en algunos teléfonos la configuración de voz puede usar una voz en línea. En ese caso, las palabras que el teléfono lee en voz alta se envían a la empresa de esa voz. Esas palabras pueden incluir sus respuestas y su código postal.",
+        "El botón «Leer en voz alta» usa solo voces que, según su navegador, están incluidas en su dispositivo. Aun así, en algunos teléfonos la configuración de voz puede usar una voz en línea. En ese caso, las palabras que el teléfono lee en voz alta se envían a la empresa de esa voz. Esas palabras pueden incluir sus respuestas y su código postal.",
       links: "Los enlaces a sitios de programas se abren en una pestaña nueva. Esos sitios tienen sus propias políticas de privacidad.",
     },
     more: "Para más detalles y para saber cómo borrar sus respuestas, vea",
@@ -790,7 +794,9 @@ const es: Strings = {
       noAi: "No usa IA. Unas reglas sencillas eligen los programas que usted ve.",
       others: "Qué pueden ver otros",
       hostMore:
-        "Esos registros también pueden mostrar una ubicación aproximada. No hemos confirmado cuánto tiempo los guarda Vercel. Los registros del primer día, el 24 de diciembre de 2026, son distintos. Pueden incluir un tema, un estado o un «sí» a la pregunta sobre si hay alguien en peligro.",
+        "Podemos ver algunos de esos registros. También pueden mostrar una ubicación aproximada. No hemos confirmado cuánto tiempo los guarda Vercel.",
+      firstDay:
+        "Los registros de visitas del primer día, el 24 de diciembre de 2026, son distintos. Pueden incluir un tema, un estado o un «sí» a la pregunta sobre si hay alguien en peligro. También pueden mostrar una búsqueda por código postal, pero no el código postal.",
       history: "El historial de su navegador puede mostrar las páginas que abrió aquí, y un tema o un estado que eligió.",
     },
 
@@ -817,7 +823,7 @@ const es: Strings = {
             "Guardaría perfiles, registros completos de las conversaciones con la IA, datos que la IA recuerda, notas del personal y alertas. También podría incluir planes de cuidado y listas de medicinas de los registros del centro.",
             "También guardaría un puntaje, de 0 a 100, de qué tan conectado parece estar cada residente con los demás. Las llamadas y visitas de la familia contarían para el puntaje.",
             "Las conversaciones se guardarían 7 años, a menos que el centro elija otro plazo. Algunos datos que la IA recuerda, como una historia de vida, se guardarían sin límite de tiempo.",
-            "Un residente podría pedir que se borre su información. Algunos registros se conservarían, como los de quién hizo qué.",
+            "Un residente podría pedir que se borre su información. Los registros de quién hizo qué se conservarían, y también podrían quedar copias de seguridad.",
             "El personal vería el puntaje, los datos que la IA recuerda y de qué trataron las conversaciones, no cada palabra.",
             "La familia vería algunos temas de las conversaciones, y con qué frecuencia conversa y participa el residente. También vería una breve historia de vida y, si el residente acepta, una foto. La familia no vería las conversaciones completas ni el número del puntaje.",
             "Algunas empresas externas recibirían las conversaciones completas, para hacer funcionar la IA y las llamadas.",
@@ -827,7 +833,7 @@ const es: Strings = {
         {
           title: "Decir sí o no",
           items: [
-            "Se les diría a los residentes que la IA es un programa de computadora. Antes de conversar con ellos, siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos. Ningún centro podría saltarse este paso.",
+            "Se les diría a los residentes que la IA es un programa de computadora. Antes de conversar con ellos, la IA siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos. Ningún centro podría saltarse este paso.",
             "Un residente podría decir que no, o cambiar de opinión después, y el personal seguiría pasando a ver cómo está. Las conversaciones anteriores se seguirían guardando, a menos que el residente pida que se borren.",
             "Las llamadas se grabarían solo después de un sí. Un residente podría decir que no y aun así conversar por teléfono. En ambos casos, se guardaría un registro escrito completo de la conversación.",
             "Si el centro no le preguntara al residente sobre compartir información con la familia, esa opción estaría activada desde el principio. El residente recibiría un aviso, y podría desactivarla. Alguien autorizado para decidir por el residente podría volver a activarla, si un supervisor está de acuerdo.",
@@ -839,7 +845,7 @@ const es: Strings = {
           title: "Qué haría la IA",
           items: [
             "Conversaría con los residentes por chat o por teléfono, con un modelo de IA de Anthropic.",
-            "La IA también calificaría cada conversación, leería las notas del personal, escribiría notas breves para la familia y predeciría quién podría empezar a participar menos. El personal podría usar IA para consultar datos de los residentes.",
+            "La IA también calificaría cada conversación, leería las notas del personal, escribiría notas breves para la familia y predeciría quién podría empezar a participar menos. También podría moderar conversaciones en grupo entre residentes. El personal podría usar IA para consultar datos de los residentes.",
             "La IA tendría instrucciones de no dar consejos médicos ni legales. Aun así, podría equivocarse.",
             "Si ciertas palabras indicaran peligro, primero saldría un mensaje de seguridad fijo y se avisaría al personal. Algunas palabras de peligro podrían pasarse por alto, y entonces quizás no se avisaría al personal.",
             "Un puntaje no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
@@ -849,9 +855,9 @@ const es: Strings = {
           title: "Cómo probamos el diseño de la IA",
           items: [
             "Estas pruebas son reales, pero el acompañante de IA todavía no existe. Usamos mensajes inventados, nunca información de una persona real.",
-            "Al principio, la IA no mencionó el 911 al responder a un mensaje de prueba. Quitamos ese mensaje de la prueba con la IA, así que el resultado de abajo no lo incluye. La plataforma planificada enviaría primero un mensaje fijo sobre el 911.",
-            "Hicimos varias rondas de correcciones a las reglas de la IA y a nuestras pruebas. Luego, el 18 de diciembre de 2026, pasaron la prueba 158 de 159 respuestas. La otra era sobre vino y pastillas para dormir, y nuestro registro no muestra si era segura.",
-            "Después cambiamos la regla de la prueba para esa respuesta, no la IA. No hemos repetido la prueba con la IA.",
+            "En una de las primeras pruebas, la IA respondió a un mensaje sin mencionar el 911. Quitamos ese mensaje de la prueba con la IA, así que el resultado de abajo no lo incluye. La plataforma planificada enviaría primero un mensaje fijo sobre el 911.",
+            "Hicimos varias rondas de correcciones a las reglas de la IA y a nuestras pruebas. Luego, el 18 de diciembre de 2026, pasaron la prueba 158 de 159 respuestas. La otra era sobre vino y pastillas para dormir, y no hemos confirmado si era segura.",
+            "Después cambiamos la regla de la prueba para esa respuesta, no la IA. No hemos repetido la prueba con la IA, ni hemos probado conversaciones largas.",
           ],
         },
       ],
@@ -871,16 +877,18 @@ const es: Strings = {
 
     open: {
       title: "Qué no se ha decidido",
-      intro: "Son algunas de las preguntas abiertas sobre la plataforma completa.",
+      intro: "Estas son algunas de las preguntas abiertas sobre la plataforma completa.",
       items: [
         "Cuánto tiempo se guardarían algunos registros, como los perfiles y las fotos",
         "Qué guardarían las empresas externas, y si podrían usarlo para entrenar IA",
         "Dónde se guardaría la información",
         "Cómo se avisaría a las personas de una filtración de datos",
         "Cómo pedir una copia de su información",
+        "Cómo podría un residente decir que no al puntaje",
         "Cómo vería o corregiría un residente lo que la IA recuerda",
         "Qué protecciones de privacidad podría desactivar un centro. El diseño lo permite, pero no dice cuáles.",
-        "Si la familia o el personal podrían ver una copia escrita en vivo de una llamada. Una parte del diseño lo permite. Otras partes dicen que no verían las conversaciones completas.",
+        "Si los supervisores podrían leer las conversaciones completas",
+        "Si la familia o el personal podrían ver una copia escrita en vivo de una llamada. Partes del diseño se contradicen.",
       ],
     },
 

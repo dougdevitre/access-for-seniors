@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Public aging-services navigator (Module 28). No login, no PHI, nothing leaves the browser.",
+  "description": "Public aging-services navigator (Module 28). No login, no PHI. Does not send answers to anyone.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
