@@ -63,6 +63,7 @@ The navigator's About page says these things, in English and Spanish:
 - "No sign-in, no ads, no tracking, and no cookies."
 - "Your answers are kept in this browser tab only and are cleared when you close it."
 - "Nothing you enter is sent to us or anyone else."
+- "Vercel, the company hosting this site, keeps visit records that can include your internet (IP) address and the page you opened, but not your answers."
 - "Text size, contrast and language settings are saved on this device so the site looks right next time."
 - "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice."
 - "Links to program websites open in a new tab. Those sites have their own privacy policies."
@@ -81,7 +82,7 @@ The navigator has been online since 2026-12-24 at [seniors.dougdevitre.org](http
 - **How long they are kept is not confirmed for this site.** Vercel's documentation says the request logs a site owner can see are kept for 1 day on the plan this site uses, or 30 days if an add-on called Observability Plus is on ([Vercel runtime logs](https://vercel.com/docs/logs/runtime)). Its privacy notice gives no fixed period for the rest ([question 1](#10-questions-still-open)).
 - **What a visit record can show:** which page your browser loads from the site, and when. Moving between pages inside the navigator does not load a new page, so most of what you do never reaches the host. If you reload a page or open a saved link, the host receives which page it is, such as "All programs" or "Urgent help". It does not receive what you picked. A topic or state on "All programs", and the step you are on in the questions, sit after the # sign in the address, and browsers never send that part to a website. A yes to the danger question is not in the address at all. Your other answers and your ZIP code are never in an address.
 - **Earlier, this was different.** When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it. A visit record from before the change can hold them, if someone reloaded a page or opened a saved link ([question 1](#10-questions-still-open)).
-- Loading the Missouri agency list shows up in those records. Your ZIP code does not. The About page does not mention these records yet ([question 1](#10-questions-still-open)).
+- Loading the Missouri agency list shows up in those records. Your ZIP code does not. The About page mentions these records in one sentence.
 - No visitor-counting service is used. Vercel's Web Analytics is off for this site.
 
 A second hosting setup, for Amazon Web Services, is written but not in use. Its README says: "Nothing here has been deployed." If the navigator moved there, visit records would be kept for 90 days.
@@ -447,7 +448,7 @@ Some questions now have an answer in the design. They are marked **Decided** and
 
 **Navigator**
 
-1. The About page says "no tracking" and "Nothing you enter is sent." It does not mention the hosting company's visit records, which can hold a visitor's internet address and which page was loaded ([section 2](#where-it-runs)). How long Vercel keeps those records for this site is not confirmed. Records from before the navigator kept choices out of the sent part of the address can hold a topic, a state or a yes to the danger question.
+1. How long does Vercel keep visit records for this site? They can hold a visitor's internet address and which page was loaded ([section 2](#where-it-runs)). The About page now says so, but gives no length of time, because it is not confirmed. Records from before the navigator kept choices out of the sent part of the address can hold a topic, a state or a yes to the danger question.
 2. **Decided:** the navigator went online on 2026-12-24, hosted on Vercel ([section 2](#where-it-runs)). The Amazon Web Services setup is written but has not been deployed.
 
 **Keeping and deleting data**

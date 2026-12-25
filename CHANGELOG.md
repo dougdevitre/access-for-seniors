@@ -17,6 +17,11 @@ All notable changes to Access For Seniors will be documented in this file.
 - Related specs updated to match: a companion-only `withdraw_consent` MCP tool that can only turn a choice off (`mcp-tools.md`, `auth.md`, `security.md`, `conversation-engine.md`); `Resident.authorizedRepresentative`, `dataRetention.voiceRecordingDays` and consent-record access patterns (`data-models.md`); what family outreach stops when sharing is off (`family-outreach.md`); "My choices" and "Choices for {name}" screens and dropping the cached summary (`mobile-app.md`); a spoken notice at the start of each recorded call (`voice-interface.md`, `security.md`); trust page section 4, section 9 and questions 11, 13, 16 and 31.
 - Unchanged decision: where a facility doesn't ask about family sharing, it still starts on. The new rule is that no family member is invited until the resident has seen their name and could say no.
 
+### Changed (the About page mentions the host's visit records, 2026-12-24)
+
+- One new line under "Your privacy", in English and Spanish: Vercel, which hosts the site, keeps visit records that can include a visitor's internet address and the page opened, but not their answers. The Spanish line still needs the professional review.
+- `docs/trust.md` and `docs/roadmap.md`: how long those records are kept is still not confirmed.
+
 ### Changed (choices stay out of what the host receives, 2026-12-24)
 
 A browser sends a website's host the path and the query of each page it loads, and the host can keep them in its visit records. The navigator put three things there: the topic and state on the programs page (`/programs?need=…&state=…`), the step in the questions (`/find-help?step=…`), and a mark after a yes to the danger question (`/help-now?from=screener`). A reloaded page or a saved link sent them to the host.

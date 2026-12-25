@@ -100,5 +100,5 @@ The 50 highest-value improvements identified for this repo, with their status as
 
 - Arrange the Spanish review (item 16) and usability sessions (item 19).
 - Decide whether the navigator stays on Vercel, where every merge to `main` goes live with no approval step, or whether an AWS account is still wanted for the reviewed deploy in `infra/README.md` (item 46). `references/cicd.md` ("Deploying the navigator") lists how the two differ.
-- Decide what the About page should say about the hosting company's visit records (`docs/trust.md`, question 1).
+- Confirm how long Vercel keeps visit records for this site (`docs/trust.md`, question 1).
 - Choose the second state (item 26).
