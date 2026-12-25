@@ -1,4 +1,4 @@
-import { devices, expect, test } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import { axeViolations, MISSOURI_ANSWERS, PAGES, seed, type Lang } from "./helpers";
 
 const LANGS: Lang[] = ["en", "es"];
@@ -285,6 +285,48 @@ test.describe("choices stay out of what the host receives", () => {
     const [request] = await Promise.all([page.waitForRequest((r) => r.isNavigationRequest()), page.reload()]);
     expect(new URL(request.url()).search).toBe("");
     expect(new URL(request.url()).pathname).toBe("/help-now");
+  });
+});
+
+test.describe("Clear my answers now", () => {
+  const saved = (page: Page) => page.evaluate(() => sessionStorage.getItem("afs.navigator.answers.v1") ?? "");
+  const press = async (page: Page) => {
+    await page.getByRole("button", { name: "Clear my answers now" }).click();
+    await expect(page.getByText(/^The answers in this tab are cleared\./)).toBeVisible();
+  };
+
+  test("also clears a help plan open in another tab", async ({ page, context }) => {
+    await seed(page, { answers: MISSOURI_ANSWERS });
+    await page.goto("/results");
+    await expect(page.getByRole("link", { name: /change my answers/i })).toBeVisible();
+    expect(await saved(page)).toContain('"MO"');
+
+    const other = await context.newPage();
+    await other.goto("/trust");
+    await press(other);
+
+    await expect(page.getByRole("link", { name: /answer the questions/i })).toBeVisible();
+    expect(await saved(page)).not.toMatch(/"MO"|"family"|"yes"/);
+  });
+
+  test("leaves no sign of a 'yes' to the danger question for the Back button", async ({ page }) => {
+    await seed(page);
+    await page.goto("/find-help");
+    await page.getByLabel(/yes, someone may be in danger/i).check();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    const onward = page.getByRole("link", { name: /continue finding services/i });
+    await expect(onward).toBeVisible();
+
+    await page.getByRole("contentinfo").getByRole("link", { name: "How we handle information and AI" }).click();
+    await press(page);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/help-now$/);
+    await expect(page.getByRole("link", { name: "Find services", exact: true })).toBeVisible();
+    await expect(onward).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/find-help$/);
+    await expect(page.getByLabel(/yes, someone may be in danger/i)).not.toBeChecked();
   });
 });
 

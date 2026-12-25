@@ -8,7 +8,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { MemoryRouter } from "react-router";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { EMPTY_ANSWERS, matchPrograms, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
@@ -49,6 +49,24 @@ describe("crisis help is always one tap away", () => {
       expect(within(bar).getByRole("link", { name: /call 911/i })).toHaveAttribute("href", "tel:911");
       expect(within(bar).getByRole("link", { name: /988/i })).toHaveAttribute("href", "tel:988");
       unmount();
+    }
+  });
+
+  it("stays on the page when the browser refuses to save anything", async () => {
+    const refused = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    try {
+      const user = userEvent.setup();
+      renderAt("/find-help");
+      await user.click(screen.getByLabelText(/yes, someone may be in danger/i));
+      await user.click(screen.getByRole("button", { name: /continue/i }));
+      expect(refused).toHaveBeenCalled();
+      const main = within(screen.getByRole("main"));
+      expect(main.getByRole("link", { name: /call 911/i })).toHaveAttribute("href", "tel:911");
+      expect(main.getByRole("link", { name: /call or text 988/i })).toHaveAttribute("href", "tel:988");
+    } finally {
+      refused.mockRestore();
     }
   });
 

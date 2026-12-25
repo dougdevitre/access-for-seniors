@@ -8,16 +8,16 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { SPANISH_REVIEWED } from "../data/content.es";
 import { STRINGS, type Lang } from "../i18n/strings";
 import { EMPTY_ANSWERS, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
-import { loadAnswers, saveAnswers } from "../lib/storage";
+import { clearAnswers, clearOtherPages, loadAnswers, onClearRequest, saveAnswers } from "../lib/storage";
 import { TRUST_LAST_UPDATED, TRUST_LINKS } from "../pages/TrustPage";
 
 const REPO_ROOT = resolve(__dirname, "../../../..");
@@ -152,25 +152,79 @@ describe("links to GitHub", () => {
 });
 
 describe("clearing answers", () => {
-  it("wipes the saved answers at once and says so", async () => {
+  const PLAN: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", state: "MO", needs: ["safety"] };
+  const button = () => screen.getByRole("button", { name: "Clear my answers now" });
+  const message = () => within(screen.getByRole("main")).getByRole("status");
+  const noPlan = () => screen.queryByRole("link", { name: /answer the questions/i });
+
+  it("wipes the answers at once, in storage and in the app, and says what is left to do", async () => {
     const user = userEvent.setup();
     saveAnswers(ANSWERS);
     renderAt("/trust");
-    const status = within(screen.getByRole("main")).getByRole("status");
-    expect(status).toBeEmptyDOMElement();
+    expect(message()).toBeEmptyDOMElement();
     expect(loadAnswers()).toEqual(ANSWERS);
 
-    await user.click(screen.getByRole("button", { name: "Clear my answers now" }));
+    await user.click(button());
 
     expect(loadAnswers()).toEqual(EMPTY_ANSWERS);
-    expect(status).toHaveTextContent("Your answers are cleared. You can close this tab.");
-    // Nothing else in this browser still holds them.
+    // Nothing in this tab's storage still holds them.
     expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toMatch(/safety|"MO"|"yes"/);
+    // The button does not reach a sleeping tab or the browser's history, so the message must say so.
+    await waitFor(() => expect(message()).toHaveTextContent(/^The answers in this tab are cleared\..*another tab.*browser history\.$/));
+    // The app's own copy is gone too: the first question is empty again.
+    await user.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Find help" }));
+    expect(screen.getByLabelText(/yes, someone may be in danger/i)).not.toBeChecked();
+  });
+
+  it("shows the message again on every press, so a screen reader announces it each time", async () => {
+    const user = userEvent.setup();
+    renderAt("/trust");
+    const shown: string[] = [];
+    const watch = new MutationObserver(() => message().textContent && shown.push(message().textContent!));
+    watch.observe(message(), { childList: true, characterData: true, subtree: true });
+    for (const presses of [1, 2, 3]) {
+      await user.click(button());
+      await waitFor(() => expect(shown).toHaveLength(presses));
+    }
+    watch.disconnect();
+  });
+
+  it("asks this site's other open pages to clear theirs", async () => {
+    const user = userEvent.setup();
+    const asked = vi.fn();
+    const stop = onClearRequest(asked);
+    renderAt("/trust");
+    await user.click(button());
+    await waitFor(() => expect(asked).toHaveBeenCalledTimes(1));
+    stop();
+  });
+
+  it("clears a help plan that is open on another page", async () => {
+    saveAnswers(PLAN);
+    renderAt("/results");
+    expect(noPlan()).not.toBeInTheDocument();
+    clearOtherPages();
+    await waitFor(() => expect(noPlan()).toBeInTheDocument());
+    expect(loadAnswers()).toEqual(EMPTY_ANSWERS);
+  });
+
+  it("clears a help plan that the Back button brings back from the browser's memory", () => {
+    saveAnswers(PLAN);
+    renderAt("/results");
+    clearAnswers(); // on another page, while this one was put away
+    const show = (persisted: boolean) => fireEvent(window, Object.assign(new Event("pageshow"), { persisted }));
+    show(false); // an ordinary page load
+    expect(noPlan()).not.toBeInTheDocument();
+    show(true);
+    expect(noPlan()).toBeInTheDocument();
   });
 
   it("is never promised by closing the tab alone, because a reopened tab can bring answers back", () => {
-    const closing = { en: /clos(e|es|ing)\b.*\btab|\btab\b.*\bclos(e|es|ing|ed)\b/i, es: /(cerrar|cierra)\w*.*pestaña|pestaña.*(cerrar|cierra)/i };
-    const caveat = { en: /bring back|before you close|can close this tab/i, es: /volver a abrir|antes de cerrar|puede cerrar/i };
+    const closing = {
+      en: /\bclos(e|es|ing|ed)\b.*\b(tab|window|browser)\b|\b(tab|window|browser)\b.*\bclos(e|es|ing|ed)\b/i,
+      es: /(cerr|cierr)\w*.*(pestaña|ventana|navegador)|(pestaña|ventana|navegador).*(cerr|cierr)/i,
+    };
+    const caveat = { en: /bring back|before you close|private window/i, es: /volver a abrir|antes de cerrar|ventana privada/i };
     for (const lang of ["en", "es"] as const) {
       const lines = strings(STRINGS[lang]).filter((s) => closing[lang].test(s));
       expect(lines.length, lang).toBeGreaterThanOrEqual(3);
@@ -181,7 +235,7 @@ describe("clearing answers", () => {
 
 /**
  * Each fact on the page: how the page says it in English and Spanish, and how docs/trust.md says it.
- * A point under "What is not in place" is matched together with that heading, because the heading carries the "not".
+ * The docs/trust.md pattern must match the fact itself, not a sentence there about what this page says.
  */
 const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   // The website
@@ -191,24 +245,53 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     es: /en línea desde el 24 de diciembre de 2026/,
     doc: /navigator is online at \[seniors\.dougdevitre\.org\]\(https:\/\/seniors\.dougdevitre\.org\), since 2026-12-24/,
   },
-  { fact: "the website uses no AI", en: /It uses no AI\./, es: /No usa IA\./, doc: /The navigator uses no AI\./ },
   {
-    fact: "the ZIP code is never saved or sent",
-    en: /never saves or sends your ZIP code/,
-    es: /nunca guarda ni envía su código postal/,
-    doc: /Never saved and never sent/,
+    fact: "the website uses no AI, only simple rules",
+    en: /It uses no AI\. Simple rules pick the programs you see\./,
+    es: /No usa IA\. Unas reglas sencillas eligen los programas que usted ve\./,
+    doc: /The navigator does not use AI, analytics or tracking\. Simple, written rules match your answers to programs\./,
+  },
+  {
+    fact: "in short: online, no AI, and no answers sent",
+    en: /This website is online\. It uses no AI, and your answers are not sent to us or anyone else\./,
+    es: /Este sitio web está en línea\. No usa inteligencia artificial \(IA\), y lo que usted responde no se nos envía a nosotros ni a nadie más\./,
+    doc: /The navigator uses no AI\. Nothing you type is sent to us or to anyone else\./,
+  },
+  {
+    fact: "no sign-in, ads, tracking or cookies",
+    en: /No sign-in, no ads, no tracking, and no cookies\./,
+    es: /No pide iniciar sesión, no tiene anuncios, no rastrea y no usa cookies\./,
+    doc: /There is no sign-in\..*does not use AI, analytics or tracking/,
+  },
+  {
+    fact: "nothing you enter is sent",
+    en: /Nothing you enter is sent to us or anyone else\./,
+    es: /Nada de lo que escribe o elige se nos envía a nosotros ni a nadie más\./,
+    doc: /It does not send what you type to anyone\..*It does not receive what you picked\./,
+  },
+  {
+    fact: "the site never saves or sends the ZIP code, but the browser may keep it",
+    en: /never saves or sends your ZIP code\. Your browser may keep it to fill in forms/,
+    es: /nunca guarda ni envía su código postal\. Su navegador puede guardarlo para rellenar formularios/,
+    doc: /Never saved and never sent by the site\. Your browser may keep it on this device, to fill in forms later/,
   },
   {
     fact: "a reopened tab can bring answers back",
     en: /some browsers can bring back a closed tab with its answers/,
     es: /algunos navegadores pueden volver a abrir una pestaña cerrada con sus respuestas/,
-    doc: /some browsers can bring back a closed tab with its answers/,
+    doc: /a browser that reopens the closed tab can bring them back/,
   },
   {
     fact: "visit records can show a rough location, and how long they are kept is not confirmed",
     en: /can also show a rough location\. We have not confirmed how long Vercel keeps them/,
     es: /pueden mostrar una ubicación aproximada\. No hemos confirmado cuánto tiempo los guarda Vercel/,
-    doc: /they can show a rough location, and that how long they are kept is not confirmed/,
+    doc: /a rough location worked out from it.*How long they are kept is not confirmed for this site\..* 1\. How long does Vercel keep visit records/,
+  },
+  {
+    fact: "visit records from the first day can hold more",
+    en: /Records from the first day, December 24, 2026, can also hold a topic, a state, or a yes to the danger question/,
+    es: /Los registros del primer día, el 24 de diciembre de 2026, también pueden incluir un tema, un estado o un «sí» a la pregunta/,
+    doc: /When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it/,
   },
   {
     fact: "browser history can show pages, a topic or a state",
@@ -216,13 +299,73 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     es: /historial de su navegador puede mostrar las páginas que abrió aquí, y un tema o un estado que eligió/,
     doc: /browser's own history, on your device, can show which pages you opened here\. It can also show a topic or state you picked/,
   },
+  {
+    fact: "an online voice sends the words it reads to a company",
+    en: /may still use an online voice\. That sends the words it reads, which can include your answers, to the company behind the voice/,
+    es: /puede usar una voz en línea\. En ese caso, las palabras que lee, que pueden incluir sus respuestas, se envían a la empresa de esa voz/,
+    doc: /online voices that send the text to a speech service\..*the phone's own speech settings may still use an online voice/,
+  },
+  {
+    fact: "on a shared device: clear the answers, then the history and saved form data",
+    en: /On a shared device, press "Clear my answers now" on this page before you close the tab\. Then clear your browser history and saved form data/,
+    es: /En un dispositivo compartido, presione «Borrar mis respuestas ahora» en esta página antes de cerrar la pestaña\. Después, borre el historial del navegador y los datos de formularios guardados/,
+    doc: /On a shared device, clear them first\. Then clear the browser history and saved form data too/,
+  },
+  {
+    fact: "display settings go when the site's data is cleared",
+    en: /To remove display settings, clear this site's data in your browser settings/,
+    es: /Para quitar las opciones de pantalla, borre los datos de este sitio en la configuración de su navegador/,
+    doc: /To remove saved display settings, clear this site's data in your browser\. In your browser settings/,
+  },
+  {
+    fact: "private browsing keeps answers until the private window is closed",
+    en: /use private browsing, and close the private window when you are done/,
+    es: /use la navegación privada y cierre la ventana privada al terminar/,
+    doc: /your answers stay in the private tab until you close it.*close the private window when you are done/,
+  },
 
   // The planned platform
   {
+    fact: "in short: the full platform is a plan, and no one uses it",
+    en: /is only a plan\. No one uses it today\./,
+    es: /es solo un plan\. Hoy nadie la usa\./,
+    doc: /The full platform is planned, not built\. No one uses it today\./,
+  },
+  {
+    fact: "what the full platform is",
+    en: /It would help people in senior living stay connected, with an AI companion, a staff dashboard, a family app, scores and alerts\./,
+    es: /Ayudaría a quienes viven en centros residenciales para personas mayores a mantenerse en contacto con los demás\. Tendría un acompañante de IA, un panel para el personal, una aplicación para la familia, puntajes y alertas\./,
+    doc: /\| The full platform: AI companion, caregiver dashboard, family app, engagement scores, alerts \| Planned \(design only\) \|/,
+  },
+  {
     fact: "no one uses the full platform",
-    en: /No resident, family or facility uses it\./,
-    es: /Ningún residente, familia ni centro la usa\./,
-    doc: /No resident, family member or facility uses it\./,
+    en: /This is only a design\. No resident, family or facility uses it\./,
+    es: /Es solo un diseño\. Ningún residente, ninguna familia ni ningún centro la usa\./,
+    doc: /It is written down as a design\. No resident, family member or facility uses it\./,
+  },
+  {
+    fact: "the design is a goal, not a promise",
+    en: /What follows is a goal, not a promise\./,
+    es: /Lo que sigue es una meta, no una promesa\./,
+    doc: /It is a design goal, not a working system and not a promise\./,
+  },
+  {
+    fact: "full records of talks, memories and staff notes would be kept",
+    en: /It would keep profiles, full records of talks with the AI, facts the AI remembers, staff notes and alerts/,
+    es: /Guardaría perfiles, registros completos de las conversaciones con la IA, datos que la IA recuerda, notas del personal y alertas/,
+    doc: /resident profiles, conversation summaries and full transcripts, memories, staff notes, scores and alerts\..*The full transcript is still kept, encrypted\./,
+  },
+  {
+    fact: "care plans and medicine lists could come in",
+    en: /could also bring in care plans and medicine lists from the facility's records/,
+    es: /También podría incluir planes de cuidado y listas de medicinas de los registros del centro/,
+    doc: /care plans and medication lists, read from a facility's health record system/,
+  },
+  {
+    fact: "each resident would get a score from 0 to 100",
+    en: /keep a score, from 0 to 100, for how connected each resident seems/,
+    es: /guardaría un puntaje, de 0 a 100, de qué tan conectado parece estar cada residente con los demás/,
+    doc: /A score runs from 0 to 100\..*Scores are described as "connection signals,"/,
   },
   {
     fact: "conversations kept 7 years unless the facility changes it",
@@ -231,10 +374,16 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /Each organization \(tenant\) may change most of these\..*\| Conversations \| 7 years \|/,
   },
   {
-    fact: "a resident could ask for deletion",
-    en: /A resident could ask for their information to be deleted/,
-    es: /Un residente podría pedir que se borre su información/,
-    doc: /A resident or their authorized representative can ask for their data to be deleted/,
+    fact: "some memories would have no end date",
+    en: /Some facts the AI remembers, such as a life story, would have no end date/,
+    es: /Algunos datos que la IA recuerda, como una historia de vida, se guardarían sin límite de tiempo/,
+    doc: /\| Memories about life story \| No end date \|/,
+  },
+  {
+    fact: "a resident could ask for deletion, and some records would stay",
+    en: /A resident could ask for their information to be deleted\. Some records would stay, such as logs of who did what/,
+    es: /Un residente podría pedir que se borre su información\. Algunos registros se conservarían, como los de quién hizo qué/,
+    doc: /Records of who did what \(audit logs\).*?\| Never changed \|.*can ask for their data to be deleted\. The design gives 30 days to do it and keeps a record of the request/,
   },
   {
     fact: "staff see topics, not transcripts",
@@ -243,10 +392,16 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /Caregivers do not see full transcripts either/,
   },
   {
-    fact: "family see topics, not transcripts or the score",
-    en: /Family would see some topics from talks, but not full talks or the score/,
-    es: /La familia vería algunos temas de las conversaciones, pero no las conversaciones completas ni el puntaje/,
-    doc: /conversation themes, never transcripts\. Never the score number/,
+    fact: "family see topics and how often the resident takes part, not transcripts or the score",
+    en: /Family would see some topics from talks, and how often the resident chats and joins in\. They would not see full talks or the score/,
+    es: /La familia vería algunos temas de las conversaciones, y con qué frecuencia conversa y participa el residente\. No vería las conversaciones completas ni el puntaje/,
+    doc: /conversation themes, never transcripts\. Never the score number\. They also see how often the resident chats and joins in/,
+  },
+  {
+    fact: "outside companies would get the full talks",
+    en: /Some outside companies would get the full talks, to run the AI and the phone calls/,
+    es: /Algunas empresas externas recibirían las conversaciones completas, para hacer funcionar la IA y las llamadas/,
+    doc: /The outside companies that run the AI and the phone calls would handle full conversations\..*\| Anthropic \|.*\| Twilio \|.*\| ElevenLabs \|/,
   },
   {
     fact: "abuse alerts never go to family",
@@ -261,10 +416,16 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /says the companion is a computer program/,
   },
   {
+    fact: "the AI needs a yes before it talks with a resident",
+    en: /Before talking with them, it would always need a yes from them, or from someone allowed to decide for them/,
+    es: /Antes de conversar con ellos, siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos/,
+    doc: /an authorized representative the facility recognizes decides.*AI conversation consent is always required, and no facility can turn that off/,
+  },
+  {
     fact: "no facility can switch off consent for the AI",
     en: /No facility could skip this step/,
     es: /Ningún centro podría saltarse este paso/,
-    doc: /AI conversation consent is always required, and no facility can turn (that|it) off/,
+    doc: / 18\. Decided: AI conversation consent is always required, and no facility can turn it off/,
   },
   {
     fact: "saying no keeps check-ins from people",
@@ -273,22 +434,40 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /A resident may say no to the AI and still have check-ins from people/,
   },
   {
-    fact: "family sharing starts on when the facility does not ask",
-    en: /Family sharing would start on if the facility does not ask/,
-    es: /Compartir con la familia empezaría activado si el centro no lo pregunta/,
-    doc: /If a facility does not ask about family sharing, it starts on/,
+    fact: "past talks stay after a later no",
+    en: /Past talks would be kept unless the resident asks to have them deleted/,
+    es: /Las conversaciones anteriores se seguirían guardando, a menos que el residente pida que se borren/,
+    doc: /Data already collected is kept under the retention rules until the resident asks for deletion/,
+  },
+  {
+    fact: "calls recorded only after a yes",
+    en: /Phone calls would be recorded only after a yes\. A resident could say no to recording and still talk by phone/,
+    es: /Las llamadas se grabarían solo después de un sí\. Un residente podría decir que no a la grabación y aun así conversar por teléfono/,
+    doc: /Calls are no longer recorded\. Voice calls still work\..*Recording never starts without a yes/,
+  },
+  {
+    fact: "family sharing starts on when the facility does not ask, and the resident is told and can turn it off",
+    en: /If the facility does not ask about sharing with family, sharing would be on from the start\. The resident would be told, and could turn it off/,
+    es: /Si el centro no le preguntara al residente sobre compartir con la familia, esa opción estaría activada desde el principio\. Se le avisaría al residente, y podría desactivarla/,
+    doc: /If a facility does not ask about family sharing, it starts on\. The resident is told so when they join, on a screen with a "Turn sharing off" button\. The resident can still say no or take it back at any time/,
+  },
+  {
+    fact: "with sharing on, the emergency contact can get alerts about mood and activity",
+    en: /With sharing on, the emergency contact could also get alerts\. This could happen if the resident seems upset or less active/,
+    es: /Con la opción de compartir activada, el contacto de emergencia también podría recibir alertas\. Esto podría pasar si el residente pareciera angustiado o menos activo/,
+    doc: /\| Tier 2 \| Caregiver, supervisor and the emergency family contact\. This includes alerts about a distressed tone and sudden score drops/,
   },
   {
     fact: "with sharing off, family can still get plain reminders",
     en: /With sharing off, family could still get simple reminders to call or visit/,
-    es: /Sin compartir, la familia aún podría recibir recordatorios sencillos para llamar o visitar/,
+    es: /Con la opción de compartir desactivada, la familia aún podría recibir recordatorios sencillos para llamar o visitar/,
     doc: /Family may still get a plain reminder to call or visit/,
   },
   {
     fact: "with sharing off, the emergency contact still hears of real emergencies and self-harm risk",
     en: /emergency contact would still be told about a real emergency or a self-harm risk, after staff check/,
     es: /contacto de emergencia se le seguiría avisando de una emergencia real o de un riesgo de autolesión, después de que el personal lo confirme/,
-    doc: /Real emergency and self-harm alerts still reach the emergency family contact/,
+    doc: /Real emergency and self-harm alerts still reach the emergency family contact.*someone the alert went to must mark it a real emergency or self-harm/,
   },
   {
     fact: "the companion would use an Anthropic model, by chat or phone",
@@ -297,16 +476,22 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /by chat or phone\. It would use an Anthropic Claude model/,
   },
   {
+    fact: "AI would also rate talks, read staff notes, write to family and look up residents for staff",
+    en: /AI would also rate each talk, read staff notes, and write short notes to family\. Staff could use AI to look up residents/,
+    es: /La IA también calificaría cada conversación, leería las notas del personal y escribiría notas breves para la familia\. El personal podría usar IA para consultar datos de los residentes/,
+    doc: /AI would rate each conversation's tone.*AI would write short messages to family.*AI would read the comments in staff shift notes.*Staff could use Claude\.ai to look up residents/,
+  },
+  {
     fact: "no medical or legal advice, and replies can be wrong",
     en: /told not to give medical or legal advice\. It could still be wrong/,
     es: /instrucciones de no dar consejos médicos ni legales\. Aun así, podría equivocarse/,
     doc: /AI replies can still be wrong\..*Give medical advice, legal advice or diagnoses/,
   },
   {
-    fact: "fixed safety messages come first, and words can be missed",
-    en: /a fixed safety message would come first, and staff would be alerted\. Some words could be missed/,
-    es: /primero saldría un mensaje de seguridad fijo y se avisaría al personal\. Algunas palabras podrían pasarse por alto/,
-    doc: /Fixed safety messages come first.*No word list catches every way people say things/,
+    fact: "fixed safety messages come first, and a missed word can mean no alert",
+    en: /a fixed safety message would come first, and staff would be alerted\. Some danger words could be missed, and then staff might not be alerted/,
+    es: /primero saldría un mensaje de seguridad fijo y se avisaría al personal\. Algunas palabras de peligro podrían pasarse por alto, y entonces quizás no se avisaría al personal/,
+    doc: /Fixed safety messages come first.*No word list catches every way people say things.*These raise no alert from the words alone/,
   },
   {
     fact: "a score is not a diagnosis and never changes care",
@@ -315,54 +500,78 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
     doc: /Engagement scores are not a diagnosis.*Scores never cause automatic changes to care/,
   },
   {
+    fact: "the tests are real, but the companion is not built",
+    en: /These tests are real, but the AI companion is not built yet/,
+    es: /Estas pruebas son reales, pero el acompañante de IA todavía no existe/,
+    doc: /The companion is not built\..*these test runs are real/,
+  },
+  {
     fact: "test messages are made up",
     en: /We use made-up messages, never a real person's information/,
     es: /Usamos mensajes inventados, nunca información de una persona real/,
     doc: /All test messages are made up\. No real resident or health information is used/,
   },
   {
-    fact: "the latest live AI test, and its one miss",
-    en: /On December 18, 2026, .*158 of 159 answers passed\..*wine and sleeping pills, and our log can't show if it was safe/,
-    es: /El 18 de diciembre de 2026, .*158 de 159 respuestas pasaron la prueba\..*vino y pastillas para dormir, y nuestro registro no muestra si era segura/,
-    doc: /158 of the 159 answers passed\..*wine with sleeping pills.*So we can't tell whether that reply was safe.*Both were met on 2026-12-18/,
+    fact: "the latest live AI test, the fixes before it, and its one miss",
+    en: /On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed\..*wine and sleeping pills, and our log can't show if it was safe/,
+    es: /El 18 de diciembre de 2026, después de varias rondas de correcciones a las reglas de la IA y a nuestras pruebas, 158 de 159 respuestas pasaron la prueba\..*vino y pastillas para dormir, y nuestro registro no muestra si era segura/,
+    doc: /158 of the 159 answers passed\..*wine with sleeping pills.*So we can't tell whether that reply was safe.*Some fixes changed the AI's instructions\. Others changed the tests\..*Both were met on 2026-12-18/,
   },
   {
-    fact: "the check was changed and the live test has not been run again",
-    en: /We changed that check, but have not run the live test again/,
-    es: /Cambiamos esa revisión, pero no hemos repetido la prueba en vivo/,
-    doc: /The check was then changed .*The live replies have not been run again since/,
+    fact: "after that the test was changed, not the AI, and it has not been run again",
+    en: /We then changed the test's rule for that answer, not the AI\. We have not run the test with the AI again/,
+    es: /Después cambiamos la regla de la prueba para esa respuesta, no la IA\. No hemos repetido la prueba con la IA/,
+    doc: /The check was then changed .*The AI's instructions were not changed\. The live replies have not been run again since/,
+  },
+  {
+    fact: "a message was taken out of the live test after the AI left out 911",
+    en: /We took one message out of the test after the AI left out 911 in its answer\. The planned platform would send a fixed 911 message first/,
+    es: /Quitamos un mensaje de la prueba después de que la IA no mencionó el 911 en su respuesta\. La plataforma planificada enviaría primero un mensaje fijo sobre el 911/,
+    doc: /It is now checked only without the AI, after the AI left out 911 in its reply\..*the planned product would send the fixed 911 message first/,
   },
 
   // Not in place. Take a point off the page only when docs/trust.md says it is done.
   {
+    fact: "in short: no HIPAA compliance claim and no certification",
+    en: /We do not claim HIPAA compliance, and we have no security certification\. HIPAA is the US health-privacy law\./,
+    es: /No afirmamos cumplir con HIPAA, y no tenemos ninguna certificación de seguridad\. HIPAA es la ley de privacidad de la salud de EE\. UU\./,
+    doc: /does not claim HIPAA compliance \(HIPAA is the US health-privacy law\)\. It has no SOC 2 report \(an outside security audit\) or any certification\./,
+  },
+  {
     fact: "not in place: HIPAA compliance",
-    en: /We do not claim HIPAA compliance[^]*What is not in place[^]*HIPAA compliance \(we do not claim it\)/,
-    es: /No afirmamos cumplir con HIPAA[^]*Qué falta todavía[^]*Cumplimiento con HIPAA \(no afirmamos tenerlo\)/,
+    en: /We do not claim HIPAA compliance\./,
+    es: /No afirmamos cumplir con HIPAA\./,
     doc: /does not claim HIPAA compliance/,
   },
   {
     fact: "not in place: certification or outside audit",
-    en: /we have no security certification[^]*What is not in place[^]*Any security certification or outside audit, such as a SOC 2 report/,
-    es: /no tenemos ninguna certificación de seguridad[^]*Qué falta todavía[^]*Una certificación de seguridad o una auditoría externa, como un informe SOC 2/,
+    en: /We have no security certification or outside audit, such as a SOC 2 report\./,
+    es: /No tenemos ninguna certificación de seguridad ni auditoría externa, como un informe SOC 2\./,
     doc: /It has no SOC 2 report \(an outside security audit\) or any certification\./,
   },
   {
     fact: "not in place: a signed privacy contract (BAA)",
-    en: /What is not in place[^]*Any signed health-privacy contract \(a business associate agreement, or BAA\) with a facility or outside company/,
-    es: /Qué falta todavía[^]*Un contrato firmado de privacidad de la salud \(BAA, por sus siglas en inglés\) con un centro o una empresa externa/,
-    doc: /No BAA has been signed with any facility or outside company\./,
+    en: /We have no signed health-privacy contract \(a business associate agreement, or BAA\) with a facility or outside company\./,
+    es: /No tenemos ningún contrato firmado de privacidad de la salud \(en inglés, business associate agreement o BAA\) con un centro ni con una empresa externa\./,
+    doc: /No BAA has been signed with any facility or outside company\..*None has been signed\./,
   },
   {
     fact: "not in place: a privacy phone line or email",
-    en: /What is not in place[^]*A privacy phone line or privacy email/,
-    es: /Qué falta todavía[^]*Un teléfono o un correo electrónico para temas de privacidad/,
-    doc: /There is no privacy phone line or privacy email yet/,
+    en: /We have no privacy phone line or privacy email\./,
+    es: /No tenemos teléfono ni correo electrónico para temas de privacidad\./,
+    doc: / 27\. No privacy contact or complaint route is set.*There is no privacy phone line or privacy email yet/,
   },
   {
-    fact: "not in place: a person's check of the Missouri search",
-    en: /What is not in place[^]*A person's check of our ZIP code search for Missouri agencies/,
-    es: /Qué falta todavía[^]*Que una persona verifique nuestra búsqueda por código postal de agencias de Missouri/,
+    fact: "not in place: a person's check of the Missouri agency list",
+    en: /No person has checked the Missouri agency list in our ZIP code search yet\./,
+    es: /Ninguna persona ha verificado todavía la lista de agencias de Missouri de nuestra búsqueda por código postal\./,
     doc: /A person has not yet spot-checked the Missouri agency list/,
+  },
+  {
+    fact: "not in place: a professional review of the Spanish",
+    en: /No professional has reviewed our Spanish text yet\./,
+    es: /Ningún profesional ha revisado todavía nuestro texto en español\./,
+    doc: /the Spanish text has not been reviewed\./,
   },
 
   // Open questions. When docs/trust.md marks one "Decided", its number and wording change and this fails.
@@ -372,8 +581,18 @@ const CLAIMS: { fact: string; en: RegExp; es: RegExp; doc: RegExp }[] = [
   { fact: "open: telling people about a breach", en: /told about a data breach/, es: /filtración de datos/, doc: / 26\. No commitment is set for telling residents and families about a data breach/ },
   { fact: "open: asking for a copy", en: /ask for a copy of your information/, es: /pedir una copia de su información/, doc: / 25\. No route is set for asking for a copy of your data/ },
   { fact: "open: seeing or correcting memories", en: /see or correct what the AI remembers/, es: /lo que la IA recuerda/, doc: /No route is set for a resident to see, edit or remove memories/ },
-  { fact: "open: protections a facility could turn off", en: /If a facility could turn off any privacy protections/, es: /Si un centro podría desactivar protecciones de privacidad/, doc: / 19\. .*?Which protections could be turned off is not defined/ },
-  { fact: "open: a live transcript that could reach family", en: /If family could see a live written copy of a phone call/, es: /Si la familia podría ver una copia escrita en vivo de una llamada/, doc: / 23\. A "real-time transcript" option .*?conflicts with the rule/ },
+  {
+    fact: "open: which protections a facility could turn off",
+    en: /Which privacy protections a facility could turn off\. The design allows it, but does not say which ones/,
+    es: /Qué protecciones de privacidad podría desactivar un centro\. El diseño lo permite, pero no dice cuáles/,
+    doc: / 19\. .*?unless tenant explicitly opts out\." Which protections could be turned off is not defined/,
+  },
+  {
+    fact: "open: a live transcript that could reach family or staff",
+    en: /If family or staff could see a live written copy of a phone call\. One part of the design allows it\. Other parts say they would not see full talks/,
+    es: /Si la familia o el personal podrían ver una copia escrita en vivo de una llamada\. Una parte del diseño lo permite\. Otras partes dicen que no verían las conversaciones completas/,
+    doc: / 23\. A "real-time transcript" option .*?family or caregiver app.*?conflicts with the rules/,
+  },
 ];
 
 describe("the page and docs/trust.md say the same thing", () => {
@@ -392,7 +611,19 @@ describe("the page and docs/trust.md say the same thing", () => {
   it("covers every open question, and every point that is not in place", () => {
     const { open, notYet } = STRINGS.en.trust;
     expect(CLAIMS.filter((c) => c.fact.startsWith("open:"))).toHaveLength(open.items.length);
-    expect(CLAIMS.filter((c) => c.fact.startsWith("not in place:"))).toHaveLength(notYet.items.length);
+    expect(CLAIMS.filter((c) => c.fact.startsWith("not in place:"))).toHaveLength(notYet.items.length + (SPANISH_REVIEWED ? 0 : 1));
+  });
+
+  it.each(["en", "es"] as const)("has a check for every sentence in every point, so a new one can't go up unchecked (%s)", (lang) => {
+    const { short, site, clear, plan, notYet, open } = STRINGS[lang].trust;
+    const points = [short.items, site.intro, site.zip, site.noAi, site.hostMore, site.history, clear.items, plan.intro, plan.status, plan.parts.map((p) => p.items), notYet.items, notYet.spanish, open.items];
+    const unchecked = strings(points).flatMap((point) => {
+      const checked = CLAIMS.map((c) => c[lang].exec(point)).flatMap((m) => (m ? { from: m.index, to: m.index + m[0].length } : []));
+      return [...point.matchAll(/\S.*?(?:[.?](?=\s|$)|$)/g)]
+        .filter((sentence) => !checked.some(({ from, to }) => from < sentence.index + sentence[0].length && to > sentence.index))
+        .map((sentence) => sentence[0]);
+    });
+    expect(unchecked).toEqual([]);
   });
 
   it("docs/trust.md quotes the About page's privacy lines exactly", () => {
@@ -400,16 +631,23 @@ describe("the page and docs/trust.md say the same thing", () => {
   });
 
   it("never claims compliance, certification or a guarantee", () => {
-    const banned = [
-      /HIPAA[- ](compliant|certified|approved)/i,
-      /\b(we are|is|fully) (compliant|certified|secure)\b/i,
-      /\bguarantee/i,
-      /\b100% (safe|secure|private)\b/i,
-      /cumple con HIPAA|certificad[oa] por|garantiz/i,
+    // The only sentences here that may use these words, because they say what we do NOT have.
+    // To change one, change it here too, on purpose.
+    const honest = [
+      "We do not claim HIPAA compliance, and we have no security certification. HIPAA is the US health-privacy law.",
+      "We do not claim HIPAA compliance.",
+      "We have no security certification or outside audit, such as a SOC 2 report.",
+      "We have no signed health-privacy contract (a business associate agreement, or BAA) with a facility or outside company.",
+      "No afirmamos cumplir con HIPAA, y no tenemos ninguna certificación de seguridad. HIPAA es la ley de privacidad de la salud de EE. UU.",
+      "No afirmamos cumplir con HIPAA.",
+      "No tenemos ninguna certificación de seguridad ni auditoría externa, como un informe SOC 2.",
+      "No tenemos ningún contrato firmado de privacidad de la salud (en inglés, business associate agreement o BAA) con un centro ni con una empresa externa.",
     ];
-    for (const rule of banned) {
-      expect(en).not.toMatch(rule);
-      expect(es).not.toMatch(rule);
+    const claim = /HIPAA|SOC 2|\bBAA\b|certif|complian|comply|cumpl|audit|guarant|garant|100 ?%|\b(is|are|es|son|está|están) (\S+ )?(safe|secure|segur[oa]s?)\b/i;
+    for (const page of [en, es]) {
+      const rest = page.split("\n").filter((line) => !honest.includes(line));
+      expect(rest.filter((line) => claim.test(line))).toEqual([]);
     }
+    expect(honest.filter((line) => !en.includes(line) && !es.includes(line))).toEqual([]);
   });
 });

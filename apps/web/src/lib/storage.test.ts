@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_ANSWERS } from "./match";
-import { clearAnswers, loadAnswers, loadPrefs, parseAnswers, saveAnswers } from "./storage";
+import { clearAnswers, clearOtherPages, DEFAULT_PREFS, loadAnswers, loadPrefs, onClearRequest, parseAnswers, saveAnswers, savePrefs } from "./storage";
 
 describe("parseAnswers", () => {
   it("returns empty answers for missing or broken data", () => {
@@ -49,5 +49,45 @@ describe("session storage", () => {
     Object.defineProperty(window.navigator, "language", { value: "es-US", configurable: true });
     expect(loadPrefs().lang).toBe("en");
     delete (window.navigator as unknown as Record<string, unknown>).language;
+  });
+});
+
+describe("when the browser won't save", () => {
+  const ANSWERS = { ...EMPTY_ANSWERS, danger: "yes" as const };
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("carries on when a write is refused, for example because storage is full", () => {
+    const refused = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    expect(() => saveAnswers(ANSWERS)).not.toThrow();
+    expect(() => savePrefs(DEFAULT_PREFS)).not.toThrow();
+    expect(refused).toHaveBeenCalledTimes(2);
+  });
+
+  it("carries on when storage is blocked", () => {
+    for (const kind of ["sessionStorage", "localStorage"] as const) {
+      vi.spyOn(window, kind, "get").mockImplementation(() => {
+        throw new DOMException("blocked", "SecurityError");
+      });
+    }
+    expect(() => {
+      saveAnswers(ANSWERS);
+      clearAnswers();
+      savePrefs(DEFAULT_PREFS);
+    }).not.toThrow();
+    expect(loadAnswers()).toEqual(EMPTY_ANSWERS);
+    expect(loadPrefs()).toEqual(DEFAULT_PREFS);
+  });
+
+  it("carries on when pages can't send each other messages", () => {
+    vi.stubGlobal("BroadcastChannel", undefined);
+    expect(() => {
+      clearOtherPages();
+      onClearRequest(() => undefined)();
+    }).not.toThrow();
   });
 });

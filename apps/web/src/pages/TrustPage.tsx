@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SPANISH_REVIEWED } from "../data/content.es";
 import { formatMonthYear } from "../lib/format";
 import { useNavigator, useT } from "../lib/NavigatorContext";
+import { clearOtherPages } from "../lib/storage";
 import { usePageTitle } from "../lib/usePageTitle";
 
 /** Change this date when the text on this page changes. */
@@ -26,17 +27,27 @@ export function TrustPage() {
   const { t, lang } = useT();
   const { resetAnswers } = useNavigator();
   const [cleared, setCleared] = useState(false);
+  const doneRef = useRef<HTMLParagraphElement>(null);
   const { title, intro, updated, short, site, clear, plan, notYet, open, report } = t.trust;
   const about = t.about.privacy;
   usePageTitle(title);
 
+  /** The message goes away first and comes back, so a screen reader announces it again on every press. */
   const clearNow = () => {
     resetAnswers();
-    setCleared(true);
+    clearOtherPages();
+    setCleared(false);
+    window.setTimeout(() => setCleared(true), 50);
   };
 
+  // On a phone the button can be at the bottom edge of the screen, with the message below it.
+  useEffect(() => {
+    if (cleared) doneRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [cleared]);
+
   return (
-    <div className="max-w-3xl space-y-8">
+    // Long Spanish words have to wrap on a narrow phone with large text, or the whole page scrolls sideways.
+    <div className="max-w-3xl space-y-8 break-words">
       <div className="space-y-3">
         <h1 className="text-[2rem] font-bold">{title}</h1>
         <p>{intro}</p>
@@ -57,14 +68,15 @@ export function TrustPage() {
             {clear.button}
           </button>
           {/* Always on the page, so screen readers announce the message when it appears. */}
-          <p role="status" className="font-bold">
+          <p ref={doneRef} role="status" className="scroll-mb-4 font-bold">
             {cleared && clear.done}
           </p>
         </Part>
       </Section>
 
-      {/* The dashed frame sets the plan apart. The heading says it in words too. */}
-      <Section id="platform" title={plan.title} className="card rounded-xl border-2 border-dashed border-muted bg-surface p-5">
+      {/* The dashed frame sets the plan apart. The heading says it in words too. Not a "card": that would
+          keep it on one printed page, and it is longer than a page. */}
+      <Section id="platform" title={plan.title} className="rounded-xl border-2 border-dashed border-muted bg-surface p-5">
         <p>{plan.intro}</p>
         <p className="font-bold">{plan.status}</p>
         {plan.parts.map((part) => (
@@ -99,7 +111,7 @@ export function TrustPage() {
 function Section({ id, title, className = "", children }: { id: string; title: string; className?: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className={`space-y-3 ${className}`}>
-      <h2 id={id} className="text-[1.4rem] font-bold">
+      <h2 id={id} className="text-[1.4rem] font-bold print:break-after-avoid">
         {title}
       </h2>
       {children}
@@ -111,7 +123,7 @@ function Section({ id, title, className = "", children }: { id: string; title: s
 function Part({ title, items, children }: { title: string; items: string[]; children?: ReactNode }) {
   return (
     <>
-      <h3 className="text-[1.2rem] font-bold">{title}</h3>
+      <h3 className="text-[1.2rem] font-bold print:break-after-avoid">{title}</h3>
       {children}
       <Bullets items={items} />
     </>

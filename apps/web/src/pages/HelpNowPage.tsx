@@ -27,9 +27,11 @@ export function HelpNowPage() {
   const { t } = useT();
   const h = t.helpNow;
   usePageTitle(h.title);
-  // Set by the questions after a "yes" to the danger question. It is not in the address.
-  const fromScreener = cameFromScreener(useLocation().state);
   const { answers } = useNavigator();
+  // The questions leave this mark after a "yes" to the danger question. It is in the browser's history, not in
+  // the address. Clearing the answers can't reach it there, so it counts only while the "yes" is still saved.
+  const marked = cameFromScreener(useLocation().state);
+  const fromScreener = marked && answers.danger === "yes";
   const isMissouri = answers.state === "MO";
 
   return (

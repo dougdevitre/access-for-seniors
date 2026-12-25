@@ -2,7 +2,7 @@
 
 The first shipped piece of **Module 28: Aging-Services Navigation**. It is a public, no-login web app that helps older adults, families and caregivers find free and low-cost programs for meals, rides, Medicare, medicine costs, help at home, caregiver support, utilities and housing, and safety.
 
-It holds **no PHI**: there is no sign-in, no server and no analytics. Answers live in `sessionStorage`, which is cleared when the tab closes. A browser that reopens a closed tab can bring them back, so the trust page has a "Clear my answers now" button.
+It holds **no PHI**: there is no sign-in, no server and no analytics. Answers live in `sessionStorage`, which is cleared when the tab closes. A browser that reopens a closed tab can bring them back, so the trust page has a "Clear my answers now" button. Each tab has its own answers. The button clears its own tab and asks this site's other open tabs to clear theirs.
 
 > Educational information only. Not legal, medical, financial or safety advice. In danger now? Call 911. For crisis support, call or text 988.
 
@@ -65,14 +65,15 @@ The host receives the path and the query string of every page it serves, and can
   - The white focus ring on the crisis bar, and the skip link.
   - Every request during a walk through the programs list and the screener, with reloads: known pages only, never a query string.
   - Printing: site chrome hidden, "What to have ready" printed.
+  - "Clear my answers now": it also clears a help plan open in another tab, and the Back button shows no sign of a "yes" to the danger question.
   - Read aloud, with a fake speech engine: starts from the keyboard, never on its own, skips closed lists and collapsed options, has no axe violations while reading, and stops on Escape.
 - **Read aloud.** A "Read aloud" button in the header reads the page with the browser's built-in speech (the Web Speech API), in English or Spanish. It never starts on its own. Press it again ("Stop reading") or press Escape to stop. It also stops on a new page, a new screener step or a language change, and goes back to "Read aloud" if the phone stops the speech (a call, the screen locking). It reads the main content, after the translation notice when that is shown. It does not read the header, crisis bar or footer. It skips anything hidden on screen: closed "What to have ready" lists, collapsed "more options", and screen-reader-only text. Text marked as the other language (official English program names on Spanish pages) gets a voice for that language when the device has one. It reads 911 and 988 digit by digit, a little slower than the default rate, and avoids Apple's novelty voices. If the browser is still loading its voices, it waits up to 1.5 seconds. Browsers without speech don't show the button. Code: `src/components/ReadAloud.tsx` and `src/lib/readAloud.ts`.
   - **Privacy:** it picks only voices the browser reports as built into the device (`localService: true`). Some browsers also offer online voices that send the text to a speech service, and the results page reflects a person's answers, so those are not chosen. The navigator can't verify the browser's report: on some phones (Android in particular) the phone's own speech settings may still use an online voice. With no built-in voice reported for the language, it says so and reads nothing.
   - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it fits on one row on most phones.
-- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 112 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is about 111 kB of JavaScript and 116 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
-  - The JavaScript limit was 110 kB until 2026-12-25. The trust page's text, in two languages, adds about 4.6 kB. It can't go in a file of its own, because the host would then see who opened that page (`src/test/oneFile.test.ts`).
-  - Before raising a limit again, look at the Missouri agency list (`src/data/aaa/mo.json`, about 7 kB). A tighter format would save about 1 kB.
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 113 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is about 112.8 kB of JavaScript and 118 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+  - The JavaScript limit was 110 kB until 2026-12-25. The trust page, nearly all of it text in two languages, adds about 6.3 kB. It can't go in a file of its own, because the host would then see who opened that page (`src/test/oneFile.test.ts`).
+  - Before raising a limit again, look at the Missouri agency list (`src/data/aaa/mo.json`). It takes about 8.6 kB of the JavaScript, and a tighter format would save about 4 kB.
 
 ### Spanish (Español)
 
@@ -136,7 +137,7 @@ apps/web/
 
 `src/data/plain-language.test.ts` fails the build when the English text gets harder to read. It uses the Flesch–Kincaid grade (`src/lib/readability.ts`, no dependencies):
 
-- Program cards, the needs list, the interface strings and the trust page must each average grade 8 or lower. They currently score about 6.6, 5.7, 5.0 and 5.0. The trust page is part of the interface strings, and is also scored on its own so that legal wording there can't hide in the average.
+- Program cards, the needs list, the interface strings and the trust page must each average grade 8 or lower. They currently score about 6.6, 5.7, 4.9 and 4.9. The trust page is part of the interface strings, and is also scored on its own so that legal wording there can't hide in the average.
 - Any program card with 30 or more words must be grade 9.5 or lower. Shorter cards are too noisy to score alone; they still count toward the average and the sentence limit.
 - No sentence may be longer than 25 words.
 
@@ -149,7 +150,7 @@ Program and agency names (Medicare, Area Agency on Aging) stay as they are, beca
 1. Change `docs/trust.md`.
 2. Change the `trust` text in `src/i18n/strings.ts`, in English and Spanish. The privacy lines are shared with the About page (`about.privacy`).
 3. Set `TRUST_LAST_UPDATED` in `src/pages/TrustPage.tsx`.
-4. Update the claims table in `src/test/trust.test.tsx`. It checks each fact in all three places, and fails when they stop matching.
+4. Update the claims table in `src/test/trust.test.tsx`. It checks each fact in all three places. It fails when they stop matching, or when a sentence on the page has no check.
 
 Never add a compliance or certification claim that isn't true today.
 

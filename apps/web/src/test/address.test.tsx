@@ -119,21 +119,30 @@ describe("urgent help", () => {
     expect(screen.queryByRole("link", { name: /continue finding services/i })).not.toBeInTheDocument();
   });
 
+  const MARKED: InitialEntry = { pathname: "/help-now", state: { from: "screener" } };
+  const DANGER: Answers = { ...EMPTY_ANSWERS, danger: "yes" };
+
   it("takes the 'came from the questions' mark from the history entry only, never from the address", () => {
-    const marked = renderAt({ pathname: "/help-now", state: { from: "screener" } });
+    const marked = renderAt(MARKED, DANGER);
     expect(screen.getByRole("link", { name: /continue finding services/i })).toBeInTheDocument();
     marked.unmount();
 
     for (const path of ["/help-now?from=screener", "/help-now#from=screener"]) {
-      const { unmount } = renderAt(path);
+      const { unmount } = renderAt(path, DANGER);
       expect(screen.getByRole("link", { name: "Find services" }), path).toBeInTheDocument();
       unmount();
     }
   });
 
+  it("forgets the mark once the answers are cleared, so the page does not show there was a 'yes'", () => {
+    renderAt(MARKED, EMPTY_ANSWERS);
+    expect(screen.getByRole("link", { name: "Find services" })).toHaveAttribute("href", "/find-help");
+    expect(screen.queryByRole("link", { name: /continue finding services/i })).not.toBeInTheDocument();
+  });
+
   it("shows 911 and 988 first either way", () => {
-    for (const entry of ["/help-now", { pathname: "/help-now", state: { from: "screener" } }] as InitialEntry[]) {
-      const { unmount } = renderAt(entry);
+    for (const entry of ["/help-now", MARKED]) {
+      const { unmount } = renderAt(entry, DANGER);
       const main = screen.getByRole("main");
       const links = [...main.querySelectorAll("a")].map((a) => a.getAttribute("href"));
       expect(links.slice(0, 2)).toEqual(["tel:911", "tel:988"]);

@@ -2,7 +2,9 @@
  * Answers are kept in sessionStorage only: they stay on this device, survive a
  * page refresh, and are cleared when the tab closes. A browser that reopens a
  * closed tab can bring them back (checked in Chromium), so the pages say so and
- * the trust page has a "Clear my answers now" button. Nothing is sent to a server.
+ * the trust page has a "Clear my answers now" button. Each tab has its own answers,
+ * so that button also tells this site's other open pages to clear theirs. Nothing
+ * is sent to a server.
  * Display preferences (text size, contrast) are not personal, so they go in
  * localStorage.
  */
@@ -43,7 +45,16 @@ function safeStorage(kind: "session" | "local"): Storage | null {
   try {
     return kind === "session" ? window.sessionStorage : window.localStorage;
   } catch {
-    return null; // private mode or storage disabled: the app still works, it just won't remember
+    return null; // storage disabled: the app still works, it just won't remember
+  }
+}
+
+/** Saves a value. A browser can also refuse the write itself, for example when its storage is full. */
+function save(kind: "session" | "local", key: string, value: unknown): void {
+  try {
+    safeStorage(kind)?.setItem(key, JSON.stringify(value));
+  } catch {
+    // Not saved. An error here would take the whole page down, with its 911 and 988 links.
   }
 }
 
@@ -52,11 +63,37 @@ export function loadAnswers(): Answers {
 }
 
 export function saveAnswers(answers: Answers): void {
-  safeStorage("session")?.setItem(ANSWERS_KEY, JSON.stringify(answers));
+  save("session", ANSWERS_KEY, answers);
 }
 
 export function clearAnswers(): void {
   safeStorage("session")?.removeItem(ANSWERS_KEY);
+}
+
+/** Where this site's open pages in one browser hear each other. Nothing leaves the device. */
+function clearChannel(): BroadcastChannel | null {
+  try {
+    return new BroadcastChannel("afs.navigator.clear");
+  } catch {
+    return null; // an old browser, or one set to block site data
+  }
+}
+
+/**
+ * Asks this site's other open tabs to clear their answers too. A tab that is asleep, or that has moved on
+ * to another site, can miss it. So the page also says to clear them in other tabs.
+ */
+export function clearOtherPages(): void {
+  const channel = clearChannel();
+  channel?.postMessage("clear");
+  channel?.close();
+}
+
+/** Runs `clear` whenever another page asks for it. Returns a function that stops listening. */
+export function onClearRequest(clear: () => void): () => void {
+  const channel = clearChannel();
+  if (channel) channel.onmessage = () => clear();
+  return () => channel?.close();
 }
 
 export type TextSize = "normal" | "large" | "larger";
@@ -92,5 +129,5 @@ export function loadPrefs(): Prefs {
 }
 
 export function savePrefs(prefs: Prefs): void {
-  safeStorage("local")?.setItem(PREFS_KEY, JSON.stringify(prefs));
+  save("local", PREFS_KEY, prefs);
 }

@@ -304,7 +304,7 @@ const en = {
       host: "Vercel, the company hosting this site, keeps visit records that can include your internet (IP) address and the page you opened, but not your answers.",
       display: "Text size, contrast and language settings are saved on this device so the site looks right next time.",
       readAloud:
-        "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice.",
+        "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice. That sends the words it reads, which can include your answers, to the company behind the voice.",
       links: "Links to program websites open in a new tab. Those sites have their own privacy policies.",
     },
     more: "For more detail, and how to clear your answers, see",
@@ -341,22 +341,23 @@ const en = {
       title: "This website (online)",
       intro: "It has been online since December 24, 2026.",
       keeps: "What it keeps",
-      zip: "This site never saves or sends your ZIP code.",
+      zip: "This site never saves or sends your ZIP code. Your browser may keep it to fill in forms.",
       doesNot: "What it does not do",
       noAi: "It uses no AI. Simple rules pick the programs you see.",
       others: "What others can see",
-      hostMore: "Those records can also show a rough location. We have not confirmed how long Vercel keeps them.",
+      hostMore:
+        "Those records can also show a rough location. We have not confirmed how long Vercel keeps them. Records from the first day, December 24, 2026, can also hold a topic, a state, or a yes to the danger question.",
       history: "Your browser's history can show the pages you opened here, and a topic or state you picked.",
     },
 
     clear: {
-      title: "How to clear it",
+      title: "How to clear your answers",
       button: "Clear my answers now",
-      done: "Your answers are cleared. You can close this tab.",
+      done: "The answers in this tab are cleared. If you used this site in another tab, clear them there too. On a shared device, also clear your browser history.",
       items: [
-        "On a shared device, clear your answers before you close the tab. Clear your browser history too.",
+        "On a shared device, press \"Clear my answers now\" on this page before you close the tab. Then clear your browser history and saved form data.",
         "To remove display settings, clear this site's data in your browser settings.",
-        "To leave less behind next time, use private browsing.",
+        "To leave less behind next time, use private browsing, and close the private window when you are done.",
       ],
     },
 
@@ -368,19 +369,24 @@ const en = {
         {
           title: "What it would keep, and who would see it",
           items: [
-            "It would keep profiles, full records of talks with the AI, memories, scores and alerts.",
-            "Talks would be kept for 7 years unless the facility picks another time. A resident could ask for their information to be deleted.",
+            "It would keep profiles, full records of talks with the AI, facts the AI remembers, staff notes and alerts. It could also bring in care plans and medicine lists from the facility's records.",
+            "It would also keep a score, from 0 to 100, for how connected each resident seems.",
+            "Talks would be kept for 7 years unless the facility picks another time. Some facts the AI remembers, such as a life story, would have no end date.",
+            "A resident could ask for their information to be deleted. Some records would stay, such as logs of who did what.",
             "Staff would see what talks were about, not every word.",
-            "Family would see some topics from talks, but not full talks or the score.",
+            "Family would see some topics from talks, and how often the resident chats and joins in. They would not see full talks or the score.",
+            "Some outside companies would get the full talks, to run the AI and the phone calls.",
             "An alert about abuse would never go to family.",
           ],
         },
         {
           title: "Saying yes or no",
           items: [
-            "Residents would be told that the AI is a computer program. It would always need a yes from them, or from someone allowed to decide for them. No facility could skip this step.",
-            "A resident could say no, or change their mind later, and still get check-ins from staff.",
-            "Family sharing would start on if the facility does not ask about it. The resident could turn it off.",
+            "Residents would be told that the AI is a computer program. Before talking with them, it would always need a yes from them, or from someone allowed to decide for them. No facility could skip this step.",
+            "A resident could say no, or change their mind later, and still get check-ins from staff. Past talks would be kept unless the resident asks to have them deleted.",
+            "Phone calls would be recorded only after a yes. A resident could say no to recording and still talk by phone.",
+            "If the facility does not ask about sharing with family, sharing would be on from the start. The resident would be told, and could turn it off.",
+            "With sharing on, the emergency contact could also get alerts. This could happen if the resident seems upset or less active.",
             "With sharing off, family could still get simple reminders to call or visit. The emergency contact would still be told about a real emergency or a self-harm risk, after staff check.",
           ],
         },
@@ -388,17 +394,19 @@ const en = {
           title: "What the AI would do",
           items: [
             "It would talk with residents by chat or phone, using an AI model from Anthropic.",
+            "AI would also rate each talk, read staff notes, and write short notes to family. Staff could use AI to look up residents.",
             "It would be told not to give medical or legal advice. It could still be wrong.",
-            "If certain words point to danger, a fixed safety message would come first, and staff would be alerted. Some words could be missed.",
+            "If certain words point to danger, a fixed safety message would come first, and staff would be alerted. Some danger words could be missed, and then staff might not be alerted.",
             "A score would not be a diagnosis, and would never change care on its own.",
           ],
         },
         {
           title: "How we test the AI design",
           items: [
-            "We use made-up messages, never a real person's information.",
-            "On December 18, 2026, after several rounds of fixes, 158 of 159 answers passed. The other one was about wine and sleeping pills, and our log can't show if it was safe.",
-            "We changed that check, but have not run the live test again.",
+            "These tests are real, but the AI companion is not built yet. We use made-up messages, never a real person's information.",
+            "On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed. The other one was about wine and sleeping pills, and our log can't show if it was safe.",
+            "We then changed the test's rule for that answer, not the AI. We have not run the test with the AI again.",
+            "We took one message out of the test after the AI left out 911 in its answer. The planned platform would send a fixed 911 message first.",
           ],
         },
       ],
@@ -407,19 +415,19 @@ const en = {
     notYet: {
       title: "What is not in place",
       items: [
-        "HIPAA compliance (we do not claim it)",
-        "Any security certification or outside audit, such as a SOC 2 report",
-        "Any signed health-privacy contract (a business associate agreement, or BAA) with a facility or outside company",
-        "A privacy phone line or privacy email",
-        "A person's check of our ZIP code search for Missouri agencies",
+        "We do not claim HIPAA compliance.",
+        "We have no security certification or outside audit, such as a SOC 2 report.",
+        "We have no signed health-privacy contract (a business associate agreement, or BAA) with a facility or outside company.",
+        "We have no privacy phone line or privacy email.",
+        "No person has checked the Missouri agency list in our ZIP code search yet.",
       ],
       /** Shown only while SPANISH_REVIEWED is false. */
-      spanish: "A professional review of our Spanish text",
+      spanish: "No professional has reviewed our Spanish text yet.",
     },
 
     open: {
       title: "What is not decided yet",
-      intro: "These are about the full platform. A facility should ask about each one before a pilot.",
+      intro: "These are some of the open questions about the full platform. A facility should ask about each one before a trial run.",
       items: [
         "How long some records would be kept, such as profiles and photos",
         "What outside companies would keep, and if they could use it to train AI",
@@ -427,8 +435,8 @@ const en = {
         "How people would be told about a data breach",
         "How to ask for a copy of your information",
         "How a resident would see or correct what the AI remembers",
-        "If a facility could turn off any privacy protections, and which ones",
-        "If family could see a live written copy of a phone call. One part of the design allows it, against the rule above.",
+        "Which privacy protections a facility could turn off. The design allows it, but does not say which ones.",
+        "If family or staff could see a live written copy of a phone call. One part of the design allows it. Other parts say they would not see full talks.",
       ],
     },
 
@@ -439,7 +447,7 @@ const en = {
         text: "Ask a question, or tell us if something here is wrong. Posts are public and need a free account. Leave out names, health details and anything private.",
       },
       security: { link: "Security policy on GitHub", text: "Found a security problem? Follow this policy. Please don't post it in public." },
-      full: { link: "Full version on GitHub", text: "More detail, the sources and every open question." },
+      full: { link: "Full version of this page on GitHub", text: "More detail, the sources and more open questions." },
     },
   },
 
@@ -546,7 +554,7 @@ const es: Strings = {
       "Responda unas preguntas cortas sobre comidas, transporte, Medicare, ayuda en casa, cuidado de familiares o seguridad. Le mostraremos programas gratuitos o de bajo costo que podrían servirle, cómo comunicarse con ellos y qué tener a mano.",
     bullets: [
       "Toma unos 3 minutos",
-      "No necesita iniciar sesión, y lo que escriba no sale de este dispositivo",
+      "No necesita iniciar sesión, y nada de lo que escriba o elija sale de este dispositivo",
       "Puede imprimir o guardar su lista para compartirla con su familia",
     ],
     start: "Empezar a buscar ayuda",
@@ -738,14 +746,14 @@ const es: Strings = {
       noTracking: "No pide iniciar sesión, no tiene anuncios, no rastrea y no usa cookies.",
       answers:
         "Sus respuestas se guardan solo en esta pestaña del navegador. Al cerrarla se borran, pero algunos navegadores pueden volver a abrir una pestaña cerrada con sus respuestas.",
-      nothingSent: "Nada de lo que escribe se nos envía a nosotros ni a nadie más.",
+      nothingSent: "Nada de lo que escribe o elige se nos envía a nosotros ni a nadie más.",
       host: "Vercel, la empresa que aloja este sitio, guarda registros de visitas que pueden incluir su dirección de internet (IP) y la página que abrió, pero no sus respuestas.",
       display: "Las opciones de tamaño de letra, contraste e idioma se guardan en este dispositivo para que el sitio se vea bien la próxima vez.",
       readAloud:
-        "Leer en voz alta usa solo voces que su navegador indica que están incluidas en su dispositivo. En algunos teléfonos, la configuración de voz del teléfono puede usar una voz en línea.",
+        "Leer en voz alta usa solo voces que su navegador indica que están incluidas en su dispositivo. En algunos teléfonos, la configuración de voz del teléfono puede usar una voz en línea. En ese caso, las palabras que lee, que pueden incluir sus respuestas, se envían a la empresa de esa voz.",
       links: "Los enlaces a sitios de programas se abren en una pestaña nueva. Esos sitios tienen sus propias políticas de privacidad.",
     },
-    more: "Para más detalles y cómo borrar sus respuestas, vea",
+    more: "Para más detalles y para saber cómo borrar sus respuestas, vea",
     accuracyTitle: "Cómo revisamos la información",
     accuracy: (date: string) =>
       `Los detalles de los programas vienen de fuentes oficiales como la Administración para la Vida Comunitaria (ACL), Medicare.gov, Medicaid.gov y agencias estatales. Los números de teléfono se revisan con su fuente oficial y se vuelven a revisar periódicamente. El contenido de los programas se revisó por última vez en ${date}.`,
@@ -766,7 +774,7 @@ const es: Strings = {
     short: {
       title: "En pocas palabras",
       items: [
-        "Este sitio web está en línea. No usa inteligencia artificial (IA), y sus respuestas no se nos envían a nosotros ni a nadie más.",
+        "Este sitio web está en línea. No usa inteligencia artificial (IA), y lo que usted responde no se nos envía a nosotros ni a nadie más.",
         "La plataforma completa, con un acompañante de IA, es solo un plan. Hoy nadie la usa.",
         "No afirmamos cumplir con HIPAA, y no tenemos ninguna certificación de seguridad. HIPAA es la ley de privacidad de la salud de EE. UU.",
       ],
@@ -776,64 +784,72 @@ const es: Strings = {
       title: "Este sitio web (en línea)",
       intro: "Está en línea desde el 24 de diciembre de 2026.",
       keeps: "Qué guarda",
-      zip: "Este sitio nunca guarda ni envía su código postal.",
+      zip: "Este sitio nunca guarda ni envía su código postal. Su navegador puede guardarlo para rellenar formularios.",
       doesNot: "Qué no hace",
       noAi: "No usa IA. Unas reglas sencillas eligen los programas que usted ve.",
       others: "Qué pueden ver otros",
-      hostMore: "Esos registros también pueden mostrar una ubicación aproximada. No hemos confirmado cuánto tiempo los guarda Vercel.",
+      hostMore:
+        "Esos registros también pueden mostrar una ubicación aproximada. No hemos confirmado cuánto tiempo los guarda Vercel. Los registros del primer día, el 24 de diciembre de 2026, también pueden incluir un tema, un estado o un «sí» a la pregunta sobre si hay alguien en peligro.",
       history: "El historial de su navegador puede mostrar las páginas que abrió aquí, y un tema o un estado que eligió.",
     },
 
     clear: {
-      title: "Cómo borrarlo",
+      title: "Cómo borrar sus respuestas",
       button: "Borrar mis respuestas ahora",
-      done: "Sus respuestas se borraron. Puede cerrar esta pestaña.",
+      done: "Las respuestas de esta pestaña se borraron. Si usó este sitio en otra pestaña, bórrelas allí también. En un dispositivo compartido, borre también el historial del navegador.",
       items: [
-        "En un dispositivo compartido, borre sus respuestas antes de cerrar la pestaña. Borre también el historial del navegador.",
+        "En un dispositivo compartido, presione «Borrar mis respuestas ahora» en esta página antes de cerrar la pestaña. Después, borre el historial del navegador y los datos de formularios guardados.",
         "Para quitar las opciones de pantalla, borre los datos de este sitio en la configuración de su navegador.",
-        "Para dejar menos rastro la próxima vez, use la navegación privada.",
+        "Para dejar menos rastro la próxima vez, use la navegación privada y cierre la ventana privada al terminar.",
       ],
     },
 
     plan: {
       title: "La plataforma completa (planificada, no está en uso)",
-      intro: "Ayudaría a quienes viven en residencias para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de IA, un panel para el personal, una aplicación para la familia, puntajes y alertas.",
-      status: "Es solo un diseño. Ningún residente, familia ni centro la usa. Lo que sigue es una meta, no una promesa.",
+      intro: "Ayudaría a quienes viven en centros residenciales para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de IA, un panel para el personal, una aplicación para la familia, puntajes y alertas.",
+      status: "Es solo un diseño. Ningún residente, ninguna familia ni ningún centro la usa. Lo que sigue es una meta, no una promesa.",
       parts: [
         {
           title: "Qué guardaría y quién lo vería",
           items: [
-            "Guardaría perfiles, registros completos de las conversaciones con la IA, recuerdos, puntajes y alertas.",
-            "Las conversaciones se guardarían 7 años, a menos que el centro elija otro plazo. Un residente podría pedir que se borre su información.",
+            "Guardaría perfiles, registros completos de las conversaciones con la IA, datos que la IA recuerda, notas del personal y alertas. También podría incluir planes de cuidado y listas de medicinas de los registros del centro.",
+            "También guardaría un puntaje, de 0 a 100, de qué tan conectado parece estar cada residente con los demás.",
+            "Las conversaciones se guardarían 7 años, a menos que el centro elija otro plazo. Algunos datos que la IA recuerda, como una historia de vida, se guardarían sin límite de tiempo.",
+            "Un residente podría pedir que se borre su información. Algunos registros se conservarían, como los de quién hizo qué.",
             "El personal vería de qué trataron las conversaciones, no cada palabra.",
-            "La familia vería algunos temas de las conversaciones, pero no las conversaciones completas ni el puntaje.",
+            "La familia vería algunos temas de las conversaciones, y con qué frecuencia conversa y participa el residente. No vería las conversaciones completas ni el puntaje.",
+            "Algunas empresas externas recibirían las conversaciones completas, para hacer funcionar la IA y las llamadas.",
             "Una alerta sobre abuso nunca se enviaría a la familia.",
           ],
         },
         {
           title: "Decir sí o no",
           items: [
-            "Se les diría a los residentes que la IA es un programa de computadora. Siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos. Ningún centro podría saltarse este paso.",
-            "Un residente podría decir que no, o cambiar de opinión después, y el personal seguiría pasando a ver cómo está.",
-            "Compartir con la familia empezaría activado si el centro no lo pregunta. El residente podría desactivarlo.",
-            "Sin compartir, la familia aún podría recibir recordatorios sencillos para llamar o visitar. Al contacto de emergencia se le seguiría avisando de una emergencia real o de un riesgo de autolesión, después de que el personal lo confirme.",
+            "Se les diría a los residentes que la IA es un programa de computadora. Antes de conversar con ellos, siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos. Ningún centro podría saltarse este paso.",
+            "Un residente podría decir que no, o cambiar de opinión después, y el personal seguiría pasando a ver cómo está. Las conversaciones anteriores se seguirían guardando, a menos que el residente pida que se borren.",
+            "Las llamadas se grabarían solo después de un sí. Un residente podría decir que no a la grabación y aun así conversar por teléfono.",
+            "Si el centro no le preguntara al residente sobre compartir con la familia, esa opción estaría activada desde el principio. Se le avisaría al residente, y podría desactivarla.",
+            "Con la opción de compartir activada, el contacto de emergencia también podría recibir alertas. Esto podría pasar si el residente pareciera angustiado o menos activo.",
+            "Con la opción de compartir desactivada, la familia aún podría recibir recordatorios sencillos para llamar o visitar. Al contacto de emergencia se le seguiría avisando de una emergencia real o de un riesgo de autolesión, después de que el personal lo confirme.",
           ],
         },
         {
           title: "Qué haría la IA",
           items: [
             "Conversaría con los residentes por chat o por teléfono, con un modelo de IA de Anthropic.",
+            "La IA también calificaría cada conversación, leería las notas del personal y escribiría notas breves para la familia. El personal podría usar IA para consultar datos de los residentes.",
             "Tendría instrucciones de no dar consejos médicos ni legales. Aun así, podría equivocarse.",
-            "Si ciertas palabras indican peligro, primero saldría un mensaje de seguridad fijo y se avisaría al personal. Algunas palabras podrían pasarse por alto.",
+            "Si ciertas palabras indicaran peligro, primero saldría un mensaje de seguridad fijo y se avisaría al personal. Algunas palabras de peligro podrían pasarse por alto, y entonces quizás no se avisaría al personal.",
             "Un puntaje no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
           ],
         },
         {
           title: "Cómo probamos el diseño de la IA",
           items: [
-            "Usamos mensajes inventados, nunca información de una persona real.",
-            "El 18 de diciembre de 2026, después de varias rondas de correcciones, 158 de 159 respuestas pasaron la prueba. La otra era sobre vino y pastillas para dormir, y nuestro registro no muestra si era segura.",
-            "Cambiamos esa revisión, pero no hemos repetido la prueba en vivo.",
+            "Estas pruebas son reales, pero el acompañante de IA todavía no existe. Usamos mensajes inventados, nunca información de una persona real.",
+            "El 18 de diciembre de 2026, después de varias rondas de correcciones a las reglas de la IA y a nuestras pruebas, 158 de 159 respuestas pasaron la prueba. La otra era sobre vino y pastillas para dormir, y nuestro registro no muestra si era segura.",
+            "Después cambiamos la regla de la prueba para esa respuesta, no la IA. No hemos repetido la prueba con la IA.",
+            "Quitamos un mensaje de la prueba después de que la IA no mencionó el 911 en su respuesta. La plataforma planificada enviaría primero un mensaje fijo sobre el 911.",
           ],
         },
       ],
@@ -842,18 +858,18 @@ const es: Strings = {
     notYet: {
       title: "Qué falta todavía",
       items: [
-        "Cumplimiento con HIPAA (no afirmamos tenerlo)",
-        "Una certificación de seguridad o una auditoría externa, como un informe SOC 2",
-        "Un contrato firmado de privacidad de la salud (BAA, por sus siglas en inglés) con un centro o una empresa externa",
-        "Un teléfono o un correo electrónico para temas de privacidad",
-        "Que una persona verifique nuestra búsqueda por código postal de agencias de Missouri",
+        "No afirmamos cumplir con HIPAA.",
+        "No tenemos ninguna certificación de seguridad ni auditoría externa, como un informe SOC 2.",
+        "No tenemos ningún contrato firmado de privacidad de la salud (en inglés, business associate agreement o BAA) con un centro ni con una empresa externa.",
+        "No tenemos teléfono ni correo electrónico para temas de privacidad.",
+        "Ninguna persona ha verificado todavía la lista de agencias de Missouri de nuestra búsqueda por código postal.",
       ],
-      spanish: "Una revisión profesional de nuestro texto en español",
+      spanish: "Ningún profesional ha revisado todavía nuestro texto en español.",
     },
 
     open: {
       title: "Qué no se ha decidido",
-      intro: "Son preguntas sobre la plataforma completa. Un centro debería hacer cada una antes de un programa piloto.",
+      intro: "Son algunas de las preguntas abiertas sobre la plataforma completa. Un centro debería hacer cada una antes de un programa piloto.",
       items: [
         "Cuánto tiempo se guardarían algunos registros, como los perfiles y las fotos",
         "Qué guardarían las empresas externas, y si podrían usarlo para entrenar IA",
@@ -861,19 +877,22 @@ const es: Strings = {
         "Cómo se avisaría a las personas de una filtración de datos",
         "Cómo pedir una copia de su información",
         "Cómo vería o corregiría un residente lo que la IA recuerda",
-        "Si un centro podría desactivar protecciones de privacidad, y cuáles",
-        "Si la familia podría ver una copia escrita en vivo de una llamada. Una parte del diseño lo permite, en contra de la regla de arriba.",
+        "Qué protecciones de privacidad podría desactivar un centro. El diseño lo permite, pero no dice cuáles.",
+        "Si la familia o el personal podrían ver una copia escrita en vivo de una llamada. Una parte del diseño lo permite. Otras partes dicen que no verían las conversaciones completas.",
       ],
     },
 
     report: {
       title: "Preguntas y problemas",
       issues: {
-        link: "Escribir en GitHub (en inglés)",
+        link: "Página de GitHub (en inglés) para publicar un mensaje",
         text: "Haga una pregunta, o díganos si algo aquí es incorrecto. Lo que se escribe allí es público y requiere una cuenta gratuita. No incluya nombres, datos de salud ni nada privado.",
       },
-      security: { link: "Política de seguridad en GitHub (en inglés)", text: "¿Encontró un problema de seguridad? Siga esta política. No lo escriba en público." },
-      full: { link: "Versión completa en GitHub (en inglés)", text: "Más detalles, las fuentes y todas las preguntas abiertas." },
+      security: {
+        link: "Política de seguridad informática en GitHub (en inglés)",
+        text: "¿Encontró una falla de seguridad en este sitio web? Siga esta política. Por favor, no publique los detalles.",
+      },
+      full: { link: "Versión completa de esta página en GitHub (en inglés)", text: "Más detalles, las fuentes y más preguntas abiertas." },
     },
   },
 
@@ -886,7 +905,7 @@ const es: Strings = {
   },
 
   translationNotice:
-    "Esta traducción al español todavía no ha sido revisada por un traductor profesional. Si algo no está claro, llame al programa para confirmar. Los números de teléfono son los mismos que en la versión en inglés.",
+    "Esta traducción al español todavía no ha sido revisada por un traductor profesional. Si algo no está claro en la información de un programa, llame a ese programa para confirmar. Los números de teléfono son los mismos que en la versión en inglés.",
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, es };
