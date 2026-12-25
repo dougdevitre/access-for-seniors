@@ -50,10 +50,17 @@ scores and never to share information about other residents):
 - For the companion, the `family` section returns each family member's first
   name and relationship only. It never returns contact details, `status`,
   `callsResident`, outreach settings, pauses or contact dates
-  (`family-outreach.md`).
+  (`family-outreach.md`). For staff, the `family` section leaves out a family
+  member's outreach settings too (`family-outreach.md`, Security).
 - For the companion, `save_memory` always stores `source: "conversation"` with
   the session's `conversationId`, whatever `source` it asks for (see the tool
   below).
+- For the companion, `send_alert` and `log_interaction` also store the
+  session's `conversationId`, taken from the credential. An alert the
+  companion raises counts as raised by that conversation, and topics it logs
+  belong to that conversation. So both follow its check, alert and
+  `restricted` rules. The companion cannot name another conversation or leave
+  this one out.
 
 Staff use through Claude.ai connectors keeps the full tools, scoped by the
 caller's role, facility and tenant as for the REST API. Restricted
@@ -223,7 +230,7 @@ For the companion, the server ignores the `source` argument. It stores
 the item follows that conversation's check, alert and `restricted` rules
 (`message-generator.md`, The fact list). `caregiver_note`, `family_input` and
 `intake` are accepted from staff callers only. No caller can set
-`familyShareable` through this tool.
+`familyShareable` or `keepPrivate` through this tool.
 
 ### withdraw_consent
 Take back one of the session resident's consent choices. Companion only.

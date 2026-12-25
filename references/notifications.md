@@ -20,8 +20,11 @@
    - `scam_concern` → staff recipients only (assigned caregiver(s) and
      supervisor; on escalation, the Tier 3 staff recipients); drop any family or
      emergency-contact recipient before send, at every tier and on escalation.
-     The one exception is the single notice a staff member sends by hand when the
-     tenant allows it and the resident agreed (`alerts-system.md`)
+     The one exception is the single notice a staff member asks for and a
+     supervisor or designated reporter, not the person who asked, confirms, when
+     the tenant allows it and the resident agreed (`alerts-system.md`). The
+     abuse rule below, an active family outreach hold and a restricted outreach
+     pause each win over this exception
    - any other alert from a conversation that raised `abuse_disclosure` → staff
      recipients only; drop any family or emergency-contact recipient before send
    - resident's family-sharing consent off or withdrawn → drop every family and
@@ -45,8 +48,9 @@
 the family member's one set of outreach settings (`FamilyOutreachSettings`,
 `data-models.md`) for channels, quiet hours and time zone. It never overrides
 quiet hours and it goes on one channel only. A notice is tried again only
-after a clear failure from the provider, never after an unknown outcome, and
-retries stop at the end of the day the note was due (`family-outreach.md`,
+after a clear failure from the provider, never after an unknown outcome. Each
+retry is checked again like a first send (`message-generator.md`, Data model),
+and retries stop at the end of the day the note went (`family-outreach.md`,
 Planning and Timing). By default an outreach push, text or email is a notice
 with no resident name and no content (`family-outreach.md`, Channels).
 

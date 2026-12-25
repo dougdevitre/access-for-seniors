@@ -210,7 +210,7 @@ The design lists five kinds of consent. A resident can take back each one ([`sec
 |---|---|---|
 | AI conversation | When the resident joins | The AI is turned off. The resident gets check-ins from people instead. |
 | Voice recording | When the resident joins, if the facility asks then. Otherwise before the first recorded call. | Calls are no longer recorded. Voice calls still work. |
-| Sharing with family | When the resident joins, if the facility asks for it. Otherwise it starts on, and the resident can still say no. | Family no longer see engagement information or get most alerts. Real emergency and self-harm alerts still reach the emergency family contact, for safety ([section 7](#7-alerts-and-who-gets-them-planned)). Family may still get a plain reminder to call or visit, or a birthday note, with the resident's first name and nothing else about them. |
+| Sharing with family | When the resident joins, if the facility asks for it. Otherwise it starts on, and the resident can still say no. | Family no longer see engagement information or get most alerts. Real emergency and self-harm alerts still reach the emergency family contact, for safety ([section 7](#7-alerts-and-who-gets-them-planned)). Family may still get a plain reminder to call or visit, or a birthday note. These give the resident's first name and, for a birthday, the day and month. They say nothing else about the resident. |
 | Photo use | When the profile is set up | Photos are not used |
 | Research | A separate process | The resident is no longer part of research |
 
@@ -270,7 +270,7 @@ Beyond the companion, the design uses AI or prediction in these places. None of 
 - **Group matching and moderation.** AI would suggest groups based on resident profiles. Group conversations could be moderated by AI or by a caregiver.
 - **Rating conversations.** AI would rate each conversation's tone, depth and range of topics. This makes up 25% of the engagement score.
 - **Drafting family messages.** AI would write short messages to family, such as reminders and highlights. A caregiver always reviews highlights and activity ideas before they go. Reminders and birthday notes are also reviewed during a pilot; after that a facility may let those two go without review.
-- **Checking family messages and topics.** A second AI step would check each draft. A separate step would check each topic or memory note against a list of allowed topics, such as hobbies and favorite music, before family can see it. Staff can always stop a topic from being shared.
+- **Checking family messages and topics.** A second AI step would check each draft. A separate step would check each topic or memory note against a list of allowed topics, such as hobbies and favorite music, before family can see it. Staff can always stop a topic from being shared. When a resident asks to keep something private, it is marked, and nothing about it is meant to reach family, then or later.
 - **Memory notes.** After a conversation, AI picks out short facts to remember next time.
 
 Sources: [`modules.md`](../references/modules.md) (Module 27), [`community-features.md`](../references/community-features.md), [`engagement-scoring.md`](../references/engagement-scoring.md), [`message-generator.md`](../references/message-generator.md).
@@ -381,7 +381,7 @@ Special rules protect residents when the person they fear may be close to them:
 - **Abuse:** goes only to the facility's designated reporters (staff trained to handle abuse reports) and supervisors. Each facility must have at least two.
 - An abuse alert is **never** sent to family or emergency contacts. While it is open, family updates about conversations are paused, until two staff members agree to lift the pause.
 - **Scams:** go to the assigned caregiver(s) and supervisor only. Family are **never** told automatically.
-- A facility may let staff send one short notice to the emergency family contact. This happens only after the resident agrees, staff confirm no family member is involved, and a second staff member approves it.
+- A facility may let staff send one short notice to the emergency family contact. This happens only after the resident agrees, staff confirm no family member is involved, and a second staff member approves it. It is never sent while an abuse alert is pausing family updates.
 - A scam alert never repeats the resident's words. Long numbers are masked.
 - **If the resident turns off family sharing:** Tier 2 alerts, such as a distressed tone or a score drop, no longer go to family. This is decided ([question 16](#10-questions-still-open)).
 - For safety, emergency and self-harm alerts still reach the emergency family contact, after staff respond.
@@ -391,7 +391,7 @@ Special rules protect residents when the person they fear may be close to them:
 - Abuse and scam alerts still never go to family automatically. The one scam notice the resident agrees to can still be sent.
 - **Reports to authorities:** "the system does not file reports and does not decide whether one is required." Trained staff decide. Nothing stops any staff member from making a report directly.
 
-Family never receive themes from conversations that raised an emergency, self-harm, abuse or scam alert ([`family-outreach.md`](../references/family-outreach.md)).
+Family never receive themes from conversations that raised an emergency, self-harm, abuse or scam alert. If staff raise one of these alerts for an earlier conversation, nothing more from it is shared ([`family-outreach.md`](../references/family-outreach.md)).
 
 ## 8. Facts and sources (in use today)
 

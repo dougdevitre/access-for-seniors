@@ -37,13 +37,17 @@ Given this conversation, extract any new facts about the resident.
 Return JSON array of memory items:
 [
   { "type": "biographical|preference|episodic|relational", "content": "..." , "confidence": 0.0-1.0,
-    "familyShareable": true|false }
+    "familyShareable": true|false, "keepPrivate": true|false }
 ]
 Set familyShareable to true only for a biographical or preference item about
 hobbies, favorites, work or school history, places or pets. Set it to false
 for anything about health, mood, memory, falls, loss, money, conflict,
 beliefs, another person, or how the resident gets on with anyone, and for
 anything the resident asked to keep private.
+Set keepPrivate to true when the resident asks to keep something private, or
+not to tell someone about it. Always return an item for it. Its content names
+only the topic, in a few plain words ("painting again"), not who should not
+know or why.
 Only extract facts clearly stated or strongly implied. Do not infer emotions or diagnoses.
 Never extract Social Security, Medicare, bank, card or other account numbers, or
 passwords, even if the resident said them.
@@ -59,6 +63,7 @@ allowed-topic step decides (Sharing With Family).
 - Caregiver can mark memories as "confirmed", "disputed", or "deleted"
 - Deleted memories are soft-deleted (audit trail retained)
 - The mark is stored as `MemoryItem.status` (`data-models.md`)
+- An item marked `keepPrivate` is never dropped as a duplicate: if it repeats a stored item, the stored item gets the mark. It never expires, whatever its type. A marked item that is `disputed` still counts. One that staff delete does not, so staff delete it only when the resident never asked for it, or says the topic may be shared
 
 ## Sharing With Family
 
@@ -72,19 +77,32 @@ full rules are in `message-generator.md` (The fact list). In short:
   decides. It gets one topic or item at a time, as data, and answers only
   `allowed` or `not_allowed`. Any other answer means no. It runs on every
   entry of `topics` before it is copied to `familyTopics`, and on every item
-  the extraction step proposed.
+  the extraction step proposed. Each one first runs the rule-based checks in
+  `message-generator.md`. One that fails is not sent to the step and is not
+  marked.
 - The service applies the mark only after the conversation has ended and
-  passed the abuse-disclosure check (`alerts-system.md`), and only while the
-  resident's `familyDataSharing` and `aiConversation` are both on. So nothing
-  from a conversation held while family sharing is off is marked by the
-  service, then or later.
+  passed the abuse-disclosure check (`alerts-system.md`), and only if the
+  resident's `familyDataSharing` and `aiConversation` were both on the whole
+  time it was held and still are. So nothing from a conversation held while
+  family sharing is off is marked by the service, then or later.
 - The service ignores the mark for any item that does not meet every rule,
   and for every item from a conversation that raised an emergency, self-harm,
   abuse or scam alert. If one of those alerts is raised for the conversation
-  later, its marks are removed.
+  later, nothing from it is used in a new note. What family were already shown
+  stays (`family-outreach.md`, API Routes).
 - The companion's `save_memory` tool cannot set it, and whatever the companion
   saves is stored as coming from its own conversation (`mcp-tools.md`).
 - A caregiver can always turn sharing off for an item or a theme, for example
   when the resident asks for something to stay private. A caregiver can turn
   it on only where every rule holds and the allowed-topic step says `allowed`
   (`caregiver-dashboard.md`).
+- When a caregiver corrects an item's wording or type, its sharing is turned
+  off. The switch can turn it on again, which runs the step on the new wording.
+  A Keep private mark stays.
+- **Keep private.** When the resident asks for something to stay private, the
+  extraction step saves an item marked `keepPrivate`, whether or not family
+  sharing is on. Staff can add or mark one too. The allowed-topic step runs
+  after the extraction step has finished, and it is given the wording of these
+  items with every candidate. So nothing about that topic is shared, from this
+  conversation or a later one. If the extraction step fails, nothing from the
+  conversation is marked for family.
