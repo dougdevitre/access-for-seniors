@@ -60,7 +60,14 @@ In public repositories, GitHub turns off scheduled workflows after 60 days with 
 
 ### Deploying the navigator
 
-`web-deploy.yml` is inert until a maintainer sets up AWS and GitHub environments (`infra/README.md`, "Deploying from GitHub Actions"). Nothing has been deployed yet.
+**The live site is not deployed by these workflows.** Since 2026-12-24 the navigator runs on Vercel, at <https://seniors.dougdevitre.org>, with its settings in `vercel.json`. Vercel is connected to this repository and works outside GitHub Actions:
+
+- It publishes every merge to `main`, with no approval step. As of 2026-12-24 `main` has no branch protection, so nothing stops a merge whose checks failed from going live.
+- It builds a preview for each pull request branch. A preview needs a Vercel sign-in to open and is not indexed.
+
+This differs from the goals and non-goals above, which were written for the AWS path: manual deploys with a reviewer, no automatic deploys on merge, no previews, and no hosting outside GitHub Actions and AWS. A maintainer needs to decide which should change, the hosting or those rules (see "Maintainer actions" in `docs/roadmap.md`). The navigator holds no personal data. The rules for the platform in Part 2 are not affected.
+
+`web-deploy.yml`, for the AWS stack, is inert until a maintainer sets up AWS and GitHub environments (`infra/README.md`, "Deploying from GitHub Actions"). Nothing has been deployed to AWS.
 
 1. A maintainer starts **Actions → Deploy web app → Run workflow** and picks `dev` or `prod`.
 2. **Build job** (no cloud access, cannot request an OIDC token): install, typecheck, test, build, and hand the site to the next job.
@@ -82,7 +89,9 @@ Reviewers approve the run, not the diff: the diff only exists after approval. Re
 
 ### Rollback (navigator)
 
-The navigator is a static site: an S3 bucket behind CloudFront. Uploads never delete old files (`prune: false`), and the bucket keeps previous versions for 30 days.
+**On Vercel (the live site):** revert the commit on `main` with a pull request; Vercel publishes the revert when it merges. If it is urgent, a team member can roll production back to an earlier deployment in the Vercel dashboard (Instant Rollback). It points the site's address back at that deployment, usually within seconds, with no rebuild ([Vercel: Instant Rollback](https://vercel.com/docs/instant-rollback)). After a rollback, Vercel still builds new merges to `main` but does not put them live. So revert on `main`, then promote the fixed deployment in the dashboard; that turns automatic publishing back on.
+
+**On AWS (not deployed):** the navigator is a static site: an S3 bucket behind CloudFront. Uploads never delete old files (`prune: false`), and the bucket keeps previous versions for 30 days. The table below is for this path.
 
 | Situation | What to do |
 |---|---|
@@ -95,7 +104,7 @@ Write down every rollback (what, when, who, why) in the pull request that revert
 
 ### Previews and test data (PHI-safe)
 
-- **The navigator has no preview environment.** Each `web.yml` run attaches the built site (`web-dist`). Download it and open it locally to review a change. It holds no personal data: the app keeps answers in the visitor's own browser.
+- **The navigator's previews come from Vercel,** one for each pull request branch. A preview needs a Vercel sign-in to open and is not indexed. Each `web.yml` run also attaches the built site (`web-dist`). Download it and open it locally to review a change. It holds no personal data: the app keeps answers in the visitor's own browser.
 - **CI uses synthetic data only.** Tests and fixtures use made-up names and 555 phone numbers, never real people. No CI step may read a production database, log store or bucket.
 - **Pull requests from forks** get no secrets and no OIDC token from GitHub. Keep it that way: never use `pull_request_target` to build or run code from a fork.
 

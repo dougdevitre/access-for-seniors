@@ -17,6 +17,15 @@ All notable changes to Access For Seniors will be documented in this file.
 - Related specs updated to match: a companion-only `withdraw_consent` MCP tool that can only turn a choice off (`mcp-tools.md`, `auth.md`, `security.md`, `conversation-engine.md`); `Resident.authorizedRepresentative`, `dataRetention.voiceRecordingDays` and consent-record access patterns (`data-models.md`); what family outreach stops when sharing is off (`family-outreach.md`); "My choices" and "Choices for {name}" screens and dropping the cached summary (`mobile-app.md`); a spoken notice at the start of each recorded call (`voice-interface.md`, `security.md`); trust page section 4, section 9 and questions 11, 13, 16 and 31.
 - Unchanged decision: where a facility doesn't ask about family sharing, it still starts on. The new rule is that no family member is invited until the resident has seen their name and could say no.
 
+### Changed (the navigator is online, 2026-12-24)
+
+The public navigator has been online at <https://seniors.dougdevitre.org> since 2026-12-24, hosted on Vercel. The docs now say so.
+
+- `docs/trust.md`: the navigator's status is **Online**. "When it goes online" is now "Where it runs": the host, what its visit records hold and what is still not confirmed about how long they are kept. It also says which choices can appear in a page address (topic and state on the programs page, and a yes to the danger question on the urgent help page) when a page is reloaded. Question 1 is updated and question 2 is marked **Decided**.
+- `references/cicd.md`: Vercel publishes every merge to `main` and builds a preview for each pull request, outside GitHub Actions. That differs from this file's goals and non-goals, which a maintainer needs to settle. Rollback has the Vercel steps.
+- `README.md`, `apps/web/README.md`, `docs/compliance/subprocessors.md`, `docs/roadmap.md` (items 46 and 50, maintainer actions): name the live address and host.
+- No change to the navigator's code or to the About page.
+
 ### Added (Vercel hosting settings for the public navigator, 2026-12-23)
 
 - `vercel.json` lets a Vercel project host `apps/web`: it builds with `npm run build`, serves `apps/web/dist`, sends the security headers listed in `apps/web/README.md`, caches only the hashed files in `assets/` for a year, and serves `index.html` for paths with no file extension. Nothing is deployed by this change.
