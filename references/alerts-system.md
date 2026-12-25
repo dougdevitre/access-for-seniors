@@ -111,9 +111,10 @@ tier recipients.
   and the supervisor. It never escalates to family.
 - **Family outreach hold:** while the alert is open, and until a designated
   reporter's request to clear the hold is confirmed by a second designated reporter or a supervisor, the system sends no Conversation Highlight (or
-  any other conversation-derived content) to that resident's family. Connection
-  Reminders and Milestones may continue, so family see no change that signals
-  a report. See `family-outreach.md`.
+  any other content drawn from conversations, memory items or the activity
+  calendar) to that resident's family. Connection
+  Reminders and birthday notes may continue, so family see no change that signals
+  a report. Staff without restricted access cannot see that a hold exists. See `family-outreach.md`.
 - **Other alerts from the same conversation:** if a conversation that contains
   an abuse disclosure also raises any other alert (emergency, self-harm,
   scam, distress or any other type), that alert goes to staff only; any family or
@@ -147,7 +148,8 @@ tier recipients.
 A resident who mentions a request for money, gift cards or numbers may be
 talking about a stranger, or about someone close to them. So a scam concern
 goes to staff, not family. It is not restricted: it uses the normal caregiver
-alert inbox, with no designated-reporter routing, no family outreach hold and
+alert inbox, with no designated-reporter routing, no family outreach hold, no
+quiet period for family outreach (`family-outreach.md`) and
 no second-person sign-off to close.
 
 - **Recipients:** the resident's assigned caregiver(s) and the supervisor.

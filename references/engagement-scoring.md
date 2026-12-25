@@ -129,7 +129,7 @@ Each sub-score is normalized to 0–100 based on tenant-configurable baselines.
 - Bonus: +10 for initiating an activity; +5 for group participation
 
 ### Family Contact Score
-- Tracks: app logins by family, messages sent, calls made, visits logged
+- Tracks: app logins by family, messages sent, calls made, visits logged. A sign-in that only opens an outreach note is not counted, and `FamilyMember.lastContactAt` is set only by a recorded call, visit or message (`family-outreach.md`)
 - Score = min(100, (weekly_contacts / expected_weekly_contacts) * 100)
 - Expected contacts: tenant-configurable (default: 2/week)
 

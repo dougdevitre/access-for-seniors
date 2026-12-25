@@ -136,7 +136,7 @@ flowchart TB
 ### Module 9: Family Outreach
 - **Purpose:** AI-generated messaging to encourage family connection
 - **Reference:** `family-outreach.md` + `message-generator.md`
-- **Message types:** Connection reminder, conversation highlight (anonymized), activity suggestion, milestone celebration
+- **Message types:** Connection reminder, conversation highlight (themes only, never transcripts), activity suggestion, birthday note (anniversary and achievement notes are not built yet)
 - **Tone:** Warm, never guilt-inducing, never clinical — "Mom mentioned she enjoyed gardening this week" not "Your mother's loneliness score dropped"
 - **Delivery:** Push notification, email, SMS — family preference controls
 - **Frequency:** Configurable; default 1–2 per week; never spam

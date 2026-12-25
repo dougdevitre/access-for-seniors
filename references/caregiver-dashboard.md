@@ -19,7 +19,7 @@ Related specs: `alerts-system.md` (alert types, tiers, restricted routing), `eng
 - No clinical charting, medication records or care plans. Integrations (Module 23) cover the EHR.
 - No automated care changes. Scores and alerts never change a care plan on their own.
 - No ranking or leaderboards of residents (Guardrail 5).
-- No messaging with family from the dashboard. Family contact goes through Modules 7, 9 and 26.
+- No free-form messaging with family from the dashboard. Staff only review, edit or reject the outreach notes that Module 9 drafts (Outreach review), and can pause outreach. Other family contact goes through Modules 7 and 26.
 - No filing of reports to Adult Protective Services or the Long-Term Care Ombudsman. The designated reporter files them outside the system and records it on the alert.
 
 ## Users and permissions
@@ -116,7 +116,14 @@ Every request is scoped by `tenantId` and `facilityIds` from the normalized clai
 - Aggregates only. Groups smaller than 5 residents are suppressed, so no individual can be identified. Restricted alerts are left out of every total, median and chart for anyone without restricted access, not only from the per-type rows.
 - Export: CSV, aggregates only.
 
-### 6. Settings (`/settings`)
+### 6. Outreach review (`/outreach`)
+- **Queue:** family outreach notes waiting for review, for residents the caller can open. Each shows the type, the family member, the planned day, the text and the facts it was offered. Actions: Approve, Edit (every check runs again; a text that fails cannot be approved) and Reject (with a reason).
+- **History** on the resident detail page: notes sent and not sent.
+- **Pause outreach** for a resident, with a reason, and **reduce outreach** for one family member at their request (never turn it on).
+- **Restricted content rule applies.** A note stopped by an abuse-disclosure hold, by a restricted pause or by a restricted fact shows as not sent with no reason, exactly like a note stopped by a limit or by the family member's own settings. Only designated reporters and supervisors see the real reason, and only they can set or clear a restricted pause (on the restricted alert).
+- Rules and routes: `family-outreach.md` and `message-generator.md`.
+
+### 7. Settings (`/settings`)
 - Personal: notification channels, quiet hours, sound for Tier 3, text size, high contrast.
 - Tenant (admin): the urgent Tier 3 response target for emergency, self-harm and abuse alerts (2–15 minutes, default 5; other Tier 3 alerts stay at 1 hour), as in `alerts-system.md`.
 - Tenant (admin): "Let staff share a possible scam with family after the resident agrees" (`alerts.scamFamilySharing`: `never` or `staff_after_consent`, default `never`). Even when on, nothing goes to family automatically.

@@ -170,16 +170,16 @@ Generate a family outreach message using Claude.
 ```json
 {
   "name": "generate_outreach_message",
-  "description": "Preview a warm, personalized outreach message for a resident's family member. Runs the eligibility rules in family-outreach.md and every check in message-generator.md, and returns the draft with the facts it used; it never sends. Staff and outreach workflow only; not available to the AI companion.",
+  "description": "Preview a warm, personalized outreach note for a resident's family member. Runs the eligibility rules in family-outreach.md and every check in message-generator.md, and returns the draft with the facts it used, or 'Nothing to send right now'; it never sends. The model sees only the allowed fact list, so the tool takes no free text. Staff only, for residents the caller can open; not available to the AI companion.",
   "input_schema": {
     "type": "object",
     "properties": {
       "residentId": { "type": "string" },
-      "familyMemberId": { "type": "string" },
+      "familyId": { "type": "string" },
       "messageType": { "type": "string", "enum": ["connection_reminder", "conversation_highlight", "activity_suggestion", "milestone"] },
-      "context": { "type": "string", "description": "Additional context for message generation" }
+      "milestoneKind": { "type": "string", "enum": ["birthday"], "description": "Required when messageType is milestone. Anniversary and achievement notes are not built yet" }
     },
-    "required": ["residentId", "familyMemberId", "messageType"]
+    "required": ["residentId", "familyId", "messageType"]
   }
 }
 ```

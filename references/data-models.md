@@ -40,7 +40,9 @@ erDiagram
 | List shift notes for resident | `RESIDENT#<residentId>` | `NOTE#<timestamp>` | `TENANT#<tenantId>` | `NOTE#<timestamp>` |
 | Get a caregiver's draft note | `RESIDENT#<residentId>` | `DRAFT#<authorId>` | — | — |
 | List consent records for resident (append-only) | `RESIDENT#<residentId>` | `CONSENT#<timestamp>#<ulid>` | `TENANT#<tenantId>` | `CONSENT#<timestamp>#<ulid>` |
-| List outreach messages for resident | `RESIDENT#<residentId>` | `OUTREACH#<timestamp>#<messageId>` | `FAMILY#<familyId>` | `<timestamp>` |
+| List outreach notes for resident; for a family member across residents (GSI1) | `RESIDENT#<residentId>` | `OUTREACH#<messageId>` (a ULID) | `FAMILY#<familyId>` | `OUTREACH#<planned or sent time>` |
+| Claim a family member's day for one outreach note (conditional write) | `FAMILY#<familyId>` | `OUTREACHDAY#<local date>` | — | — |
+| List outreach notes waiting for review | `TENANT#<tenantId>` | `OUTREACHREVIEW#<messageId>` | — | — |
 | Get approved consent text | `TENANT#<tenantId>` | `CONSENTTEXT#<textId>#<language>#<textVersion>` | — | — |
 | Audit log | `AUDIT#<tenantId>` | `<timestamp>#<eventId>` | — | — |
 
@@ -72,7 +74,8 @@ interface TenantConfig {
   consent: { requireVoiceRecording: boolean; requireFamilySharing: boolean }; // AI conversation consent is always required and is not a tenant setting: no tenant can turn it off. requireFamilySharing false: family sharing is on by default without being asked up front (familyDataSharing starts true), but the resident can still decline or withdraw at any time, and familyDataSharing false then applies the family-sharing-off routing
   dataRetention: { conversationDays: number; alertDays: number; auditDays: number; voiceRecordingDays: number }; // voiceRecordingDays default 365
   aiPersonaName: string; // e.g., "Clara", "Sam"
-  outreach: { enabled: boolean; weeklyLimit: 1 | 2 | 3; minGapHours: number; reviewRequired: Record<'connection_reminder' | 'conversation_highlight' | 'activity_suggestion' | 'milestone', boolean>; fullTextChannels: ('sms' | 'email')[]; blockedPhrases: string[] }; // family-outreach.md; enabled false and every type reviewed by default
+  timezone: string; // IANA, e.g. "America/Chicago": the facility's time zone (response targets, shift dates, birthday dates). One per tenant for now; a tenant whose facilities span time zones needs one per facility (family-outreach.md, open question 7)
+  outreach: { enabled: boolean; weeklyLimit: 1 | 2 | 3; minGapHours: number; reviewRequired: { connection_reminder: boolean; milestone_birthday: boolean }; fullTextChannels: ('sms' | 'email')[]; blockedPhrases: string[] }; // family-outreach.md; enabled false and both review flags true by default. Conversation Highlights and Activity Suggestions are always reviewed
 }
 ```
 
@@ -87,6 +90,7 @@ interface Resident {
   residentId: string;
   firstName: string; // encrypted
   lastName: string;  // encrypted
+  preferredName?: string; // encrypted; used in place of firstName wherever the resident is named
   dateOfBirth?: string; // encrypted
   photo?: string; // S3 key
   interests: string[];
@@ -97,8 +101,8 @@ interface Resident {
   lastAlertAt?: string; // non-restricted alerts only; restricted alert times stay on the alert
   consentFlags: ConsentFlags;
   status: 'active' | 'inactive' | 'discharged'; // inactive or discharged stops all family outreach (family-outreach.md)
-  outreachPause?: { reason: 'hospital' | 'end_of_life' | 'family_request' | 'other'; note?: string; setBy: string; setAt: string; until?: string }; // staff pause, invisible to family
-  outreachEnded?: { reason: 'deceased'; setBy: string; setAt: string }; // permanent: cancels queued outreach and all future Milestones
+  outreachPause?: { reason: 'hospital' | 'end_of_life' | 'deceased' | 'family_request' | 'other'; note?: string; setBy: string; setAt: string; until?: string }; // staff pause, invisible to family. 'deceased': set at once by the first staff member who knows, until an admin records outreachEnded
+  outreachEnded?: { reason: 'deceased'; setBy: string; setAt: string }; // cancels waiting outreach and all future birthday notes; removed only by an admin with a second admin's confirmation (family-outreach.md)
   assignedCaregivers: string[]; // caregiverId[]
   statusReview?: { reviewedBy: string; rationale: string; at: string; scoreAtReview: number }; // Guardrail 3; never changes the score
   emergencyContact: { name: string; phone: string; relationship: string }; // encrypted
@@ -136,7 +140,8 @@ interface Conversation {
   startedAt: string;
   endedAt?: string;
   turnCount: number;
-  topics: string[]; // extracted themes; never shown to family or used for outreach when the conversation raised scam_concern
+  topics: string[]; // extracted themes, for staff; never shown to family or used for outreach when the conversation raised scam_concern
+  familyTopics?: string[]; // the only themes family may see or outreach may use: the entries of topics that pass the allowed-topic rules in message-generator.md. Set after the conversation has ended and passed the abuse-disclosure check; stays empty when it raised an emergency, self-harm, abuse or scam alert
   sentiment: 'positive' | 'neutral' | 'negative' | 'mixed';
   distressDetected: boolean;
   restricted?: boolean; // raised abuse_disclosure: themes and memory items from it are shown only to designated reporters and supervisors
@@ -160,6 +165,8 @@ interface MemoryItem {
   source: 'conversation' | 'caregiver_note' | 'family_input' | 'intake';
   conversationId?: string; // when source is 'conversation'
   restricted?: boolean;    // from a conversation that raised abuse_disclosure: staff with restricted access only; never used for family outreach
+  status?: 'confirmed' | 'disputed' | 'deleted'; // caregiver review (memory-capture.md); absent: not reviewed yet
+  familyShareable?: boolean; // default false. True only for preference or biographical items from a conversation or intake, about an allowed topic, not restricted, disputed or deleted (message-generator.md). Set by the post-conversation step, never by the companion's save_memory tool; staff can always turn it off
   confidence: number; // 0–1
   createdAt: string;
   updatedAt: string;
@@ -190,7 +197,7 @@ interface Alert {
   resolutionNote?: string;
   notificationsSent: { channel: string; recipient: string; sentAt: string }[];
   restricted?: boolean; // true for abuse_disclosure only: designated reporters + supervisor only, never family. scam_concern is not restricted (staff only, normal inbox)
-  familyOutreachHold?: { active: boolean; clearedBy?: string; clearedAt?: string; reason?: string }; // active turns false only after the hold-clear request has a confirmedBy; clearedBy is the confirmer
+  familyOutreachHold?: { active: boolean; clearedBy?: string; clearedAt?: string; reason?: string; pause?: { familyIds?: string[]; setBy: string; setAt: string } }; // active turns false only after the hold-clear request has a confirmedBy; clearedBy is the confirmer. pause: a restricted pause of all outreach, for the named family members or for all family when familyIds is absent; only designated reporters and supervisors can set, see or clear it, and it ends with the hold (family-outreach.md)
   // Caregiver dashboard fields (see caregiver-dashboard.md)
   assignedTo?: string; // caregiverId
   respondBy: string;   // ISO timestamp, from alert type, tier and tenant config (scam_concern: 4 hours; 1 hour once escalated to Tier 3)
@@ -267,17 +274,20 @@ interface FamilyMember {
   lastName: string;  // encrypted
   email?: string;    // encrypted
   phone?: string;    // encrypted
-  relationship: string;
-  notificationPreferences: { channels: ('push' | 'sms' | 'email')[]; frequency: 'daily' | 'weekly' | 'immediate_alerts_only' }; // alerts only
+  relationship: string; // the family member's relationship to the resident, e.g. "daughter"
+  callsResident?: string; // encrypted; what this family member calls the resident, e.g. "Mom", "Aunt Rose". Used in outreach notes; never worked out from relationship
+  notificationPreferences: NotificationPreferences; // alerts only (notifications.md)
   outreachPreferences: { // family outreach only (family-outreach.md); separate from alerts, so turning outreach off never stops alerts
-    frequency: 'normal' | 'less' | 'paused' | 'off'; pausedUntil?: string;
+    frequency: 'normal' | 'less' | 'off'; pausedUntil?: string; // a pause keeps the frequency choice
     types: Record<'connection_reminder' | 'conversation_highlight' | 'activity_suggestion' | 'milestone', boolean>;
-    channels: ('push' | 'sms' | 'email')[]; quietHoursStart: string; quietHoursEnd: string; timezone: string;
-    optOuts: { channel: 'sms' | 'email'; at: string; via: 'stop_keyword' | 'unsubscribe_link' | 'app' }[];
+    channels: ('push' | 'sms' | 'email')[]; // in order of preference
+    quietHoursStart: string; quietHoursEnd: string; timezone: string;
+    channelEvents: { channel: 'sms' | 'email'; action: 'opt_in' | 'opt_out'; at: string; via: 'signup' | 'app' | 'stop_keyword' | 'start_keyword' | 'unsubscribe_link' | 'staff_request' }[];
+    lastChange?: { at: string; via: 'app' | 'unsubscribe_link' | 'staff_request'; by?: string };
   };
   clerkUserId?: string;
-  lastContactAt?: string;
-  status: 'active' | 'invited' | 'inactive';
+  lastContactAt?: string; // set only by a call, visit or message that staff or family record; never by an app sign-in or an opened note
+  status: 'active' | 'invited' | 'inactive'; // only 'active' family members get outreach (family-outreach.md)
 }
 ```
 

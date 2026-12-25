@@ -4,9 +4,9 @@
 
 | Channel | Provider | Use Case |
 |---------|----------|----------|
-| Push | Expo Push / APNs / FCM | Mobile app alerts (family, caregiver) |
-| SMS | AWS End User Messaging SMS or Twilio | Alert escalation, family outreach |
-| Email | Amazon SES | Reports, digests, admin notifications |
+| Push | Expo Push / APNs / FCM | Mobile app alerts (family, caregiver); family outreach notices |
+| SMS | AWS End User Messaging SMS or Twilio | Alert escalation; family outreach notices (from their own number and opt-out list, AWS only for now: `family-outreach.md`) |
+| Email | Amazon SES | Reports, digests, admin notifications; family outreach notices |
 | In-App | WebSocket / polling | Dashboard badges, real-time alerts |
 
 ## Delivery Logic
@@ -40,6 +40,13 @@
 5. Retry failed deliveries (3 attempts, exponential backoff)
 6. Dead-letter queue for persistent failures → admin notification
 
+**Family outreach is not an alert and does not follow the steps above.** It uses
+`FamilyMember.outreachPreferences` for channels, quiet hours and time zone. It
+never overrides quiet hours, it goes on one channel only, and its delivery
+retries stop at the end of the day the note was due (`family-outreach.md`,
+Planning and Timing). By default an outreach push, text or email is a notice
+with no resident name and no content (`family-outreach.md`, Channels).
+
 ## Templates
 
 Handlebars-based templates stored in S3 per tenant. Fallback to system defaults.
@@ -54,7 +61,7 @@ s3://access-for-seniors-templates/defaults/email/alert.hbs
 
 ## Preferences Schema
 
-These are alert preferences. Family outreach has its own settings, limits and opt-out (`FamilyMember.outreachPreferences`, `family-outreach.md`), so turning outreach off never turns off alerts.
+These are alert preferences (`FamilyMember.notificationPreferences`). Family outreach has its own settings, quiet hours, limits and opt-out (`FamilyMember.outreachPreferences`, `family-outreach.md`), so turning outreach off never turns off alerts.
 
 ```typescript
 interface NotificationPreferences {

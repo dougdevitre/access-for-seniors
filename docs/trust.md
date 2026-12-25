@@ -195,6 +195,7 @@ Each organization (tenant) may change most of these.
 | Shift notes | 7 years (drafts: 12 hours) | Hidden, then fully deleted after 90 days |
 | Records of who did what (audit logs) | 7 years. One design file calls this a minimum; another lets each organization set it ([question 30](#10-questions-still-open)). | Never changed |
 | Voice recordings | 1 year | Moved to long-term storage after 90 days, then deleted |
+| Messages to family (outreach notes) | Proposed: 2 years once sent, 30 days if never sent ([question 35](#10-questions-still-open)) | Deleted automatically |
 | Reporting data | 3 years | Deleted |
 
 A resident or their authorized representative can ask for their data to be deleted. The design gives 30 days to do it and keeps a record of the request. Research data that has been properly de-identified is not deleted.
@@ -422,9 +423,11 @@ In the AI tests ([section 6](#6-how-we-test-the-ai-design)), every phone number 
 - **Groups:** a resident can leave any group at any time.
 - **Text messages:** the design says to keep an opt-out list on each text-message number ([`aws-deployment.md`](../references/aws-deployment.md)).
 - It also says to keep automatic STOP and HELP handling on, unless the app tracks opt-outs itself. Opt-outs for the Twilio text backup are not specified ([question 33](#10-questions-still-open)).
-- **Family messages:** family choose the channel, how often (normal, less, paused until a date, or off), which kinds of message, and quiet hours. Outreach settings are separate from alert settings, so turning messages off doesn't stop alerts ([`family-outreach.md`](../references/family-outreach.md)).
-- By default, family get at most 2 messages a week: a reminder to connect, an activity idea every two weeks, a highlight after meaningful conversations, and milestones such as birthdays. Replying STOP to a text or using the unsubscribe link in an email stops that channel at once.
-- How messages are written and checked (no scores, no health details, no guilt) is in [`message-generator.md`](../references/message-generator.md).
+- **Family messages:** family choose the channel, how often (normal, less or off), a pause until a date, which kinds of message, and quiet hours. Outreach settings are separate from alert settings, so turning messages off doesn't stop alerts ([`family-outreach.md`](../references/family-outreach.md)).
+- By default, family get usually no more than 2 messages a week and never more than 1 a day. A birthday note can be one extra. The kinds are a reminder to connect, an activity idea every two weeks, a highlight after a meaningful conversation, and a birthday note.
+- Replying STOP to a text or using the unsubscribe link in an email stops that channel at once. Outreach texts use their own number, so STOP does not block alert texts. A family member can also ask staff to send fewer messages or none. Staff can never turn messages on for them.
+- By default, a text, email or push notification says only that there is a new note. It does not name the resident or say what the note is about. The note itself is read in the app after sign-in.
+- How messages are written and checked (no scores, no health details, no guilt, nothing about other people) is in [`message-generator.md`](../references/message-generator.md). Staff review every message during a pilot.
 - **Getting a copy of your data:** residents and families could get a copy of the resident's profile, conversation themes and engagement history. It would come as a PDF or CSV file.
 - The design cites the HIPAA rule to act within 30 days, with one 30-day extension ([`modules.md`](../references/modules.md), Module 19).
 - Content linked to abuse disclosures is never included automatically. A designated reporter decides, with legal advice, under facility policy.
@@ -467,7 +470,7 @@ Some questions now have an answer in the design. They are marked **Decided** and
 16. **Decided:** if a resident turns off family sharing, Tier 2 alerts no longer go to family. Emergency and self-harm alerts still reach the emergency family contact.
     That happens only after someone the alert went to marks it real, not a false alarm.
     How a resident takes back family sharing is now in the design ([question 11](#10-questions-still-open)).
-17. **Decided:** family can turn outreach off, pause it until a date, or turn off single message types. STOP and unsubscribe work on texts and emails ([`family-outreach.md`](../references/family-outreach.md)). Alerts have separate settings.
+17. **Decided:** family can turn outreach off, pause it until a date, or turn off single message types. STOP and unsubscribe work on texts and emails ([`family-outreach.md`](../references/family-outreach.md)). Alerts have separate settings, and outreach texts use their own number so that STOP does not block alert texts.
 18. **Decided:** AI conversation consent is always required, and no facility can turn it off. Each organization can still choose whether voice-recording and family-sharing consent is required.
 19. The design applies HIPAA-aligned protections "unless tenant explicitly opts out." Which protections could be turned off is not defined.
 
@@ -499,6 +502,11 @@ Some questions now have an answer in the design. They are marked **Decided** and
 **Testing**
 
 34. Tone-based alerts are not tested. Live tests are started by hand, and nothing runs them on every change yet.
+
+**Messages to family**
+
+35. No retention period is confirmed for messages to family. The design proposes 2 years for sent messages and 30 days for messages that were never sent ([`message-generator.md`](../references/message-generator.md)). A lawyer needs to confirm.
+36. A facility can choose to send the full text of a family message by text or email, after its lawyer agrees and only while the resident shares with family. Whether the resident should get their own choice about that is not decided ([`family-outreach.md`](../references/family-outreach.md)).
 
 ## 11. How to report a problem
 

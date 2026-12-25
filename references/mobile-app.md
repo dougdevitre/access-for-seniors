@@ -11,7 +11,9 @@
 |--------|-------|---------|
 | Home | Family | Connection status summary, recent activity |
 | Resident Profile | Family | Photo, bio, interests |
-| Connection History | Family | Recent conversation themes (no transcripts; never themes from a conversation that raised `abuse_disclosure` or `scam_concern`) |
+| Connection History | Family | Recent conversation themes: only `Conversation.familyTopics`, which follow the fact rules in `message-generator.md` (no transcripts; allowed topics only; never themes from a conversation that raised an emergency, self-harm, `abuse_disclosure` or `scam_concern` alert; nothing new while an abuse-disclosure hold is active) |
+| Notes | Family | Outreach notes sent to this family member, newest first. The list applies the consent and fact rules each time it loads, and nothing marks or explains a gap (`family-outreach.md`, API Routes) |
+| Message settings | Family | Outreach settings: how often, pause, types, channel, quiet hours and time zone, and what they call the resident. Says that alerts have separate settings and are not affected (`family-outreach.md`) |
 | Send a Message | Family | Prompt to call/text/visit |
 | Notifications | Family | Alert inbox (if the resident turns family sharing off, only emergency and self-harm alerts that staff mark as real events reach the emergency family contact, plus the scam notice below; never shows `abuse_disclosure` alerts; never shows `scam_concern` alerts, except the one plain notice staff may send after the resident agrees, when the tenant allows it) |
 | Conversation (resident) | Resident | Text-based chat with AI companion |
@@ -26,7 +28,8 @@
 ## Notifications
 
 - Expo Push Notifications → AWS SNS → APNs/FCM
-- Deep link: `accessforseniors://alert/{alertId}`
+- Deep links: `accessforseniors://alert/{alertId}` and `accessforseniors://note/{messageId}`. A note link opens the Notes screen after sign-in; if the note is no longer shown, the screen opens with no message about it
+- An outreach push says only "You have a new note in the app." It never names the resident or says what the note is about (`family-outreach.md`, Channels)
 
 ## Accessibility
 

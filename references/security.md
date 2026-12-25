@@ -122,6 +122,7 @@ still allowed: that agreement is a fresh, specific consent. See
 | Shift Notes | 7 years (drafts: 12 hours) | Yes | Soft delete → hard delete after 90 days |
 | Audit Logs | 7 years | No (minimum) | Immutable |
 | Voice Recordings | 1 year | Yes | S3 lifecycle policy |
+| Family outreach notes | Proposed: 2 years once sent; 30 days if never sent (`message-generator.md`); counsel to confirm | To decide | TTL |
 | Analytics (RDS) | 3 years | Yes | Partition drop |
 
 ### Right to Deletion
