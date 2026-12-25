@@ -1,23 +1,26 @@
 import { useMemo } from "react";
-import { useSearchParams } from "react-router";
 import { ProgramCard } from "../components/ProgramCard";
 import { NEEDS, type NeedId } from "../data/needs";
 import { PROGRAMS } from "../data/programs";
 import { STATES } from "../data/states";
 import { localizeNeed } from "../i18n/localize";
 import { useNavigator, useT } from "../lib/NavigatorContext";
+import { useAddressChoices } from "../lib/addressChoices";
 import { usePageTitle } from "../lib/usePageTitle";
 
-/** Browse every program, filtered by topic and state. Filters live in the URL so a filtered list can be shared. */
+/**
+ * Browse every program, filtered by topic and state. The filters live in the address, after
+ * the "#", so a filtered list can be shared and the host never receives the choice.
+ */
 export function ProgramsPage() {
   const { t, lang } = useT();
   const pg = t.programs;
   usePageTitle(pg.title);
-  const [params, setParams] = useSearchParams();
+  const [choices, setChoices] = useAddressChoices();
   const { answers } = useNavigator();
-  const needParam = params.get("need");
+  const needParam = choices.get("need");
   const need = NEEDS.some((n) => n.id === needParam) ? (needParam as NeedId) : null;
-  const stateParam = params.get("state");
+  const stateParam = choices.get("state");
   const state = stateParam !== null ? (STATES.some((s) => s.code === stateParam) ? stateParam : null) : answers.state;
 
   const list = useMemo(
@@ -29,10 +32,10 @@ export function ProgramsPage() {
   );
 
   const setFilter = (key: "need" | "state", value: string) => {
-    const next = new URLSearchParams(params);
+    const next = new URLSearchParams(choices);
     next.set(key, value);
     if (key === "need" && !value) next.delete("need");
-    setParams(next, { replace: true });
+    setChoices(next, { replace: true });
   };
 
   return (

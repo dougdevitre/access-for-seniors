@@ -252,6 +252,16 @@ describe("read aloud", () => {
     expect(readButton()).toBeInTheDocument();
   });
 
+  it("stops when the topic changes on All programs", async () => {
+    const user = userEvent.setup();
+    renderAt("/programs");
+    await user.click(readButton());
+    synth.cancel.mockClear();
+    await user.selectOptions(screen.getByLabelText("Topic"), "food");
+    expect(synth.cancel).toHaveBeenCalled();
+    expect(readButton()).toBeInTheDocument();
+  });
+
   it("stops cleanly when the browser refuses to speak", async () => {
     synth.speak.mockImplementation(() => {
       throw new Error("not allowed");

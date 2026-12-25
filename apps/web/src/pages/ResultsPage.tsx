@@ -7,6 +7,7 @@ import { TalkAboutHelp } from "../components/TalkAboutHelp";
 import { CRISIS_988_CALL, EMERGENCY_911 } from "../data/contacts";
 import { stateName, STATES_WITH_LOCAL_CONTENT } from "../data/states";
 import { localizeNeed } from "../i18n/localize";
+import { choicesLink } from "../lib/addressChoices";
 import { isComplete, matchPrograms, type NeedGroup } from "../lib/match";
 import { useNavigator, useT } from "../lib/NavigatorContext";
 import { usePageTitle } from "../lib/usePageTitle";
@@ -56,7 +57,7 @@ export function ResultsPage() {
           <button type="button" onClick={() => window.print()} className="btn min-h-12 rounded-lg border-2 border-brand bg-brand px-5 font-bold text-brand-ink">
             {r.print}
           </button>
-          <Link to="/find-help?step=needs" className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand no-underline hover:underline">
+          <Link to={choicesLink("/find-help", { step: "needs" })} className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand no-underline hover:underline">
             {r.change}
           </Link>
           <button type="button" onClick={startOver} className="btn min-h-12 rounded-lg border-2 border-line bg-surface px-5 font-bold text-ink">

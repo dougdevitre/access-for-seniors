@@ -36,15 +36,15 @@ export async function seed(page: Page, s: Seed = {}) {
   }, s);
 }
 
-/** Every page, with the answers it needs to render its full content. */
+/** Every page, with the answers it needs to render its full content. Choices go after the "#" (src/lib/addressChoices.ts). */
 export const PAGES: { path: string; answers?: Record<string, unknown> }[] = [
   { path: "/" },
   { path: "/find-help" },
-  { path: "/find-help?step=needs" },
-  { path: "/find-help?step=about" },
+  { path: "/find-help#step=needs" },
+  { path: "/find-help#step=about" },
   { path: "/results", answers: MISSOURI_ANSWERS },
   { path: "/programs" },
-  { path: "/programs?need=safety&state=MO" },
+  { path: "/programs#need=safety&state=MO" },
   { path: "/help-now", answers: MISSOURI_ANSWERS },
   { path: "/about" },
 ];

@@ -1,11 +1,12 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Choice } from "../components/Choice";
 import { NEEDS, type NeedId } from "../data/needs";
 import { STATES } from "../data/states";
 import { localizeNeed } from "../i18n/localize";
 import type { Strings } from "../i18n/strings";
 import { useNavigator, useT } from "../lib/NavigatorContext";
+import { FROM_SCREENER, useAddressChoices } from "../lib/addressChoices";
 import type { YesNoUnsure } from "../lib/match";
 import { usePageTitle } from "../lib/usePageTitle";
 
@@ -15,10 +16,11 @@ export type Step = (typeof STEPS)[number];
 const isStep = (s: string | null): s is Step => s !== null && (STEPS as readonly string[]).includes(s);
 
 export function ScreenerPage() {
-  const [params, setParams] = useSearchParams();
+  // The step is kept after the "#" in the address, which is never sent to the host.
+  const [choices, setChoices] = useAddressChoices();
   const navigate = useNavigate();
   const { answers, updateAnswers } = useNavigator();
-  const stepParam = params.get("step");
+  const stepParam = choices.get("step");
   const step: Step = isStep(stepParam) ? stepParam : "danger";
   const index = STEPS.indexOf(step);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +49,7 @@ export function ScreenerPage() {
     if ((step === "danger" && answers.danger !== null) || (step === "needs" && answers.needs.length > 0)) setError(null);
   }, [error, step, answers.danger, answers.needs.length]);
 
-  const goTo = (next: Step) => setParams({ step: next });
+  const goTo = (next: Step) => setChoices({ step: next });
   const back = () => (index > 0 ? goTo(STEPS[index - 1]!) : navigate("/"));
 
   const onSubmit = (e: FormEvent) => {
@@ -55,7 +57,8 @@ export function ScreenerPage() {
     switch (step) {
       case "danger":
         if (answers.danger === null) return setError(q.errorDanger);
-        if (answers.danger === "yes") return navigate("/help-now?from=screener");
+        // The "yes" travels in the history entry, not in the address.
+        if (answers.danger === "yes") return navigate("/help-now", { state: FROM_SCREENER });
         return goTo("helping");
       case "helping":
         return goTo("state");

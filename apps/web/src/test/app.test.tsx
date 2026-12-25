@@ -185,7 +185,7 @@ describe("screener", () => {
 
   it("asks the state once and lets people skip it", async () => {
     const user = userEvent.setup();
-    renderAt("/find-help?step=state");
+    renderAt("/find-help#step=state");
     expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Skip" }));
     expect(screen.getByRole("heading", { level: 1, name: /what kind of help/i })).toBeInTheDocument();
@@ -195,11 +195,11 @@ describe("screener", () => {
 describe("screener step changes", () => {
   it("clears an old error and moves focus when the step changes without Continue", async () => {
     const user = userEvent.setup();
-    renderAt("/find-help?step=needs");
+    renderAt("/find-help#step=needs");
     await user.click(screen.getByRole("button", { name: /continue/i }));
     expect(screen.getByRole("alert")).toBeInTheDocument();
 
-    // Same page, different ?step= (like the browser's Back button or the nav link).
+    // Same page, different step (like the browser's Back button or the nav link).
     const nav = screen.getByRole("navigation", { name: /main/i });
     await user.click(within(nav).getByRole("link", { name: /find help/i }));
     const heading = screen.getByRole("heading", { level: 1, name: /in danger/i });
@@ -423,8 +423,8 @@ describe("display settings on phones", () => {
 });
 
 describe("programs directory", () => {
-  it("filters by topic from the URL", () => {
-    renderAt("/programs?need=caregiver");
+  it("filters by topic from the address", () => {
+    renderAt("/programs#need=caregiver");
     expect(screen.getByRole("heading", { level: 2, name: /support for family caregivers/i })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 2, name: /meals delivered at home/i })).not.toBeInTheDocument();
   });
@@ -435,10 +435,10 @@ describe("accessibility (axe)", () => {
   const pages: [string, Answers | undefined][] = [
     ["/", undefined],
     ["/find-help", undefined],
-    ["/find-help?step=helping", undefined],
-    ["/find-help?step=state", undefined],
-    ["/find-help?step=needs", undefined],
-    ["/find-help?step=about", undefined],
+    ["/find-help#step=helping", undefined],
+    ["/find-help#step=state", undefined],
+    ["/find-help#step=needs", undefined],
+    ["/find-help#step=about", undefined],
     ["/results", done],
     ["/programs", undefined],
     ["/help-now", done],
@@ -532,8 +532,8 @@ describe("Spanish", () => {
   for (const [path, a] of [
     ["/", undefined],
     ["/find-help", undefined],
-    ["/find-help?step=needs", undefined],
-    ["/find-help?step=about", undefined],
+    ["/find-help#step=needs", undefined],
+    ["/find-help#step=about", undefined],
     ["/results", done],
     ["/programs", undefined],
     ["/help-now", done],
@@ -637,7 +637,7 @@ describe("planning ahead", () => {
   });
 
   it("offers planning ahead in the screener and shows the cards in Spanish", () => {
-    const { unmount } = renderAt("/find-help?step=needs", { ...EMPTY_ANSWERS, danger: "no", helping: "self" });
+    const { unmount } = renderAt("/find-help#step=needs", { ...EMPTY_ANSWERS, danger: "no", helping: "self" });
     expect(screen.getByRole("checkbox", { name: /planning ahead/i })).toBeInTheDocument();
     unmount();
     spanish();
