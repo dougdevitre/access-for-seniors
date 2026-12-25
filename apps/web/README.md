@@ -25,11 +25,21 @@ npm run size -w apps/web   # gzip size of dist against size-budget.json (after a
 | Route | Purpose |
 |---|---|
 | `/` | Start the screener, or browse by topic |
-| `/find-help?step=…` | The 5-step screener (danger check → who → state → needs → a few quick questions) |
+| `/find-help#step=…` | The 5-step screener (danger check → who → state → needs → a few quick questions) |
 | `/results` | "Your help plan": a safety box (when relevant), a "start here" card, and 1–3 programs per need with more behind a button. It can be printed or saved as a PDF |
-| `/programs?need=…&state=…` | Every program, filterable and shareable by URL |
+| `/programs#need=…&state=…` | Every program, filterable and shareable by URL |
 | `/help-now` | 911, 988 (including Spanish), Adult Protective Services, ombudsman, and the Senior Medicare Patrol |
 | `/about` | Privacy, how information is checked, disclaimer |
+
+### What goes in a page address
+
+The host receives the path and the query string of every page it serves, and can keep them in its visit records. It never receives the part after the `#`. So:
+
+- A choice kept in an address goes after the `#`: the step in the screener, and the topic and state on the programs page. Use `useAddressChoices` and `choicesLink` from `src/lib/addressChoices.ts`.
+- The app writes no query string. An old link that has one still works: `main.tsx` moves its choices after the `#` before the app starts.
+- A **yes** to the danger question is not in the address at all. It travels in the browser's history entry.
+- The skip link moves focus itself. A jump to `#main` would replace the choices in the address.
+- `src/test/address.test.tsx` and a browser test fail if a choice reaches the path or the query.
 
 ### Safety behavior (from `SKILL.md`, aging-services navigation)
 
@@ -52,6 +62,7 @@ npm run size -w apps/web   # gzip size of dist against size-budget.json (after a
   - The crisis bar keeps every link on screen with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5. It stays on one row on the wider phones. On the 320px iPhone SE it may take a second row when the device font is wide, as it is on CI's Linux machines.
   - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow).
   - The white focus ring on the crisis bar, and the skip link.
+  - Every request during a walk through the programs list and the screener, with reloads: known pages only, never a query string.
   - Printing: site chrome hidden, "What to have ready" printed.
   - Read aloud, with a fake speech engine: starts from the keyboard, never on its own, skips closed lists and collapsed options, has no axe violations while reading, and stops on Escape.
 - **Read aloud.** A "Read aloud" button in the header reads the page with the browser's built-in speech (the Web Speech API), in English or Spanish. It never starts on its own. Press it again ("Stop reading") or press Escape to stop. It also stops on a new page, a new screener step or a language change, and goes back to "Read aloud" if the phone stops the speech (a call, the screen locking). It reads the main content, after the translation notice when that is shown. It does not read the header, crisis bar or footer. It skips anything hidden on screen: closed "What to have ready" lists, collapsed "more options", and screen-reader-only text. Text marked as the other language (official English program names on Spanish pages) gets a voice for that language when the device has one. It reads 911 and 988 digit by digit, a little slower than the default rate, and avoids Apple's novelty voices. If the browser is still loading its voices, it waits up to 1.5 seconds. Browsers without speech don't show the button. Code: `src/components/ReadAloud.tsx` and `src/lib/readAloud.ts`.
