@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation } from "react-router";
 import { ContactLink } from "../components/ContactLink";
 import {
   CRISIS_988_CALL,
@@ -14,6 +14,7 @@ import {
   SENIOR_MEDICARE_PATROL,
 } from "../data/contacts";
 import { useNavigator, useT } from "../lib/NavigatorContext";
+import { cameFromScreener, choicesLink } from "../lib/addressChoices";
 import { usePageTitle } from "../lib/usePageTitle";
 
 const SCAM_SOURCE = "https://www.consumerfinance.gov/ask-cfpb/what-are-some-classic-warning-signs-of-possible-fraud-and-scams-en-2094/";
@@ -26,8 +27,8 @@ export function HelpNowPage() {
   const { t } = useT();
   const h = t.helpNow;
   usePageTitle(h.title);
-  const [params] = useSearchParams();
-  const fromScreener = params.get("from") === "screener";
+  // Set by the questions after a "yes" to the danger question. It is not in the address.
+  const fromScreener = cameFromScreener(useLocation().state);
   const { answers } = useNavigator();
   const isMissouri = answers.state === "MO";
 
@@ -110,7 +111,7 @@ export function HelpNowPage() {
         </h2>
         <p>{h.nextBody}</p>
         <Link
-          to={fromScreener ? "/find-help?step=helping" : "/find-help"}
+          to={fromScreener ? choicesLink("/find-help", { step: "helping" }) : "/find-help"}
           className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand no-underline hover:underline"
         >
           {fromScreener ? h.continue : h.findServices}

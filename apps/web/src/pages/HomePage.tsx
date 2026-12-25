@@ -4,6 +4,7 @@ import { ELDERCARE_LOCATOR_PHONE } from "../data/contacts";
 import { ContactLink } from "../components/ContactLink";
 import { localizeNeed } from "../i18n/localize";
 import { useT } from "../lib/NavigatorContext";
+import { choicesLink } from "../lib/addressChoices";
 import { usePageTitle } from "../lib/usePageTitle";
 
 export function HomePage() {
@@ -39,7 +40,7 @@ export function HomePage() {
             return (
               <li key={n.id}>
                 <Link
-                  to={`/programs?need=${n.id}`}
+                  to={choicesLink("/programs", { need: n.id })}
                   className="card block min-h-11 rounded-lg border border-line bg-surface p-4 no-underline hover:border-brand"
                 >
                   <span className="block font-bold text-brand underline">{need.label}</span>

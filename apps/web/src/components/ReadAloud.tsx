@@ -33,7 +33,7 @@ function voicesSoon(synth: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> {
  */
 export function ReadAloud({ getRoots }: { getRoots: () => Element[] }) {
   const { t, lang } = useT();
-  const { pathname, search } = useLocation();
+  const { pathname, hash } = useLocation();
   const [supported] = useState(speechSupported);
   const [status, setStatus] = useState<Status>("idle");
   // Each press gets a number, so events and timers from an earlier press are ignored.
@@ -57,10 +57,11 @@ export function ReadAloud({ getRoots }: { getRoots: () => Element[] }) {
   }, [supported, lang]);
 
   // A new page, a new screener step or a new language: stop, and clear any message.
+  // The step (and the topic or state on "All programs") is the part of the address after the "#".
   useEffect(() => {
     stop();
     setStatus("idle");
-  }, [pathname, search, lang, stop]);
+  }, [pathname, hash, lang, stop]);
 
   // Stop when the tab is closed or the button goes away.
   useEffect(() => {

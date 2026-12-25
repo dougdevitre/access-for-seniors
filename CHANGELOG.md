@@ -17,6 +17,18 @@ All notable changes to Access For Seniors will be documented in this file.
 - Related specs updated to match: a companion-only `withdraw_consent` MCP tool that can only turn a choice off (`mcp-tools.md`, `auth.md`, `security.md`, `conversation-engine.md`); `Resident.authorizedRepresentative`, `dataRetention.voiceRecordingDays` and consent-record access patterns (`data-models.md`); what family outreach stops when sharing is off (`family-outreach.md`); "My choices" and "Choices for {name}" screens and dropping the cached summary (`mobile-app.md`); a spoken notice at the start of each recorded call (`voice-interface.md`, `security.md`); trust page section 4, section 9 and questions 11, 13, 16 and 31.
 - Unchanged decision: where a facility doesn't ask about family sharing, it still starts on. The new rule is that no family member is invited until the resident has seen their name and could say no.
 
+### Changed (choices stay out of what the host receives, 2026-12-24)
+
+A browser sends a website's host the path and the query of each page it loads, and the host can keep them in its visit records. The navigator put three things there: the topic and state on the programs page (`/programs?need=…&state=…`), the step in the questions (`/find-help?step=…`), and a mark after a yes to the danger question (`/help-now?from=screener`). A reloaded page or a saved link sent them to the host.
+
+- The topic, the state and the step now sit after the `#` in the address (`/programs#need=…&state=…`, `/find-help#step=…`). Browsers never send that part. Saved and shared links still work.
+- A yes to the danger question is no longer in the address. The way back into the questions from "Urgent help" travels in the browser's history entry.
+- Old links with a query still work. The query is moved or removed when the page loads, so a reload does not send it again.
+- The skip link moves focus to the main content itself and no longer changes the address.
+- New: `apps/web/src/lib/addressChoices.ts`, with tests. `apps/web/src/test/address.test.tsx` and a browser test fail if a choice reaches the path or the query.
+- `docs/trust.md`, `docs/roadmap.md` and `apps/web/README.md` say what an address can now show. Visit records from before this change can still hold a topic, a state or the mark (`docs/trust.md`, question 1).
+- No change to any page's wording or layout.
+
 ### Changed (the navigator is online, 2026-12-24)
 
 The public navigator has been online at <https://seniors.dougdevitre.org> since 2026-12-24, hosted on Vercel. The docs now say so.

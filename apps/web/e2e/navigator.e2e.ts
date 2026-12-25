@@ -116,6 +116,7 @@ test.describe("keyboard", () => {
     test(`focus ring is white on the red crisis bar (${highContrast ? "high contrast" : "default"})`, async ({ page }) => {
       await seed(page, { highContrast });
       await page.goto("/");
+      await expect(page.locator("main h1").first()).toBeVisible();
       await page.keyboard.press("Tab"); // skip link
       await page.keyboard.press("Tab"); // first crisis link
       const focused = page.locator(".crisis-bar a:focus-visible");
@@ -125,17 +126,24 @@ test.describe("keyboard", () => {
     });
   }
 
-  test("the skip link moves focus to the main content", async ({ page }) => {
+  test("the skip link moves focus to the main content and leaves the address alone", async ({ page }) => {
     await seed(page);
-    await page.goto("/");
+    await page.goto("/programs#need=food&state=MO");
+    await expect(page.locator("main h1").first()).toBeVisible();
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: /skip to main content/i });
     await expect(skip).toBeFocused();
     await expect(skip).toBeInViewport();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/#main$/);
-    const active = await page.evaluate(() => document.activeElement?.closest("main")?.id ?? document.activeElement?.id);
-    expect(active).toBe("main");
+    await expect(page.locator("main")).toBeFocused();
+    // The choices after the "#" are still there, so the list is still filtered.
+    expect(new URL(page.url()).hash).toBe("#need=food&state=MO");
+    await expect(page.locator("#filter-need")).toHaveValue("food");
+    await expect(page.locator("#filter-state")).toHaveValue("MO");
+    // The top of the main content is on screen, and the next Tab goes into it.
+    await expect(page.locator("main h1").first()).toBeInViewport();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe("filter-need");
   });
 });
 
@@ -164,11 +172,120 @@ test.describe("printing the help plan", () => {
 
 test("deep links load straight into the app (SPA fallback)", async ({ page }) => {
   await seed(page, { answers: MISSOURI_ANSWERS });
-  for (const path of ["/results", "/programs?need=food", "/help-now", "/about"]) {
+  for (const path of ["/results", "/programs#need=food", "/find-help#step=needs", "/help-now", "/about"]) {
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
     await expect(page.locator("main h1").first()).toBeVisible();
   }
+});
+
+test.describe("choices stay out of what the host receives", () => {
+  // A browser sends a website's host the path and the query of each page it loads, and the host
+  // can keep them in its visit records. It never sends the part after the "#". So the topic, the
+  // state and the step live after the "#", and a "yes" to the danger question is not in the
+  // address at all (src/lib/addressChoices.ts, docs/trust.md).
+  const ROUTES = ["/", "/find-help", "/results", "/programs", "/help-now", "/about"];
+
+  test("through the programs list, the questions, a 'yes' to the danger question, reloads and Back", async ({ page, baseURL }) => {
+    const origin = new URL(baseURL ?? "http://localhost:4173").origin;
+    const asked: { url: URL; page: boolean }[] = [];
+    page.on("request", (r) => {
+      const url = new URL(r.url());
+      if (url.origin === origin) asked.push({ url, page: r.isNavigationRequest() });
+    });
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const next = page.getByRole("button", { name: "Continue", exact: true });
+
+    await seed(page);
+    await page.goto("/");
+    await expect(page.locator("main h1").first()).toBeVisible();
+
+    // A topic from the home page, then a state, then a reload.
+    await page.getByRole("link", { name: /food or meals/i }).click();
+    await expect(page).toHaveURL(/\/programs#need=food$/);
+    await page.locator("#filter-state").selectOption("MO");
+    await expect(page).toHaveURL(/\/programs#need=food&state=MO$/);
+    await page.reload();
+    await expect(page.locator("#filter-need")).toHaveValue("food");
+    await expect(page.locator("#filter-state")).toHaveValue("MO");
+
+    // The questions, answering "no" to danger, with a reload and the Back button on the way.
+    await nav.getByRole("link", { name: "Find help" }).click();
+    await page.getByLabel(/no, not right now/i).check();
+    await next.click();
+    await expect(page).toHaveURL(/\/find-help#step=helping$/);
+    await expect(page.locator("#step-title")).toBeFocused();
+    await page.getByLabel("A family member or friend").check();
+    await next.click();
+    await expect(page).toHaveURL(/#step=state$/);
+    await page.locator("#state").selectOption("MO");
+    await next.click();
+    await expect(page).toHaveURL(/#step=needs$/);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: /what kind of help/i })).toBeVisible();
+    await page.getByLabel(/abuse, neglect or scams/i).check();
+    await next.click();
+    await expect(page).toHaveURL(/#step=about$/);
+    // Wait for the step to be on screen before going back, as a person would.
+    const lastStep = page.getByRole("heading", { level: 1, name: /a few quick questions/i });
+    await expect(lastStep).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/#step=needs$/);
+    await expect(page.getByRole("heading", { level: 1, name: /what kind of help/i })).toBeFocused();
+    await expect(page.getByLabel(/abuse, neglect or scams/i)).toBeChecked();
+    await page.goForward();
+    await expect(page).toHaveURL(/#step=about$/);
+    await expect(lastStep).toBeFocused();
+    await page.getByRole("button", { name: /see my results/i }).click();
+    await expect(page).toHaveURL(/\/results$/);
+    await page.getByRole("link", { name: /change my answers/i }).click();
+    await expect(page).toHaveURL(/\/find-help#step=needs$/);
+
+    // A "yes" to the danger question: urgent help, with nothing about the answer in the address.
+    await nav.getByRole("link", { name: "Find help" }).click();
+    await expect(page).toHaveURL(/\/find-help$/);
+    await page.getByLabel(/yes, someone may be in danger/i).check();
+    await next.click();
+    await expect(page).toHaveURL(/\/help-now$/);
+    const onward = page.getByRole("link", { name: /continue finding services/i });
+    await expect(onward).toBeVisible();
+    // The browser keeps the mark with the history entry, so a reload still offers the way back.
+    await page.reload();
+    await expect(page).toHaveURL(/\/help-now$/);
+    await expect(onward).toBeVisible();
+    await onward.click();
+    await expect(page).toHaveURL(/\/find-help#step=helping$/);
+
+    // Everything the browser asked the host for: known pages and files, and never a query.
+    const pages = asked.filter((a) => a.page).map((a) => a.url.pathname);
+    expect(pages).toEqual(["/", "/programs", "/find-help", "/help-now"]);
+    expect(asked.length).toBeGreaterThan(pages.length);
+    for (const { url, page: isPage } of asked) {
+      expect(url.search, url.href).toBe("");
+      if (isPage) expect(ROUTES, url.href).toContain(url.pathname);
+    }
+  });
+
+  test("an old link with a query string still works, and the query is removed at once", async ({ page }) => {
+    await seed(page);
+    await page.goto("/programs?need=food&state=MO");
+    await expect(page).toHaveURL(/\/programs#need=food&state=MO$/);
+    await expect(page.locator("#filter-need")).toHaveValue("food");
+    await expect(page.locator("#filter-state")).toHaveValue("MO");
+
+    await page.goto("/find-help?step=needs");
+    await expect(page).toHaveURL(/\/find-help#step=needs$/);
+    await expect(page.getByRole("heading", { level: 1, name: /what kind of help/i })).toBeVisible();
+
+    await page.goto("/help-now?from=screener");
+    await expect(page).toHaveURL(/\/help-now$/);
+    await expect(page.getByRole("link", { name: "Find services", exact: true })).toBeVisible();
+
+    // A reload now asks the host for the page alone.
+    const [request] = await Promise.all([page.waitForRequest((r) => r.isNavigationRequest()), page.reload()]);
+    expect(new URL(request.url()).search).toBe("");
+    expect(new URL(request.url()).pathname).toBe("/help-now");
+  });
 });
 
 test.describe("read aloud", () => {

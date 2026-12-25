@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { SPANISH_REVIEWED } from "../data/content.es";
 import { useT } from "../lib/NavigatorContext";
@@ -10,6 +10,7 @@ import { ReadAloud } from "./ReadAloud";
  * Page shell: skip link, crisis bar, header, main, footer.
  * On every route change it scrolls to the top and moves focus to the page's
  * <h1>, so screen reader and keyboard users land at the start of the new page.
+ * The skip link moves focus to <main> without changing the address.
  */
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -31,6 +32,16 @@ export function Layout({ children }: { children: ReactNode }) {
     }
   }, [pathname]);
 
+  // The skip link moves focus itself instead of following "#main". Choices live after the "#"
+  // in the address (lib/addressChoices.ts), and a jump to "#main" would replace them.
+  const skipToMain = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const main = mainRef.current;
+    if (!main) return;
+    main.focus();
+    main.scrollIntoView?.();
+  };
+
   const nav = [
     { to: "/", label: t.nav.home, end: true },
     { to: "/find-help", label: t.nav.findHelp },
@@ -43,6 +54,7 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <a
         href="#main"
+        onClick={skipToMain}
         className="no-print sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3"
       >
         {t.skipToContent}
