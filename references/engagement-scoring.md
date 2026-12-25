@@ -115,7 +115,7 @@ Each sub-score is normalized to 0–100 based on tenant-configurable baselines.
 - Zero conversations in 72 hours → score drops to 0
 
 ### Conversation Quality Score
-- A conversation that raised an `abuse_disclosure` alert is left out of this score, sentiment and themes; it still counts toward conversation frequency. A conversation that raised `scam_concern` still counts toward this score but is left out of themes and family outreach. This stops it moving a zone or raising a `score_drop` alert that family could receive (see `caregiver-dashboard.md`)
+- A conversation that raised an `abuse_disclosure` alert is left out of this score, sentiment and themes; it still counts toward conversation frequency. If the alert is raised later, for a conversation that was already scored, its quality score stays in the averages, because taking it out would move the score on the day of the report. A conversation that raised `scam_concern` still counts toward this score but is left out of themes and family outreach. This stops it moving a zone or raising a `score_drop` alert that family could receive (see `caregiver-dashboard.md`)
 - Extracted per conversation by Claude (post-conversation analysis):
   - **Depth:** Surface-level (20) → moderate (50) → deep/meaningful (80–100)
   - **Sentiment:** Negative (20) → neutral (50) → positive (80) → joyful (100)
@@ -129,7 +129,7 @@ Each sub-score is normalized to 0–100 based on tenant-configurable baselines.
 - Bonus: +10 for initiating an activity; +5 for group participation
 
 ### Family Contact Score
-- Tracks: app logins by family, messages sent, calls made, visits logged
+- Tracks: app logins by family, messages sent, calls made, visits logged. A sign-in that only opens an outreach note is not counted, and `FamilyMember.lastContactAt` is set only by a recorded call, visit or message (`family-outreach.md`)
 - Score = min(100, (weekly_contacts / expected_weekly_contacts) * 100)
 - Expected contacts: tenant-configurable (default: 2/week)
 

@@ -1,9 +1,9 @@
 # Access For Seniors Enterprise — Module Reference
 
 ## Table of Contents
-1. [Module 1–10: Core Platform](#core-platform-modules-1-10)
-2. [Module 11–20: Enterprise & Infrastructure](#enterprise--infrastructure-modules-11-20)
-3. [Module 21–28: Advanced & Growth](#advanced--growth-modules-21-28)
+1. [Module 1–10: Core Platform](#core-platform-modules-110)
+2. [Module 11–20: Enterprise & Infrastructure](#enterprise--infrastructure-modules-1120)
+3. [Module 21–28: Advanced & Growth](#advanced--growth-modules-2128)
 
 ## Module map
 
@@ -104,7 +104,7 @@ flowchart TB
 - **Purpose:** Threshold-based alerts with routing to appropriate responders
 - **Reference:** `alerts-system.md`
 - **Trigger types:** Emergency keywords, self-harm keywords, abuse disclosure, scam concern, negative-sentiment pattern, score drop below threshold, missed check-in streak, family-requested wellness check
-- **Routing:** Alert → (Caregiver AND/OR Family) based on tenant config and alert severity. Exception: `abuse_disclosure` goes to the designated reporter(s) and supervisor only, never to family or emergency contacts, and holds family Conversation Highlights for that resident until staff clear it. `scam_concern` (Tier 2, 4h, overrides quiet hours; unacknowledged after 4h it escalates to Tier 3 with the 1-hour target) is staff only: assigned caregiver(s) and supervisor. Family and emergency contacts are never notified automatically, at any tier or on escalation. If the tenant allows it, a staff member may send one plain notice to emergency family after the resident agrees
+- **Routing:** Alert → (Caregiver AND/OR Family) based on tenant config and alert severity. Exception: `abuse_disclosure` goes to the designated reporter(s) and supervisor only, never to family or emergency contacts, and holds family Conversation Highlights for that resident until staff clear it. `scam_concern` (Tier 2, 4h, overrides quiet hours; unacknowledged after 4h it escalates to Tier 3 with the 1-hour target) is staff only: assigned caregiver(s) and supervisor. Family and emergency contacts are never notified automatically, at any tier or on escalation. If the tenant allows it, a staff member may ask to send one plain notice to emergency family after the resident agrees; it goes only after a supervisor or designated reporter, not the person who asked, confirms, and never while the same conversation raised an abuse disclosure, an abuse-disclosure hold is active or a restricted outreach pause is in place
 - **Escalation:** Tier 1 (caregiver, 24h) → Tier 2 (supervisor + emergency family, 4h) → Tier 3 Urgent (on-duty team + supervisor + facility admin, 5-minute default target, configurable; emergency family after staff acknowledge)
 - **Family sharing off or withdrawn:** no Tier 2 alert (`distress_sentiment`, `score_drop` or any other) goes to family. Only `emergency_keyword` and `self_harm_keyword` still reach the emergency family contact, after staff acknowledge; the family step is held until a recipient marks the alert a real event with the separate real-event check (`realEventCheck`; acknowledge stays one tap), and skipped while it is marked a false alarm. Abuse and scam routing is unchanged; the staff-sent scam notice the resident agrees to is still allowed
 - **Delivery:** Push notification, SMS, email, dashboard badge — configurable per tenant
@@ -122,7 +122,7 @@ flowchart TB
 - **Reference:** `mobile-app.md`
 - **Key screens:** Home (connection status), resident profile, connection history (themes, not transcripts), send a message prompt, notification inbox
 - **Tech:** React Native + Expo, Clerk Expo SDK, biometric login
-- **Privacy:** Family sees engagement trends and conversation themes — never raw transcripts or AI scores, and never themes from a conversation that raised an abuse disclosure
+- **Privacy:** Family sees engagement trends and conversation themes — never raw transcripts or AI scores, and never themes from a conversation that raised an abuse disclosure (`family-outreach.md`; themes already shown stay when staff raise one later by hand)
 - **Offline:** Read-only cache of last resident summary (AsyncStorage, 24h TTL)
 
 ### Module 8: Voice Interface
@@ -136,7 +136,7 @@ flowchart TB
 ### Module 9: Family Outreach
 - **Purpose:** AI-generated messaging to encourage family connection
 - **Reference:** `family-outreach.md` + `message-generator.md`
-- **Message types:** Connection reminder, conversation highlight (anonymized), activity suggestion, milestone celebration
+- **Message types:** Connection reminder, conversation highlight (themes only, never transcripts), activity suggestion, birthday note (anniversary and achievement notes are not built yet)
 - **Tone:** Warm, never guilt-inducing, never clinical — "Mom mentioned she enjoyed gardening this week" not "Your mother's loneliness score dropped"
 - **Delivery:** Push notification, email, SMS — family preference controls
 - **Frequency:** Configurable; default 1–2 per week; never spam
@@ -222,7 +222,7 @@ flowchart TB
 ### Module 19: Data Export & Portability
 - **Purpose:** Resident/family right to data access and portability
 - **Capabilities:** Export resident profile + conversation themes + engagement history as PDF/CSV
-- **Restricted content:** abuse-disclosure alerts, themes and memory items from those conversations, and restricted shift notes are never included automatically. A request that may cover them goes to a designated reporter, who decides with counsel under facility policy
+- **Restricted content:** abuse-disclosure alerts, themes and memory items from those conversations, and restricted shift notes are never included automatically. A request that may cover them goes to a designated reporter, who decides with counsel under facility policy. What the resident asked to keep private (`MemoryItem.keepPrivate`) is included automatically only when the resident asks for the export themselves; any other request that may cover it goes the same way
 - **Deletion:** Right to deletion with audit trail of request
 - **Compliance:** HIPAA right of access (45 CFR 164.524: act within 30 days, with one 30-day extension), state privacy laws; confirm current requirements with counsel
 - **Admin tools:** Bulk export for facility transitions

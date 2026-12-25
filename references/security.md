@@ -43,11 +43,11 @@ Access For Seniors handles Protected Health Information (PHI) including resident
 | Role | Dashboard | Resident Data | Alerts | Billing | Tenant Config | API |
 |------|-----------|--------------|--------|---------|---------------|-----|
 | Resident | — | Own profile only | — | — | — | — |
-| Family | Mobile/Web | Linked resident (themes, not transcripts) | Receive (never `abuse_disclosure`; `scam_concern` only as the one staff-sent notice the resident agreed to, where the tenant allows it; with family sharing off, no Tier 2 alerts: only emergency and self-harm alerts after staff acknowledge and a recipient marks them a real event (`realEventCheck`), plus that scam notice) | — | — | — |
+| Family | Mobile/Web | Linked resident (themes, not transcripts) | Receive (never `abuse_disclosure`; `scam_concern` only as the one staff-sent notice the resident agreed to and a supervisor or designated reporter confirmed, where the tenant allows it; with family sharing off, no Tier 2 alerts: only emergency and self-harm alerts after staff acknowledge and a recipient marks them a real event (`realEventCheck`), plus that scam notice) | — | — | — |
 | Caregiver | Full | Assigned residents (supervisors: all residents in their facilities; designated reporters: also residents with an open restricted alert) | Manage (restricted `abuse_disclosure` alerts: designated reporters and supervisors only) | — | — | — |
 | Admin | Full | All facility residents | Manage (restricted alerts: designated reporters only) | View/Manage | Manage | API key |
 | Operator | Full | Cross-facility (aggregated) | View all (never restricted `abuse_disclosure` alerts) | View all | View all | Full API |
-| Companion (AI, via MCP) | — | Session's resident only (`sessionResidentId`): profile without scores or status, memory, family; may log interactions, save memories, raise alerts and take back (never grant) consent choices for that resident (`withdraw_consent`) | Raise only (`send_alert`); cannot read alerts | — | — | MCP companion tool set only (`mcp-tools.md`) |
+| Companion (AI, via MCP) | — | Session's resident only (`sessionResidentId`): profile without scores, status or outreach pauses; memory; family first names and relationships only; may log interactions, save memories, raise alerts and take back (never grant) consent choices for that resident (`withdraw_consent`) | Raise only (`send_alert`); cannot read alerts | — | — | MCP companion tool set only (`mcp-tools.md`) |
 
 The Companion row is a service caller, not a user role: it has no `UserRole`
 and uses the companion session credential in `auth.md`, so the five roles in this
@@ -62,7 +62,7 @@ design (`UserRole` in `auth.md`) are unchanged.
 - **No medical/legal advice:** System prompt enforces; post-generation filter catches violations
 - **No diagnosis language:** Engagement scores framed as "connection signals" — never clinical terms
 - **Human escalation:** Emergency, self-harm, and abuse triggers switch the companion to fixed safety replies (911 / call button, 988, state Adult Protective Services) and raise an urgent alert; for self-harm the companion stays present with short non-clinical replies until staff take over. Abuse disclosures route to the facility's designated reporters and supervisors only, never family (see `alerts-system.md`). Scam triggers give a fixed reply with the National Elder Fraud Hotline (1-833-372-8311) and raise a Tier 2 `scam_concern` alert to assigned caregivers and the supervisor only; family is never notified automatically, and the alert description uses a template with any run of four or more digits masked, never the resident's own words
-- **Companion tool access:** When Claude acts as the resident's companion, it uses a companion session credential issued by the conversation service (`callerType: "companion"`, `sessionResidentId`; see `auth.md`), and the MCP server gives it a restricted tool set: no `get_engagement_score`, `list_residents` or `generate_outreach_message`; every tool that takes `residentId` accepts only the session's resident (else `resident_not_in_session`); and `get_resident` returns no scores or alerts. Staff connectors keep the full tools under the RBAC model above (see `mcp-tools.md` and the "Companion (AI, via MCP)" row)
+- **Companion tool access:** When Claude acts as the resident's companion, it uses a companion session credential issued by the conversation service (`callerType: "companion"`, `sessionResidentId`; see `auth.md`), and the MCP server gives it a restricted tool set: no `get_engagement_score`, `list_residents` or `generate_outreach_message`; every tool that takes `residentId` accepts only the session's resident (else `resident_not_in_session`); and `get_resident` returns no scores, alerts, outreach pauses or family contact details; and whatever it saves, logs or raises (`save_memory`, `log_interaction`, `send_alert`) is stored as coming from its own conversation. Staff connectors keep the full tools under the RBAC model above (see `mcp-tools.md` and the "Companion (AI, via MCP)" row)
 - **Prompt injection defense:** Resident input sanitized; system prompt instructs to ignore embedded instructions
 - **Model output logging:** All Claude API responses logged (encrypted) for audit and safety review
 - **Bias monitoring:** Quarterly review of engagement scoring across demographics
@@ -106,9 +106,9 @@ changed until the family step is sent, and every set or change is audit-logged. 
 when the step is sent, so this also covers family sharing withdrawn after
 acknowledgement. `abuse_disclosure` and
 `scam_concern` routing is unchanged: never automatic to family. The one
-staff-sent scam notice, made with the resident's agreement at the time, is
-still allowed: that agreement is a fresh, specific consent. See
-`alerts-system.md`.
+staff-sent scam notice, made with the resident's agreement at the time and
+confirmed by a supervisor or designated reporter, is still allowed: that
+agreement is a fresh, specific consent. See `alerts-system.md`.
 
 ---
 
@@ -117,11 +117,12 @@ still allowed: that agreement is a fresh, specific consent. See
 | Data Type | Default Retention | Configurable | Deletion Method |
 |-----------|-------------------|-------------|----------------|
 | Conversations | 7 years | Yes (per tenant) | Soft delete → hard delete after 90 days |
-| Memory Items | Episodic: 90 days; Biographical: indefinite | Yes | TTL (episodic); manual (biographical) |
+| Memory Items | Episodic: 90 days, except an item marked Keep private (`keepPrivate`), which has no end date; Biographical: indefinite | Yes | TTL (episodic); manual (biographical, and items marked Keep private) |
 | Alerts | 7 years | Yes | Soft delete |
 | Shift Notes | 7 years (drafts: 12 hours) | Yes | Soft delete → hard delete after 90 days |
 | Audit Logs | 7 years | No (minimum) | Immutable |
 | Voice Recordings | 1 year | Yes | S3 lifecycle policy |
+| Family outreach notes | Proposed: 2 years once sent; 30 days if never sent (`message-generator.md`); counsel to confirm | To decide | TTL |
 | Analytics (RDS) | 3 years | Yes | Partition drop |
 
 ### Right to Deletion

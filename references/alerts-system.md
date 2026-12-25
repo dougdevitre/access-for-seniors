@@ -61,8 +61,9 @@ resident can still decline or withdraw it at any time. Whenever
   `scam_concern` are never sent automatically to family, with or without this
   consent. The one plain scam notice a staff member may send (where the
   tenant allows it) stays allowed with family sharing off: it needs the
-  resident's agreement at the time, and that agreement is a fresh, specific
-  consent for this one notice.
+  resident's agreement at the time and a second staff member's confirmation
+  (Scam Concern Routing), and that agreement is a fresh, specific consent for
+  this one notice.
 
 Recipients are resolved when each step is sent, so a withdrawal also stops
 family steps of alerts that are already open. This includes a withdrawal after
@@ -111,21 +112,32 @@ tier recipients.
   and the supervisor. It never escalates to family.
 - **Family outreach hold:** while the alert is open, and until a designated
   reporter's request to clear the hold is confirmed by a second designated reporter or a supervisor, the system sends no Conversation Highlight (or
-  any other conversation-derived content) to that resident's family. Connection
-  Reminders and Milestones may continue, so family see no change that signals
-  a report. See `family-outreach.md`.
+  any other content drawn from conversations, memory items or the activity
+  calendar) to that resident's family. Connection
+  Reminders and birthday notes may continue, so family see no change that signals
+  a report. Staff without restricted access cannot see that a hold exists.
+  Nothing changes in the outreach review queue when a hold starts: a waiting
+  note that the hold affects is stopped by its own check on the day it was
+  due, with no reason shown. See `family-outreach.md`.
 - **Other alerts from the same conversation:** if a conversation that contains
   an abuse disclosure also raises any other alert (emergency, self-harm,
   scam, distress or any other type), that alert goes to staff only; any family or
   emergency-contact step is skipped and its description leaves out the
   disclosure. The conversation's themes and memory items are restricted the
-  same way as the disclosure (see `caregiver-dashboard.md`).
+  same way as the disclosure (see `caregiver-dashboard.md`). That other alert
+  is visible to staff like any alert of its type, so it starts the quiet
+  period for family outreach only where any other alert of its type would
+  (`family-outreach.md`): a `scam_concern` alert never does. Where a quiet
+  period starts, staff see it as the reason notes stop, as they would after
+  any such alert.
 - **Family steps wait for the conversation check:** family and
   emergency-contact steps for any alert raised during a conversation are held
-  until that conversation has ended and been checked for an abuse disclosure.
-  Staff steps go out at once. If a disclosure is found, the held family steps
-  are cancelled. This stops an earlier alert in the same conversation from
-  reaching family before the disclosure is detected.
+  until that conversation has ended and been checked for an abuse disclosure
+  (`Conversation.disclosureCheckedAt`). The check does not wait for memory
+  extraction, and it is tried again if it fails. Staff steps go out at once. If
+  a disclosure is found, the held family steps are cancelled. This stops an
+  earlier alert in the same conversation from reaching family before the
+  disclosure is detected.
 - **Reporting:** the system does not file reports and does not decide whether
   one is required. The designated reporter coordinates the facility's response
   under its reporting policy and records what was reported, to whom and when
@@ -140,14 +152,16 @@ tier recipients.
   making a report directly.
 - **Closing:** resolving needs a resolution note, an outcome, and confirmation
   by a second designated reporter or supervisor (not the person who resolved
-  it). The same two-person rule applies to clearing the family outreach hold.
+  it). The same two-person rule applies to clearing the family outreach hold,
+  and to clearing a restricted outreach pause (`family-outreach.md`).
 
 ## Scam Concern Routing
 
 A resident who mentions a request for money, gift cards or numbers may be
 talking about a stranger, or about someone close to them. So a scam concern
 goes to staff, not family. It is not restricted: it uses the normal caregiver
-alert inbox, with no designated-reporter routing, no family outreach hold and
+alert inbox, with no designated-reporter routing, no family outreach hold, no
+quiet period for family outreach (`family-outreach.md`) and
 no second-person sign-off to close.
 
 - **Recipients:** the resident's assigned caregiver(s) and the supervisor.
@@ -170,20 +184,86 @@ no second-person sign-off to close.
   becomes a family theme or a Conversation Highlight.
 - **Sharing with family (optional):** off by default. A tenant can set
   `scamFamilySharing` to `staff_after_consent` (see `data-models.md`). Then a
-  staff member who has acknowledged the alert may send one plain notice to the
-  resident's emergency family contact, after ticking "Resident agreed" (saved in
-  the alert notes) and confirming no family member is involved. It is never
-  sent automatically, at most once per alert, and never offered when the same
-  conversation raised `abuse_disclosure` or the resident has an active family
-  outreach hold.
+  staff member who has acknowledged the alert may ask to send one plain notice
+  to the resident's emergency family contact, after ticking "Resident agreed"
+  (saved in the alert notes) and confirming no family member is involved. The
+  notice goes only after a supervisor or designated reporter, not the person
+  who asked, confirms it. It is never sent automatically and at most once per
+  alert. The action is offered on every acknowledged scam alert, so the offer
+  gives nothing away.
+  - **The system sends nothing, whoever confirms,** while the same
+    conversation raised `abuse_disclosure`, the resident has an active family
+    outreach hold, or any restricted outreach pause is in place for the
+    resident. The confirm screen tells the person confirming why; they have
+    restricted access. The request is recorded as not sent.
+  - The person confirming may also decline for any other reason, for example
+    when it is not clear that the resident agreed.
+  - Either way, the person who asked sees "Not sent", with no reason. Every
+    request waits for a person to answer it, so the timing gives nothing away
+    either.
 - **When someone close is involved:** if staff learn that a family member,
   caregiver or staff member is asking for or taking the money, they raise an
-  `abuse_disclosure` alert by hand. The rule for other alerts from the same
-  conversation (above) then keeps the scam alert staff only.
+  `abuse_disclosure` alert by hand. It carries the scam alert's
+  `conversationId`, so the rule for other alerts from the same conversation
+  (above) then keeps the scam alert staff only.
 - **Reporting:** a scam concern is not automatically reportable to Adult
   Protective Services. Staff decide whether to report, under the facility's
   policy; rules differ from state to state. The companion has already given
   the resident the National Elder Fraud Hotline (see `conversation-engine.md`).
+
+## What Family Outreach Reads
+
+Alerts are stored by tenant, so the outreach service does not search them. The
+alert service keeps one small item for each resident up to date
+(`OutreachAlertState`, `data-models.md`), and the outreach service reads it by
+key:
+
+- how many Tier 2 and Tier 3 alerts that are not restricted and not
+  `scam_concern` are unresolved, and when the 72-hour quiet period after the
+  last of them ends (`family-outreach.md`);
+- whether an abuse-disclosure hold is active, who is under a restricted
+  pause, and when each hold and pause began and ended.
+
+A resident can have more than one `abuse_disclosure` alert. The resident's
+hold is active while the hold on any of them is, so clearing one alert's hold
+does not end another's, and the restricted pauses on all of them count.
+
+The alert service writes this item in the same transaction as the change to
+the alert, so a hold never starts without it. It creates the item when a
+resident is added, with no hold, no pause and no quiet period. For residents
+added before this item existed, it builds the item from their stored alerts
+before family outreach or the family app reads it. If the item is missing or
+cannot be read, the outreach service sends nothing for that resident until it
+can read one.
+
+The item is restricted content. It has its own key prefix. Only the alert
+service can write it, and only the alert service and the outreach service can
+read it. No route returns it. It is never written to logs, copied to the
+analytics tables or included in an export.
+
+An alert raised during a conversation always carries that conversation's
+`conversationId`. The conversation service sets it. For the companion's
+`send_alert`, the MCP server takes it from the session credential
+(`mcp-tools.md`). On an alert that staff raise by hand it is optional. An alert
+that no conversation raised, such as `score_drop`, has none. When staff raise
+an alert from another alert, the server copies it from that alert.
+
+No route, event or tool returns `conversationId` on any alert to a caller
+without restricted access. Leaving it out only where the conversation is
+restricted would show that a disclosure was made.
+
+When an `emergency_keyword`, `self_harm_keyword`, `abuse_disclosure` or
+`scam_concern` alert is raised for a conversation, during it or later, the
+alert service sets `familyUseStoppedAt` on the conversation and on its memory
+items. From then on, nothing from that conversation is used in a new note
+(`message-generator.md`, The fact list). For an `abuse_disclosure`, it also
+marks the conversation and its memory items `restricted`. It leaves
+`familyTopics` and `familyShareable` as they are.
+
+When the alert comes after the conversation was checked, for example when staff
+raise an `abuse_disclosure` by hand, what family were already shown stays. A
+note or a theme that vanished at that moment would be a signal
+(`family-outreach.md`, API Routes).
 
 ## Alert Lifecycle
 
