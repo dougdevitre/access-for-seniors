@@ -41,7 +41,7 @@ The host receives the path and the query string of every page it serves, and can
 - A **yes** to the danger question is not in the address at all. It travels in the browser's history entry.
 - The skip link moves focus itself. A jump to `#main` would replace the choices in the address.
 - `src/test/address.test.tsx` and a browser test fail if a choice reaches the path or the query.
-- The browser tests also fail if the browser asks for anything but the site's own pages and files (`e2e/helpers.ts`). That includes a beacon, an image, an added script or a WebSocket. The one that walks through the site fails if anything is saved but the answers and the display settings.
+- The browser tests also fail if the browser asks for anything but the site's own pages and files (`e2e/helpers.ts`). That includes a beacon, an image, an added script, a WebSocket, or a page address with something added to it. They can't see something sent at the moment a page is left. The one that walks through the site fails if the browser's storage or cookies hold anything but the answers and the display settings.
 - `address.test.tsx` searches the app's code as well. It fails if it finds another package or script, a common way to send data in the background (such as `fetch`) or to set a cookie, or saving outside `src/lib/storage.ts`.
 
 ### Safety behavior (from `SKILL.md`, aging-services navigation)

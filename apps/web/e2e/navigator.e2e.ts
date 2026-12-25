@@ -1,5 +1,5 @@
 import { devices, expect, type Page } from "@playwright/test";
-import { axeViolations, MISSOURI_ANSWERS, PAGES, seed, test, type Lang } from "./helpers";
+import { axeViolations, MISSOURI_ANSWERS, PAGES, ROUTES, seed, test, type Lang } from "./helpers";
 
 const LANGS: Lang[] = ["en", "es"];
 
@@ -184,8 +184,6 @@ test.describe("choices stay out of what the host receives", () => {
   // can keep them in its visit records. It never sends the part after the "#". So the topic, the
   // state and the step live after the "#", and a "yes" to the danger question is not in the
   // address at all (src/lib/addressChoices.ts, docs/trust.md).
-  const ROUTES = ["/", "/find-help", "/results", "/programs", "/help-now", "/about", "/trust"];
-
   test("through the programs list, the questions, a 'yes' to the danger question, reloads and Back", async ({ page, baseURL }) => {
     const origin = new URL(baseURL ?? "http://localhost:4173").origin;
     const asked: { url: URL; page: boolean }[] = [];
@@ -265,14 +263,14 @@ test.describe("choices stay out of what the host receives", () => {
       if (isPage) expect(ROUTES, url.href).toContain(url.pathname);
     }
 
-    // Everything the browser has saved by now: the answers in this tab and the display settings.
+    // Everything in the browser's storage by now: the answers in this tab, and the display settings on this device.
     const saved = await page.evaluate(async () => [
-      ...Object.keys(sessionStorage),
-      ...Object.keys(localStorage),
+      ...Object.keys(sessionStorage).map((key) => `tab: ${key}`),
+      ...Object.keys(localStorage).map((key) => `device: ${key}`),
       ...(await indexedDB.databases()).map((d) => `database ${d.name}`),
       ...(await caches.keys()).map((name) => `cache ${name}`),
     ]);
-    expect(saved).toEqual(["afs.navigator.answers.v1", "afs.navigator.prefs.v1"]);
+    expect(saved).toEqual(["tab: afs.navigator.answers.v1", "device: afs.navigator.prefs.v1"]);
     expect(await page.context().cookies()).toEqual([]);
   });
 
