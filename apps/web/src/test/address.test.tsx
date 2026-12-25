@@ -5,7 +5,9 @@
  * ("/programs?need=food") and can keep them in its visit records. It never
  * receives the part after the "#". These tests walk the app and fail if a
  * choice, a step or a "yes" to the danger question shows up in the path or
- * the query. See src/lib/addressChoices.ts and docs/trust.md, "Where it runs".
+ * the query. The last one fails if the app's code calls fetch or another way to
+ * send data in the background. See src/lib/addressChoices.ts and docs/trust.md,
+ * "Where it runs".
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -288,5 +290,14 @@ describe("the app's source", () => {
       return hits;
     });
     expect(found).toEqual([]);
+  });
+
+  it("saves only through lib/storage.ts, and never calls anything that sends data in the background or sets a cookie", () => {
+    const found = sourceFiles(SRC).filter((file) => {
+      const text = readFileSync(file, "utf8");
+      if (/\b(fetch|sendBeacon)\(|\b(XMLHttpRequest|WebSocket|EventSource|indexedDB)\b|document\.cookie/.test(text)) return true;
+      return /\b(local|session)Storage\./.test(text) && relative(SRC, file) !== join("lib", "storage.ts");
+    });
+    expect(found.map((file) => relative(SRC, file))).toEqual([]);
   });
 });

@@ -10,7 +10,7 @@ export const TRUST_LAST_UPDATED = "2026-12-25";
 
 const REPO = "https://github.com/dougdevitre/access-for-seniors";
 /** The project's GitHub pages, which are in English. */
-export const TRUST_LINKS = {
+const TRUST_LINKS = {
   issues: `${REPO}/issues`,
   security: `${REPO}/blob/main/SECURITY.md`,
   full: `${REPO}/blob/main/docs/trust.md`,

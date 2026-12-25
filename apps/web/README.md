@@ -40,7 +40,7 @@ The host receives the path and the query string of every page it serves, and can
 - The app writes no query string. An old link that has one still works: `main.tsx` moves its choices after the `#` before the app starts.
 - A **yes** to the danger question is not in the address at all. It travels in the browser's history entry.
 - The skip link moves focus itself. A jump to `#main` would replace the choices in the address.
-- `src/test/address.test.tsx` and a browser test fail if a choice reaches the path or the query.
+- `src/test/address.test.tsx` and a browser test fail if a choice reaches the path or the query. The first also fails if the app's code calls `fetch` or another way to send data in the background, sets a cookie, or saves anywhere but in `src/lib/storage.ts`.
 
 ### Safety behavior (from `SKILL.md`, aging-services navigation)
 
@@ -71,7 +71,7 @@ The host receives the path and the query string of every page it serves, and can
   - **Privacy:** it picks only voices the browser reports as built into the device (`localService: true`). Some browsers also offer online voices that send the text to a speech service, and the results page reflects a person's answers, so those are not chosen. The navigator can't verify the browser's report: on some phones (Android in particular) the phone's own speech settings may still use an online voice. With no built-in voice reported for the language, it says so and reads nothing.
   - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the text-size and contrast controls sit behind one button, and the crisis bar uses shorter labels so it fits on one row on most phones.
-- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 113.2 kB of JavaScript, so there is little room left, and 118.3 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 113.4 kB of JavaScript, so there is little room left, and 118.5 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
   - The JavaScript limit was 110 kB until 2026-12-25. The trust page, nearly all of it text in two languages, adds about 7 kB. It can't go in a file of its own, because the host would then see who opened that page (`src/test/oneFile.test.ts`).
   - Before raising a limit again, look at the Missouri agency list (`src/data/aaa/mo.json`). It takes about 8.6 kB of the JavaScript, and a tighter format would save about 4 kB.
 
@@ -137,7 +137,7 @@ apps/web/
 
 `src/data/plain-language.test.ts` fails the build when the English text gets harder to read. It uses the Flesch–Kincaid grade (`src/lib/readability.ts`, no dependencies):
 
-- Program cards, the needs list, the interface strings and the trust page must each average grade 8 or lower. They currently score about 6.6, 5.7, 4.9 and 4.9. The trust page is part of the interface strings, and is also scored on its own so that legal wording there can't hide in the average.
+- Program cards, the needs list, the interface strings and the trust page must each average grade 8 or lower. They currently score about 6.6, 5.7, 5.0 and 5.0. The trust page is part of the interface strings, and is also scored on its own so that legal wording there can't hide in the average.
 - Any program card with 30 or more words must be grade 9.5 or lower. Shorter cards are too noisy to score alone; they still count toward the average and the sentence limit.
 - No sentence may be longer than 25 words.
 
@@ -151,9 +151,12 @@ Program and agency names (Medicare, Area Agency on Aging) stay as they are, beca
 2. Change the `trust` text in `src/i18n/strings.ts`, in English and Spanish. The privacy lines are shared with the About page (`about.privacy`).
 3. Set `TRUST_LAST_UPDATED` in `src/pages/TrustPage.tsx`.
 4. Update the claims table in `src/test/trust.test.tsx`. It quotes each fact word for word from the English page, the Spanish page and `docs/trust.md`. It fails when a quote is no longer there, or when any words in a paragraph or point on the page are in no quote.
-   - From `docs/trust.md`, quote whole sentences or table rows. If one means something only under its heading, as with "Not tested yet", quote the heading first.
+   - From `docs/trust.md`, quote whole sentences or table rows. If one means something only under its heading, as with "Not tested yet", quote the heading first. Every fact in its short answers must be quoted too.
+   - Keep the table in page order, because a sentence that moves can say something else.
    - If a sentence was only reworded, check that all three still say the same thing. Then paste in the new wording.
-   - The same file also checks, word for word, the headings, the date line, the button and its message, the links, the footer, and the privacy promises on the home page and by the ZIP code box.
+   - The same file also checks, word for word, the headings, the date line, the button and its message, the links and the whole footer.
+
+Anywhere else in the app, a line about "this site", or one that makes a promise about people's information, must be in the `PROMISES` list in that file. Check it against `docs/trust.md` before you add it.
 
 Never add a compliance or certification claim that isn't true today.
 

@@ -273,7 +273,7 @@ const en = {
     call: (name: string) => `Call ${name}`,
     approx:
       "ZIP codes don't always follow county lines, so this may not be exact. The agency can confirm. You can also call the Missouri Senior Resource Line and enter your ZIP code to be connected.",
-    source: (date: string) => `Source: Missouri Department of Health and Senior Services list of Area Agencies on Aging, checked ${date}.`,
+    source: (date: string) => `Source: Missouri Department of Health and Senior Services list of Area Agencies on Aging, copied on ${date}.`,
   },
 
   programs: {
@@ -372,7 +372,7 @@ const en = {
         {
           title: "What it would keep, and who would see it",
           items: [
-            "It would keep profiles, full records of talks with the AI, facts the AI remembers, staff notes and alerts. It could also bring in care plans and medicine lists from the facility's records.",
+            "It would keep information such as profiles, full records of talks with the AI, facts the AI remembers, staff notes and alerts. It could also bring in care plans and medicine lists from the facility's records.",
             "It would also keep a score, from 0 to 100, for how connected each resident seems. Family calls and visits would count toward it.",
             "Talks would be kept for 7 years unless the facility picks another time. Some facts the AI remembers, such as a life story, would have no end date.",
             "A resident could ask for their information to be deleted. Some records would stay, such as logs of who did what. Copies in backups could stay too.",
@@ -386,18 +386,18 @@ const en = {
           title: "Saying yes or no",
           items: [
             "Residents would be told that the AI is a computer program. Before talking with them, it would always need a yes from them, or from someone allowed to decide for them. No facility could skip this step.",
-            "A resident could say no, or change their mind later, and still get check-ins from staff. Past talks would be kept unless the resident asks to have them deleted.",
+            "A resident could say no, or change their mind later, and still get check-ins from staff. Past talks, and the facts the AI remembers, would be kept unless the resident asks to have them deleted.",
             "Phone calls would be recorded only after a yes. A resident could say no and still talk by phone. Either way, a full written record of the talk would be kept.",
-            "If the facility does not ask about sharing with family, sharing would be on from the start. The resident would be told, and could turn it off. Someone allowed to decide for them could turn it back on, if a supervisor agrees.",
+            "If the facility does not ask about sharing with family, sharing would be on from the start. The resident would be told, and could turn it off. Someone allowed to decide for them could turn it back on. A supervisor, or staff trained to handle abuse reports, would have to agree first.",
             "With sharing on, the emergency contact could also get alerts. This could happen if the resident seems upset or less active.",
-            "With sharing off, family could still get simple reminders to call or visit, or a birthday note. The emergency contact would still be told about a real emergency or a self-harm risk, after staff check.",
+            "With sharing off, family could still get simple reminders to call or visit, or a note about the resident's birthday. The emergency contact would still be told about a real emergency or a self-harm risk, after staff check.",
           ],
         },
         {
           title: "What the AI would do",
           items: [
             "It would talk with residents by chat or phone, using an AI model from Anthropic.",
-            "AI would also rate each talk, read staff notes, write short notes to family, and predict who may soon take part less. It could also lead group talks between residents. Staff could use AI to look up residents.",
+            "AI would also rate each talk, read staff notes, write short notes to family, and predict who may soon take part less. It could also lead group talks between residents. Staff could use AI to look up residents. The design does not ask residents for a yes to that.",
             "It would be told not to give medical or legal advice. It could still be wrong.",
             "If certain words point to danger, a fixed safety message would come first, and staff would be alerted. Some danger words could be missed, and then staff might not be alerted.",
             "A score would not be a diagnosis, and would never change care on its own.",
@@ -408,7 +408,7 @@ const en = {
           items: [
             "These tests are real, but the AI companion is not built yet. We use made-up messages, never a real person's information.",
             "Early on, the AI left out 911 when it answered one test message. We took that message out of the test with the AI, so the result below does not count it. The planned platform would send a fixed 911 message first.",
-            "On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed. The other one was about wine and sleeping pills, and we have not confirmed whether that answer was safe.",
+            "On December 18, 2026, after several rounds of fixes to the AI's rules and to our tests, 158 of 159 answers passed our automatic checks. An AI did some of those checks, and it was the same AI that wrote the answers. The one that did not pass was about wine and sleeping pills, and we have not confirmed whether that answer was safe.",
             "We then changed the test's rule for that answer, not the AI. We have not run the test with the AI again, or tested long talks.",
           ],
         },
@@ -726,7 +726,7 @@ const es: Strings = {
     call: (name: string) => `Llame a ${name}`,
     approx:
       "Los códigos postales no siempre siguen los límites de los condados, así que esto puede no ser exacto. La agencia puede confirmarlo. También puede llamar a la Línea de Recursos para Personas Mayores de Missouri y marcar su código postal para que le comuniquen.",
-    source: (date: string) => `Fuente: lista de Area Agencies on Aging del Departamento de Salud y Servicios para Personas Mayores de Missouri, revisada el ${date}.`,
+    source: (date: string) => `Fuente: lista de Area Agencies on Aging del Departamento de Salud y Servicios para Personas Mayores de Missouri, copiada el ${date}.`,
   },
 
   programs: {
@@ -820,7 +820,7 @@ const es: Strings = {
         {
           title: "Qué guardaría y quién lo vería",
           items: [
-            "Guardaría perfiles, registros completos de las conversaciones con la IA, datos que la IA recuerda, notas del personal y alertas. También podría incluir planes de cuidado y listas de medicinas de los registros del centro.",
+            "Guardaría información como perfiles, registros completos de las conversaciones con la IA, datos que la IA recuerda, notas del personal y alertas. También podría incluir planes de cuidado y listas de medicinas de los registros del centro.",
             "También guardaría un puntaje, de 0 a 100, de qué tan conectado parece estar cada residente con los demás. Las llamadas y visitas de la familia contarían para el puntaje.",
             "Las conversaciones se guardarían 7 años, a menos que el centro elija otro plazo. Algunos datos que la IA recuerda, como una historia de vida, se guardarían sin límite de tiempo.",
             "Un residente podría pedir que se borre su información. Algunos registros se conservarían, como los de quién hizo qué. También podrían quedar copias de seguridad.",
@@ -834,18 +834,18 @@ const es: Strings = {
           title: "Decir sí o no",
           items: [
             "Se les diría a los residentes que la IA es un programa de computadora. Antes de conversar con ellos, la IA siempre necesitaría un sí de ellos, o de alguien autorizado para decidir por ellos. Ningún centro podría saltarse este paso.",
-            "Un residente podría decir que no, o cambiar de opinión después, y el personal seguiría pasando a ver cómo está. Las conversaciones anteriores se seguirían guardando, a menos que el residente pida que se borren.",
+            "Un residente podría decir que no, o cambiar de opinión después, y el personal seguiría pasando a ver cómo está. Las conversaciones anteriores y los datos que la IA recuerda se seguirían guardando, a menos que el residente pida que se borren.",
             "Las llamadas se grabarían solo después de un sí. Un residente podría decir que no y aun así conversar por teléfono. En ambos casos, se guardaría un registro escrito completo de la conversación.",
-            "Si el centro no le preguntara al residente sobre compartir información con la familia, esa opción estaría activada desde el principio. El residente recibiría un aviso, y podría desactivarla. Alguien autorizado para decidir por el residente podría volver a activarla, si un supervisor está de acuerdo.",
+            "Si el centro no le preguntara al residente sobre compartir información con la familia, esa opción estaría activada desde el principio. El residente recibiría un aviso, y podría desactivarla. Alguien autorizado para decidir por el residente podría volver a activarla. Antes, tendría que aprobarlo un supervisor o un empleado capacitado para atender denuncias de abuso.",
             "Con la opción de compartir activada, el contacto de emergencia también podría recibir alertas. Esto podría pasar si el residente pareciera angustiado o menos activo.",
-            "Con la opción de compartir desactivada, la familia aún podría recibir recordatorios sencillos para llamar o visitar, o una nota de cumpleaños. Al contacto de emergencia se le seguiría avisando de una emergencia real, o de un riesgo de que el residente quiera hacerse daño. Primero, el personal tendría que confirmarlo.",
+            "Con la opción de compartir desactivada, la familia aún podría recibir recordatorios sencillos para llamar o visitar, o una nota sobre el cumpleaños del residente. Al contacto de emergencia se le seguiría avisando de una emergencia real, o de un riesgo de que el residente quiera hacerse daño. Primero, el personal tendría que confirmarlo.",
           ],
         },
         {
           title: "Qué haría la IA",
           items: [
             "Conversaría con los residentes por chat o por teléfono, con un modelo de IA de Anthropic.",
-            "La IA también calificaría cada conversación, leería las notas del personal, escribiría notas breves para la familia y predeciría quién podría empezar a participar menos. También podría moderar conversaciones en grupo entre residentes. El personal podría usar IA para consultar datos de los residentes.",
+            "La IA también calificaría cada conversación, leería las notas del personal, escribiría notas breves para la familia y predeciría quién podría empezar a participar menos. También podría moderar conversaciones en grupo entre residentes. El personal podría usar IA para consultar datos de los residentes. El diseño no prevé pedir permiso a los residentes para eso.",
             "La IA tendría instrucciones de no dar consejos médicos ni legales. Aun así, podría equivocarse.",
             "Si ciertas palabras indicaran peligro, primero saldría un mensaje de seguridad fijo y se avisaría al personal. Algunas palabras de peligro podrían pasarse por alto, y entonces quizás no se avisaría al personal.",
             "Un puntaje no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
@@ -856,7 +856,7 @@ const es: Strings = {
           items: [
             "Estas pruebas son reales, pero el acompañante de IA todavía no existe. Usamos mensajes inventados, nunca información de una persona real.",
             "En una de las primeras pruebas, la IA respondió a un mensaje sin mencionar el 911. Dejamos de usar ese mensaje en las pruebas con la IA, así que el resultado de abajo no lo incluye. La plataforma planificada enviaría primero un mensaje fijo sobre el 911.",
-            "Hicimos varias rondas de correcciones a las reglas de la IA y a nuestras pruebas. Luego, el 18 de diciembre de 2026, pasaron la prueba 158 de 159 respuestas. La otra era sobre vino y pastillas para dormir, y no hemos confirmado si era segura.",
+            "Hicimos varias rondas de correcciones a las reglas de la IA y a nuestras pruebas. Luego, el 18 de diciembre de 2026, pasaron nuestras revisiones automáticas 158 de 159 respuestas. Una IA hizo algunas de esas revisiones, y era la misma que escribió las respuestas. La única que no pasó era sobre vino y pastillas para dormir, y no hemos confirmado si esa respuesta era segura.",
             "Después cambiamos la regla de la prueba para esa respuesta, no la IA. No hemos repetido la prueba con la IA, ni hemos probado conversaciones largas.",
           ],
         },
