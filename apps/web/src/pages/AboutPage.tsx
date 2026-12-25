@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { WithIcon } from "../components/Icon";
 import { CONTENT_LAST_VERIFIED } from "../data/programs";
 import { formatMonthYear } from "../lib/format";
 import { useT } from "../lib/NavigatorContext";
@@ -14,7 +15,7 @@ export function AboutPage() {
 
       <section className="space-y-2" aria-labelledby="what">
         <h2 id="what" className="text-[1.4rem] font-bold">
-          {a.whatTitle}
+          <WithIcon icon="info">{a.whatTitle}</WithIcon>
         </h2>
         <p>{a.what1}</p>
         <p>{a.what2}</p>
@@ -22,7 +23,7 @@ export function AboutPage() {
 
       <section className="space-y-2" aria-labelledby="privacy">
         <h2 id="privacy" className="text-[1.4rem] font-bold">
-          {a.privacyTitle}
+          <WithIcon icon="folder">{a.privacyTitle}</WithIcon>
         </h2>
         <ul className="list-disc space-y-1 pl-6">
           {Object.values(a.privacy).map((p) => (
@@ -32,11 +33,14 @@ export function AboutPage() {
         <p>
           {a.more} <Link to="/trust">{t.trust.title}</Link>.
         </p>
+        <p>
+          {a.moreShared} <Link to="/trust/clear">{t.trust.clear.title}</Link>.
+        </p>
       </section>
 
       <section className="space-y-2" aria-labelledby="accuracy">
         <h2 id="accuracy" className="text-[1.4rem] font-bold">
-          {a.accuracyTitle}
+          <WithIcon icon="search">{a.accuracyTitle}</WithIcon>
         </h2>
         <p>{a.accuracy(formatMonthYear(CONTENT_LAST_VERIFIED, lang))}</p>
         <p>{a.report}</p>
@@ -44,7 +48,7 @@ export function AboutPage() {
 
       <section className="space-y-2" aria-labelledby="disclaimer">
         <h2 id="disclaimer" className="text-[1.4rem] font-bold">
-          {a.disclaimerTitle}
+          <WithIcon icon="page">{a.disclaimerTitle}</WithIcon>
         </h2>
         <p>
           {a.disclaimer1} <strong>{t.footer.disclaimerSafety}</strong> {a.disclaimer2}

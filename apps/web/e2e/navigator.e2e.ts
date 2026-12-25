@@ -1,5 +1,5 @@
 import { devices, expect, type Page } from "@playwright/test";
-import { axeViolations, MISSOURI_ANSWERS, PAGES, ROUTES, seed, test, type Lang } from "./helpers";
+import { axeViolations, MISSOURI_ANSWERS, PAGES, ROUTES, seed, sideways, test, type Lang } from "./helpers";
 
 const LANGS: Lang[] = ["en", "es"];
 
@@ -39,6 +39,141 @@ test.describe("crisis bar on phones", () => {
   }
 });
 
+test.describe("the menu on phones", () => {
+  const phone = (device: "iPhone SE" | "Pixel 5" | "iPhone 13") => {
+    const { defaultBrowserType: _ignored, ...descriptor } = devices[device];
+    return descriptor;
+  };
+  const menu = (page: Page) => {
+    const nav = page.getByRole("navigation", { name: /^(Main|Principal)$/ });
+    return {
+      button: nav.getByRole("button", { name: /^Men[uú]$/ }),
+      close: nav.getByRole("button", { name: /^(Close menu|Cerrar el menú)$/ }),
+      list: page.locator("#main-menu"),
+      links: page.locator("#main-menu a"),
+    };
+  };
+  const expectClosed = async (page: Page) => {
+    const { button, close, list } = menu(page);
+    await expect(list).toBeHidden();
+    await expect(close).toHaveCount(0);
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+  };
+
+  for (const device of ["iPhone SE", "Pixel 5", "iPhone 13"] as const) {
+    test.describe(device, () => {
+      test.use(phone(device));
+      for (const lang of LANGS) {
+        test(`is one big button that opens a list that fits (${lang})`, async ({ page }) => {
+          await seed(page, { lang });
+          await page.goto("/about");
+          const { button, close, list, links } = menu(page);
+          await expectClosed(page);
+          await expect(button).toBeInViewport({ ratio: 1 });
+          expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+
+          await button.tap();
+          await expect(list).toBeVisible();
+          await expect(links).toHaveCount(12);
+          const width = await page.evaluate(() => document.documentElement.clientWidth);
+          for (const link of await links.all()) {
+            const box = (await link.boundingBox())!;
+            expect(box.height, await link.innerText()).toBeGreaterThanOrEqual(48);
+            expect(box.x).toBeGreaterThanOrEqual(0);
+            expect(box.x + box.width).toBeLessThanOrEqual(width);
+            // The drawing has its full size beside the words, even when they take several lines.
+            const drawing = (await link.locator("svg").boundingBox())!;
+            expect(drawing.width).toBeGreaterThanOrEqual(20);
+            expect(drawing.height).toBeCloseTo(drawing.width, 0);
+          }
+          expect(await sideways(page)).toEqual({ by: 0, wide: [] });
+          expect(await axeViolations(page)).toEqual([]);
+          // Opening the menu moves nothing above it: 911 and 988 are where they were.
+          for (const number of ["911", "988"]) await expect(page.locator(`.crisis-bar a[href="tel:${number}"]`)).toBeInViewport({ ratio: 1 });
+
+          // From the bottom of the list, one tap closes it and brings the button back on screen.
+          await close.scrollIntoViewIfNeeded();
+          expect((await close.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+          await close.tap();
+          await expectClosed(page);
+          await expect(button).toBeFocused();
+          await expect(button).toBeInViewport({ ratio: 1 });
+        });
+      }
+    });
+  }
+
+  test.describe("whichever phone it is", () => {
+    test.use(phone("iPhone SE"));
+
+    test("opens a page, closes, and starts at the page's heading", async ({ page }) => {
+      await seed(page);
+      await page.goto("/");
+      const { button, links } = menu(page);
+      await button.tap();
+      await links.filter({ hasText: "How to clear your answers" }).tap();
+      await expect(page).toHaveURL(/\/trust\/clear$/);
+      await expectClosed(page);
+      const h1 = page.getByRole("heading", { level: 1, name: "How to clear your answers" });
+      await expect(h1).toBeFocused();
+      await expect(h1).toBeInViewport({ ratio: 1 });
+
+      // The page that is already open: the menu closes and the focus goes to its heading again.
+      await button.tap();
+      await links.filter({ hasText: "How to clear your answers" }).tap();
+      await expectClosed(page);
+      await expect(h1).toBeFocused();
+      await expect(h1).toBeInViewport({ ratio: 1 });
+
+      // Back closes it too.
+      await button.tap();
+      await page.goBack();
+      await expect(page).toHaveURL(/\/$/);
+      await expectClosed(page);
+    });
+
+    test("works from a keyboard, and its links can't be reached while it is closed", async ({ page }) => {
+      await seed(page);
+      await page.goto("/about");
+      const { button, links } = menu(page);
+      await expect(button).toBeVisible();
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      await expect(links.first()).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expectClosed(page);
+      await expect(button).toBeFocused();
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => !!document.activeElement?.closest("main"))).toBe(true);
+    });
+
+    for (const lang of LANGS) {
+      test(`fits with the largest text and high contrast (${lang})`, async ({ page }) => {
+        await seed(page, { lang, textSize: "larger", highContrast: true });
+        await page.goto("/trust/platform");
+        const { button, list } = menu(page);
+        await button.tap();
+        await expect(list).toBeVisible();
+        expect(await sideways(page)).toEqual({ by: 0, wide: [] });
+        expect(await axeViolations(page)).toEqual([]);
+      });
+    }
+  });
+});
+
+test("wider screens show the main links in a row, with no Menu button", async ({ page }) => {
+  await seed(page, { lang: "es", textSize: "larger" });
+  for (const width of [640, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/trust");
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    await expect(nav.getByRole("link")).toHaveCount(5);
+    await expect(nav.getByRole("button")).toHaveCount(0);
+    expect(await sideways(page), `${width}px`).toEqual({ by: 0, wide: [] });
+  }
+});
+
 test.describe("reflow: 320px wide with the largest text", () => {
   test.use({ viewport: { width: 320, height: 640 } });
   for (const lang of LANGS) {
@@ -47,15 +182,8 @@ test.describe("reflow: 320px wide with the largest text", () => {
         await seed(page, { lang, textSize: "larger", answers });
         await page.goto(path);
         await expect(page.locator("main h1").first()).toBeVisible();
-        const overflow = await page.evaluate(() => {
-          const doc = document.documentElement;
-          const wide = [...document.querySelectorAll<HTMLElement>("body *")]
-            .filter((e) => e.getBoundingClientRect().right > doc.clientWidth + 1)
-            .slice(0, 5)
-            .map((e) => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}.${[...e.classList].slice(0, 3).join(".")}`);
-          return { scroll: doc.scrollWidth, client: doc.clientWidth, wide };
-        });
-        expect(overflow.scroll, `too wide: ${overflow.wide.join(" | ")}`).toBeLessThanOrEqual(overflow.client);
+        const { by, wide } = await sideways(page);
+        expect(by, `too wide: ${wide.join(" | ")}`).toBe(0);
       });
     }
   }
@@ -170,9 +298,30 @@ test.describe("printing the help plan", () => {
   });
 });
 
+test("on paper, 911 and 988 are black and a web address never squeezes the words of its link", async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 900 });
+  await seed(page, { answers: MISSOURI_ANSWERS });
+  for (const path of ["/help-now", "/results", "/trust/questions"]) {
+    await page.goto(path);
+    await expect(page.locator("main h1").first()).toBeVisible();
+    await page.emulateMedia({ media: "print" });
+    for (const button of await page.locator("main .btn:visible").all()) await expect(button).toHaveCSS("color", "rgb(0, 0, 0)");
+    const lines = await page.evaluate(() => {
+      // The height of each link's words, with the address the print styles add after them and then without it.
+      const heights = () => [...document.querySelectorAll('main a[href^="http"] > span:first-child')].map((e) => e.getBoundingClientRect().height);
+      const printed = heights();
+      document.styleSheets[0]!.insertRule("a::after { content: none !important }", 0);
+      return { printed, alone: heights() };
+    });
+    expect(lines.printed.length, path).toBeGreaterThan(0);
+    expect(lines.printed, path).toEqual(lines.alone);
+    await page.emulateMedia({ media: "screen" });
+  }
+});
+
 test("deep links load straight into the app (SPA fallback)", async ({ page }) => {
   await seed(page, { answers: MISSOURI_ANSWERS });
-  for (const path of ["/results", "/programs#need=food", "/find-help#step=needs", "/help-now", "/about", "/trust"]) {
+  for (const path of ["/results", "/programs#need=food", "/find-help#step=needs", "/help-now", "/about", "/trust", "/trust/clear", "/trust/gaps"]) {
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
     await expect(page.locator("main h1").first()).toBeVisible();
@@ -310,7 +459,7 @@ test.describe("Clear my answers now", () => {
     expect(await saved(page)).toContain('"MO"');
 
     const other = await context.newPage();
-    await other.goto("/trust");
+    await other.goto("/trust/clear");
     await press(other);
 
     await expect(page.getByRole("link", { name: /answer the questions/i })).toBeVisible();
@@ -321,7 +470,7 @@ test.describe("Clear my answers now", () => {
     test(`shows its message on a small phone, even from the bottom edge of the screen (${lang})`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 568 });
       await seed(page, { lang, textSize: "larger" });
-      await page.goto("/trust");
+      await page.goto("/trust/clear");
       const button = page.getByRole("button", { name: lang === "es" ? "Borrar mis respuestas ahora" : "Clear my answers now" });
       await button.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().bottom - window.innerHeight));
       await button.click();
@@ -339,7 +488,7 @@ test.describe("Clear my answers now", () => {
     const onward = page.getByRole("link", { name: /continue finding services/i });
     await expect(onward).toBeVisible();
 
-    await page.getByRole("contentinfo").getByRole("link", { name: "How we handle information and AI" }).click();
+    await page.getByRole("contentinfo").getByRole("link", { name: "How to clear your answers" }).click();
     await press(page);
 
     await page.goBack();

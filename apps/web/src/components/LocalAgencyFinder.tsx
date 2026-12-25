@@ -5,6 +5,7 @@ import { type AaaLookupResult, type Agency, type County, lookupAaa, normalizeZip
 import { useT } from "../lib/NavigatorContext";
 import { Choice } from "./Choice";
 import { ContactLink } from "./ContactLink";
+import { WithIcon } from "./Icon";
 
 /**
  * "Enter your ZIP code" → the local Area Agency on Aging (roadmap item 4).
@@ -65,7 +66,7 @@ export function LocalAgencyFinder({ state }: { state: string }) {
   return (
     <section aria-labelledby="local-agency" className="card space-y-4 rounded-xl border border-line bg-surface p-5">
       <h2 id="local-agency" className="text-[1.6rem] font-bold">
-        {la.title}
+        <WithIcon icon="pin">{la.title}</WithIcon>
       </h2>
       <p className="max-w-3xl">{la.intro}</p>
 

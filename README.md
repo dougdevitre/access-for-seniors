@@ -217,7 +217,7 @@ Then:
 - **For development:** see [`docs/installation.md`](docs/installation.md) and [`docs/quick-start.md`](docs/quick-start.md)
 - **Contributor architecture overview:** [`docs/architecture.md`](docs/architecture.md)
 - **Domain glossary (OAA, AAA, HCBS, etc.):** [`docs/glossary.md`](docs/glossary.md)
-- **Trust page (data, consent, AI, opting out):** [`docs/trust.md`](docs/trust.md), with a short public version at [seniors.dougdevitre.org/trust](https://seniors.dougdevitre.org/trust)
+- **Trust page (data, consent, AI, opting out):** [`docs/trust.md`](docs/trust.md), with short public pages at [seniors.dougdevitre.org/trust](https://seniors.dougdevitre.org/trust)
 
 ## Security & Compliance
 

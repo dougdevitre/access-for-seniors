@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { useT } from "../lib/NavigatorContext";
 import { collectSpeechBlocks, pickVoice, speechSupported, splitIntoChunks, type SpeechBlock } from "../lib/readAloud";
+import { Icon } from "./Icon";
 
 type Status = "idle" | "reading" | "noVoice" | "failed";
 
@@ -164,11 +165,11 @@ export function ReadAloud({ getRoots }: { getRoots: () => Element[] }) {
       <button
         type="button"
         onClick={reading ? stop : start}
-        className={`min-h-11 rounded-md border px-3 font-semibold ${
+        className={`inline-flex min-h-11 items-center gap-[0.4em] rounded-md border px-3 font-semibold ${
           reading ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink"
         }`}
       >
-        <span aria-hidden="true">{reading ? "■ " : "▶ "}</span>
+        <Icon name={reading ? "stop" : "speaker"} />
         {reading ? t.readAloud.stop : t.readAloud.start}
       </button>
       <p role="status" className={message ? "mt-2 max-w-xs text-[0.95rem] text-ink" : "sr-only"}>

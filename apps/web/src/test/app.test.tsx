@@ -10,6 +10,7 @@ import axe from "axe-core";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { TRUST_PAGES } from "../data/trustPages";
 import { EMPTY_ANSWERS, matchPrograms, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 
@@ -22,6 +23,9 @@ function renderAt(path: string, initialAnswers?: Answers) {
     </MemoryRouter>,
   );
 }
+
+/** The pages on information and AI. */
+const TRUST_PATHS = ["/trust", ...TRUST_PAGES.map(({ id }) => `/trust/${id}`)];
 
 async function expectNoAxeViolations(container: HTMLElement) {
   const results = await axe.run(container, {
@@ -43,7 +47,7 @@ const spanish = () => localStorage.setItem("afs.navigator.prefs.v1", JSON.string
 
 describe("crisis help is always one tap away", () => {
   it("shows 911 and 988 links on every page", () => {
-    for (const path of ["/", "/find-help", "/programs", "/about", "/trust", "/results"]) {
+    for (const path of ["/", "/find-help", "/programs", "/about", "/results", ...TRUST_PATHS]) {
       const { unmount } = renderAt(path);
       const bar = screen.getByRole("region", { name: /emergency and crisis help/i });
       expect(within(bar).getByRole("link", { name: /call 911/i })).toHaveAttribute("href", "tel:911");
@@ -461,7 +465,7 @@ describe("accessibility (axe)", () => {
     ["/programs", undefined],
     ["/help-now", done],
     ["/about", undefined],
-    ["/trust", undefined],
+    ...TRUST_PATHS.map((path): [string, undefined] => [path, undefined]),
     ["/missing-page", undefined],
   ];
   for (const [path, a] of pages) {
@@ -557,7 +561,7 @@ describe("Spanish", () => {
     ["/programs", undefined],
     ["/help-now", done],
     ["/about", undefined],
-    ["/trust", undefined],
+    ...TRUST_PATHS.map((path) => [path, undefined]),
   ] as [string, Answers | undefined][]) {
     it(`${path} in Spanish has no detectable WCAG A/AA violations`, async () => {
       spanish();

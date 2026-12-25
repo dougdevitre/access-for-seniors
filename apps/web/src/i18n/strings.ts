@@ -25,7 +25,7 @@ const en = {
   tagline: "Find help for older adults",
   pageTitleSuffix: "Access for Seniors",
   skipToContent: "Skip to main content",
-  nav: { label: "Main", home: "Home", findHelp: "Find help", programs: "All programs", urgent: "Urgent help", about: "About" },
+  nav: { label: "Main", menu: "Menu", close: "Close menu", home: "Home", findHelp: "Find help", programs: "All programs", urgent: "Urgent help", about: "About" },
   switchLanguage: "Español",
   switchLanguageLabel: "Ver esta página en español",
 
@@ -294,7 +294,7 @@ const en = {
     what2:
       "This page shows national programs everywhere, plus extra state programs where we have checked them (Missouri so far). Rules and availability vary by state and area, so the list is a starting point, not a decision about eligibility.",
     privacyTitle: "Your privacy",
-    /** Shown on this page in this order, and by name on the trust page (TrustPage.tsx). */
+    /** Shown on this page in this order, and by name on the trust pages (TrustPages.tsx). */
     privacy: {
       noTracking: "No sign-in, no ads, no tracking, and no cookies.",
       // Chromium was tested: reopening a closed tab brings sessionStorage back.
@@ -307,7 +307,8 @@ const en = {
         "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice. That sends the words it reads, which can include your answers and ZIP code, to the company behind the voice.",
       links: "Links to program websites open in a new tab. Those sites have their own privacy policies.",
     },
-    more: "For more detail, and how to clear your answers, see",
+    more: "For more detail, see",
+    moreShared: "On a shared device, see",
     accuracyTitle: "How we check information",
     accuracy: (date: string) =>
       `Program details come from official sources such as the Administration for Community Living, Medicare.gov, Medicaid.gov and state agencies. Phone numbers are checked against their official source and rechecked on a schedule. Program content was last checked in ${date}.`,
@@ -319,14 +320,17 @@ const en = {
   },
 
   /**
-   * The public trust page: a short, plain version of docs/trust.md.
-   * src/test/trust.test.tsx fails when the two stop saying the same thing.
+   * The public trust pages (TrustPages.tsx): a short, plain version of docs/trust.md. Each part after "short"
+   * is one page, and its name here is the end of that page's address: "website" is /trust/website.
+   * src/test/trust.test.tsx fails when the pages and docs/trust.md stop saying the same thing.
    * Say "would" for the full platform: it is a design, and no one uses it.
    */
   trust: {
     title: "How we handle information and AI",
     intro: "This is general information, not legal advice.",
     updated: (date: string) => `Last updated in ${date}.`,
+    more: "Read more",
+    next: "Next:",
 
     short: {
       title: "The short version",
@@ -337,7 +341,7 @@ const en = {
       ],
     },
 
-    site: {
+    website: {
       title: "This website (online)",
       intro: "It has been online since December 24, 2026.",
       keeps: "What it keeps",
@@ -364,7 +368,7 @@ const en = {
       ],
     },
 
-    plan: {
+    platform: {
       title: "The full platform (planned, not in use)",
       intro: "It would help people in senior living stay connected, with an AI companion, a staff dashboard, a family app, scores and alerts.",
       status: "This is only a design. No resident, family or facility uses it. What follows is a goal, not a promise.",
@@ -393,6 +397,12 @@ const en = {
             "With sharing off, family could still get simple reminders to call or visit, or a note about the resident's birthday. The emergency contact would still be told about a real emergency or a self-harm risk, after staff check.",
           ],
         },
+      ],
+    },
+
+    ai: {
+      title: "The full platform's AI (planned, not in use)",
+      parts: [
         {
           title: "What the AI would do",
           items: [
@@ -415,44 +425,46 @@ const en = {
       ],
     },
 
-    notYet: {
-      title: "What is not in place",
-      items: [
-        "We do not claim HIPAA compliance.",
-        "We have no security certification or outside audit, such as a SOC 2 report.",
-        "We have no signed health-privacy contract (a business associate agreement, or BAA) with a facility or outside company.",
-        "We have no privacy phone line or privacy email.",
-        "No person has checked the Missouri agency list in our ZIP code search yet.",
-      ],
-      /** Shown only while SPANISH_REVIEWED is false. */
-      spanish: "No professional has reviewed our Spanish text yet.",
+    gaps: {
+      title: "What is missing or not decided",
+      notYet: {
+        title: "What is not in place",
+        items: [
+          "We do not claim HIPAA compliance.",
+          "We have no security certification or outside audit, such as a SOC 2 report.",
+          "We have no signed health-privacy contract (a business associate agreement, or BAA) with a facility or outside company.",
+          "We have no privacy phone line or privacy email.",
+          "No person has checked the Missouri agency list in our ZIP code search yet.",
+        ],
+        /** Shown only while SPANISH_REVIEWED is false. */
+        spanish: "No professional has reviewed our Spanish text yet.",
+      },
+      open: {
+        title: "What is not decided yet",
+        intro: "These are some of the open questions about the full platform, which is only a plan.",
+        items: [
+          "How long some records would be kept, such as profiles and photos",
+          "What outside companies would keep, and if they could use it to train AI",
+          "Where the information would be stored",
+          "How people would be told about a data breach",
+          "How to ask for a copy of your information",
+          "How a resident could say no to the score",
+          "How a resident would see or correct what the AI remembers",
+          "Which privacy protections a facility could turn off. The design allows it, but does not say which ones.",
+          "If supervisors could read full talks",
+          "If family or staff could see a live written copy of a phone call. Parts of the design disagree.",
+        ],
+      },
     },
 
-    open: {
-      title: "What is not decided yet",
-      intro: "These are some of the open questions about the full platform.",
-      items: [
-        "How long some records would be kept, such as profiles and photos",
-        "What outside companies would keep, and if they could use it to train AI",
-        "Where the information would be stored",
-        "How people would be told about a data breach",
-        "How to ask for a copy of your information",
-        "How a resident could say no to the score",
-        "How a resident would see or correct what the AI remembers",
-        "Which privacy protections a facility could turn off. The design allows it, but does not say which ones.",
-        "If supervisors could read full talks",
-        "If family or staff could see a live written copy of a phone call. Parts of the design disagree.",
-      ],
-    },
-
-    report: {
+    questions: {
       title: "Questions and problems",
       issues: {
         link: "Post on GitHub",
         text: "Ask a question, or tell us if something here is wrong. Posts are public and need a free account. Leave out names, health details and anything private.",
       },
       security: { link: "Security policy on GitHub", text: "Found a security problem? Follow this policy. Please don't post it in public." },
-      full: { link: "Full version of this page on GitHub", text: "More detail, the sources and more open questions." },
+      full: { link: "Full version of these pages on GitHub", text: "More detail, the sources and more open questions." },
     },
   },
 
@@ -475,7 +487,7 @@ const es: Strings = {
   tagline: "Ayuda para personas mayores",
   pageTitleSuffix: "Access for Seniors",
   skipToContent: "Saltar al contenido principal",
-  nav: { label: "Principal", home: "Inicio", findHelp: "Buscar ayuda", programs: "Todos los programas", urgent: "Ayuda urgente", about: "Acerca de" },
+  nav: { label: "Principal", menu: "Menú", close: "Cerrar el menú", home: "Inicio", findHelp: "Buscar ayuda", programs: "Todos los programas", urgent: "Ayuda urgente", about: "Acerca de" },
   switchLanguage: "English",
   switchLanguageLabel: "View this page in English",
 
@@ -758,7 +770,8 @@ const es: Strings = {
         "El botón «Leer en voz alta» usa solo voces que, según su navegador, están incluidas en su dispositivo. Aun así, en algunos teléfonos la configuración de voz puede usar una voz en línea. En ese caso, las palabras que el teléfono lee en voz alta se envían a la empresa de esa voz. Esas palabras pueden incluir sus respuestas y su código postal.",
       links: "Los enlaces a sitios de programas se abren en una pestaña nueva. Esos sitios tienen sus propias políticas de privacidad.",
     },
-    more: "Para más detalles y para saber cómo borrar sus respuestas, vea",
+    more: "Para más detalles, vea",
+    moreShared: "En un dispositivo compartido, vea",
     accuracyTitle: "Cómo revisamos la información",
     accuracy: (date: string) =>
       `Los detalles de los programas vienen de fuentes oficiales como la Administración para la Vida Comunitaria (ACL), Medicare.gov, Medicaid.gov y agencias estatales. Los números de teléfono se revisan con su fuente oficial y se vuelven a revisar periódicamente. El contenido de los programas se revisó por última vez en ${date}.`,
@@ -775,6 +788,8 @@ const es: Strings = {
     title: "Cómo manejamos la información y la IA",
     intro: "Esta es información general, no asesoramiento legal.",
     updated: (date: string) => `Última actualización: ${date}.`,
+    more: "Más información",
+    next: "Siguiente:",
 
     short: {
       title: "En pocas palabras",
@@ -785,7 +800,7 @@ const es: Strings = {
       ],
     },
 
-    site: {
+    website: {
       title: "Este sitio web (en línea)",
       intro: "Está en línea desde el 24 de diciembre de 2026.",
       keeps: "Qué guarda",
@@ -812,7 +827,7 @@ const es: Strings = {
       ],
     },
 
-    plan: {
+    platform: {
       title: "La plataforma completa (planificada, no está en uso)",
       intro: "Ayudaría a quienes viven en centros residenciales para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de IA, un panel para el personal, una aplicación para la familia, puntajes y alertas.",
       status: "Es solo un diseño. Ningún residente, ninguna familia ni ningún centro la usa. Lo que sigue es una meta, no una promesa.",
@@ -841,6 +856,12 @@ const es: Strings = {
             "Con la opción de compartir desactivada, la familia aún podría recibir recordatorios sencillos para llamar o visitar, o una nota sobre el cumpleaños del residente. Al contacto de emergencia se le seguiría avisando de una emergencia real, o de un riesgo de que el residente quiera hacerse daño. Primero, el personal tendría que confirmarlo.",
           ],
         },
+      ],
+    },
+
+    ai: {
+      title: "La IA de la plataforma completa (planificada, no está en uso)",
+      parts: [
         {
           title: "Qué haría la IA",
           items: [
@@ -863,36 +884,38 @@ const es: Strings = {
       ],
     },
 
-    notYet: {
-      title: "Qué falta todavía",
-      items: [
-        "No afirmamos cumplir con HIPAA.",
-        "No tenemos ninguna certificación de seguridad ni auditoría externa, como un informe SOC 2.",
-        "No tenemos ningún contrato firmado de privacidad de la salud (en inglés, business associate agreement o BAA) con un centro ni con una empresa externa.",
-        "No tenemos teléfono ni correo electrónico para temas de privacidad.",
-        "Ninguna persona ha verificado todavía la lista de agencias de Missouri de nuestra búsqueda por código postal.",
-      ],
-      spanish: "Ningún profesional ha revisado todavía nuestro texto en español.",
+    gaps: {
+      title: "Qué falta y qué no se ha decidido",
+      notYet: {
+        title: "Qué falta todavía",
+        items: [
+          "No afirmamos cumplir con HIPAA.",
+          "No tenemos ninguna certificación de seguridad ni auditoría externa, como un informe SOC 2.",
+          "No tenemos ningún contrato firmado de privacidad de la salud (en inglés, business associate agreement o BAA) con un centro ni con una empresa externa.",
+          "No tenemos teléfono ni correo electrónico para temas de privacidad.",
+          "Ninguna persona ha verificado todavía la lista de agencias de Missouri de nuestra búsqueda por código postal.",
+        ],
+        spanish: "Ningún profesional ha revisado todavía nuestro texto en español.",
+      },
+      open: {
+        title: "Qué no se ha decidido",
+        intro: "Estas son algunas de las preguntas abiertas sobre la plataforma completa, que es solo un plan.",
+        items: [
+          "Cuánto tiempo se guardarían algunos registros, como los perfiles y las fotos",
+          "Qué guardarían las empresas externas, y si podrían usarlo para entrenar IA",
+          "Dónde se guardaría la información",
+          "Cómo se avisaría a las personas de una filtración de datos",
+          "Cómo pedir una copia de su información",
+          "Cómo podría un residente decir que no al puntaje",
+          "Cómo vería o corregiría un residente lo que la IA recuerda",
+          "Qué protecciones de privacidad podría desactivar un centro. El diseño lo permite, pero no dice cuáles.",
+          "Si los supervisores podrían leer las conversaciones completas",
+          "Si la familia o el personal podrían ver una copia escrita en vivo de una llamada. Algunas partes del diseño se contradicen.",
+        ],
+      },
     },
 
-    open: {
-      title: "Qué no se ha decidido",
-      intro: "Estas son algunas de las preguntas abiertas sobre la plataforma completa.",
-      items: [
-        "Cuánto tiempo se guardarían algunos registros, como los perfiles y las fotos",
-        "Qué guardarían las empresas externas, y si podrían usarlo para entrenar IA",
-        "Dónde se guardaría la información",
-        "Cómo se avisaría a las personas de una filtración de datos",
-        "Cómo pedir una copia de su información",
-        "Cómo podría un residente decir que no al puntaje",
-        "Cómo vería o corregiría un residente lo que la IA recuerda",
-        "Qué protecciones de privacidad podría desactivar un centro. El diseño lo permite, pero no dice cuáles.",
-        "Si los supervisores podrían leer las conversaciones completas",
-        "Si la familia o el personal podrían ver una copia escrita en vivo de una llamada. Algunas partes del diseño se contradicen.",
-      ],
-    },
-
-    report: {
+    questions: {
       title: "Preguntas y problemas",
       issues: {
         link: "Página de GitHub (en inglés) para publicar un mensaje",
@@ -902,7 +925,7 @@ const es: Strings = {
         link: "Política de seguridad informática en GitHub (en inglés)",
         text: "¿Encontró una falla de seguridad en este sitio web? Siga esta política. Por favor, no publique los detalles.",
       },
-      full: { link: "Versión completa de esta página en GitHub (en inglés)", text: "Más detalles, las fuentes y más preguntas abiertas." },
+      full: { link: "Versión completa de estas páginas en GitHub (en inglés)", text: "Más detalles, las fuentes y más preguntas abiertas." },
     },
   },
 

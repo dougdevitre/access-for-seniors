@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Choice } from "../components/Choice";
-import { NEEDS, type NeedId } from "../data/needs";
+import { NEED_ICONS, NEEDS, type NeedId } from "../data/needs";
 import { STATES } from "../data/states";
 import { localizeNeed } from "../i18n/localize";
 import type { Strings } from "../i18n/strings";
@@ -162,6 +162,7 @@ export function ScreenerPage() {
                 checked={answers.needs.includes(n.id)}
                 onChange={(e) => toggleNeed(n.id, e.target.checked)}
                 label={localizeNeed(n.id, lang).label}
+                icon={NEED_ICONS[n.id]}
                 hint={localizeNeed(n.id, lang).hint}
               />
             ))}

@@ -68,7 +68,7 @@ describe("vercel.json", () => {
     };
     const awsSendsToApp = (uri: string) => handler({ request: { uri } }).uri === "/index.html";
 
-    const appRoutes = ["/", "/find-help", "/results", "/programs", "/help-now", "/about", "/trust", "/find-help/", "/no-such-page"];
+    const appRoutes = ["/", "/find-help", "/results", "/programs", "/help-now", "/about", "/trust", "/trust/website", "/find-help/", "/no-such-page"];
     const filePaths = [
       "/favicon.svg",
       "/robots.txt",

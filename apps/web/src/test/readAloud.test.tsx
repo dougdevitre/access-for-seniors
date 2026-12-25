@@ -11,6 +11,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { NavigatorProvider } from "../lib/NavigatorContext";
+import { drawingsIn } from "./drawings";
 
 class FakeUtterance {
   voice: SpeechSynthesisVoice | null = null;
@@ -141,7 +142,9 @@ describe("read aloud", () => {
   it("stops when pressed again, and when Escape is pressed", async () => {
     const user = userEvent.setup();
     renderAt("/");
+    expect(drawingsIn(readButton())).toEqual(["speaker"]);
     await user.click(readButton());
+    expect(drawingsIn(stopButton())).toEqual(["stop"]);
     await user.click(stopButton());
     expect(synth.cancel).toHaveBeenCalled();
     expect(readButton()).toHaveFocus();

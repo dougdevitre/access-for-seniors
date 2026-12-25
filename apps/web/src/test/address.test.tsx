@@ -18,6 +18,7 @@ import { MemoryRouter, useLocation, type InitialEntry, type Location } from "rea
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "../App";
 import { NEEDS } from "../data/needs";
+import { TRUST_PAGES } from "../data/trustPages";
 import { EMPTY_ANSWERS, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 
@@ -228,6 +229,7 @@ describe("links between pages", () => {
       [{ pathname: "/help-now", state: { from: "screener" } }, done],
       ["/about", undefined],
       ["/trust", undefined],
+      ...TRUST_PAGES.map(({ id }): [InitialEntry, undefined] => [`/trust/${id}`, undefined]),
       ["/missing-page", undefined],
     ];
     let checked = 0;

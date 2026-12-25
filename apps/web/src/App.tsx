@@ -1,12 +1,13 @@
 import { Link, Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
+import { TRUST_PAGES } from "./data/trustPages";
 import { AboutPage } from "./pages/AboutPage";
 import { HelpNowPage } from "./pages/HelpNowPage";
 import { HomePage } from "./pages/HomePage";
 import { ProgramsPage } from "./pages/ProgramsPage";
 import { ResultsPage } from "./pages/ResultsPage";
 import { ScreenerPage } from "./pages/ScreenerPage";
-import { TrustPage } from "./pages/TrustPage";
+import { TrustPage, TrustSubPage } from "./pages/TrustPages";
 import { usePageTitle } from "./lib/usePageTitle";
 import { useT } from "./lib/NavigatorContext";
 
@@ -21,6 +22,10 @@ export function App() {
         <Route path="/help-now" element={<HelpNowPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/trust" element={<TrustPage />} />
+        {/* The key gives each page its own heading element, so a screen reader announces every new one. */}
+        {TRUST_PAGES.map(({ id }) => (
+          <Route key={id} path={`/trust/${id}`} element={<TrustSubPage key={id} id={id} />} />
+        ))}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>

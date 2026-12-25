@@ -1,11 +1,11 @@
 /**
- * The public trust page (/trust) is the short, plain version of docs/trust.md.
+ * The public trust pages (/trust, and the pages it links to) are the short, plain version of docs/trust.md.
  *
  * A trust page that has gone out of date is worse than none, so the claims
- * table below quotes each fact from both, word for word. When a fact changes (a
+ * lists below quote each fact from both, word for word. When a fact changes (a
  * contract is signed, a live AI test is run, Vercel's record keeping is
- * confirmed), the test fails until the page, in both languages, and
- * docs/trust.md all say so. It also fails when any word on the page is in no quote.
+ * confirmed), the test fails until its page, in both languages, and
+ * docs/trust.md all say so. It also fails when any word on a page is in no quote.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -18,11 +18,17 @@ import * as contacts from "../data/contacts";
 import { CONTACTS_ES, NEEDS_ES, PROGRAMS_ES, SPANISH_REVIEWED } from "../data/content.es";
 import { NEEDS } from "../data/needs";
 import { PROGRAMS } from "../data/programs";
+import { TRUST_PAGES } from "../data/trustPages";
 import { STRINGS, type Lang } from "../i18n/strings";
 import { EMPTY_ANSWERS, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 import { clearAnswers, clearOtherPages, loadAnswers, onClearRequest, saveAnswers } from "../lib/storage";
-import { TRUST_LAST_UPDATED } from "../pages/TrustPage";
+import { TRUST_LAST_UPDATED } from "../pages/TrustPages";
+import { drawingsIn } from "./drawings";
+
+/** The pages, in reading order: what is real comes before what is only planned. */
+const PAGES = ["/trust", "/trust/website", "/trust/clear", "/trust/platform", "/trust/ai", "/trust/gaps", "/trust/questions"] as const;
+type Path = (typeof PAGES)[number];
 
 const REPO_ROOT = resolve(__dirname, "../../../..");
 const TRUST_DOC = readFileSync(resolve(REPO_ROOT, "docs/trust.md"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
@@ -73,15 +79,15 @@ function renderAt(path: string, lang: Lang = "en") {
   );
 }
 
-/** The page's own text, without the header and footer. */
-function mainText(lang: Lang): string {
-  const { unmount } = renderAt("/trust", lang);
+/** A page's own text, without the header and footer. */
+function mainText(lang: Lang, path: Path): string {
+  const { unmount } = renderAt(path, lang);
   const text = [...screen.getByRole("main").querySelectorAll("h1, h2, h3, p, li, a, button")].map((e) => e.textContent).join("\n");
   unmount();
   return text;
 }
 
-/** The line with the date the page was updated. */
+/** The line with the date the pages were updated. */
 const DATE_LINE = { en: /^Last updated in [A-Z][a-z]+ \d{4}\.$/, es: /^Última actualización: [a-z]+ de \d{4}\.$/ };
 
 /** Every string in a block of interface text, however deeply it is grouped. */
@@ -102,137 +108,175 @@ beforeEach(() => {
   document.documentElement.lang = "en";
 });
 
-describe("the trust page", () => {
-  /** What the button and the links say. */
-  const BUTTON_AND_LINKS = {
-    en: [
-      "Clear my answers now",
-      "Post on GitHub (opens in a new tab)",
-      "Security policy on GitHub (opens in a new tab)",
-      "Full version of this page on GitHub (opens in a new tab)",
-    ],
-    es: [
-      "Borrar mis respuestas ahora",
-      "Página de GitHub (en inglés) para publicar un mensaje (se abre en una pestaña nueva)",
-      "Política de seguridad informática en GitHub (en inglés) (se abre en una pestaña nueva)",
-      "Versión completa de esta página en GitHub (en inglés) (se abre en una pestaña nueva)",
-    ],
-  };
-
-  it.each(["en", "es"] as const)("says exactly this on its button and links, and has no picture or hidden label (%s)", (lang) => {
-    renderAt("/trust", lang);
-    const main = screen.getByRole("main");
-    expect([...main.querySelectorAll("button, a")].map((e) => e.textContent)).toEqual(BUTTON_AND_LINKS[lang]);
-    expect(main.querySelector("img, svg, input, iframe, [aria-label], [title]")).toBeNull();
-  });
-
+describe("the trust pages", () => {
   // The headings say what is real and what is only planned, so each one is checked word for word.
-  const HEADINGS = {
-    en: [
-      "How we handle information and AI",
-      "The short version",
-      "This website (online)",
-      "What it keeps",
-      "What it does not do",
-      "What others can see",
-      "How to clear your answers",
-      "The full platform (planned, not in use)",
-      "What it would keep, and who would see it",
-      "Saying yes or no",
-      "What the AI would do",
-      "How we test the AI design",
-      "What is not in place",
-      "What is not decided yet",
-      "Questions and problems",
-    ],
-    es: [
-      "Cómo manejamos la información y la IA",
-      "En pocas palabras",
-      "Este sitio web (en línea)",
-      "Qué guarda",
-      "Qué no hace",
-      "Qué pueden ver otros",
-      "Cómo borrar sus respuestas",
-      "La plataforma completa (planificada, no está en uso)",
-      "Qué guardaría y quién lo vería",
-      "Decir sí o no",
-      "Qué haría la IA",
-      "Cómo probamos el diseño de la IA",
-      "Qué falta todavía",
-      "Qué no se ha decidido",
-      "Preguntas y problemas",
-    ],
+  const HEADINGS: Record<Lang, Record<Path, string[]>> = {
+    en: {
+      "/trust": ["How we handle information and AI", "The short version", "Read more"],
+      "/trust/website": ["This website (online)", "What it keeps", "What it does not do", "What others can see"],
+      "/trust/clear": ["How to clear your answers"],
+      "/trust/platform": ["The full platform (planned, not in use)", "What it would keep, and who would see it", "Saying yes or no"],
+      "/trust/ai": ["The full platform's AI (planned, not in use)", "What the AI would do", "How we test the AI design"],
+      "/trust/gaps": ["What is missing or not decided", "What is not in place", "What is not decided yet"],
+      "/trust/questions": ["Questions and problems"],
+    },
+    es: {
+      "/trust": ["Cómo manejamos la información y la IA", "En pocas palabras", "Más información"],
+      "/trust/website": ["Este sitio web (en línea)", "Qué guarda", "Qué no hace", "Qué pueden ver otros"],
+      "/trust/clear": ["Cómo borrar sus respuestas"],
+      "/trust/platform": ["La plataforma completa (planificada, no está en uso)", "Qué guardaría y quién lo vería", "Decir sí o no"],
+      "/trust/ai": ["La IA de la plataforma completa (planificada, no está en uso)", "Qué haría la IA", "Cómo probamos el diseño de la IA"],
+      "/trust/gaps": ["Qué falta y qué no se ha decidido", "Qué falta todavía", "Qué no se ha decidido"],
+      "/trust/questions": ["Preguntas y problemas"],
+    },
   };
 
-  it.each(["en", "es"] as const)("puts the live website first and says in the heading that the platform is not in use (%s)", (lang) => {
-    renderAt("/trust", lang);
-    const headings = within(screen.getByRole("main")).getAllByRole("heading");
-    expect(headings.map((h) => h.textContent)).toEqual(HEADINGS[lang]);
-    expect(document.title).toContain(HEADINGS[lang][0]);
+  /** What the button says, and the links that leave this site. */
+  const BUTTON_AND_LINKS: Record<Lang, Partial<Record<Path, string[]>>> = {
+    en: {
+      "/trust/clear": ["Clear my answers now"],
+      "/trust/questions": [
+        "Post on GitHub (opens in a new tab)",
+        "Security policy on GitHub (opens in a new tab)",
+        "Full version of these pages on GitHub (opens in a new tab)",
+      ],
+    },
+    es: {
+      "/trust/clear": ["Borrar mis respuestas ahora"],
+      "/trust/questions": [
+        "Página de GitHub (en inglés) para publicar un mensaje (se abre en una pestaña nueva)",
+        "Política de seguridad informática en GitHub (en inglés) (se abre en una pestaña nueva)",
+        "Versión completa de estas páginas en GitHub (en inglés) (se abre en una pestaña nueva)",
+      ],
+    },
+  };
+
+  it("are the ones the menu and the overview list, in the same order", () => {
+    expect(["/trust", ...TRUST_PAGES.map((page) => `/trust/${page.id}`)]).toEqual(PAGES);
   });
 
-  it.each(["en", "es"] as const)("has every fact under its own heading, because the heading changes what the words say (%s)", (lang) => {
+  it.each(["en", "es"] as const)("put the live website first and say in the heading that the platform is not in use (%s)", (lang) => {
+    for (const path of PAGES) {
+      const { unmount } = renderAt(path, lang);
+      const headings = within(screen.getByRole("main")).getAllByRole("heading");
+      expect(headings.map((h) => h.textContent)).toEqual(HEADINGS[lang][path]);
+      expect(headings.map((h) => h.tagName)).toEqual(headings.map((_, i) => (i === 0 ? "H1" : "H2")));
+      expect(document.title).toContain(HEADINGS[lang][path][0]);
+      unmount();
+    }
+  });
+
+  it.each(["en", "es"] as const)("say exactly this on their button and links, and each link names the page it opens (%s)", (lang) => {
+    const title = (path: string | null) => HEADINGS[lang][path as Path]?.[0];
+    PAGES.forEach((path, i) => {
+      const { unmount } = renderAt(path, lang);
+      const main = screen.getByRole("main");
+      // The overview lists the other pages. Each of those goes back to it first and on to the next one last.
+      const expected = path === "/trust" ? PAGES.slice(1).map(title) : [title("/trust"), ...(BUTTON_AND_LINKS[lang][path] ?? []), ...PAGES.slice(i + 1, i + 2).map(title)];
+      expect([...main.querySelectorAll("button, a")].map((e) => e.textContent), path).toEqual(expected);
+      for (const a of main.querySelectorAll('a[href^="/"]')) expect(title(a.getAttribute("href")), path).toBe(a.textContent);
+      unmount();
+    });
+  });
+
+  it("say nothing in a picture or a hidden label, and show no shield, lock or check mark next to words about information", () => {
+    for (const path of [...PAGES, "/about"]) {
+      const { unmount } = renderAt(path);
+      const main = screen.getByRole("main");
+      expect(main.querySelector("img, input, iframe, [aria-label], [title], svg:not([aria-hidden=true])"), path).toBeNull();
+      const drawings = drawingsIn(main);
+      expect(drawings.length, path).toBeGreaterThan(0);
+      expect(drawings.filter((name) => !name || /^(shield|lock|key|check|badge|seal)/i.test(name)), path).toEqual([]);
+      unmount();
+    }
+  });
+
+  it.each(["en", "es"] as const)("have every fact under its own heading, because the heading changes what the words say (%s)", (lang) => {
     // The first fact under each heading. The facts are in order (checked below), so none can slide past a heading.
-    const page = `\n${mainText(lang)}\n`;
-    expect(HEADINGS[lang].map((h) => CLAIMS.find((c) => page.indexOf(c[lang]) > page.indexOf(`\n${h}\n`))?.fact)).toEqual([
-      "the page is general information, not legal advice",
-      "in short: online, no AI, and no answers sent",
-      "the website went online on December 24, 2026",
-      "answers stay in this browser tab, and a reopened tab can bring them back",
-      "the website uses no AI, only simple rules",
-      "visit records can hold the internet address and the page, not the answers",
-      "the button clears this tab and tries the site's other open tabs",
-      "what the full platform is",
-      "full records of talks, memories and staff notes would be kept",
-      "residents are told the companion is a computer program",
-      "the companion would use an Anthropic model, by chat or phone",
-      "the tests are real, but the companion is not built",
-      "not in place: HIPAA compliance",
-      "the page lists only some of the open questions",
-      "posts on GitHub are public",
-    ]);
+    const firstFacts = (path: Path) => {
+      const page = `\n${mainText(lang, path)}\n`;
+      return HEADINGS[lang][path].map((h) => CLAIMS[path].find((c) => page.indexOf(c[lang]) > page.indexOf(`\n${h}\n`))?.fact);
+    };
+    expect(Object.fromEntries(PAGES.map((path) => [path, firstFacts(path)]))).toEqual({
+      "/trust": [
+        "the page is general information, not legal advice",
+        "in short: online, no AI, and no answers sent",
+        undefined, // only the links to the other pages
+      ],
+      "/trust/website": [
+        "the website went online on December 24, 2026",
+        "answers stay in this browser tab, and a reopened tab can bring them back",
+        "the website uses no AI, only simple rules",
+        "visit records can hold the internet address and the page, not the answers",
+      ],
+      "/trust/clear": ["the button clears this tab and tries the site's other open tabs"],
+      "/trust/platform": [
+        "what the full platform is",
+        "full records of talks, memories and staff notes would be kept",
+        "residents are told the companion is a computer program",
+      ],
+      "/trust/ai": [
+        "no one uses the full platform",
+        "the companion would use an Anthropic model, by chat or phone",
+        "the tests are real, but the companion is not built",
+      ],
+      "/trust/gaps": ["not in place: HIPAA compliance", "not in place: HIPAA compliance", "the page lists only some of the open questions"],
+      "/trust/questions": ["posts on GitHub are public"],
+    });
   });
 
-  it("says on the Spanish page that the Spanish is not reviewed", () => {
-    renderAt("/trust", "es");
-    expect(screen.getByText(STRINGS.es.translationNotice)).toBeInTheDocument();
+  it("say in Spanish that the Spanish is not reviewed", () => {
+    for (const path of PAGES) {
+      const { unmount } = renderAt(path, "es");
+      expect(screen.getByText(STRINGS.es.translationNotice), path).toBeInTheDocument();
+      unmount();
+    }
   });
 
-  it.each(["en", "es"] as const)("shows every line written for it, and every privacy line from the About page (%s)", (lang) => {
-    const text = mainText(lang);
+  it.each(["en", "es"] as const)("show every line written for them, and every privacy line from the About page (%s)", (lang) => {
+    const text = PAGES.map((path) => mainText(lang, path)).join("\n");
     const { trust, about } = STRINGS[lang];
-    const sometimes = [trust.clear.done, trust.notYet.spanish];
+    const sometimes = [trust.clear.done, trust.gaps.notYet.spanish];
     expect(strings([trust, about.privacy]).filter((line) => !text.includes(line) && !sometimes.includes(line))).toEqual([]);
     // Shown only after the button is pressed.
     expect(text).not.toContain(trust.clear.done);
-    expect(text.includes(trust.notYet.spanish)).toBe(!SPANISH_REVIEWED);
+    expect(text.includes(trust.gaps.notYet.spanish)).toBe(!SPANISH_REVIEWED);
   });
 
-  it("has as many points in Spanish as in English, in every list", () => {
+  it("have as many points in Spanish as in English, in every list", () => {
     expect(shape(STRINGS.es.trust)).toEqual(shape(STRINGS.en.trust));
   });
 
-  it("says when it was last updated, with a real date that is not in the future", () => {
+  it("say when they were last updated, with a real date that is not in the future", () => {
     expect(TRUST_LAST_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     // One day of slack, because "today" depends on the time zone.
     expect(Date.parse(TRUST_LAST_UPDATED)).toBeLessThan(Date.now() + 24 * 60 * 60 * 1000);
-    renderAt("/trust");
-    expect(screen.getByText(DATE_LINE.en)).toBeInTheDocument();
+    for (const path of PAGES) {
+      const { unmount } = renderAt(path);
+      expect(screen.getByText(DATE_LINE.en), path).toBeInTheDocument();
+      unmount();
+    }
   });
 });
 
-describe("the way to the trust page", () => {
+describe("the way to the trust pages", () => {
   it.each(["en", "es"] as const)("is in the footer of every page, and on the About page (%s)", (lang) => {
-    const name = STRINGS[lang].trust.title;
-    for (const path of ["/", "/find-help", "/results", "/programs", "/help-now", "/about", "/trust", "/missing-page"]) {
+    const { trust } = STRINGS[lang];
+    const links = [
+      { name: trust.title, href: "/trust" },
+      { name: trust.clear.title, href: "/trust/clear" },
+    ];
+    for (const path of ["/", "/find-help", "/results", "/programs", "/help-now", "/about", ...PAGES, "/missing-page"]) {
       const { unmount } = renderAt(path, lang);
-      expect(within(screen.getByRole("contentinfo")).getByRole("link", { name }), path).toHaveAttribute("href", "/trust");
+      for (const { name, href } of links) expect(within(screen.getByRole("contentinfo")).getByRole("link", { name }), path).toHaveAttribute("href", href);
       unmount();
     }
     renderAt("/about", lang);
-    const link = within(screen.getByRole("main")).getByRole("link", { name });
-    expect(link).toHaveAttribute("href", "/trust");
-    expect(link.closest("section")).toHaveAttribute("aria-labelledby", "privacy");
+    for (const { name, href } of links) {
+      const link = within(screen.getByRole("main")).getByRole("link", { name });
+      expect(link).toHaveAttribute("href", href);
+      expect(link.closest("section")).toHaveAttribute("aria-labelledby", "privacy");
+    }
   });
 });
 
@@ -244,12 +288,14 @@ describe("the footer", () => {
         "Educational information only. Access for Seniors is not legal, medical, mental health, financial or safety advice, and using it creates no professional relationship. In danger now? Call 911. For crisis support, call or text 988. Confirm anything important with the official source or a licensed professional.",
         "This site does not send your answers to anyone. It has no ads, no tracking and no sign-in.",
         "How we handle information and AI",
+        "How to clear your answers",
         "Part of Access To, open-source tools for the access gaps that matter most. About and privacy",
       ],
       es: [
         "Solo información educativa. Access for Seniors no ofrece asesoramiento legal, médico, de salud mental, financiero ni de seguridad, y usarlo no crea ninguna relación profesional. ¿Está en peligro ahora? Llame al 911. Para apoyo en crisis, llame o envíe un texto al 988. Confirme todo lo importante con la fuente oficial o con un profesional con licencia.",
         "Este sitio no envía a nadie lo que usted responde. No tiene anuncios, no rastrea y no pide iniciar sesión.",
         "Cómo manejamos la información y la IA",
+        "Cómo borrar sus respuestas",
         "Parte de Access To, herramientas de código abierto para las brechas de acceso que más importan. Acerca de este sitio y la privacidad",
       ],
     };
@@ -258,10 +304,10 @@ describe("the footer", () => {
   });
 });
 
-describe("the privacy promises outside this page", () => {
+describe("the privacy promises outside these pages", () => {
   /**
    * Every line in the app's texts (strings.ts, and the programs, phone lines and topics in src/data) that makes a promise
-   * about people's information (see PROMISE). Left out: the trust page and the About page's privacy lines, which have their
+   * about people's information (see PROMISE). Left out: the trust pages and the About page's privacy lines, which have their
    * own checks. The lines that say "confidential" are about another organization's service.
    */
   const PROMISES = {
@@ -328,7 +374,7 @@ describe("the privacy promises outside this page", () => {
   });
 
   it("are what docs/trust.md says", () => {
-    // If this fails, change these lines too, not only the trust page.
+    // If this fails, change these lines too, not only the trust pages.
     const quotes = [
       "There is no sign-in.",
       "The navigator does not use AI, analytics or tracking.",
@@ -342,10 +388,12 @@ describe("the privacy promises outside this page", () => {
 
 describe("links to GitHub", () => {
   const REPO = "https://github.com/dougdevitre/access-for-seniors";
+  /** All the links on the page that leave this site. */
+  const toGitHub = () => within(screen.getByRole("main")).getAllByRole("link").filter((a) => !a.getAttribute("href")!.startsWith("/"));
 
   it("open in a new tab, say so, and point at files that exist", () => {
-    renderAt("/trust");
-    const links = within(screen.getByRole("main")).getAllByRole("link");
+    renderAt("/trust/questions");
+    const links = toGitHub();
     expect(links.map((a) => a.getAttribute("href"))).toEqual([`${REPO}/issues`, `${REPO}/blob/main/SECURITY.md`, `${REPO}/blob/main/docs/trust.md`]);
     for (const a of links) {
       expect(a).toHaveAttribute("target", "_blank");
@@ -359,14 +407,15 @@ describe("links to GitHub", () => {
   });
 
   it("say on the Spanish page that they are in English", () => {
-    renderAt("/trust", "es");
-    for (const a of within(screen.getByRole("main")).getAllByRole("link")) expect(a).toHaveAccessibleName(/\(en inglés\)/i);
+    renderAt("/trust/questions", "es");
+    expect(toGitHub()).toHaveLength(3);
+    for (const a of toGitHub()) expect(a).toHaveAccessibleName(/\(en inglés\)/i);
   });
 
   it("send security problems to the policy, away from public posts, and print no email address", () => {
-    expect(STRINGS.en.trust.report.security.text).toMatch(/don't post it in public/i);
-    expect(STRINGS.es.trust.report.security.text).toMatch(/no publique los detalles/i);
-    for (const lang of ["en", "es"] as const) expect(mainText(lang)).not.toMatch(/\S@\S/);
+    expect(STRINGS.en.trust.questions.security.text).toMatch(/don't post it in public/i);
+    expect(STRINGS.es.trust.questions.security.text).toMatch(/no publique los detalles/i);
+    for (const path of PAGES) for (const lang of ["en", "es"] as const) expect(mainText(lang, path)).not.toMatch(/\S@\S/);
   });
 });
 
@@ -383,7 +432,7 @@ describe("clearing answers", () => {
 
   it.each(["en", "es"] as const)("says before the press that other tabs are cleared too, and names the button right (%s)", async (lang) => {
     const { about, button: label, done, items } = STRINGS[lang].trust.clear;
-    renderAt("/trust", lang);
+    renderAt("/trust/clear", lang);
     const press = screen.getByRole("button", { name: label });
     expect(screen.getByText(about).compareDocumentPosition(press)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(items[0]).toContain(label);
@@ -393,7 +442,7 @@ describe("clearing answers", () => {
   it("wipes the answers at once, in storage and in the app, and says what is left to do", async () => {
     const user = userEvent.setup();
     saveAnswers(ANSWERS);
-    renderAt("/trust");
+    renderAt("/trust/clear");
     expect(message()).toBeEmptyDOMElement();
     expect(loadAnswers()).toEqual(ANSWERS);
 
@@ -410,7 +459,7 @@ describe("clearing answers", () => {
 
   it("shows the message again on every press, so a screen reader announces it each time", async () => {
     const user = userEvent.setup();
-    renderAt("/trust");
+    renderAt("/trust/clear");
     const shown: string[] = [];
     const watch = new MutationObserver(() => message().textContent && shown.push(message().textContent!));
     watch.observe(message(), { childList: true, characterData: true, subtree: true });
@@ -425,7 +474,7 @@ describe("clearing answers", () => {
     const user = userEvent.setup();
     const asked = vi.fn();
     const stop = onClearRequest(asked);
-    renderAt("/trust");
+    renderAt("/trust/clear");
     await user.click(button());
     await waitFor(() => expect(asked).toHaveBeenCalledTimes(1));
     stop();
@@ -454,7 +503,7 @@ describe("clearing answers", () => {
   it("clears its own tab even when the browser has no messages between tabs and refuses to save", async () => {
     const user = userEvent.setup();
     saveAnswers(ANSWERS);
-    renderAt("/trust");
+    renderAt("/trust/clear");
     vi.stubGlobal("BroadcastChannel", undefined);
     const refused = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("full", "QuotaExceededError");
@@ -492,13 +541,20 @@ describe("clearing answers", () => {
   });
 });
 
+interface Claim {
+  fact: string;
+  en: string;
+  es: string;
+  doc: [string, ...string[]];
+}
+
 /**
- * Each fact on the page, quoted word for word from the English page, the Spanish page and docs/trust.md.
+ * Each fact on the pages, quoted word for word from the English page, the Spanish page and docs/trust.md.
+ * There is a list for each page, in the order the page says them.
  * From docs/trust.md, quote the whole sentences or table rows that state the fact, not a sentence there about what
  * this page says. If they mean something only under their heading, quote the heading first.
  */
-const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]] }[] = [
-  // The top of the page
+const OVERVIEW: Claim[] = [
   {
     fact: "the page is general information, not legal advice",
     en: "This is general information, not legal advice.",
@@ -537,8 +593,9 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
       "It has no SOC 2 report (an outside security audit) or any certification.",
     ],
   },
+];
 
-  // The website
+const WEBSITE: Claim[] = [
   {
     fact: "the website went online on December 24, 2026",
     en: "It has been online since December 24, 2026.",
@@ -552,7 +609,7 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
     doc: [
       "It keeps your answers only in your browser tab.",
       "Closing the tab clears them, but some browsers can bring back a closed tab with its answers.",
-      `| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the trust page wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |`,
+      `| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the "How to clear your answers" page wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |`,
     ],
   },
   {
@@ -668,11 +725,14 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
       "Those sites have their own privacy policies.",
     ],
   },
+];
+
+const CLEAR: Claim[] = [
   {
     fact: "the button clears this tab and tries the site's other open tabs",
     en: "This button clears your answers in this tab. It also tries to clear them in this site's other open tabs.",
     es: "Este botón borra sus respuestas en esta pestaña. También intenta borrarlas en otras pestañas abiertas de este sitio.",
-    doc: [`| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the trust page wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |`],
+    doc: [`| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the "How to clear your answers" page wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |`],
   },
   {
     fact: "on a shared device: clear the answers, then the history and saved form data",
@@ -701,14 +761,10 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
       "To leave less behind next time, use private browsing, and close the private window when you are done.",
     ],
   },
+];
 
-  // The planned platform
-  {
-    fact: "what the full platform is",
-    en: "It would help people in senior living stay connected, with an AI companion, a staff dashboard, a family app, scores and alerts.",
-    es: "Ayudaría a quienes viven en centros residenciales para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de IA, un panel para el personal, una aplicación para la familia, puntajes y alertas.",
-    doc: ["| The full platform: AI companion, caregiver dashboard, family app, engagement scores, alerts | Planned (design only) | It is written down as a design. No resident, family member or facility uses it. |"],
-  },
+/** Both pages about the platform say this, because people can open one of them without seeing the other. */
+const ONLY_A_DESIGN: Claim[] = [
   {
     fact: "no one uses the full platform",
     en: "This is only a design. No resident, family or facility uses it.",
@@ -721,6 +777,16 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
     es: "Lo que sigue es una meta, no una promesa.",
     doc: ["It is a design goal, not a working system and not a promise."],
   },
+];
+
+const PLATFORM: Claim[] = [
+  {
+    fact: "what the full platform is",
+    en: "It would help people in senior living stay connected, with an AI companion, a staff dashboard, a family app, scores and alerts.",
+    es: "Ayudaría a quienes viven en centros residenciales para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de IA, un panel para el personal, una aplicación para la familia, puntajes y alertas.",
+    doc: ["| The full platform: AI companion, caregiver dashboard, family app, engagement scores, alerts | Planned (design only) | It is written down as a design. No resident, family member or facility uses it. |"],
+  },
+  ...ONLY_A_DESIGN,
   {
     fact: "full records of talks, memories and staff notes would be kept",
     en: "It would keep information such as profiles, full records of talks with the AI, facts the AI remembers, staff notes and alerts.",
@@ -927,6 +993,10 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
       "First, someone the alert went to must mark it a real emergency or self-harm.",
     ],
   },
+];
+
+const AI: Claim[] = [
+  ...ONLY_A_DESIGN,
   {
     fact: "the companion would use an Anthropic model, by chat or phone",
     en: "It would talk with residents by chat or phone, using an AI model from Anthropic.",
@@ -1040,7 +1110,9 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
       "Conversations over many turns, such as staying with someone after a self-harm disclosure, memory, and session limits.",
     ],
   },
+];
 
+const GAPS: Claim[] = [
   // Not in place. Take a point off the page only when docs/trust.md says it is done.
   {
     fact: "not in place: HIPAA compliance",
@@ -1090,8 +1162,8 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
   // Open questions. When docs/trust.md marks one "Decided", its number and wording change and this fails.
   {
     fact: "the page lists only some of the open questions",
-    en: "These are some of the open questions about the full platform.",
-    es: "Estas son algunas de las preguntas abiertas sobre la plataforma completa.",
+    en: "These are some of the open questions about the full platform, which is only a plan.",
+    es: "Estas son algunas de las preguntas abiertas sobre la plataforma completa, que es solo un plan.",
     doc: [
       "## 10. Questions still open",
       "Because the platform is not built yet, some decisions are still open.",
@@ -1189,8 +1261,9 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
       'A "real-time transcript" option for hard-of-hearing residents, sent to the family or caregiver app, conflicts with the rules that family and staff see themes, not transcripts.',
     ],
   },
+];
 
-  // Questions and problems
+const QUESTIONS: Claim[] = [
   {
     fact: "posts on GitHub are public",
     en: "Ask a question, or tell us if something here is wrong. Posts are public and need a free account. Leave out names, health details and anything private.",
@@ -1217,28 +1290,41 @@ const CLAIMS: { fact: string; en: string; es: string; doc: [string, ...string[]]
   },
 ];
 
-describe("the page and docs/trust.md say the same thing", () => {
-  const en = mainText("en");
-  const es = mainText("es");
+const CLAIMS: Record<Path, Claim[]> = {
+  "/trust": OVERVIEW,
+  "/trust/website": WEBSITE,
+  "/trust/clear": CLEAR,
+  "/trust/platform": PLATFORM,
+  "/trust/ai": AI,
+  "/trust/gaps": GAPS,
+  "/trust/questions": QUESTIONS,
+};
 
-  it.each(CLAIMS)("$fact", (claim) => {
+describe("the pages and docs/trust.md say the same thing", () => {
+  const textOf = (lang: Lang) => Object.fromEntries(PAGES.map((path) => [path, mainText(lang, path)])) as Record<Path, string>;
+  const en = textOf("en");
+  const es = textOf("es");
+
+  it.each(PAGES.flatMap((path) => CLAIMS[path].map((claim) => ({ path, claim, fact: claim.fact }))))("$path: $fact", ({ path, claim }) => {
     const missing = [
-      ...(en.includes(claim.en) ? [] : [`English page: ${claim.en}`]),
-      ...(es.includes(claim.es) ? [] : [`Spanish page: ${claim.es}`]),
+      ...(en[path].includes(claim.en) ? [] : [`English page: ${claim.en}`]),
+      ...(es[path].includes(claim.es) ? [] : [`Spanish page: ${claim.es}`]),
       ...notInDoc(claim.doc).map((quote) => `docs/trust.md: ${quote}`),
     ];
     expect(missing, "quotes that are no longer there, word for word").toEqual([]);
   });
 
   it.each(["en", "es"] as const)("has every fact in its place, because words that move can say something else (%s)", (lang) => {
-    // The table is in page order.
-    const page = { en, es }[lang];
-    const inPageOrder = [...CLAIMS].sort((a, b) => page.indexOf(a[lang]) - page.indexOf(b[lang]));
-    expect(inPageOrder.map((c) => c.fact)).toEqual(CLAIMS.map((c) => c.fact));
+    // Each list is in page order.
+    for (const path of PAGES) {
+      const page = { en, es }[lang][path];
+      const inPageOrder = [...CLAIMS[path]].sort((a, b) => page.indexOf(a[lang]) - page.indexOf(b[lang]));
+      expect(inPageOrder.map((c) => c.fact)).toEqual(CLAIMS[path].map((c) => c.fact));
+    }
   });
 
   it("quotes every fact in the short answers at the top of docs/trust.md", () => {
-    const quoted = CLAIMS.flatMap((c) => c.doc);
+    const quoted = Object.values(CLAIMS).flat().flatMap((c) => c.doc);
     const noFact = ["More", "See the list", "Some decisions are still open.", "We list them so you know what to ask.", "A few are now decided and marked that way."];
     const short = sectionOf("## Short answers");
     expect(short, "the heading is still there").not.toEqual([]);
@@ -1246,27 +1332,31 @@ describe("the page and docs/trust.md say the same thing", () => {
   });
 
   it("covers every open question, and every point that is not in place", () => {
-    const { open, notYet } = STRINGS.en.trust;
-    expect(CLAIMS.filter((c) => c.fact.startsWith("open:"))).toHaveLength(open.items.length);
-    expect(CLAIMS.filter((c) => c.fact.startsWith("not in place:"))).toHaveLength(notYet.items.length + (SPANISH_REVIEWED ? 0 : 1));
+    const { open, notYet } = STRINGS.en.trust.gaps;
+    expect(GAPS.filter((c) => c.fact.startsWith("open:"))).toHaveLength(open.items.length);
+    expect(GAPS.filter((c) => c.fact.startsWith("not in place:"))).toHaveLength(notYet.items.length + (SPANISH_REVIEWED ? 0 : 1));
   });
 
-  it.each(["en", "es"] as const)("has a check for every word on the page, so none can go up or change unchecked (%s)", (lang) => {
-    // Every paragraph and point the page shows, however it ends. Checked elsewhere in this file: the headings (HEADINGS),
+  it.each(["en", "es"] as const)("has a check for every word on the pages, so none can go up or change unchecked (%s)", (lang) => {
+    // Every paragraph and point the pages show, however it ends. Checked elsewhere in this file: the headings (HEADINGS),
     // the button and links (BUTTON_AND_LINKS), and the message that shows after a press (DONE).
-    const { unmount } = renderAt("/trust", lang);
-    const main = screen.getByRole("main");
-    const points = [...main.querySelectorAll("p, li")].map((e) => e.textContent!).filter((s) => !DATE_LINE[lang].test(s));
-    main.querySelectorAll("p, li, h1, h2, h3, a, button").forEach((e) => e.remove());
-    expect(main.textContent, "words outside a paragraph, point, heading, link or button").toBe("");
-    unmount();
-    const unchecked = points.flatMap((point) => {
-      const left = point.split("");
-      for (const claim of CLAIMS) {
-        const at = point.indexOf(claim[lang]);
-        if (at >= 0) left.fill("\n", at, at + claim[lang].length);
-      }
-      return left.join("").split("\n").filter((rest) => /[\p{L}\p{N}]/u.test(rest));
+    const next = { en: "Next:", es: "Siguiente:" }[lang];
+    const unchecked = PAGES.flatMap((path) => {
+      const { unmount } = renderAt(path, lang);
+      const main = screen.getByRole("main");
+      main.querySelectorAll("a, button").forEach((e) => e.remove());
+      const points = [...main.querySelectorAll("p, li")].map((e) => e.textContent!.trim()).filter((s) => s !== next && !DATE_LINE[lang].test(s));
+      main.querySelectorAll("p, li, h1, h2").forEach((e) => e.remove());
+      expect(main.textContent, `words outside a paragraph, point, heading, link or button on ${path}`).toBe("");
+      unmount();
+      return points.flatMap((point) => {
+        const left = point.split("");
+        for (const claim of CLAIMS[path]) {
+          const at = point.indexOf(claim[lang]);
+          if (at >= 0) left.fill("\n", at, at + claim[lang].length);
+        }
+        return left.join("").split("\n").filter((rest) => /[\p{L}\p{N}]/u.test(rest));
+      });
     });
     expect(unchecked).toEqual([]);
   });
@@ -1290,10 +1380,8 @@ describe("the page and docs/trust.md say the same thing", () => {
     ];
     // "Cumpl" catches "cumple con HIPAA" (complies with it), but not "cumpleaños" (birthday).
     const claim = /HIPAA|SOC 2|\bBAA\b|certif|complian|comply|cumpl(?!eaños)|audit|guarant|garant|100 ?%|\b(is|are|es|son|está|están) (\S+ )?(safe|secure|segur[oa]s?)\b/i;
-    for (const page of [en, es]) {
-      const rest = page.split("\n").filter((line) => !honest.includes(line));
-      expect(rest.filter((line) => claim.test(line))).toEqual([]);
-    }
-    expect(honest.filter((line) => !en.includes(line) && !es.includes(line))).toEqual([]);
+    const lines = [en, es].flatMap((pages) => Object.values(pages).flatMap((page) => page.split("\n")));
+    expect(lines.filter((line) => !honest.includes(line) && claim.test(line))).toEqual([]);
+    expect(honest.filter((line) => !lines.includes(line))).toEqual([]);
   });
 });

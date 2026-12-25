@@ -1,9 +1,10 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { SPANISH_REVIEWED } from "../data/content.es";
 import { useT } from "../lib/NavigatorContext";
 import { HelpNowBar } from "./HelpNowBar";
 import { DisplaySettings, LanguageSwitch } from "./DisplaySettings";
+import { MainMenu } from "./MainMenu";
 import { ReadAloud } from "./ReadAloud";
 
 /**
@@ -19,17 +20,16 @@ export function Layout({ children }: { children: ReactNode }) {
   const noticeRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
 
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+  const toPageStart = () => {
     window.scrollTo?.(0, 0);
     const h1 = mainRef.current?.querySelector("h1");
-    if (h1) {
-      h1.setAttribute("tabindex", "-1");
-      h1.focus();
-    }
+    h1?.setAttribute("tabindex", "-1");
+    h1?.focus();
+  };
+
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else toPageStart();
   }, [pathname]);
 
   // The skip link moves focus itself instead of following "#main". Choices live after the "#"
@@ -41,14 +41,6 @@ export function Layout({ children }: { children: ReactNode }) {
     main.focus();
     main.scrollIntoView?.();
   };
-
-  const nav = [
-    { to: "/", label: t.nav.home, end: true },
-    { to: "/find-help", label: t.nav.findHelp },
-    { to: "/programs", label: t.nav.programs },
-    { to: "/help-now", label: t.nav.urgent },
-    { to: "/about", label: t.nav.about },
-  ];
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -73,25 +65,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <DisplaySettings />
           </div>
         </div>
-        <nav aria-label={t.nav.label} className="mx-auto max-w-5xl px-4 pb-2">
-          <ul className="flex flex-wrap gap-x-1 gap-y-1">
-            {nav.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `inline-flex min-h-11 items-center rounded-md px-2 font-semibold sm:px-3 ${
-                      isActive ? "bg-brand text-brand-ink no-underline" : "text-brand"
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <MainMenu toPageStart={toPageStart} />
       </header>
 
       {lang === "es" && !SPANISH_REVIEWED && (
@@ -111,11 +85,18 @@ export function Layout({ children }: { children: ReactNode }) {
             <strong className="text-ink">{t.footer.disclaimerSafety}</strong> {t.footer.disclaimerConfirm}
           </p>
           <p>{t.footer.privacy}</p>
-          <p className="no-print">
-            <Link to="/trust" className="inline-flex min-h-11 items-center">
-              {t.trust.title}
-            </Link>
-          </p>
+          <ul className="no-print">
+            <li>
+              <Link to="/trust" className="inline-flex min-h-11 items-center">
+                {t.trust.title}
+              </Link>
+            </li>
+            <li>
+              <Link to="/trust/clear" className="inline-flex min-h-11 items-center">
+                {t.trust.clear.title}
+              </Link>
+            </li>
+          </ul>
           <p className="no-print">
             {t.footer.partOf} <a href="https://dougdevitre.org">Access To</a>
             {t.footer.partOfRest} <Link to="/about">{t.footer.aboutLink}</Link>

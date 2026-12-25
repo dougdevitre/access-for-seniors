@@ -4,7 +4,7 @@ This page explains what Access For Seniors does with information, how consent wo
 
 It is for older adults, their families, and organizations that may use the platform. Examples are senior-living facilities and Area Agencies on Aging.
 
-A shorter version is on the website, in English and Spanish: [How we handle information and AI](https://seniors.dougdevitre.org/trust). This page has the detail, the sources and the main open questions.
+A shorter version is on the website, in English and Spanish: [How we handle information and AI](https://seniors.dougdevitre.org/trust) and the six short pages it links to. This page has the detail, the sources and the main open questions.
 
 This page is educational information only. It is not legal, medical or financial advice. If anyone is in danger, call **911**. For crisis support, call or text **988**.
 
@@ -47,7 +47,7 @@ The navigator helps older adults, families and caregivers find free and low-cost
 
 | What | Where | How long |
 |---|---|---|
-| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the [trust page](https://seniors.dougdevitre.org/trust) wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |
+| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the ["How to clear your answers" page](https://seniors.dougdevitre.org/trust/clear) wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |
 | Display settings: text size, high contrast, language | On this device, in this browser | Kept for your next visit |
 | Your ZIP code, when you look up a local agency | Only on the page while you use it | Never saved and never sent by the site. Your browser may keep it on this device, to fill in forms later. |
 
@@ -61,7 +61,7 @@ The navigator helps older adults, families and caregivers find free and low-cost
 
 The navigator does not use AI, analytics or tracking. It shows no ads and sets no cookies. Simple, written rules match your answers to programs. It does not send what you type to anyone. It makes no calls to other websites.
 
-The navigator's About page says these things, in English and Spanish. The public trust page repeats them:
+The navigator's About page says these things, in English and Spanish. The public trust pages repeat them:
 
 - "No sign-in, no ads, no tracking, and no cookies."
 - "Your answers are kept in this browser tab only. Closing the tab clears them, but some browsers can bring back a closed tab with its answers."
@@ -83,10 +83,10 @@ The navigator has been online since 2026-12-24 at [seniors.dougdevitre.org](http
 - Connections are private (HTTPS). Other sites cannot show the page inside theirs. The page cannot use your camera, microphone or location.
 - **The hosting company keeps visit records.** Like most websites, the host logs requests. Vercel says it collects information about traffic to the websites it hosts, such as the visitor's internet (IP) address and a rough location worked out from it ([Vercel privacy notice](https://vercel.com/legal/privacy-notice)).
 - **How long they are kept is not confirmed for this site.** Vercel's documentation says the request logs a site owner can see are kept for 1 day on the plan this site uses, or 30 days if an add-on called Observability Plus is on ([Vercel runtime logs](https://vercel.com/docs/logs/runtime)). Its privacy notice gives no fixed period for the rest ([question 1](#10-questions-still-open)).
-- **What a visit record can show:** which page your browser loads from the site, and when. Moving between pages inside the navigator does not load a new page, so most of what you do never reaches the host. If you reload a page or open a saved link, the host receives which page it is, such as "All programs" or "Urgent help". It does not receive what you picked. A topic or state on "All programs", and the step you are on in the questions, sit after the # sign in the address, and browsers never send that part to a website. A yes to the danger question is not in the address at all. Your other answers and your ZIP code are never in an address.
+- **What a visit record can show:** which page your browser loads from the site, and when. Moving between pages inside the navigator does not load a new page, so most of what you do never reaches the host. If you reload a page or open a saved link, the host receives which page it is, such as "All programs", "Urgent help" or "How to clear your answers". It does not receive what you picked. A topic or state on "All programs", and the step you are on in the questions, sit after the # sign in the address, and browsers never send that part to a website. A yes to the danger question is not in the address at all. Your other answers and your ZIP code are never in an address.
 - **Earlier, this was different.** When the navigator first went online, on 2026-12-24, the topic, the state and the step were in the part of the address that is sent, and a yes to the danger question added a mark to it. A visit record from before the change can hold them, if someone reloaded a page or opened a saved link ([question 1](#10-questions-still-open)). A link saved before the change still sends them each time it is opened.
 - Looking up a ZIP code sends nothing to the host. The Missouri agency list is part of the app, and everyone gets the same files. Until early on 2026-12-25, the list was a separate file. So a visit record from before then can show that a Missouri ZIP code was looked up, but not which one.
-- The About page mentions visit records briefly. The public trust page adds that we can see some of them, that they can show a rough location, that how long they are kept is not confirmed, and that records from the site's first hours can hold more.
+- The About page mentions visit records briefly. The public trust pages add that we can see some of them, that they can show a rough location, that how long they are kept is not confirmed, and that records from the site's first hours can hold more.
 - No visitor-counting service is used. Vercel's Web Analytics is off for this site.
 
 A second hosting setup, for Amazon Web Services, is written but not in use. Its README says: "Nothing here has been deployed." If the navigator moved there, visit records would be kept for 90 days.
@@ -94,13 +94,13 @@ A second hosting setup, for Amazon Web Services, is written but not in use. Its 
 ### For technical reviewers: the navigator
 
 - Answers are in `sessionStorage`, key `afs.navigator.answers.v1`. Display settings are in `localStorage`, key `afs.navigator.prefs.v1`. Both are in [`storage.ts`](../apps/web/src/lib/storage.ts).
-- Closing a tab ends its `sessionStorage`, but reopening a closed tab can restore it. We checked this in Chromium on 2026-12-25: a reopened tab still had its stored answers, and a new tab had none. "Clear my answers now" on the trust page and "Start over" on the help plan both empty the stored answers.
-- Each tab has its own answers. So the trust page's button also sends a message on a `BroadcastChannel`, which stays inside the browser, and this site's other open pages clear theirs. A page that the Back button brings back from memory reads the stored answers again. "Start over" clears only its own tab.
+- Closing a tab ends its `sessionStorage`, but reopening a closed tab can restore it. We checked this in Chromium on 2026-12-25: a reopened tab still had its stored answers, and a new tab had none. "Clear my answers now" on the "How to clear your answers" page and "Start over" on the help plan both empty the stored answers.
+- Each tab has its own answers. So "Clear my answers now" also sends a message on a `BroadcastChannel`, which stays inside the browser, and this site's other open pages clear theirs. A page that the Back button brings back from memory reads the stored answers again. "Start over" clears only its own tab.
 - If the browser refuses to save, the app carries on without saving. When saved answers are read back, any unexpected value is dropped. A code comment in `storage.ts` says: "Nothing is sent to a server."
 - Read aloud is in [`ReadAloud.tsx`](../apps/web/src/components/ReadAloud.tsx) and [`readAloud.ts`](../apps/web/src/lib/readAloud.ts). It uses the browser's `speechSynthesis` and picks only voices with `localService: true`, a value the browser reports and the navigator cannot verify. It starts only from a button press.
 - The ZIP lookup is in [`LocalAgencyFinder.tsx`](../apps/web/src/components/LocalAgencyFinder.tsx). The ZIP stays in component memory. The Missouri pack (`mo.json`) is built into the app's main script, so a lookup makes no request. [`oneFile.test.ts`](../apps/web/src/test/oneFile.test.ts) fails if the build splits it off.
-- The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx). The public trust page is [`TrustPage.tsx`](../apps/web/src/pages/TrustPage.tsx), and it uses the same privacy lines.
-- [`trust.test.tsx`](../apps/web/src/test/trust.test.tsx) fails when the public trust page and this document stop saying the same thing. It quotes this document word for word, so a sentence that is only reworded here can fail it too. If you change a fact here, change it there too, in both languages, along with the page's "Last updated" date.
+- The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx). The public trust pages are in [`TrustPages.tsx`](../apps/web/src/pages/TrustPages.tsx), and they use the same privacy lines.
+- [`trust.test.tsx`](../apps/web/src/test/trust.test.tsx) fails when the public trust pages and this document stop saying the same thing. It quotes this document word for word, so a sentence that is only reworded here can fail it too. If you change a fact here, change it there too, in both languages, along with the pages' "Last updated" date.
 - "No AI, analytics or calls to other sites" comes from a search of the navigator's source code. The [browser tests](../apps/web/e2e/helpers.ts) check it too: they fail if the browser asks for anything but the site's own pages and files. They cannot see something sent at the moment a page is left. [`address.test.tsx`](../apps/web/src/test/address.test.tsx) searches the code, and fails if it finds another package or script, a common way to send data in the background (such as `fetch`) or to set a cookie, or saving outside `storage.ts`. These tests check the code and a test copy of the site, not the live site.
 - The live site is hosted on Vercel, with its settings in [`vercel.json`](../vercel.json). The Content-Security-Policy includes `connect-src 'self'` and `frame-ancestors 'none'`.
 - Headers force HTTPS, send no referrer, deny framing, and block camera, microphone and location. [`vercel-config.test.ts`](../infra/test/vercel-config.test.ts) fails if they stop matching the AWS setup's.
@@ -431,7 +431,7 @@ In the AI tests ([section 6](#6-how-we-test-the-ai-design)), every phone number 
 
 **Navigator (Online):**
 
-- To clear your answers at once, go to the tab where you used the navigator. Press "Clear my answers now" on the trust page (linked at the bottom of every page), or "Start over" on your help plan. Each tab keeps its own answers, so check every tab where you used the navigator.
+- To clear your answers at once, go to the tab where you used the navigator. Press "Clear my answers now" on the "How to clear your answers" page (linked at the bottom of every page), or "Start over" on your help plan. Each tab keeps its own answers, so check every tab where you used the navigator.
 - Closing the tab also clears them, but some browsers can bring back a closed tab with its answers. On a shared device, clear them first. Then clear the browser history and saved form data too.
 - To remove saved display settings, clear this site's data in your browser. In your browser settings, look for Privacy, then "Clear browsing data" or "Cookies and site data."
 - To leave less behind next time, use private browsing, and close the private window when you are done.
@@ -545,7 +545,7 @@ Smaller questions are listed at the end of [`consent-ux.md`](../references/conse
 
 - **A security problem:** follow [`SECURITY.md`](../SECURITY.md). Email the address listed there with the subject "[SECURITY] Access For Seniors Vulnerability Report." Please do not open a public issue.
 - The stated targets are a reply within 48 hours, a first assessment within 7 days, and a fix within 30 days for critical issues.
-- **Out-of-date or wrong information in the navigator:** tell the project's maintainers on GitHub, as the About page and the trust page say.
+- **Out-of-date or wrong information in the navigator:** tell the project's maintainers on GitHub, as the About page and the trust pages say.
 - **Anything else:** open an issue in the project's GitHub repository. Issues are public, so leave out names, health details and anything private. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 There is no privacy phone line or privacy email yet ([question 27](#10-questions-still-open)).

@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+import { type IconName, WithIcon } from "./Icon";
 
 interface Props {
   type: "radio" | "checkbox";
@@ -7,11 +8,12 @@ interface Props {
   checked: boolean;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
   label: string;
+  icon?: IconName;
   hint?: string;
 }
 
 /** A large, tappable radio or checkbox card. The whole card is the label. */
-export function Choice({ type, name, value, checked, onChange, label, hint }: Props) {
+export function Choice({ type, name, value, checked, onChange, label, icon, hint }: Props) {
   const id = `${name}-${value}`;
   return (
     <label
@@ -29,7 +31,7 @@ export function Choice({ type, name, value, checked, onChange, label, hint }: Pr
         aria-describedby={hint ? `${id}-hint` : undefined}
       />
       <span>
-        <span className="block font-semibold">{label}</span>
+        <span className="block font-semibold">{icon ? <WithIcon icon={icon}>{label}</WithIcon> : label}</span>
         {hint && (
           <span id={`${id}-hint`} className="block text-muted">
             {hint}
