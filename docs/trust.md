@@ -59,7 +59,7 @@ The navigator helps older adults, families and caregivers find free and low-cost
 
 ### No AI, no tracking
 
-The navigator does not use AI, analytics or tracking. Simple, written rules match your answers to programs. It does not send what you type to anyone. It makes no calls to other websites.
+The navigator does not use AI, analytics or tracking. It shows no ads and sets no cookies. Simple, written rules match your answers to programs. It does not send what you type to anyone. It makes no calls to other websites.
 
 The navigator's About page says these things, in English and Spanish. The public trust page repeats them:
 
@@ -100,7 +100,7 @@ A second hosting setup, for Amazon Web Services, is written but not in use. Its 
 - Read aloud is in [`ReadAloud.tsx`](../apps/web/src/components/ReadAloud.tsx) and [`readAloud.ts`](../apps/web/src/lib/readAloud.ts). It uses the browser's `speechSynthesis` and picks only voices with `localService: true`, a value the browser reports and the navigator cannot verify. It starts only from a button press.
 - The ZIP lookup is in [`LocalAgencyFinder.tsx`](../apps/web/src/components/LocalAgencyFinder.tsx). The ZIP stays in component memory. The Missouri pack (`mo.json`) is built into the app's main script, so a lookup makes no request. [`oneFile.test.ts`](../apps/web/src/test/oneFile.test.ts) fails if the build splits it off.
 - The About-page text is in [`strings.ts`](../apps/web/src/i18n/strings.ts), shown on [`AboutPage.tsx`](../apps/web/src/pages/AboutPage.tsx). The public trust page is [`TrustPage.tsx`](../apps/web/src/pages/TrustPage.tsx), and it uses the same privacy lines.
-- [`trust.test.tsx`](../apps/web/src/test/trust.test.tsx) fails when the public trust page and this document stop saying the same thing. If you change a fact here, change it there too, in both languages, along with the page's "Last updated" date.
+- [`trust.test.tsx`](../apps/web/src/test/trust.test.tsx) fails when the public trust page and this document stop saying the same thing. It quotes this document word for word, so a sentence that is only reworded here can fail it too. If you change a fact here, change it there too, in both languages, along with the page's "Last updated" date.
 - "No AI, analytics or calls to other sites" comes from a search of the navigator's source code.
 - The live site is hosted on Vercel, with its settings in [`vercel.json`](../vercel.json). The Content-Security-Policy includes `connect-src 'self'` and `frame-ancestors 'none'`.
 - Headers force HTTPS, send no referrer, deny framing, and block camera, microphone and location. [`vercel-config.test.ts`](../infra/test/vercel-config.test.ts) fails if they stop matching the AWS setup's.

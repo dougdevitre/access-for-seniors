@@ -150,7 +150,10 @@ Program and agency names (Medicare, Area Agency on Aging) stay as they are, beca
 1. Change `docs/trust.md`.
 2. Change the `trust` text in `src/i18n/strings.ts`, in English and Spanish. The privacy lines are shared with the About page (`about.privacy`).
 3. Set `TRUST_LAST_UPDATED` in `src/pages/TrustPage.tsx`.
-4. Update the claims table in `src/test/trust.test.tsx`. It checks each fact in all three places. It fails when they stop matching, or when any words in a paragraph or point on the page are in no check. For the page, match whole sentences, without `.*`, so that no word can change unnoticed. For `docs/trust.md`, match whole sentences that state the fact, from their first word to the full stop, not a heading. Use `.*` there only to skip from one sentence to the next, because no test sees a change in the words it skips. When a point counts only under its heading, as with "Not tested yet", put `[^#]*` between the two, so the point can't move under another heading. The headings, the date line, the button, the links, the message after the button and the footer have their own checks in the same file.
+4. Update the claims table in `src/test/trust.test.tsx`. It quotes each fact word for word from the English page, the Spanish page and `docs/trust.md`. It fails when a quote is no longer there, or when any words in a paragraph or point on the page are in no quote.
+   - From `docs/trust.md`, quote whole sentences or table rows. If one means something only under its heading, as with "Not tested yet", quote the heading first.
+   - If a sentence was only reworded, check that all three still say the same thing. Then paste in the new wording.
+   - The same file also checks, word for word, the headings, the date line, the button and its message, the links, the footer, and the privacy promises on the home page and by the ZIP code box.
 
 Never add a compliance or certification claim that isn't true today.
 
