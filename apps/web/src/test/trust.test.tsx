@@ -170,6 +170,13 @@ describe("the trust pages", () => {
     }
   });
 
+  it("keep what the AI would do inside the frame that says it is only a design, and the real tests outside it", () => {
+    renderAt("/trust/ai");
+    const frame = within(screen.getByText(/^This is only a design/).parentElement!);
+    expect(frame.getByRole("heading", { name: "What the AI would do" })).toBeInTheDocument();
+    expect(frame.queryByRole("heading", { name: "How we test the AI design" })).toBeNull();
+  });
+
   it.each(["en", "es"] as const)("say exactly this on their button and links, and each link names the page it opens (%s)", (lang) => {
     const title = (path: string | null) => HEADINGS[lang][path as Path]?.[0];
     const backTo = { en: "Back to: ", es: "Volver a: " }[lang];
@@ -231,12 +238,12 @@ describe("the trust pages", () => {
       ],
       "/trust/clear": ["the button clears this tab and tries the site's other open tabs"],
       "/trust/platform": [
-        "what the full platform is",
+        "in short: online, no AI, and no answers sent",
         "full records of talks, memories and staff notes would be kept",
         "residents are told the companion is a computer program",
       ],
       "/trust/ai": [
-        "what the full platform is",
+        "in short: online, no AI, and no answers sent",
         "the companion would use an Anthropic model, by chat or phone",
         "the tests are real, but the companion is not built",
       ],
@@ -626,6 +633,26 @@ const WHAT_IT_IS: Claim = {
   doc: ["| The full platform: AI companion, caregiver dashboard, family app, engagement scores, alerts | Planned (design only) | It is written down as a design. No resident, family member or facility uses it. |"],
 };
 
+/** On the pages about the platform too, so nobody leaves them thinking that this website's AI hears or reads them. */
+const THIS_WEBSITE: Claim[] = [
+  {
+    fact: "in short: online, no AI, and no answers sent",
+    en: "This website is online. It uses no AI, and it does not send your answers to us or anyone else.",
+    es: "Este sitio web está en línea. No usa inteligencia artificial (IA), y no envía lo que usted responde, ni a nosotros ni a nadie más.",
+    doc: [
+      'The free "Find Help" navigator is online at seniors.dougdevitre.org, since 2026-12-24.',
+      "The navigator uses no AI.",
+      "It does not send what you type or pick to us or to anyone else.",
+    ],
+  },
+  {
+    fact: "in short: read aloud can send words to a voice company on some phones",
+    en: "If you use read aloud, some phones may send the words it reads to a voice company.",
+    es: "Si usa el botón «Leer en voz alta», algunos teléfonos pueden enviar las palabras que leen a una empresa de voz.",
+    doc: ["If you use read aloud, some phones may send the words it reads to a voice company."],
+  },
+];
+
 const ONLY_A_DESIGN: Claim[] = [
   {
     fact: "no one uses the full platform",
@@ -651,22 +678,7 @@ const OVERVIEW: Claim[] = [
       "It is not legal, medical or financial advice.",
     ],
   },
-  {
-    fact: "in short: online, no AI, and no answers sent",
-    en: "This website is online. It uses no AI, and it does not send your answers to us or anyone else.",
-    es: "Este sitio web está en línea. No usa inteligencia artificial (IA), y no envía lo que usted responde, ni a nosotros ni a nadie más.",
-    doc: [
-      'The free "Find Help" navigator is online at seniors.dougdevitre.org, since 2026-12-24.',
-      "The navigator uses no AI.",
-      "It does not send what you type or pick to us or to anyone else.",
-    ],
-  },
-  {
-    fact: "in short: read aloud can send words to a voice company on some phones",
-    en: "If you use read aloud, some phones may send the words it reads to a voice company.",
-    es: "Si usa el botón «Leer en voz alta», algunos teléfonos pueden enviar las palabras que leen a una empresa de voz.",
-    doc: ["If you use read aloud, some phones may send the words it reads to a voice company."],
-  },
+  ...THIS_WEBSITE,
   VISIT_RECORDS,
   {
     fact: "in short: visit records from the site's first hours can hold some answers",
@@ -819,6 +831,15 @@ const CLEAR: Claim[] = [
   BROWSER_HISTORY,
   ZIP_CODE,
   {
+    fact: "a printed or saved help plan stays behind too",
+    en: "If you printed your help plan or saved it as a PDF, take the pages with you and delete the file.",
+    es: "Si imprimió su plan de ayuda o lo guardó como PDF, llévese las hojas y borre el archivo.",
+    doc: [
+      "If you printed your help plan or saved it as a PDF, take the pages with you and delete the file.",
+      "The plan shows the state and topics you picked.",
+    ],
+  },
+  {
     fact: "display settings go when the site's data is cleared",
     en: "To remove your text size, contrast and language settings, clear this site's data in your browser settings.",
     es: "Para quitar las opciones de tamaño de letra, contraste e idioma, borre los datos de este sitio en la configuración de su navegador.",
@@ -839,6 +860,7 @@ const CLEAR: Claim[] = [
 ];
 
 const PLATFORM: Claim[] = [
+  ...THIS_WEBSITE,
   WHAT_IT_IS,
   ...ONLY_A_DESIGN,
   {
@@ -1060,6 +1082,7 @@ const PLATFORM: Claim[] = [
 ];
 
 const AI: Claim[] = [
+  ...THIS_WEBSITE,
   WHAT_IT_IS,
   ...ONLY_A_DESIGN,
   {

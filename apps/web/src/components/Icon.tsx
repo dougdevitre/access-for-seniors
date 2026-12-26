@@ -75,7 +75,7 @@ export function Icon({ name, className = "" }: { name: IconName; className?: str
  */
 export function WithIcon({ icon, children }: { icon: IconName; children: ReactNode }) {
   return (
-    <span className="flex flex-wrap items-start gap-x-[0.5em]">
+    <span className="flex min-w-0 flex-wrap items-start gap-x-[0.5em]">
       {/* Half the line height less half the drawing: the middle of the first line. */}
       <Icon name={icon} className="mt-[calc(0.5lh-0.625em)]" />
       <span className="max-w-full flex-1">{children}</span>

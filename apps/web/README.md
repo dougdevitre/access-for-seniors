@@ -32,7 +32,7 @@ npm run size -w apps/web   # gzip size of dist against size-budget.json (after a
 | `/about` | Privacy, how information is checked, disclaimer |
 | `/trust` | How information and AI are handled, in a few lines, with a list of the pages below. Together they are the short version of [`docs/trust.md`](../../docs/trust.md) |
 | `/trust/website`, `/trust/clear` | What this website keeps, does not do and can show to others. How to clear your answers, with a button that does it |
-| `/trust/platform`, `/trust/ai` | The full platform and its AI: planned, not in use |
+| `/trust/platform`, `/trust/ai` | The full platform and its AI: planned, not in use. Both start with what this website does today |
 | `/trust/gaps`, `/trust/questions` | What is missing or not decided. Where to ask a question or report a problem |
 
 These pages have fixed text, but they are part of the same app, not separate HTML files. Opening or reloading one shows the host which page it was, as with any other page here. Moving between them inside the site does not.
@@ -41,9 +41,9 @@ These pages have fixed text, but they are part of the same app, not separate HTM
 
 - On phones, the main links and the pages on information and AI sit behind one full-width "Menu" button. On wider screens (640px and up) the main links are a row that is always there, and the other pages are reached from the footer, the About page and `/trust`.
 - 911 and 988 are never in the menu. They are in the red bar at the top of every page.
-- The list opens in the page itself. Nothing is covered, and the next item with the Tab key is the next one on the screen. If the first link would be below the screen, as on a small phone with large text, the page moves until it shows.
+- The list opens in the page itself. Nothing is covered, and the next item with the Tab key is the next one on the screen. If the first two links would be below the screen, as on a small phone with large text, the page moves until they show.
 - It closes when a page or a question step opens, on Escape, with the "Menu" button itself, and with the "Close menu" button after the last link. After Escape or either button, the focus is on the "Menu" button. A page picked from the menu starts at its heading, even if it was already open.
-- A second tap within 0.4 seconds counts as part of the first. Some people tap everything twice, and the second tap would close the menu again, or press what had just moved under the finger. This is for the menu only: a tap on 911 or 988 is never ignored.
+- A second tap within 0.4 seconds, on the same thing or in the same place, counts as part of the first when either one is on the menu. Some people tap everything twice. The second tap would close the menu again, press something on the page that just opened, or open the menu of the next page. A link that calls or texts a number is never ignored.
 - Code: `src/components/MainMenu.tsx`. The trust pages in it come from `src/data/trustPages.ts`, as do the routes, the list on `/trust` and the "Next" links.
 
 ### Icons
@@ -51,7 +51,7 @@ These pages have fixed text, but they are part of the same app, not separate HTM
 - `src/components/Icon.tsx` holds small line drawings made for this site, one path each. There is no icon font or package, and nothing extra to download.
 - An icon goes next to words that say the same thing, never in place of them. Screen readers skip it. Use `WithIcon` for a heading or a link on its own line, so the icon lines up with the first line of the words.
 - The size is in the style sheet, and grows with the text. `Icon` also sets a width and a height for phones too old to read the style sheet. Without them, one icon would fill the screen.
-- The row of links leaves its icons out between 640 and 1024px, where they can push it onto a second line.
+- The row of links leaves its icons out below 1024px, or below 1280px with the largest text. There they can push it onto a second line.
 - Each topic has one icon (`NEED_ICONS` in `src/data/needs.ts`), the same on the home page, in the questions and in the help plan.
 - No lock, shield or check mark on the trust pages or next to a line about privacy: they could read as a promise that information is secure.
 - `src/test/menu.test.tsx` fails if an icon is read by screen readers, stands alone, has no width and height, or is no longer used anywhere. A browser test fails if one has no shape, sticks out of its box or doesn't grow with the text.
@@ -71,7 +71,7 @@ The host receives the path and the query string of every page it serves, and can
 ### Safety behavior (from `SKILL.md`, aging-services navigation)
 
 - A red bar on every page links to 911 and 988. The crisis numbers are never behind a question.
-- The first question is "Is anyone in danger right now?" A **yes** goes straight to `/help-now`, with a way back to the screener.
+- The first question is "Is anyone in danger right now?" A **yes** goes straight to `/help-now`, with a way back to the screener. The button to call 911 comes first there, before any explanation, so a small phone shows it without scrolling.
 - The state is asked once and can be skipped. Missouri programs are labelled **"Missouri only"**. Everyone else gets the national route, with a note that state rules vary.
 - Programs a person may not qualify for are never hidden. They move down the list and get a "May not apply" note, because eligibility is the program's decision.
 
@@ -81,14 +81,15 @@ The host receives the path and the query string of every page it serves, and can
 - Large tap targets (at least 44px), and links are always underlined.
 - One question per screen. Every question is a fieldset with a legend, and errors use `role="alert"`.
 - **When the browser translates the page.** People who read neither English nor Spanish may use their browser's translation, which swaps every piece of text on the page. After that, React can only change words that are alone in an element. So words that can change while a page is open, such as an agency's name or a button's label, get an element of their own: `<span>{contact.label}</span>`. `src/test/translatePage.ts` imitates the browser for the tests. Known limit: if someone then presses this site's own language button, some words stay in the old language until the page is reloaded.
-- A skip link, and focus moves to the page heading on every navigation and step change.
+- A skip link, and focus moves to the page heading on every navigation and step change. If the heading would be below the screen or at its bottom edge, as on many phones, the page starts at the heading. Then the answers, or the number to call, show without scrolling.
 - A unique `<title>` per page, and `prefers-reduced-motion` is respected.
 - The print stylesheet turns results into a clean "My Help Plan" with the URLs written out.
 - `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
 - Browser tests (`npm run e2e`, Playwright with Chromium) check what jsdom can't, against the production build:
   - axe with **color contrast on**, on 16 pages and question steps, in both languages and both themes.
-  - The menu on iPhone SE, iPhone 13 and Pixel 5, in both languages: hidden until opened, targets at least 48px high, no sideways scrolling, no axe violations while open, and 911 and 988 still on screen at the normal text size. It closes on Escape, "Close menu", Back and a picked page, and takes a double tap as one tap. With the largest text on the iPhone SE, the first link comes into view when it opens. There is no "Menu" button from 640px up.
+  - The menu on iPhone SE, iPhone 13 and Pixel 5, in both languages: hidden until opened, targets at least 48px high, no sideways scrolling, no axe violations while open, and 911 and 988 still on screen at the normal text size. It closes on Escape, "Close menu", Back and a picked page, and takes a double tap as one tap, whatever is under the finger by the second one. With the largest text on the iPhone SE, the first two links come into view when it opens. With the browser's own text at 200%, nothing in it sticks out. There is no "Menu" button from 640px up.
   - The crisis bar keeps every link on screen with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5. It stays on one row on the wider phones. On the 320px iPhone SE it may take a second row when the device font is wide, as it is on CI's Linux machines.
+  - On the 320px iPhone SE with large text, in both languages: the danger question shows its answers, and a "yes" shows the 911 button, without scrolling.
   - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow).
   - The white focus ring on the crisis bar, and the skip link.
   - Every request during a walk through the programs list, the trust pages and the screener, with reloads: known pages only, never a query string.
@@ -100,9 +101,9 @@ The host receives the path and the query string of every page it serves, and can
   - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the main links sit behind the "Menu" button, the text-size and contrast controls sit behind another, and the crisis bar uses shorter labels so it fits on one row on most phones.
 - **Hand check still to do for the menu:** open it, pick a page and close it with VoiceOver on an iPhone and TalkBack on an Android phone. The button should say "Menu" and whether it is expanded or collapsed. The tests check this in Chromium only.
-- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 113.0 kB of JavaScript and 118.4 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 113.3 kB of JavaScript and 118.7 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
   - The JavaScript limit was 110 kB until 2026-12-25. The trust pages, nearly all of them text in two languages, add about 7 kB. They can't go in a file of their own, because the host would then see who opened them (`src/test/oneFile.test.ts`).
-  - The phone menu, the icons and the split into separate trust pages add about 3.8 kB to the whole download, 3.6 kB of it JavaScript.
+  - The phone menu, the icons and the split into separate trust pages add about 4.2 kB to the whole download, 3.9 kB of it JavaScript.
   - The Missouri agency list is stored twice. People read and check `data-sources/aaa/mo-lookup.json`. The app carries a small copy that a script makes from it (`src/data/aaa/mo.json`), which takes 4 kB less. A test opens the small copy and fails if it says anything the readable list doesn't. See [`data-sources/aaa/README.md`](data-sources/aaa/README.md).
 
 ### Spanish (Español)

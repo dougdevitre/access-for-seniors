@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ContactLink } from "../components/ContactLink";
-import { Icon, WithIcon } from "../components/Icon";
+import { WithIcon } from "../components/Icon";
 import { AAA_PACK_STATES, LocalAgencyFinder } from "../components/LocalAgencyFinder";
 import { ProgramCard } from "../components/ProgramCard";
 import { TalkAboutHelp } from "../components/TalkAboutHelp";
@@ -56,9 +56,8 @@ export function ResultsPage() {
           {state ? ` · ${state}` : ""}
         </p>
         <div className="no-print flex flex-wrap gap-3">
-          <button type="button" onClick={() => window.print()} className="btn inline-flex min-h-12 items-center gap-[0.5em] rounded-lg border-2 border-brand bg-brand px-5 font-bold text-brand-ink">
-            <Icon name="print" />
-            {r.print}
+          <button type="button" onClick={() => window.print()} className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-5 text-left font-bold text-brand-ink">
+            <WithIcon icon="print">{r.print}</WithIcon>
           </button>
           <Link to={choicesLink("/find-help", { step: "needs" })} className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand no-underline hover:underline">
             {r.change}

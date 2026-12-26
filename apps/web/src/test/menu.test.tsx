@@ -129,33 +129,88 @@ describe("the menu", () => {
     expectClosed();
   });
 
-  it("takes a double tap as one tap, because some people tap everything twice", () => {
-    renderAt("/about");
-    // The second tap lands on the Menu button: it was there already, or the page has just moved it under the finger.
-    const tapTwice = (first: HTMLElement) => {
+  describe("takes a double tap as one tap, because some people tap everything twice", () => {
+    /** A tap at (100, 300), or `away` pixels below it. "false" means that the browser won't follow a link by itself. */
+    const tap = (target: Element, away = 0) => fireEvent.click(target, { clientX: 100, clientY: 300 + away });
+    /** The second tap lands on what is there by then. The page may have just moved it under the finger. */
+    const tapTwice = (first: Element, second: () => Element, away = 8) => {
       pause = 1000;
-      fireEvent.click(first);
+      tap(first);
       pause = 150;
-      fireEvent.click(menuButton());
+      return tap(second(), away);
     };
-    tapTwice(menuButton());
-    expectOpen();
-    tapTwice(closeButton()!);
-    expectClosed();
-    tapTwice(menuButton());
-    tapTwice(within(list()).getByRole("link", { name: "All programs" }));
-    expect(where).toBe("/programs");
-    expectClosed();
-  });
+    const inList = (name: string) => within(list()).getByRole("link", { name });
 
-  it("ignores a second tap that lands on a link, and doesn't leave it to the browser", () => {
-    renderAt("/about");
-    fireEvent.click(menuButton());
-    pause = 150;
-    // "false" means that the browser won't follow the link by itself. That would load the site again.
-    expect(fireEvent.click(within(list()).getByRole("link", { name: "All programs" }))).toBe(false);
-    expect(where).toBe("/about");
-    expectOpen();
+    it("on the button, and on a link in the list", () => {
+      renderAt("/about");
+      tapTwice(menuButton(), menuButton);
+      expectOpen();
+      tapTwice(closeButton()!, menuButton);
+      expectClosed();
+      expect(tapTwice(menuButton(), () => inList("All programs"))).toBe(false);
+      expect(where).toBe("/about");
+      expectOpen();
+      tapTwice(inList("All programs"), menuButton);
+      expect(where).toBe("/programs");
+      expectClosed();
+      // From a keyboard, too: a key held down presses the button again and again.
+      pause = 1000;
+      fireEvent.click(menuButton());
+      pause = 150;
+      for (let i = 0; i < 3; i++) fireEvent.click(menuButton());
+      expectOpen();
+    });
+
+    it("when the second tap lands on the page that has just opened, however many follow", () => {
+      renderAt("/about", { answers: { ...EMPTY_ANSWERS, state: "MO" } });
+      const clear = () => screen.getByRole("button", { name: "Clear my answers now" });
+      const saved = () => sessionStorage.getItem("afs.navigator.answers.v1");
+      fireEvent.click(menuButton());
+      expect(tapTwice(inList("How to clear your answers"), clear)).toBe(false);
+      expect(tap(clear())).toBe(false);
+      expect(saved()).toContain("MO");
+      pause = 1000;
+      tap(clear());
+      expect(saved() ?? "").not.toContain("MO");
+    });
+
+    it("when the first one is on the page, and the Menu button of the next page lands under the finger", () => {
+      renderAt("/");
+      tapTwice(screen.getByRole("link", { name: "Start finding help" }), menuButton);
+      expect(where).toBe("/find-help");
+      expectClosed();
+    });
+
+    it("but never a press that is meant", () => {
+      renderAt("/about");
+      // Somewhere else, however soon.
+      tapTwice(menuButton(), () => inList("All programs"), 60);
+      expect(where).toBe("/programs");
+      // After a tap that just missed.
+      tapTwice(list(), menuButton);
+      expectOpen();
+      // From a keyboard, which has no place on the screen, on another link.
+      pause = 1000;
+      fireEvent.click(menuButton());
+      fireEvent.click(menuButton());
+      pause = 150;
+      fireEvent.click(inList("Urgent help"));
+      expect(where).toBe("/help-now");
+      expectClosed();
+      // A number to call or text.
+      const reached: string[] = [];
+      for (const number of ["tel:911", "sms:988"]) {
+        const link = () => screen.getByRole("main").querySelector(`a[href^="${number}"]`)!;
+        pause = 1000;
+        fireEvent.click(menuButton());
+        link().addEventListener("click", (e) => {
+          reached.push(number);
+          e.preventDefault(); // this test's browser can't open a phone app
+        });
+        tapTwice(inList("Urgent help"), link);
+      }
+      expect(reached).toEqual(["tel:911", "sms:988"]);
+    });
   });
 
   it("keeps 911 and 988 outside, so they never wait behind a button", () => {

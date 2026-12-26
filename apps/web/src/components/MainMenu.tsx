@@ -1,4 +1,4 @@
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, matchPath, useLocation, useNavigationType } from "react-router";
 import { TRUST_PAGES } from "../data/trustPages";
 import { useT } from "../lib/NavigatorContext";
@@ -20,9 +20,9 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   const { pathname, hash, key } = useLocation();
   const inPlace = useNavigationType() === "REPLACE";
   const [open, setOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const firstRef = useRef<HTMLLIElement>(null);
-  const lastPress = useRef(-Infinity);
+  const secondRef = useRef<HTMLLIElement>(null);
   /** Closed with a button or Escape, not by opening a page. */
   const byHand = useRef(false);
 
@@ -38,7 +38,8 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   useEffect(() => {
     if (!open) return;
     // On a small phone with large text, the list can open below the edge of the screen, as if nothing had happened.
-    firstRef.current?.scrollIntoView?.({ block: "nearest" });
+    // Two links show that it is a list.
+    secondRef.current?.scrollIntoView?.({ block: "nearest" });
     // The focus may be in the list, which has just gone away.
     return () => {
       if (byHand.current) buttonRef.current?.focus();
@@ -52,24 +53,38 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
     setOpen(false);
   };
 
-  // Some people tap everything twice, and a shaky hand can too. The second tap would undo the first one, or press
-  // what has just moved under the finger.
-  const skipSecondTap = (e: MouseEvent) => {
-    if (e.timeStamp - lastPress.current < 400) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    lastPress.current = e.timeStamp;
-  };
+  // Some people tap everything twice, and a shaky hand can too. The second tap would undo the first one, or press what
+  // has just moved under the finger: a link in the list, something on the page that has just opened, or "Menu" itself.
+  // So when one of the two is in the menu, the second one doesn't count if it comes within 0.4 seconds, on the same
+  // thing or in the same place. A press somewhere else always counts, and so does a number to call or text.
+  useEffect(() => {
+    let last = { at: -Infinity, x: 0, y: 0, on: null as Element | null, inMenu: false };
+    const skipSecondTap = (e: MouseEvent) => {
+      const on = (e.target as Element).closest("a, button");
+      const inMenu = navRef.current!.contains(on);
+      // A press from a keyboard or a helper app can come without a place on the screen: 0, 0.
+      const near = e.clientX + e.clientY > 0 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40;
+      const again =
+        e.timeStamp - last.at < 400 && (inMenu || last.inMenu) && (near || on === last.on) && !on?.matches('[href^="tel:"], [href^="sms:"]');
+      if (again) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      // A tap that missed doesn't stop the next one.
+      if (on || again) last = { at: e.timeStamp, x: e.clientX, y: e.clientY, on, inMenu: inMenu || again };
+    };
+    document.addEventListener("click", skipSecondTap, true);
+    return () => document.removeEventListener("click", skipSecondTap, true);
+  }, []);
 
   const item = (to: string, icon: IconName, label: string) => {
     const here = matchPath(to, pathname) !== null;
     return (
-      // The drawings are left out where they can push the row onto a second line, such as on a tablet.
+      // The drawings are left out where they can push the row onto a second line: on a tablet, or with the largest text.
       <Link
         to={to}
         aria-current={here ? "page" : undefined}
-        className={`flex min-h-12 items-center rounded-md px-[12px] py-1 font-semibold break-words sm:inline-flex sm:min-h-11 sm:max-lg:[&_svg]:hidden ${
+        className={`flex min-h-12 items-center rounded-md px-[12px] py-1 font-semibold break-words sm:inline-flex sm:min-h-11 sm:max-lg:[&_svg]:hidden sm:max-xl:in-data-[text-size=larger]:[&_svg]:hidden ${
           here ? "bg-brand text-brand-ink no-underline" : "text-brand"
         }`}
       >
@@ -80,11 +95,11 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
 
   return (
     <nav
+      ref={navRef}
       aria-label={t.nav.label}
       onKeyDown={(e) => {
         if (open && e.key === "Escape") close();
       }}
-      onClickCapture={skipSecondTap}
       className="mx-auto max-w-5xl px-4 pb-3 sm:pb-2"
     >
       <button ref={buttonRef} type="button" aria-expanded={open} aria-controls="main-menu" onClick={open ? close : () => setOpen(true)} className={BUTTON}>
@@ -92,8 +107,8 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
         <span>{t.nav.menu}</span>
       </button>
       <ul id="main-menu" className={`${open ? "my-2 space-y-1" : "hidden"} sm:my-0 sm:flex sm:flex-wrap sm:gap-1 sm:space-y-0`}>
-        <li ref={firstRef}>{item("/", "home", t.nav.home)}</li>
-        <li>{item("/find-help", "search", t.nav.findHelp)}</li>
+        <li>{item("/", "home", t.nav.home)}</li>
+        <li ref={secondRef}>{item("/find-help", "search", t.nav.findHelp)}</li>
         <li>{item("/programs", "list", t.nav.programs)}</li>
         <li>{item("/help-now", "alert", t.nav.urgent)}</li>
         <li>{item("/about", "info", t.nav.about)}</li>

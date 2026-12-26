@@ -23,11 +23,12 @@ export function Layout({ children }: { children: ReactNode }) {
   const toPageStart = () => {
     window.scrollTo?.(0, 0);
     const h1 = mainRef.current?.querySelector("h1");
-    h1?.setAttribute("tabindex", "-1");
-    h1?.focus();
-    // On a small phone the heading can be below the first screen. The browser scrolls to what gets the focus, but
-    // not when it has the focus already, as when the menu has just closed and called this too.
-    h1?.scrollIntoView?.({ block: "nearest" });
+    if (!h1) return;
+    h1.setAttribute("tabindex", "-1");
+    h1.focus({ preventScroll: true });
+    // On a phone the heading can be below the first screen, or at its bottom edge with nothing under it. Then it goes to
+    // the top, so that as much of the page as possible shows: the number to call, or the answers to a question.
+    if (h1.getBoundingClientRect().bottom > window.innerHeight - 40) h1.scrollIntoView?.();
   };
 
   useEffect(() => {

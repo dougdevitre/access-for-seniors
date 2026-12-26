@@ -106,7 +106,7 @@ function TrustFrame({ icon, title, back = false, children }: { icon: IconName; t
             </Link>
           </p>
         )}
-        <h1 className="text-[1.8rem] leading-tight font-bold">
+        <h1 className="scroll-mt-3 text-[1.8rem] leading-tight font-bold">
           <WithIcon icon={icon}>{title}</WithIcon>
         </h1>
         <p className="text-muted">{t.trust.updated(formatMonthYear(TRUST_LAST_UPDATED, lang))}</p>
@@ -174,6 +174,7 @@ function Platform() {
   const { intro, undecided, parts } = t.trust.platform;
   return (
     <>
+      <NotThisSite />
       <p>{intro}</p>
       <OnlyPlanned />
       <Part icon="folder" {...parts[0]!}>
@@ -191,6 +192,7 @@ function Ai() {
   const { parts } = t.trust.ai;
   return (
     <>
+      <NotThisSite />
       <p>{t.trust.platform.intro}</p>
       {/* The tests are real, so they stay outside the frame. */}
       <OnlyPlanned>
@@ -247,6 +249,12 @@ function See({ id }: { id: TrustPageId }) {
       {t.trust.see} <Link to={`/trust/${id}`}>{t.trust[id].title}</Link>.
     </>
   );
+}
+
+/** What is true of this website, from the short version. Without it, a page about a planned AI can read as if it were here. */
+function NotThisSite() {
+  const { t } = useT();
+  return <p>{t.trust.short.items[0]}</p>;
 }
 
 /** The dashed frame sets a plan apart from what is real. The words say it too, here and in the page's heading. */

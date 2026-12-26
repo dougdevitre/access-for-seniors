@@ -44,8 +44,9 @@ export function HelpNowPage() {
         <h2 id="danger-title" className="text-[1.4rem] font-bold text-danger">
           <WithIcon icon="alert">{h.dangerTitle}</WithIcon>
         </h2>
-        <p>{h.dangerBody}</p>
+        {/* The number comes before the sentence, so that it is on the first screen of a small phone too. */}
         <ContactLink contact={EMERGENCY_911} prominent />
+        <p>{h.dangerBody}</p>
       </section>
 
       <section aria-labelledby="crisis-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">

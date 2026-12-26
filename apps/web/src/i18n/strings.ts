@@ -366,6 +366,7 @@ const en = {
       done: "The answers in this tab are cleared. If you used this site in another tab, check that they are gone there too. On a shared device, also clear your browser history.",
       items: [
         "On a shared device, press \"Clear my answers now\" on this page before you close the tab. Then clear your browser history and saved form data.",
+        "If you printed your help plan or saved it as a PDF, take the pages with you and delete the file.",
         "To remove your text size, contrast and language settings, clear this site's data in your browser settings.",
         "To leave less behind next time, use private browsing, and close the private window when you are done.",
       ],
@@ -833,6 +834,7 @@ const es: Strings = {
       done: "Las respuestas de esta pestaña se borraron. Si usó este sitio en otra pestaña, compruebe que también se borraron allí. En un dispositivo compartido, borre también el historial del navegador.",
       items: [
         "En un dispositivo compartido, presione «Borrar mis respuestas ahora» en esta página antes de cerrar la pestaña. Después, borre el historial del navegador y los datos de formularios guardados.",
+        "Si imprimió su plan de ayuda o lo guardó como PDF, llévese las hojas y borre el archivo.",
         "Para quitar las opciones de tamaño de letra, contraste e idioma, borre los datos de este sitio en la configuración de su navegador.",
         "Para dejar menos rastro la próxima vez, use la navegación privada y cierre la ventana privada al terminar.",
       ],

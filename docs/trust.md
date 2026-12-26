@@ -434,6 +434,7 @@ In the AI tests ([section 6](#6-how-we-test-the-ai-design)), every phone number 
 - To clear your answers at once, go to the tab where you used the navigator. Press "Clear my answers now" on the "How to clear your answers" page (linked at the bottom of every page), or "Start over" on your help plan. Each tab keeps its own answers, so check every tab where you used the navigator.
 - Closing the tab also clears them, but some browsers can bring back a closed tab with its answers. On a shared device, clear them first. Then clear the browser history and saved form data too.
 - To remove saved display settings, clear this site's data in your browser. In your browser settings, look for Privacy, then "Clear browsing data" or "Cookies and site data."
+- If you printed your help plan or saved it as a PDF, take the pages with you and delete the file. The plan shows the state and topics you picked.
 - To leave less behind next time, use private browsing, and close the private window when you are done.
 
 **Platform (Planned, design only):**

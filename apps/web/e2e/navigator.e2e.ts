@@ -39,6 +39,23 @@ test.describe("crisis bar on phones", () => {
   }
 });
 
+// With larger text, the red bar has scrolled away by the time a heading is in view.
+for (const lang of LANGS) {
+  test(`the danger question shows its answers, and a "yes" shows the number to call, without scrolling on a small phone (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await seed(page, { lang, textSize: "large" });
+    await page.goto("/");
+    await page.locator('main a[href="/find-help"]').first().click();
+    await expect(page).toHaveURL(/\/find-help$/);
+    const yes = page.locator("main label").first();
+    await expect(yes).toBeInViewport({ ratio: 0.5 });
+    await yes.click();
+    await page.locator('main button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/help-now$/);
+    await expect(page.locator('main a[href="tel:911"]')).toBeInViewport({ ratio: 0.9 });
+  });
+}
+
 test.describe("the menu on phones", () => {
   const phone = (device: "iPhone SE" | "Pixel 5" | "iPhone 13") => {
     const { defaultBrowserType: _ignored, ...descriptor } = devices[device];
@@ -53,7 +70,7 @@ test.describe("the menu on phones", () => {
       links: page.locator("#main-menu a"),
     };
   };
-  /** A tap at a person's speed. The menu takes a second one within 0.4 seconds as part of the first. */
+  /** A tap at a person's speed. The menu takes a second one in the same place within 0.4 seconds as part of the first. */
   const tap = async (target: Locator) => {
     await target.page().waitForTimeout(450);
     await target.tap();
@@ -149,16 +166,57 @@ test.describe("the menu on phones", () => {
       await expectClosed(page);
     });
 
-    test("takes a double tap as one tap", async ({ page }) => {
+    test("takes a double tap as one tap, whatever is under the finger by the second one", async ({ page }) => {
       await seed(page);
+      const { button, list } = menu(page);
+      /** Two quick taps in the middle of something. Gives back the words that the second one landed on. */
+      const tapTwice = (target: Locator) =>
+        target.evaluate(async (first) => {
+          const { x, y, width, height } = first.getBoundingClientRect();
+          const at = { bubbles: true, cancelable: true, clientX: x + width / 2, clientY: y + height / 2 };
+          first.dispatchEvent(new MouseEvent("click", at));
+          await new Promise((done) => setTimeout(done, 50)); // the list or the new page is there by now
+          const second = document.elementFromPoint(at.clientX, at.clientY)!;
+          second.dispatchEvent(new MouseEvent("click", at));
+          return second.closest("a, button, label")?.textContent;
+        });
+      await page.goto("/about");
+      expect(await tapTwice(button)).toBe("Menu");
+      await expect(list).toBeVisible();
+
+      // From the menu to a page: the second tap doesn't press anything there.
+      await tap(list.getByRole("link", { name: "Find help" }).and(page.locator(":visible")));
+      await expect(page).toHaveURL(/\/find-help$/);
+
+      // From a page to "Menu", which is under the finger when the next page opens at its top.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/");
+      const start = page.getByRole("link", { name: "Start finding help" });
+      await start.evaluate((link, to) => {
+        const { y, height } = link.getBoundingClientRect();
+        window.scrollBy(0, y + height / 2 - to);
+      }, await button.evaluate((e) => e.getBoundingClientRect().y + e.getBoundingClientRect().height / 2));
+      expect(await tapTwice(start)).toBe("Menu");
+      await expect(page).toHaveURL(/\/find-help$/);
+      await expectClosed(page);
+    });
+
+    // As tall as the smallest iPhones with the browser's bars, in the language with the longest words above the heading.
+    test("opens a page at the top of the screen when its heading would be at the bottom, with nothing under it", async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 553 });
+      await seed(page, { lang: "es" });
       await page.goto("/about");
       const { button, list } = menu(page);
-      await button.evaluate(async (e: HTMLElement) => {
-        e.click();
-        await new Promise((done) => setTimeout(done)); // the list is open by now
-        e.click();
-      });
-      await expect(list).toBeVisible();
+      for (const path of ["/programs", "/help-now", "/trust", "/trust/ai"]) {
+        await tap(button);
+        await tap(list.locator(`a[href="${path}"]`));
+        await expect(page).toHaveURL(new RegExp(`${path}$`));
+        const h1 = page.locator("main h1");
+        await expect(h1).toBeFocused();
+        const { top, under } = await h1.evaluate((h) => ({ top: h.getBoundingClientRect().top, under: innerHeight - h.getBoundingClientRect().bottom }));
+        expect(top, path).toBeGreaterThanOrEqual(-1);
+        expect(under, path).toBeGreaterThan(553 / 2);
+      }
     });
 
     test("works from a keyboard, and its links can't be reached while it is closed", async ({ page }) => {
@@ -184,10 +242,27 @@ test.describe("the menu on phones", () => {
         const { button, list, links } = menu(page);
         await button.tap();
         await expect(list).toBeVisible();
-        // The button can be at the bottom of the screen, with the list below it. The first link comes into view.
-        await expect(links.first()).toBeInViewport({ ratio: 0.9 });
+        // The button can be at the bottom of the screen, with the list below it. Two links come into view, or "Home"
+        // could look like all there is.
+        for (const link of [links.nth(0), links.nth(1)]) await expect(link).toBeInViewport({ ratio: 0.9 });
         expect(await sideways(page)).toEqual({ by: 0, wide: [] });
         expect(await axeViolations(page)).toEqual([]);
+      });
+    }
+
+    for (const lang of LANGS) {
+      test(`fits with the browser's text at 200% (${lang})`, async ({ page }) => {
+        await seed(page, { lang });
+        await page.goto("/trust");
+        await page.evaluate(() => (document.documentElement.style.fontSize = "36px")); // the usual size is 18px
+        const { button, list } = menu(page);
+        await tap(button);
+        await expect(list).toBeVisible();
+        // Only the menu: in a wide font, a long Spanish word further down the page can stick out a little.
+        const tooWide = await list.locator("*").evaluateAll((all) =>
+          all.filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth).map((e) => e.textContent),
+        );
+        expect(tooWide).toEqual([]);
       });
     }
   });
@@ -208,8 +283,15 @@ test("wider screens show the main links in a row, with no Menu button", async ({
   await seed(page);
   await page.setViewportSize({ width: 700, height: 800 });
   await page.goto("/trust");
-  const tops = await page.getByRole("navigation", { name: "Main" }).getByRole("link").evaluateAll((links) => links.map((a) => a.getBoundingClientRect().top));
+  const row = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+  const tops = await row.evaluateAll((links) => links.map((a) => a.getBoundingClientRect().top));
   expect(new Set(tops).size, tops.join(", ")).toBe(1);
+
+  // On a computer there is, but not always with the largest text.
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(row.locator("svg:visible")).toHaveCount(5);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = "larger"));
+  await expect(row.locator("svg:visible")).toHaveCount(0);
 });
 
 test.describe("reflow: 320px wide with the largest text", () => {
@@ -380,7 +462,7 @@ test("every drawing has a shape that fits its box, and grows with the text", asy
         const line = 1; // half as wide as the line it is drawn with, on a 24 by 24 grid
         return {
           next: svg.parentElement!.textContent,
-          drawn: width > 0 && height > 0,
+          drawn: width > 0 && height > 0 && getComputedStyle(svg).stroke !== "none",
           inside: x >= line && y >= line && x + width <= 24 - line && y + height <= 24 - line,
           size: Math.round((100 * svg.getBoundingClientRect().width) / parseFloat(getComputedStyle(svg).fontSize)) / 100,
         };
@@ -475,9 +557,14 @@ test.describe("choices stay out of what the host receives", () => {
     await onward.click();
     await expect(page).toHaveURL(/\/find-help#step=helping$/);
 
-    // The pages on information and AI: from the footer, from their list, with "Next" and with the link back.
+    // The pages on information and AI: from the footer, from their list, with "Next", with "See" and with the link back.
     await page.getByRole("contentinfo").getByRole("link", { name: "How we handle information and AI" }).click();
-    for (const path of ["/trust/website", "/trust/clear", "/trust"]) {
+    for (const path of ["/trust/website", "/trust/clear", "/trust/platform", "/trust/gaps", "/trust/platform", "/trust"]) {
+      await page.locator(`main a[href="${path}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+    }
+    for (const path of ["/trust", "/trust/clear", "/trust/questions"]) {
+      await nav.getByRole("link", { name: "About" }).click();
       await page.locator(`main a[href="${path}"]`).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
     }
