@@ -39,19 +39,34 @@ test.describe("crisis bar on phones", () => {
   }
 });
 
-// With larger text, the red bar has scrolled away by the time a heading is in view.
 for (const lang of LANGS) {
-  test(`the danger question shows its answers, and a "yes" shows the number to call, without scrolling on a small phone (${lang})`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
-    await seed(page, { lang, textSize: "large" });
-    await page.goto("/");
-    await page.locator('main a[href="/find-help"]').first().click();
-    await expect(page).toHaveURL(/\/find-help$/);
-    const yes = page.locator("main label").first();
-    await expect(yes).toBeInViewport({ ratio: 0.5 });
-    await yes.click();
-    await page.locator('main button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/help-now$/);
+  test(`the danger question shows its first answer without scrolling (${lang})`, async ({ page }) => {
+    for (const [width, height, textSize] of [[390, 664, "normal"], [412, 732, "larger"], [320, 568, "large"]] as const) {
+      await page.setViewportSize({ width, height });
+      await seed(page, { lang, textSize });
+      await page.goto("/");
+      await page.locator('main a[href="/find-help"]').first().click();
+      await expect(page).toHaveURL(/\/find-help$/);
+      await expect(page.locator("main h1")).toBeFocused();
+      await expect(page.locator("main label").first(), `${width} by ${height}, ${textSize} text`).toBeInViewport({ ratio: 0.5 });
+    }
+  });
+
+  test(`a "yes" to it shows a number to call without scrolling, on the button or in the red bar (${lang})`, async ({ page }) => {
+    for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [320, 568, "normal"], [320, 568, "large"]] as const) {
+      await page.setViewportSize({ width, height });
+      await seed(page, { lang, textSize });
+      await page.goto("/find-help");
+      await page.locator("main label").first().click();
+      await page.locator('main button[type="submit"]').click();
+      await expect(page).toHaveURL(/\/help-now$/);
+      await expect(page.locator("main h1")).toBeFocused();
+      const inSight = await page.locator('a[href="tel:911"]').evaluateAll((all) =>
+        all.filter((e) => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= innerHeight).length,
+      );
+      expect(inSight, `${width} by ${height}, ${textSize} text`).toBeGreaterThan(0);
+    }
+    // With large text, the red bar has scrolled away by the time the heading is in view. Then it has to be the button.
     await expect(page.locator('main a[href="tel:911"]')).toBeInViewport({ ratio: 0.9 });
   });
 }
@@ -225,7 +240,11 @@ test.describe("the menu on phones", () => {
       const { button, links } = menu(page);
       await expect(button).toBeVisible();
       await button.focus();
-      await page.keyboard.press("Enter");
+      // Held down for a moment, the key repeats. The first time is after about half a second.
+      await page.keyboard.down("Enter");
+      await page.waitForTimeout(500);
+      await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
       await page.keyboard.press("Tab");
       await expect(links.first()).toBeFocused();
       await page.keyboard.press("Escape");
@@ -271,7 +290,7 @@ test.describe("the menu on phones", () => {
         await expect(list).toBeVisible();
         // Only the menu: in a wide font, a long Spanish word further down the page can stick out a little.
         const tooWide = await list.locator("*").evaluateAll((all) =>
-          all.filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth).map((e) => e.textContent),
+          all.filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth || (e.clientWidth && e.scrollWidth > e.clientWidth)).map((e) => e.textContent),
         );
         expect(tooWide).toEqual([]);
       });

@@ -942,7 +942,7 @@ const es: Strings = {
       },
       full: {
         link: "Versión completa de «Cómo manejamos la información y la IA» en GitHub (en inglés)",
-        text: "Más detalles, las fuentes y más de lo que no se ha decidido.",
+        text: "Más detalles, las fuentes y más sobre lo que no se ha decidido.",
       },
     },
   },

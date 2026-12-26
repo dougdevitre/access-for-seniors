@@ -12,8 +12,8 @@ const BUTTON = "flex min-h-12 w-full items-center justify-center gap-[0.5em] rou
  * after the button: nothing is covered, and what comes next with the Tab key is what comes next on the screen.
  *
  * It closes when a page or a step opens (from a link, or the browser's Back button), on Escape, with the "Menu"
- * button itself and with the one at the end of the list. `toPageStart` scrolls to the top and moves the focus to
- * the page's heading.
+ * button itself and with the one at the end of the list. `toPageStart` moves the focus to the page's heading and
+ * scrolls to the top.
  */
 export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   const { t } = useT();
@@ -57,7 +57,7 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   // has just moved under the finger: a link in the list, something on the page that has just opened, or "Menu" itself.
   // So when one of the two is in the menu, the second one doesn't count if it comes within 0.4 seconds, on the same
   // thing or near it: 100px is about 1.5 cm on a phone, and less than from one link to the next in the row on a computer.
-  // A press farther away always counts, and so does a number to call or text.
+  // A press farther away always counts. A number to call or text waits 0.4 seconds at most, however fast someone taps it.
   useEffect(() => {
     let last = { at: -Infinity, x: 0, y: 0, on: null as Element | null, inMenu: false };
     const skipSecondTap = (e: MouseEvent) => {
@@ -65,17 +65,22 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
       const inMenu = navRef.current!.contains(on);
       // A press from a keyboard or a helper app can come without a place on the screen: 0, 0.
       const near = e.clientX + e.clientY > 0 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 100;
-      const again =
-        e.timeStamp - last.at < 400 && (inMenu || last.inMenu) && (near || on === last.on) && !on?.matches('[href^="tel:"], [href^="sms:"]');
+      const again = e.timeStamp - last.at < 400 && (inMenu || last.inMenu) && (near || on === last.on);
       if (again) {
         e.preventDefault();
         e.stopPropagation();
       }
-      // A tap that missed doesn't stop the next one.
-      if (on || again) last = { at: e.timeStamp, x: e.clientX, y: e.clientY, on, inMenu: inMenu || again };
+      // A list to choose from opens on "mousedown", before the click.
+      if (e.type !== "click") return;
+      // The next tap is measured from this one, unless this one missed, or was a second tap on a number to call or text.
+      if (again ? !on?.matches('[href^="tel:"], [href^="sms:"]') : on) last = { at: e.timeStamp, x: e.clientX, y: e.clientY, on, inMenu: inMenu || again };
     };
+    document.addEventListener("mousedown", skipSecondTap, true);
     document.addEventListener("click", skipSecondTap, true);
-    return () => document.removeEventListener("click", skipSecondTap, true);
+    return () => {
+      document.removeEventListener("mousedown", skipSecondTap, true);
+      document.removeEventListener("click", skipSecondTap, true);
+    };
   }, []);
 
   const item = (to: string, icon: IconName, label: string) => {
@@ -100,6 +105,8 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
       aria-label={t.nav.label}
       onKeyDown={(e) => {
         if (open && e.key === "Escape") close();
+        // A key held down presses a button again and again.
+        if (e.repeat && e.key === "Enter") e.preventDefault();
       }}
       className="mx-auto max-w-5xl px-4 pb-3 sm:pb-2"
     >

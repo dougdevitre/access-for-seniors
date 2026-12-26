@@ -136,7 +136,7 @@ describe("the menu", () => {
     const tapTwice = (first: Element, second: () => Element, away = 8) => {
       pause = 1000;
       tap(first);
-      pause = 150;
+      pause = 390;
       return tap(second(), away);
     };
     const inList = (name: string) => within(list()).getByRole("link", { name });
@@ -154,10 +154,10 @@ describe("the menu", () => {
       tapTwice(inList("All programs"), menuButton);
       expect(where).toBe("/programs");
       expectClosed();
-      // From a keyboard, too: a key held down presses the button again and again.
+      // From a keyboard, too.
       pause = 1000;
       fireEvent.click(menuButton());
-      pause = 150;
+      pause = 390;
       for (let i = 0; i < 3; i++) fireEvent.click(menuButton());
       expectOpen();
     });
@@ -182,6 +182,42 @@ describe("the menu", () => {
       expectClosed();
     });
 
+    it("when the second one lands on a list to choose from, which would open before the click", () => {
+      renderAt("/about");
+      fireEvent.click(menuButton());
+      tap(inList("All programs"));
+      const state = screen.getByLabelText("State");
+      pause = 390;
+      expect(fireEvent.mouseDown(state, { clientX: 100, clientY: 308 })).toBe(false);
+      pause = 20; // 0.41 seconds after the tap in the menu
+      expect(fireEvent.mouseDown(state, { clientX: 100, clientY: 308 })).toBe(true);
+    });
+
+    it("when the second one lands on a number to call or text, but someone who keeps tapping it gets through", () => {
+      renderAt("/help-now");
+      for (const number of ["tel:911", "sms:988"]) {
+        const link = () => screen.getByRole("main").querySelector(`a[href^="${number}"]`)!;
+        let reached = 0;
+        pause = 1000;
+        fireEvent.click(menuButton());
+        link().addEventListener("click", (e) => {
+          reached++;
+          e.preventDefault(); // this test's browser can't open a phone app
+        });
+        tap(inList("Urgent help"));
+        pause = 130;
+        for (let i = 0; i < 3; i++) tap(link(), 8);
+        expect(reached, `${number}, up to 0.39 seconds after the first tap`).toBe(0);
+        tap(link(), 8);
+        expect(reached, `${number}, 0.52 seconds after the first tap`).toBe(1);
+        // A number that is somewhere else counts, however soon.
+        pause = 1000;
+        fireEvent.click(menuButton());
+        tapTwice(inList("Urgent help"), link, 110);
+        expect(reached, `${number}, not where the first tap was`).toBe(2);
+      }
+    });
+
     it("but never a press that is meant", () => {
       renderAt("/about");
       // Somewhere else, however soon.
@@ -194,23 +230,10 @@ describe("the menu", () => {
       pause = 1000;
       fireEvent.click(menuButton());
       fireEvent.click(menuButton());
-      pause = 150;
+      pause = 390;
       fireEvent.click(inList("Urgent help"));
       expect(where).toBe("/help-now");
       expectClosed();
-      // A number to call or text.
-      const reached: string[] = [];
-      for (const number of ["tel:911", "sms:988"]) {
-        const link = () => screen.getByRole("main").querySelector(`a[href^="${number}"]`)!;
-        pause = 1000;
-        fireEvent.click(menuButton());
-        link().addEventListener("click", (e) => {
-          reached.push(number);
-          e.preventDefault(); // this test's browser can't open a phone app
-        });
-        tapTwice(inList("Urgent help"), link);
-      }
-      expect(reached).toEqual(["tel:911", "sms:988"]);
     });
   });
 
@@ -260,6 +283,24 @@ describe("the menu", () => {
     expectClosed();
     expect(scrolled).toHaveBeenCalledWith(0, 0);
     expect(pageHeading()).toHaveFocus();
+  });
+
+  // Checked here and not in the browser tests, because the browser is late only some of the time.
+  it("moves the focus before it goes to the top, so that Back can't leave the heading out of sight", async () => {
+    const user = userEvent.setup();
+    renderAt("/about");
+    await user.click(menuButton());
+    await user.click(within(list()).getByRole("link", { name: "Urgent help" }));
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    scrolled.mockClear();
+    act(() => navigate(-1) as void);
+    expect(where).toBe("/about");
+    // Without { preventScroll: true }: a focus that may scroll makes the browser return to the old place at once, not later.
+    expect(focus.mock.contexts).toEqual([pageHeading()]);
+    expect(focus.mock.calls).toEqual([[]]);
+    expect(scrolled.mock.calls).toEqual([[0, 0]]);
+    expect(focus.mock.invocationCallOrder[0]).toBeLessThan(scrolled.mock.invocationCallOrder[0]!);
+    focus.mockRestore();
   });
 
   it("does the same for a link outside the menu, such as the one in the red bar", async () => {

@@ -9,8 +9,8 @@ import { ReadAloud } from "./ReadAloud";
 
 /**
  * Page shell: skip link, crisis bar, header, main, footer.
- * On every route change it scrolls to the top and moves focus to the page's
- * <h1>, so screen reader and keyboard users land at the start of the new page.
+ * On every route change it moves focus to the page's <h1> and scrolls to the
+ * top, so screen reader and keyboard users land at the start of the new page.
  * The skip link moves focus to <main> without changing the address.
  */
 export function Layout({ children }: { children: ReactNode }) {
@@ -21,14 +21,19 @@ export function Layout({ children }: { children: ReactNode }) {
   const first = useRef(true);
 
   const toPageStart = () => {
+    const main = mainRef.current;
+    const h1 = main?.querySelector("h1");
+    h1?.setAttribute("tabindex", "-1");
+    // The focus comes first, and it may scroll. After the Back button, the browser returns to where the page was left,
+    // sometimes a moment too late. A focus that scrolls makes it do that now, before the page goes to its top.
+    h1?.focus();
     window.scrollTo?.(0, 0);
-    const h1 = mainRef.current?.querySelector("h1");
-    if (!h1) return;
-    h1.setAttribute("tabindex", "-1");
-    h1.focus({ preventScroll: true });
+    if (!main || !h1) return;
     // On a phone the heading can be below the first screen, or at its bottom edge with nothing under it. Then it goes to
-    // the top, so that as much of the page as possible shows: the number to call, or the answers to a question.
-    if (h1.getBoundingClientRect().bottom > window.innerHeight - 40) h1.scrollIntoView?.();
+    // the top, so that as much of the page as possible shows. So does a question whose first answer would be out of sight.
+    // No more often than that: it moves 911 and 988 in the red bar off the screen.
+    const answer = main.querySelector("fieldset label");
+    if ((answer ? answer.getBoundingClientRect().top : h1.getBoundingClientRect().bottom) > window.innerHeight - 40) h1.scrollIntoView?.();
   };
 
   useEffect(() => {

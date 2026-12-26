@@ -837,6 +837,7 @@ const CLEAR: Claim[] = [
     doc: [
       "If you printed your help plan or saved it as a PDF, take the pages with you and delete the file.",
       "The plan shows the state and topics you picked.",
+      'It can also show a ZIP code you looked up, and a "no" to the questions about age, Medicare and Medicaid.',
     ],
   },
   {
@@ -1379,7 +1380,7 @@ const QUESTIONS: Claim[] = [
   {
     fact: "the full version has more detail, the sources and more of what is not decided",
     en: "More detail, the sources and more of what is not decided.",
-    es: "Más detalles, las fuentes y más de lo que no se ha decidido.",
+    es: "Más detalles, las fuentes y más sobre lo que no se ha decidido.",
     doc: ["This page has the detail, the sources and the main open questions."],
   },
 ];
