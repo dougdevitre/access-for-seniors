@@ -692,21 +692,31 @@ test("on paper, 911 and 988 are black and a web address never squeezes the words
     await page.goto(path);
     await expect(page.locator("main h1").first()).toBeVisible();
     await page.emulateMedia({ media: "print" });
-    for (const button of await page.locator("main .btn:visible").all()) await expect(button).toHaveCSS("color", "rgb(0, 0, 0)");
-    if (path === "/help-now") {
-      for (const number of ["911", "988"]) await expect(page.locator(`main a[href="tel:${number}"]`).first()).toHaveCSS("color", "rgb(0, 0, 0)");
+    // First as in a browser that opens nothing before it prints. Then with everything open, as it should be.
+    for (const unfold of [false, true]) {
+      const where = unfold ? `${path}, unfolded` : path;
+      if (unfold) await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+      if (unfold) await expect(page.locator("main details:not([open])")).toHaveCount(0);
+      for (const button of await page.locator("main .btn:visible").all()) await expect(button, where).toHaveCSS("color", "rgb(0, 0, 0)");
+      if (path === "/help-now") {
+        for (const number of ["911", "988"]) await expect(page.locator(`main a[href="tel:${number}"]`).first()).toHaveCSS("color", "rgb(0, 0, 0)");
+      }
+      const links = await page.locator('main a[href^="http"]:visible').evaluateAll((all) => all.map((a) => ({ to: a.getAttribute("href")!, adds: getComputedStyle(a, "::after").content })));
+      expect(links.filter(({ to, adds }) => !adds.includes(to)), `links on ${where} without their address on paper`).toEqual([]);
+      const lines = await page.evaluate(() => {
+        // The height of each link's words, with the address the print styles add after them and then without it. Only of
+        // links that show: what is folded isn't laid out, and Chromium 153 can say that it is 0 high.
+        const words = [...document.querySelectorAll('main a[href^="http"] > span:first-child')].filter((e) => e.checkVisibility());
+        const heights = () => words.map((e) => e.getBoundingClientRect().height);
+        const printed = heights();
+        document.styleSheets[0]!.insertRule("a::after { content: none !important }", 0);
+        const alone = heights();
+        document.styleSheets[0]!.deleteRule(0);
+        return { printed, alone };
+      });
+      expect(lines.printed.length, where).toBeGreaterThan(0);
+      expect(lines.printed, where).toEqual(lines.alone);
     }
-    const links = await page.locator('main a[href^="http"]:visible').evaluateAll((all) => all.map((a) => ({ to: a.getAttribute("href")!, adds: getComputedStyle(a, "::after").content })));
-    expect(links.filter(({ to, adds }) => !adds.includes(to)), `links on ${path} without their address on paper`).toEqual([]);
-    const lines = await page.evaluate(() => {
-      // The height of each link's words, with the address the print styles add after them and then without it.
-      const heights = () => [...document.querySelectorAll('main a[href^="http"] > span:first-child')].map((e) => e.getBoundingClientRect().height);
-      const printed = heights();
-      document.styleSheets[0]!.insertRule("a::after { content: none !important }", 0);
-      return { printed, alone: heights() };
-    });
-    expect(lines.printed.length, path).toBeGreaterThan(0);
-    expect(lines.printed, path).toEqual(lines.alone);
     await page.emulateMedia({ media: "screen" });
   }
   // A printed copy of the overview still says which other pages there are.
