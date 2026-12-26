@@ -25,7 +25,9 @@ export function ContactLink({ contact: raw, prominent = false }: Props) {
     link = (
       <a className={base} href={telHref(contact.value)} lang={labelLang}>
         <WithIcon icon="phone">
-          {contact.label}
+          {/* In an element of its own, or a second ZIP code lookup would show the new number next to the old agency's
+              name when the browser translates the page (src/test/translatePage.ts). */}
+          <span>{contact.label}</span>
           {!contact.label.includes(contact.value) && (
             <>
               : <span className="whitespace-nowrap">{contact.value}</span>
@@ -45,7 +47,7 @@ export function ContactLink({ contact: raw, prominent = false }: Props) {
     link = (
       <NewTabLink className={base} href={contact.value}>
         <WithIcon icon="external">
-          {contact.label}
+          <span>{contact.label}</span>
           {/* Long site names like mealsonwheelsamerica.org can't wrap on their own: at 320px with the
               largest text they would push the page sideways. */}
           <span className="font-normal [overflow-wrap:anywhere]"> ({host})</span>

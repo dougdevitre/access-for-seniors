@@ -16,6 +16,7 @@ import type { Lang } from "../i18n/strings";
 import { EMPTY_ANSWERS, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 import { drawingsIn } from "./drawings";
+import { translatePage } from "./translatePage";
 
 let where = "";
 let navigate: NavigateFunction;
@@ -253,6 +254,15 @@ describe("the menu", () => {
     expect(where).toBe("/find-help#step=state");
     expectClosed();
     expect(pageHeading()).toHaveFocus();
+  });
+
+  it("changes with the site's own language button, also when the browser translates the page", async () => {
+    const user = userEvent.setup();
+    renderAt("/about", { lang: "es" });
+    await user.click(menuButton());
+    translatePage();
+    await user.click(screen.getByRole("button", { name: "View this page in English" }));
+    expect(screen.getByRole("navigation", { name: "Main" }).textContent).toBe(["Menu", ...LINKS.en.map(([name]) => name), "Close menu"].join(""));
   });
 
   it("stays as it is while someone picks a topic in the program list, so the page doesn't jump under their finger", async () => {

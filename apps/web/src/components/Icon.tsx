@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 export const DRAWINGS = {
   alert: "M12 4 2.5 20h19zM12 10v4.5M12 17.2h.01",
   arrow: "M4 12h16M13.5 5.5 20 12l-6.5 6.5",
+  back: "M20 12H4M10.5 5.5 4 12l6.5 6.5",
   bolt: "M13.5 3 5 13.5h6L10 21l8.5-10.5h-6z",
   building: "M5 21V3.5h14V21M3 21h18M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-4.5h4V21",
   car: "M5 16.5H3V12l2.5-5.5H14l4 5.5h3v4.5h-2M9 16.5h6M3 12h15M5 16.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0M15 16.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0",

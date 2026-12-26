@@ -170,7 +170,7 @@ export function ReadAloud({ getRoots }: { getRoots: () => Element[] }) {
         }`}
       >
         <Icon name={reading ? "stop" : "speaker"} />
-        {reading ? t.readAloud.stop : t.readAloud.start}
+        <span>{reading ? t.readAloud.stop : t.readAloud.start}</span>
       </button>
       <p role="status" className={message ? "mt-2 max-w-xs text-[0.95rem] text-ink" : "sr-only"}>
         {message}

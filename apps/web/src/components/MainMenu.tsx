@@ -87,7 +87,7 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
     >
       <button ref={buttonRef} type="button" aria-expanded={open} aria-controls="main-menu" onClick={open ? close : () => setOpen(true)} className={BUTTON}>
         <Icon name={open ? "close" : "menu"} />
-        {t.nav.menu}
+        <span>{t.nav.menu}</span>
       </button>
       <ul id="main-menu" className={`${open ? "my-2 space-y-1" : "hidden"} sm:my-0 sm:flex sm:flex-wrap sm:gap-1 sm:space-y-0`}>
         <li ref={firstRef}>{item("/", "home", t.nav.home)}</li>
@@ -108,7 +108,7 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
       {open && (
         <button type="button" onClick={close} className={BUTTON}>
           <Icon name="close" />
-          {t.nav.close}
+          <span>{t.nav.close}</span>
         </button>
       )}
     </nav>

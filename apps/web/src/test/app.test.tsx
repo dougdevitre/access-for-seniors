@@ -13,6 +13,7 @@ import { App } from "../App";
 import { TRUST_PAGES } from "../data/trustPages";
 import { EMPTY_ANSWERS, matchPrograms, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
+import { translatePage } from "./translatePage";
 
 function renderAt(path: string, initialAnswers?: Answers) {
   return render(
@@ -293,6 +294,17 @@ describe("local Area Agency on Aging (Missouri)", () => {
     await user.selectOptions(screen.getByLabelText("Choose your county"), "Boone County");
     expect(within(finder()).getByRole("heading", { level: 3, name: "Aging Best" })).toBeInTheDocument();
     expect(within(finder()).queryByRole("heading", { level: 3, name: "St. Louis Area Agency on Aging" })).not.toBeInTheDocument();
+  });
+
+  it("names the right agency next to its number after a second lookup, also when the browser translates the page", async () => {
+    const user = userEvent.setup();
+    renderAt("/results", mo);
+    for (const [zip, agency] of [["65101", "Aging Best"], ["63101", "St. Louis Area Agency on Aging"]] as const) {
+      translatePage();
+      await find(user, zip);
+      expect(within(finder()).getByRole("heading", { level: 3 })).toHaveTextContent(agency);
+      expect(within(finder()).getAllByRole("link")[0]).toHaveTextContent(new RegExp(`^Call ${agency}: 1-`));
+    }
   });
 
   it("asks which county when a ZIP crosses agency lines, and never picks one", async () => {

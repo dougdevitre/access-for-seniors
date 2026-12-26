@@ -330,6 +330,7 @@ const en = {
     intro: "This is general information, not legal advice.",
     updated: (date: string) => `Last updated in ${date}.`,
     more: "Read more",
+    back: "Back to:",
     next: "Next:",
     see: "See",
 
@@ -792,6 +793,7 @@ const es: Strings = {
     intro: "Esta es información general, no asesoramiento legal.",
     updated: (date: string) => `Última actualización: ${date}.`,
     more: "Más información",
+    back: "Volver a:",
     next: "Siguiente:",
     see: "Vea",
 

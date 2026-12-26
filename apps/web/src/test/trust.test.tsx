@@ -172,13 +172,14 @@ describe("the trust pages", () => {
 
   it.each(["en", "es"] as const)("say exactly this on their button and links, and each link names the page it opens (%s)", (lang) => {
     const title = (path: string | null) => HEADINGS[lang][path as Path]?.[0];
+    const backTo = { en: "Back to: ", es: "Volver a: " }[lang];
     PAGES.forEach((path, i) => {
       const { unmount } = renderAt(path, lang);
       const main = screen.getByRole("main");
       // The overview lists the other pages. Each of those goes back to it first and on to the next one last.
-      const expected = path === "/trust" ? PAGES.slice(1).map(title) : [title("/trust"), ...(BUTTON_AND_LINKS[lang][path] ?? []), ...PAGES.slice(i + 1, i + 2).map(title)];
+      const expected = path === "/trust" ? PAGES.slice(1).map(title) : [backTo + title("/trust"), ...(BUTTON_AND_LINKS[lang][path] ?? []), ...PAGES.slice(i + 1, i + 2).map(title)];
       expect([...main.querySelectorAll("button, a")].map((e) => e.textContent), path).toEqual(expected);
-      for (const a of main.querySelectorAll('a[href^="/"]')) expect(title(a.getAttribute("href")), path).toBe(a.textContent);
+      for (const a of main.querySelectorAll('a[href^="/"]')) expect(a.textContent!.replace(backTo, ""), path).toBe(title(a.getAttribute("href")));
       unmount();
     });
   });

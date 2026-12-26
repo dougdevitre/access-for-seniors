@@ -1,6 +1,6 @@
 import { type ComponentType, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
-import { Icon, type IconName, WithIcon } from "../components/Icon";
+import { type IconName, WithIcon } from "../components/Icon";
 import { NewTabLink } from "../components/NewTabLink";
 import { SPANISH_REVIEWED } from "../data/content.es";
 import { TRUST_PAGES, type TrustPageId } from "../data/trustPages";
@@ -99,11 +99,10 @@ function TrustFrame({ icon, title, back = false, children }: { icon: IconName; t
     <div className="max-w-3xl space-y-8 break-words">
       <div className="space-y-3">
         {back && (
-          <p className="no-print">
-            <Link to="/trust" className="inline-flex min-h-11 items-center gap-[0.5em]">
-              {/* Turned around with the older of two ways, because Chrome before version 104 knows only that one. */}
-              <Icon name="arrow" className="[transform:rotate(180deg)]" />
-              {t.trust.title}
+          // "Read aloud" starts with this page's name, not the other page's.
+          <p className="no-print" data-read-aloud="skip">
+            <Link to="/trust" className="inline-flex min-h-11 items-center">
+              <WithIcon icon="back">{`${t.trust.back} ${t.trust.title}`}</WithIcon>
             </Link>
           </p>
         )}
