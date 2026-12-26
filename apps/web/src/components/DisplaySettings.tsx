@@ -19,20 +19,20 @@ export function DisplaySettings() {
   ];
 
   return (
-    <div className="no-print">
+    <div className="no-print contents sm:block">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="min-h-11 rounded-md border border-line bg-surface px-3 font-semibold text-ink sm:hidden"
+        className="min-h-11 grow rounded-md border border-line bg-surface px-2 font-semibold text-ink sm:hidden"
       >
         <span aria-hidden="true">Aa </span>
-        {t.display.toggle}
+        {t.display.toggle} <span className="sr-only">{t.display.toggleMore}</span>
       </button>
       <div
         id={panelId}
-        className={`${open ? "mt-2 flex" : "hidden"} flex-wrap items-center gap-2 sm:mt-0 sm:flex`}
+        className={`${open ? "flex" : "hidden"} basis-full flex-wrap items-center gap-2 sm:flex`}
         role="group"
         aria-label={t.display.group}
       >
@@ -86,7 +86,7 @@ export function LanguageSwitch() {
       lang={target}
       aria-label={t.switchLanguageLabel}
       onClick={() => updatePrefs({ lang: target })}
-      className="no-print min-h-11 rounded-md border-2 border-brand bg-surface px-3 font-bold text-brand"
+      className="no-print min-h-11 rounded-md border-2 border-brand bg-surface px-2 font-bold text-brand sm:px-3"
     >
       {t.switchLanguage}
     </button>

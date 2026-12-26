@@ -11,10 +11,9 @@ const ids = (r: ReturnType<typeof run>, need: string) => {
 };
 
 describe("matchPrograms", () => {
-  it("always offers the Eldercare Locator as the place to start", () => {
-    const r = run({ needs: ["food"] });
-    expect(r.startHere.program.id).toBe("eldercare-locator");
-    expect(ids(r, "food")).not.toContain("eldercare-locator");
+  it("leaves the Eldercare Locator out of the topics: the help plan has its number at the top", () => {
+    expect(PROGRAMS.find((p) => p.id === "eldercare-locator")!.needs).toContain("food");
+    expect(ids(run({ needs: ["food"] }), "food")).not.toContain("eldercare-locator");
   });
 
   it("returns one group per chosen need, in the order chosen", () => {

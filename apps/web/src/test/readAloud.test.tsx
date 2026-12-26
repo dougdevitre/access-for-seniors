@@ -304,7 +304,7 @@ describe("read aloud", () => {
     expect(at(0).text).toMatch(/traducci/i);
     const h1 = spoken.findIndex((u) => u.text === "Encuentre ayuda para una persona mayor");
     expect(h1).toBeGreaterThan(0);
-    expect(spoken.slice(0, h1).map((u) => u.text).join(" ")).toMatch(/inglés\.$/);
+    expect(spoken.slice(0, h1).map((u) => u.text).join(" ")).toMatch(/llame al programa\.$/);
     expect(spoken.every((u) => u.lang === "es-MX")).toBe(true);
     expect(within(header()).getByRole("button", { name: /^dejar de leer$/i })).toBeInTheDocument();
   });

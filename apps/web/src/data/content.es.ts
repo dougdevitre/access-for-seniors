@@ -299,13 +299,12 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   },
   liheap: {
     name: "Ayuda con las facturas de calefacción y aire acondicionado",
-    summary: "Ayuda para pagar las facturas de servicios públicos, y a veces ayuda de emergencia si están por cortarle el servicio.",
+    summary:
+      "Ayuda para pagar las facturas de servicios públicos, y a veces ayuda de emergencia si están por cortarle el servicio. LIHEAP nunca cobra una tarifa. Si alguien le pide dinero para recibirla, es una estafa.",
     whoItsFor:
       "Hogares con ingresos limitados. El programa da atención especial a los hogares con una persona mayor. La forma de solicitarla depende de dónde vive.",
     howToStart: [
-      "Marque 211 o llame a la línea nacional de referencias para ayuda con la energía para saber cómo solicitarla en su zona.",
-      "Diga si tiene un aviso de corte.",
-      "LIHEAP nunca cobra una tarifa. Si alguien le pide dinero para recibirla, es una estafa.",
+      "Marque 211 o llame a la línea nacional de referencias para ayuda con la energía para saber cómo solicitarla en su zona. Diga si tiene un aviso de corte.",
     ],
     haveReady: [...INCOME, "Una factura reciente de servicios públicos", "Cualquier aviso de corte"],
   },
@@ -351,8 +350,8 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor:
       "Personas con Medicare que tienen ingresos y ahorros limitados. Los límites suben cada año, y algunos estados permiten más. Aunque crea que no califica, debería presentar la solicitud.",
     howToStart: [
-      "Presente la solicitud en la oficina de Medicaid de su estado. Su estado decide qué programa le corresponde.",
       "Un consejero gratuito de SHIP puede revisar si podría calificar y ayudarle a presentar la solicitud.",
+      "Presente la solicitud en la oficina de Medicaid de su estado. Su estado decide qué programa le corresponde.",
     ],
     haveReady: [...INCOME, "Tarjeta de Medicare"],
   },

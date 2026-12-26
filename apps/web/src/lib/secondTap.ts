@@ -1,0 +1,44 @@
+import { useEffect } from "react";
+
+/**
+ * Some people tap everything twice, and a shaky hand can too. The second tap would undo the first one, like a tick that
+ * goes away again, or press what has just moved under the finger: a button of the next question, a number to call.
+ * So it doesn't count if it comes within half a second, the time that computers allow for a double click, on the same
+ * thing or near it: 100px is about 1.5 cm on a phone, and less than from one link to the next in the menu on a computer.
+ * If the first tap opened a page or a question, the wait is 0.7 seconds: nobody has read what is under the finger yet.
+ *
+ * A press farther away always counts. After a choice, 50px is far enough: nothing moves then, and some people do tick
+ * several boxes quickly. A number to call or text waits no longer than that, however fast someone taps it.
+ */
+export function useSkipSecondTap() {
+  useEffect(() => {
+    let last = { at: -Infinity, x: 0, y: 0, on: null as Element | null, page: "" };
+    const skipSecondTap = (e: MouseEvent) => {
+      // The words of a choice are left out: the browser follows a tap on them with a click on the box beside them.
+      const on = (e.target as Element).closest("a, button, summary, [type=checkbox], [type=radio]");
+      // A press from a keyboard or a helper app can come without a place on the screen: 0, 0.
+      const near = e.clientX + e.clientY > 0 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < (last.on?.matches("input") ? 50 : 100);
+      const again = e.timeStamp - last.at < (last.page === location.href ? 500 : 700) && (near || (on !== null && on === last.on));
+      if (again) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      // A list to choose from opens on "mousedown", before the click.
+      if (e.type !== "click") return;
+      // The next tap is measured from this one, unless this one missed, or was a second tap on a number to call or text.
+      if (again ? !on?.matches('[href^="tel:"], [href^="sms:"]') : on) last = { at: e.timeStamp, x: e.clientX, y: e.clientY, on: on ?? last.on, page: location.href };
+    };
+    // A key held down presses a button again and again.
+    const skipRepeat = (e: KeyboardEvent) => {
+      if (e.repeat && e.key === "Enter") e.preventDefault();
+    };
+    document.addEventListener("mousedown", skipSecondTap, true);
+    document.addEventListener("click", skipSecondTap, true);
+    document.addEventListener("keydown", skipRepeat, true);
+    return () => {
+      document.removeEventListener("mousedown", skipSecondTap, true);
+      document.removeEventListener("click", skipSecondTap, true);
+      document.removeEventListener("keydown", skipRepeat, true);
+    };
+  }, []);
+}

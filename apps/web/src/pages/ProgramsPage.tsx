@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ProgramCard } from "../components/ProgramCard";
+import { LastChecked, ProgramCard } from "../components/ProgramCard";
 import { NEEDS, type NeedId } from "../data/needs";
 import { PROGRAMS } from "../data/programs";
 import { STATES } from "../data/states";
@@ -40,7 +40,7 @@ export function ProgramsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-[2rem] font-bold">{pg.title}</h1>
+      <h1>{pg.title}</h1>
       <p className="max-w-3xl">{pg.intro}</p>
 
       <div className="no-print flex flex-wrap gap-6 rounded-lg border border-line bg-surface p-4">
@@ -81,6 +81,7 @@ export function ProgramsPage() {
           <ProgramCard key={p.id} program={p} headingLevel={2} />
         ))}
       </div>
+      <LastChecked />
     </div>
   );
 }

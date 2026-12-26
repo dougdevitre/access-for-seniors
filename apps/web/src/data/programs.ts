@@ -62,6 +62,7 @@ export interface Program {
   /** Who it is usually for. Never a promise of eligibility. */
   whoItsFor: string;
   /** Ordered first steps. */
+  /** The first step is always in sight on the card, right above the first contact. The other steps are one tap away. */
   howToStart: string[];
   contacts: Contact[];
   /** What to have ready before calling or applying. */
@@ -122,10 +123,7 @@ export const PROGRAMS: readonly Program[] = [
       "Contact the local Area Agency on Aging or Meals on Wheels program.",
       "Ask about a home visit or phone screening to get started.",
     ],
-    contacts: [
-      MEALS_ON_WHEELS_WEB,
-      ELDERCARE_LOCATOR_PHONE,
-    ],
+    contacts: [ELDERCARE_LOCATOR_PHONE, MEALS_ON_WHEELS_WEB],
     haveReady: [...BASIC_INFO, "Any diet needs (for example low-salt or diabetic)"],
     usuallyRequires: ["age60"],
     source: { label: "Meals on Wheels America", url: "https://mealsonwheelsamerica.org" },
@@ -280,8 +278,8 @@ export const PROGRAMS: readonly Program[] = [
     whoItsFor:
       "People with Medicare who have limited income and savings. The limits go up each year, and some states allow more. Even if you don't think you qualify, you should still apply.",
     howToStart: [
-      "Apply through your state's Medicaid office. Your state decides which program fits.",
       "A free SHIP counselor can check if you may qualify and help you apply.",
+      "Apply through your state's Medicaid office. Your state decides which program fits.",
     ],
     contacts: [SHIP_WEB, MEDICARE_SAVINGS_WEB],
     haveReady: [...INCOME_INFO, "Medicare card"],
@@ -471,13 +469,12 @@ export const PROGRAMS: readonly Program[] = [
     officialName: "Low Income Home Energy Assistance Program (LIHEAP)",
     needs: ["bills"],
     scope: "national",
-    summary: "Help paying utility bills, and sometimes emergency help if service is about to be shut off.",
+    summary:
+      "Help paying utility bills, and sometimes emergency help if service is about to be shut off. LIHEAP never charges a fee. If someone asks you to pay to get it, it is a scam.",
     whoItsFor:
       "Households with limited income. Homes with an older adult are a focus of the program. How to apply depends on where you live.",
     howToStart: [
-      "Dial 211 or call the National Energy Assistance Referral line to find out how to apply in your area.",
-      "Say if there is a shut-off notice.",
-      "LIHEAP never charges a fee. If someone asks you to pay to get it, it is a scam.",
+      "Dial 211 or call the National Energy Assistance Referral line to find out how to apply in your area. Say if there is a shut-off notice.",
     ],
     contacts: [DIAL_211, ENERGY_ASSISTANCE_REFERRAL],
     haveReady: [...INCOME_INFO, "A recent utility bill", "Any shut-off notice"],

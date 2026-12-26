@@ -94,7 +94,7 @@ export function LocalAgencyFinder({ state }: { state: string }) {
             }}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `zip-hint ${errorId}` : "zip-hint"}
-            className="min-h-12 w-40 rounded-lg border-2 border-line bg-surface px-3 text-ink"
+            className="min-h-12 w-40 max-w-full rounded-lg border-2 border-line bg-surface px-3 text-ink"
           />
           <button type="submit" className="btn min-h-12 rounded-lg border-2 border-brand bg-brand px-5 font-bold text-brand-ink">
             {la.find}

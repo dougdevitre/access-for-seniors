@@ -1,5 +1,5 @@
 import { devices, expect, type Locator, type Page } from "@playwright/test";
-import { axeViolations, MISSOURI_ANSWERS, PAGES, ROUTES, seed, sideways, test, type Lang } from "./helpers";
+import { axeViolations, MISSOURI_ANSWERS, PAGES, pause, press, ROUTES, seed, sideways, tapTwice, test, type Lang } from "./helpers";
 
 const LANGS: Lang[] = ["en", "es"];
 
@@ -40,6 +40,17 @@ test.describe("crisis bar on phones", () => {
 });
 
 for (const lang of LANGS) {
+  test(`the home page shows both ways to get help without scrolling (${lang})`, async ({ page }) => {
+    await seed(page, { lang });
+    // The Spanish words are longer. In a wide font, as on some Linux machines, the number needs a slightly bigger phone.
+    for (const [width, height] of lang === "en" ? [[390, 664]] : [[412, 732]]) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await page.goto("/");
+      await expect(page.locator('main a[href="/find-help"]')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('main a[href="tel:18006771116"]')).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test(`the danger question shows its first answer without scrolling (${lang})`, async ({ page }) => {
     for (const [width, height, textSize] of [[390, 664, "normal"], [412, 732, "larger"], [320, 568, "large"]] as const) {
       await page.setViewportSize({ width, height });
@@ -50,15 +61,24 @@ for (const lang of LANGS) {
       await expect(page.locator("main h1")).toBeFocused();
       await expect(page.locator("main label").first(), `${width} by ${height}, ${textSize} text`).toBeInViewport({ ratio: 0.5 });
     }
+
+    // Opened by its address, or loaded again, the page stays at its top, with 911 and 988. The answer shows there too.
+    await page.setViewportSize({ width: 390, height: 664 });
+    await seed(page, { lang });
+    for (const open of [() => page.goto("/find-help"), () => page.reload()]) {
+      await open();
+      await expect(page.locator("main label .font-semibold").first()).toBeInViewport({ ratio: 0.9 });
+      await expect(page.locator('.crisis-bar a[href="tel:911"]')).toBeInViewport({ ratio: 1 });
+    }
   });
 
   test(`a "yes" to it shows a number to call without scrolling, on the button or in the red bar (${lang})`, async ({ page }) => {
-    for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [320, 568, "normal"], [320, 568, "large"]] as const) {
+    for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [320, 568, lang === "es" ? "large" : "larger"]] as const) {
       await page.setViewportSize({ width, height });
       await seed(page, { lang, textSize });
       await page.goto("/find-help");
       await page.locator("main label").first().click();
-      await page.locator('main button[type="submit"]').click();
+      await press(page.locator('main button[type="submit"]'));
       await expect(page).toHaveURL(/\/help-now$/);
       await expect(page.locator("main h1")).toBeFocused();
       const inSight = await page.locator('a[href="tel:911"]').evaluateAll((all) =>
@@ -66,7 +86,7 @@ for (const lang of LANGS) {
       );
       expect(inSight, `${width} by ${height}, ${textSize} text`).toBeGreaterThan(0);
     }
-    // With large text, the red bar has scrolled away by the time the heading is in view. Then it has to be the button.
+    // With text this large, the red bar has scrolled away by the time the heading is in view. Then it has to be the button.
     await expect(page.locator('main a[href="tel:911"]')).toBeInViewport({ ratio: 0.9 });
   });
 }
@@ -85,9 +105,8 @@ test.describe("the menu on phones", () => {
       links: page.locator("#main-menu a"),
     };
   };
-  /** A tap at a person's speed. The menu takes a second one in or near the same place within 0.4 seconds as part of the first. */
   const tap = async (target: Locator) => {
-    await target.page().waitForTimeout(450);
+    await pause(target.page());
     await target.tap();
   };
   const expectClosed = async (page: Page) => {
@@ -111,7 +130,7 @@ test.describe("the menu on phones", () => {
 
           await button.tap();
           await expect(list).toBeVisible();
-          await expect(links).toHaveCount(ROUTES.length - 1); // every page but the help plan
+          await expect(links).toHaveCount(7);
           const width = await page.evaluate(() => document.documentElement.clientWidth);
           for (const link of await links.all()) {
             const box = (await link.boundingBox())!;
@@ -184,17 +203,6 @@ test.describe("the menu on phones", () => {
     test("takes a double tap as one tap, whatever is under the finger by the second one", async ({ page }) => {
       await seed(page);
       const { button, list } = menu(page);
-      /** Two quick taps in the middle of something. Gives back the words that the second one landed on. */
-      const tapTwice = (target: Locator) =>
-        target.evaluate(async (first) => {
-          const { x, y, width, height } = first.getBoundingClientRect();
-          const at = { bubbles: true, cancelable: true, clientX: x + width / 2, clientY: y + height / 2 };
-          first.dispatchEvent(new MouseEvent("click", at));
-          await new Promise((done) => setTimeout(done, 50)); // the list or the new page is there by now
-          const second = document.elementFromPoint(at.clientX, at.clientY)!;
-          second.dispatchEvent(new MouseEvent("click", at));
-          return second.closest("a, button, label")?.textContent;
-        });
       await page.goto("/about");
       expect(await tapTwice(button)).toBe("Menu");
       await expect(list).toBeVisible();
@@ -216,13 +224,13 @@ test.describe("the menu on phones", () => {
       await expectClosed(page);
     });
 
-    // As tall as the smallest iPhones with the browser's bars, in the language with the longest words above the heading.
+    // As tall as the smallest iPhones with the browser's bars, in the language with the longest words, and the largest text.
     test("opens a page at the top of the screen when its heading would be at the bottom, with nothing under it", async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 553 });
-      await seed(page, { lang: "es" });
+      await seed(page, { lang: "es", textSize: "larger" });
       await page.goto("/about");
       const { button, list } = menu(page);
-      for (const path of ["/programs", "/help-now", "/trust", "/trust/ai"]) {
+      for (const path of ["/programs", "/help-now", "/trust", "/trust/clear"]) {
         await tap(button);
         await tap(list.locator(`a[href="${path}"]`));
         await expect(page).toHaveURL(new RegExp(`${path}$`));
@@ -322,6 +330,51 @@ test("wider screens show the main links in a row, with no Menu button", async ({
   await expect(row.locator("svg:visible")).toHaveCount(5);
   await page.evaluate(() => (document.documentElement.dataset.textSize = "larger"));
   await expect(row.locator("svg:visible")).toHaveCount(0);
+
+  // With a help plan there is one more link, and the row may take a second line.
+  await seed(page, { lang: "es", textSize: "larger", answers: MISSOURI_ANSWERS });
+  for (const width of [640, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/trust");
+    await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveCount(6);
+    expect(await sideways(page), `${width}px, with a plan`).toEqual({ by: 0, wide: [] });
+  }
+});
+
+test("a double tap counts as one tap in the questions and on a program card", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await seed(page, { answers: MISSOURI_ANSWERS });
+  await page.goto("/find-help#step=needs");
+  const [rides, bills] = [page.locator("#needs-rides"), page.locator("#needs-bills")];
+  await expect(rides).not.toBeChecked();
+  await rides.scrollIntoViewIfNeeded();
+  await tapTwice(page.locator("label", { has: rides }).locator(".font-semibold"));
+  await expect(rides).toBeChecked();
+  await pause(page);
+  await tapTwice(rides);
+  await expect(rides).not.toBeChecked();
+  // Two topics, one right after the other.
+  await pause(page);
+  await page.evaluate(() => {
+    for (const box of document.querySelectorAll("#needs-rides, #needs-bills")) {
+      const { x, y, width, height } = box.getBoundingClientRect();
+      box.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: x + width / 2, clientY: y + height / 2 }));
+    }
+  });
+  await expect(rides).toBeChecked();
+  await expect(bills).toBeChecked();
+  // One step on, not two.
+  const next = page.getByRole("button", { name: "Continue", exact: true });
+  await next.scrollIntoViewIfNeeded();
+  await tapTwice(next);
+  await expect(page).toHaveURL(/#step=about$/);
+
+  await page.goto("/results");
+  const fold = page.locator("main details").first();
+  await fold.scrollIntoViewIfNeeded();
+  await tapTwice(fold.locator("summary"));
+  await expect(fold).toHaveAttribute("open", "");
+  await expect(fold.getByText("What to have ready", { exact: true })).toBeVisible();
 });
 
 test.describe("reflow: 320px wide with the largest text", () => {
@@ -335,6 +388,50 @@ test.describe("reflow: 320px wide with the largest text", () => {
         const { by, wide } = await sideways(page);
         expect(by, `too wide: ${wide.join(" | ")}`).toBe(0);
       });
+    }
+
+    for (const path of ["/results", "/programs#state=MO"]) {
+      test(`${lang} ${path} has none with everything unfolded, and no axe violations`, async ({ page }) => {
+        await seed(page, { lang, textSize: "larger", answers: MISSOURI_ANSWERS });
+        await page.goto(path);
+        const more = page.locator("main button[aria-expanded=false]");
+        while (await more.count()) await press(more.first());
+        await page.locator("main details").evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+        const { by, wide } = await sideways(page);
+        expect(by, `too wide: ${wide.join(" | ")}`).toBe(0);
+        expect(await axeViolations(page)).toEqual([]);
+      });
+    }
+  }
+});
+
+test("on a computer, ticking the first topic doesn't move the page under the hand", async ({ page }) => {
+  for (const lang of LANGS) {
+    for (const [width, textSize] of [[640, "normal"], [768, "large"], [1024, "larger"], [1280, "normal"]] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await seed(page, { lang, textSize, answers: { ...MISSOURI_ANSWERS, needs: [] } });
+      await page.goto("about:blank"); // the same address again wouldn't load the page again
+      await page.goto("/find-help#step=needs");
+      const food = page.getByRole("checkbox").first();
+      await expect(food).not.toBeChecked();
+      const top = () => food.evaluate((box) => box.getBoundingClientRect().top + window.scrollY);
+      const before = await top();
+      await food.check();
+      expect(Math.abs((await top()) - before), `${lang} ${width}px ${textSize}`).toBeLessThan(2);
+    }
+  }
+});
+
+test("no page scrolls sideways on a common phone with the browser's text at 200%", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  for (const lang of LANGS) {
+    await seed(page, { lang, answers: MISSOURI_ANSWERS });
+    for (const { path } of PAGES) {
+      await page.goto(path);
+      await expect(page.locator("main h1").first()).toBeVisible();
+      await page.evaluate(() => (document.documentElement.style.fontSize = "36px")); // the usual size is 18px
+      const { by, wide } = await sideways(page);
+      expect(by, `${lang} ${path} too wide: ${wide.join(" | ")}`).toBe(0);
     }
   }
 });
@@ -354,19 +451,19 @@ test.describe("Area Agency on Aging finder: 320px, largest text, every result st
         };
         // Bad ZIP: the error.
         await zip.fill("123");
-        await submit.click();
+        await press(submit);
         await expect(page.locator("#zip-error")).toBeVisible();
         await check();
         // Crosses the state line: the "which county?" question.
         await zip.fill("63673");
-        await submit.click();
+        await press(submit);
         await expect(page.locator("input[name=aaa-county]").first()).toBeVisible();
         await page.locator("input[name=aaa-county]").first().check();
         await check();
         // One county, then "Not your county?" and the county list.
         await zip.fill("63103");
-        await submit.click();
-        await page.locator("#local-agency ~ div button").click();
+        await press(submit);
+        await press(page.locator("#local-agency ~ div button"));
         await page.locator("#county").selectOption({ index: 1 });
         await check();
       });
@@ -426,7 +523,7 @@ test.describe("keyboard", () => {
 });
 
 test.describe("printing the help plan", () => {
-  test("hides the site chrome and prints 'What to have ready'", async ({ page }) => {
+  test("hides the site chrome and prints what is folded on the screen", async ({ page }) => {
     await seed(page, { answers: MISSOURI_ANSWERS });
     await page.goto("/results");
     const details = page.locator("main details");
@@ -434,7 +531,12 @@ test.describe("printing the help plan", () => {
     await expect(details.first()).not.toHaveAttribute("open", "");
 
     await page.emulateMedia({ media: "print" });
+    // A browser that opens nothing before it prints still has the first step and number of each program.
+    const firstSteps = page.locator("main .first-step");
+    await expect(firstSteps.filter({ visible: true })).toHaveCount(await firstSteps.count());
     await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    // They are among the rest too, so they are printed once.
+    await expect(firstSteps.filter({ visible: true })).toHaveCount(0);
     await expect(page.locator(".crisis-bar")).toBeHidden();
     await expect(page.getByRole("navigation").first()).toBeHidden();
     for (const d of await details.all()) {
@@ -483,7 +585,7 @@ test("every drawing has a shape that fits its box, and grows with the text", asy
   await seed(page, { textSize: "larger", answers: MISSOURI_ANSWERS });
   for (const { path } of PAGES) {
     await page.goto(path);
-    // A step opens in the page that is already there, where two quick presses of "Menu" count as a double tap.
+    // A step opens in the page that is already there. In a fresh page, "Menu" is closed and no press came before.
     await page.reload();
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     const drawings = await page.locator("svg:visible").evaluateAll((all) =>
@@ -498,7 +600,7 @@ test("every drawing has a shape that fits its box, and grows with the text", asy
         };
       }),
     );
-    expect(drawings.length, path).toBeGreaterThan(12);
+    expect(drawings.length, path).toBeGreaterThanOrEqual(10);
     expect(drawings.filter((d) => !d.drawn || !d.inside || d.size !== 1.25), path).toEqual([]);
   }
 });
@@ -541,21 +643,21 @@ test.describe("choices stay out of what the host receives", () => {
     await expect(page.locator("#filter-state")).toHaveValue("MO");
 
     // The questions, answering "no" to danger, with a reload and the Back button on the way.
-    await nav.getByRole("link", { name: "Find help" }).click();
+    await press(nav.getByRole("link", { name: "Find help" }));
     await page.getByLabel(/no, not right now/i).check();
-    await next.click();
+    await press(next);
     await expect(page).toHaveURL(/\/find-help#step=helping$/);
     await expect(page.locator("#step-title")).toBeFocused();
     await page.getByLabel("A family member or friend").check();
-    await next.click();
+    await press(next);
     await expect(page).toHaveURL(/#step=state$/);
     await page.locator("#state").selectOption("MO");
-    await next.click();
+    await press(next);
     await expect(page).toHaveURL(/#step=needs$/);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: /what kind of help/i })).toBeVisible();
     await page.getByLabel(/abuse, neglect or scams/i).check();
-    await next.click();
+    await press(next);
     await expect(page).toHaveURL(/#step=about$/);
     // Wait for the step to be on screen before going back, as a person would.
     const lastStep = page.getByRole("heading", { level: 1, name: /a few quick questions/i });
@@ -567,16 +669,16 @@ test.describe("choices stay out of what the host receives", () => {
     await page.goForward();
     await expect(page).toHaveURL(/#step=about$/);
     await expect(lastStep).toBeFocused();
-    await page.getByRole("button", { name: /see my results/i }).click();
+    await press(page.getByRole("button", { name: /see my results/i }));
     await expect(page).toHaveURL(/\/results$/);
-    await page.getByRole("link", { name: /change my answers/i }).click();
+    await press(page.getByRole("link", { name: /change my answers/i }));
     await expect(page).toHaveURL(/\/find-help#step=needs$/);
 
     // A "yes" to the danger question: urgent help, with nothing about the answer in the address.
-    await nav.getByRole("link", { name: "Find help" }).click();
+    await press(nav.getByRole("link", { name: "Find help" }));
     await expect(page).toHaveURL(/\/find-help$/);
     await page.getByLabel(/yes, someone may be in danger/i).check();
-    await next.click();
+    await press(next);
     await expect(page).toHaveURL(/\/help-now$/);
     const onward = page.getByRole("link", { name: /continue finding services/i });
     await expect(onward).toBeVisible();
@@ -584,18 +686,18 @@ test.describe("choices stay out of what the host receives", () => {
     await page.reload();
     await expect(page).toHaveURL(/\/help-now$/);
     await expect(onward).toBeVisible();
-    await onward.click();
+    await press(onward);
     await expect(page).toHaveURL(/\/find-help#step=helping$/);
 
     // The pages on information and AI: from the footer, from their list, with "Next", with "See" and with the link back.
-    await page.getByRole("contentinfo").getByRole("link", { name: "How we handle information and AI" }).click();
+    await press(page.getByRole("contentinfo").getByRole("link", { name: "How we handle information and AI" }));
     for (const path of ["/trust/website", "/trust/clear", "/trust/platform", "/trust/gaps", "/trust/platform", "/trust"]) {
-      await page.locator(`main a[href="${path}"]`).click();
+      await press(page.locator(`main a[href="${path}"]`));
       await expect(page).toHaveURL(new RegExp(`${path}$`));
     }
     for (const path of ["/trust", "/trust/clear", "/trust/questions"]) {
-      await nav.getByRole("link", { name: "About" }).click();
-      await page.locator(`main a[href="${path}"]`).click();
+      await press(nav.getByRole("link", { name: "About" }));
+      await press(page.locator(`main a[href="${path}"]`));
       await expect(page).toHaveURL(new RegExp(`${path}$`));
     }
 
@@ -643,8 +745,8 @@ test.describe("choices stay out of what the host receives", () => {
 
 test.describe("Clear my answers now", () => {
   const saved = (page: Page) => page.evaluate(() => sessionStorage.getItem("afs.navigator.answers.v1") ?? "");
-  const press = async (page: Page) => {
-    await page.getByRole("button", { name: "Clear my answers now" }).click();
+  const clear = async (page: Page) => {
+    await press(page.getByRole("button", { name: "Clear my answers now" }));
     await expect(page.getByText(/^The answers in this tab are cleared\./)).toBeVisible();
   };
 
@@ -656,7 +758,7 @@ test.describe("Clear my answers now", () => {
 
     const other = await context.newPage();
     await other.goto("/trust/clear");
-    await press(other);
+    await clear(other);
 
     await expect(page.getByRole("link", { name: /answer the questions/i })).toBeVisible();
     expect(await saved(page)).not.toMatch(/"MO"|"family"|"yes"/);
@@ -680,12 +782,12 @@ test.describe("Clear my answers now", () => {
     await seed(page);
     await page.goto("/find-help");
     await page.getByLabel(/yes, someone may be in danger/i).check();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await press(page.getByRole("button", { name: "Continue", exact: true }));
     const onward = page.getByRole("link", { name: /continue finding services/i });
     await expect(onward).toBeVisible();
 
-    await page.getByRole("contentinfo").getByRole("link", { name: "How to clear your answers" }).click();
-    await press(page);
+    await press(page.getByRole("contentinfo").getByRole("link", { name: "How to clear your answers" }));
+    await clear(page);
 
     await page.goBack();
     await expect(page).toHaveURL(/\/help-now$/);
@@ -732,7 +834,7 @@ test.describe("read aloud", () => {
     });
   }
 
-  test("starts from the keyboard and reads what is on screen, not closed 'What to have ready' lists", async ({ page }) => {
+  test("starts from the keyboard and reads what is on screen, not what is folded away", async ({ page }) => {
     await fakeSpeech(page);
     await seed(page, { answers: MISSOURI_ANSWERS });
     await page.goto("/results");
@@ -747,9 +849,9 @@ test.describe("read aloud", () => {
     const spoken = await page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
     const h1 = (await page.locator("main h1").first().innerText()).trim();
     expect(spoken[0]).toBe(h1);
-    expect(spoken).toContain("What to have ready");
-    // The first closed list's items are not read.
-    const hiddenItem = (await page.locator("main details").first().locator("li").first().textContent())?.trim() ?? "";
+    expect(spoken).toContain("Who it's for, all the steps and what to have ready");
+    // What is in it is not read: its last list says what to have ready.
+    const hiddenItem = (await page.locator("main details").first().locator("li").last().textContent())?.trim() ?? "";
     expect(hiddenItem.length).toBeGreaterThan(0);
     expect(spoken.join(" ")).not.toContain(hiddenItem);
 

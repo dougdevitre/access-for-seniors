@@ -11,7 +11,7 @@ export function AboutPage() {
   usePageTitle(a.title);
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-[2rem] font-bold">{a.title}</h1>
+      <h1>{a.title}</h1>
 
       <section className="space-y-2" aria-labelledby="what">
         <h2 id="what" className="text-[1.4rem] font-bold">

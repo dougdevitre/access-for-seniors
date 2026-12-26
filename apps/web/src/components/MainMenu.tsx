@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, matchPath, useLocation, useNavigationType } from "react-router";
-import { TRUST_PAGES } from "../data/trustPages";
-import { useT } from "../lib/NavigatorContext";
+import { isComplete } from "../lib/match";
+import { useNavigator, useT } from "../lib/NavigatorContext";
 import { Icon, type IconName, WithIcon } from "./Icon";
 
 const BUTTON = "flex min-h-12 w-full items-center justify-center gap-[0.5em] rounded-lg border-2 border-brand bg-surface px-3 font-bold text-brand sm:hidden";
 
 /**
  * The site's main links. On wider screens they are a row that is always there. On phones they sit behind one
- * "Menu" button, with the pages on information and AI under them. The list opens in the page itself, right
- * after the button: nothing is covered, and what comes next with the Tab key is what comes next on the screen.
+ * "Menu" button, with how to clear the answers and one link to the pages on information and AI: that page lists the
+ * others. The list opens in the page itself, right after the button: nothing is covered, and what comes next with the
+ * Tab key is what comes next on the screen.
  *
  * It closes when a page or a step opens (from a link, or the browser's Back button), on Escape, with the "Menu"
  * button itself and with the one at the end of the list. `toPageStart` moves the focus to the page's heading and
@@ -17,10 +18,10 @@ const BUTTON = "flex min-h-12 w-full items-center justify-center gap-[0.5em] rou
  */
 export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   const { t } = useT();
+  const { answers } = useNavigator();
   const { pathname, hash, key } = useLocation();
   const inPlace = useNavigationType() === "REPLACE";
   const [open, setOpen] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const firstRef = useRef<HTMLLIElement>(null);
   /** Closed with a button or Escape, not by opening a page. */
@@ -53,36 +54,6 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
     setOpen(false);
   };
 
-  // Some people tap everything twice, and a shaky hand can too. The second tap would undo the first one, or press what
-  // has just moved under the finger: a link in the list, something on the page that has just opened, or "Menu" itself.
-  // So when one of the two is in the menu, the second one doesn't count if it comes within 0.4 seconds, on the same
-  // thing or near it: 100px is about 1.5 cm on a phone, and less than from one link to the next in the row on a computer.
-  // A press farther away always counts. A number to call or text waits 0.4 seconds at most, however fast someone taps it.
-  useEffect(() => {
-    let last = { at: -Infinity, x: 0, y: 0, on: null as Element | null, inMenu: false };
-    const skipSecondTap = (e: MouseEvent) => {
-      const on = (e.target as Element).closest("a, button");
-      const inMenu = navRef.current!.contains(on);
-      // A press from a keyboard or a helper app can come without a place on the screen: 0, 0.
-      const near = e.clientX + e.clientY > 0 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 100;
-      const again = e.timeStamp - last.at < 400 && (inMenu || last.inMenu) && (near || on === last.on);
-      if (again) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      // A list to choose from opens on "mousedown", before the click.
-      if (e.type !== "click") return;
-      // The next tap is measured from this one, unless this one missed, or was a second tap on a number to call or text.
-      if (again ? !on?.matches('[href^="tel:"], [href^="sms:"]') : on) last = { at: e.timeStamp, x: e.clientX, y: e.clientY, on, inMenu: inMenu || again };
-    };
-    document.addEventListener("mousedown", skipSecondTap, true);
-    document.addEventListener("click", skipSecondTap, true);
-    return () => {
-      document.removeEventListener("mousedown", skipSecondTap, true);
-      document.removeEventListener("click", skipSecondTap, true);
-    };
-  }, []);
-
   const item = (to: string, icon: IconName, label: string) => {
     const here = matchPath(to, pathname) !== null;
     return (
@@ -90,7 +61,7 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
       <Link
         to={to}
         aria-current={here ? "page" : undefined}
-        className={`flex min-h-12 items-center rounded-md px-[12px] py-1 font-semibold break-words sm:inline-flex sm:min-h-11 sm:max-lg:[&_svg]:hidden sm:max-xl:in-data-[text-size=larger]:[&_svg]:hidden ${
+        className={`flex min-h-12 items-center rounded-md px-[12px] py-1 font-semibold sm:inline-flex sm:min-h-11 sm:max-lg:[&_svg]:hidden sm:max-xl:in-data-[text-size=larger]:[&_svg]:hidden ${
           here ? "bg-brand text-brand-ink no-underline" : "text-brand"
         }`}
       >
@@ -101,14 +72,11 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
 
   return (
     <nav
-      ref={navRef}
       aria-label={t.nav.label}
       onKeyDown={(e) => {
         if (open && e.key === "Escape") close();
-        // A key held down presses a button again and again.
-        if (e.repeat && e.key === "Enter") e.preventDefault();
       }}
-      className="mx-auto max-w-5xl px-4 pb-3 sm:pb-2"
+      className="mx-auto max-w-5xl px-4 pb-2"
     >
       <button ref={buttonRef} type="button" aria-expanded={open} aria-controls="main-menu" onClick={open ? close : () => setOpen(true)} className={BUTTON}>
         <Icon name={open ? "close" : "menu"} />
@@ -117,18 +85,14 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
       <ul id="main-menu" className={`${open ? "my-2 space-y-1" : "hidden"} sm:my-0 sm:flex sm:flex-wrap sm:gap-1 sm:space-y-0`}>
         <li ref={firstRef}>{item("/", "home", t.nav.home)}</li>
         <li>{item("/find-help", "search", t.nav.findHelp)}</li>
+        {/* Only while this tab has a plan: without this link, the way back is to answer the questions again. Not on the
+            questions: the first tick would add it to the row on a computer, and the page would jump under the hand. */}
+        {isComplete(answers) && pathname !== "/find-help" && <li>{item("/results", "clipboard", t.results.title)}</li>}
         <li>{item("/programs", "list", t.nav.programs)}</li>
         <li>{item("/help-now", "alert", t.nav.urgent)}</li>
         <li>{item("/about", "info", t.nav.about)}</li>
-        <li className="border-t border-line pt-1 sm:hidden">
-          {item("/trust", "folder", t.trust.title)}
-          {/* Indents in px: they don't grow with the text, so large words keep their room. */}
-          <ul className="mt-1 ml-[20px] space-y-1 border-l-2 border-line pl-[8px]">
-            {TRUST_PAGES.map(({ id, icon }) => (
-              <li key={id}>{item(`/trust/${id}`, icon, t.trust[id].title)}</li>
-            ))}
-          </ul>
-        </li>
+        <li className="border-t border-line pt-1 sm:hidden">{item("/trust/clear", "trash", t.trust.clear.title)}</li>
+        <li className="sm:hidden">{item("/trust", "folder", t.trust.title)}</li>
       </ul>
       {open && (
         <button type="button" onClick={close} className={BUTTON}>

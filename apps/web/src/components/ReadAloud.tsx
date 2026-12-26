@@ -161,18 +161,18 @@ export function ReadAloud({ getRoots }: { getRoots: () => Element[] }) {
   const message = status === "noVoice" ? t.readAloud.noVoice : status === "failed" ? t.readAloud.failed : "";
 
   return (
-    <div className="no-print">
+    <div className="no-print contents sm:block">
       <button
         type="button"
         onClick={reading ? stop : start}
-        className={`inline-flex min-h-11 items-center gap-[0.25em] rounded-md border pr-3 pl-2 font-semibold ${
+        className={`inline-flex min-h-11 grow items-center justify-center gap-[0.25em] rounded-md border px-2 font-semibold sm:pr-3 ${
           reading ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink"
         }`}
       >
         <Icon name={reading ? "stop" : "speaker"} />
         <span>{reading ? t.readAloud.stop : t.readAloud.start}</span>
       </button>
-      <p role="status" className={message ? "mt-2 max-w-xs text-[0.95rem] text-ink" : "sr-only"}>
+      <p role="status" className={message ? "basis-full text-[0.95rem] text-ink sm:mt-2 sm:max-w-xs" : "sr-only"}>
         {message}
       </p>
     </div>

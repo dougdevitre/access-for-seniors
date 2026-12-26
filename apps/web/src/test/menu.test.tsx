@@ -4,7 +4,7 @@
  * These tests don't load the CSS, so they check the class that hides the menu's list on phones and shows it on
  * wider screens. The browser tests (e2e/navigator.e2e.ts) check what people see on real phone sizes.
  */
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, type NavigateFunction, useLocation, useNavigate } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,10 +12,11 @@ import { App } from "../App";
 import { DRAWINGS } from "../components/Icon";
 import { NEED_ICONS, NEEDS } from "../data/needs";
 import { TRUST_PAGES } from "../data/trustPages";
-import type { Lang } from "../i18n/strings";
+import { type Lang, STRINGS } from "../i18n/strings";
 import { EMPTY_ANSWERS, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 import { drawingsIn } from "./drawings";
+import { pace } from "./pace";
 import { translatePage } from "./translatePage";
 
 let where = "";
@@ -59,16 +60,7 @@ function expectOpen() {
 }
 
 let scrolled: ReturnType<typeof vi.spyOn>;
-/** Milliseconds from one event to the next. The menu takes a double tap as one tap, and a test is faster than a person. */
-let pause = 1000;
-let now = 0;
-const times = new WeakMap<Event, number>();
 beforeEach(() => {
-  pause = 1000;
-  vi.spyOn(Event.prototype, "timeStamp", "get").mockImplementation(function (this: Event) {
-    if (!times.has(this)) times.set(this, (now += pause));
-    return times.get(this)!;
-  });
   sessionStorage.clear();
   localStorage.clear();
   document.documentElement.className = "";
@@ -85,13 +77,8 @@ describe("the menu", () => {
       ["All programs", "/programs"],
       ["Urgent help", "/help-now"],
       ["About", "/about"],
-      ["How we handle information and AI", "/trust"],
-      ["Your privacy on this website", "/trust/website"],
       ["How to clear your answers", "/trust/clear"],
-      ["The full platform (planned, not in use)", "/trust/platform"],
-      ["The full platform's AI (planned, not in use)", "/trust/ai"],
-      ["What is missing or not decided", "/trust/gaps"],
-      ["Questions about this website", "/trust/questions"],
+      ["How we handle information and AI", "/trust"],
     ],
     es: [
       ["Inicio", "/"],
@@ -99,13 +86,8 @@ describe("the menu", () => {
       ["Todos los programas", "/programs"],
       ["Ayuda urgente", "/help-now"],
       ["Acerca de", "/about"],
-      ["Cómo manejamos la información y la IA", "/trust"],
-      ["Su privacidad en este sitio web", "/trust/website"],
       ["Cómo borrar sus respuestas", "/trust/clear"],
-      ["La plataforma completa (planificada, no está en uso)", "/trust/platform"],
-      ["La IA de la plataforma completa (planificada, no está en uso)", "/trust/ai"],
-      ["Qué falta y qué no se ha decidido", "/trust/gaps"],
-      ["Preguntas sobre este sitio web", "/trust/questions"],
+      ["Cómo manejamos la información y la IA", "/trust"],
     ],
   };
 
@@ -129,14 +111,49 @@ describe("the menu", () => {
     expectClosed();
   });
 
+  it.each([
+    ["en", "Your help plan", /start over/i],
+    ["es", "Su plan de ayuda", /empezar de nuevo/i],
+  ] as const)("leads back to the help plan while this tab has one, and so does the home page (%s)", async (lang, plan, startOver) => {
+    const user = userEvent.setup();
+    const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["food"] };
+    renderAt("/", { lang, answers });
+    const [home, findHelp, ...others] = LINKS[lang];
+    await user.click(menuButton());
+    expect([...list().querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")])).toEqual([home, findHelp, [plan, "/results"], ...others]);
+    // On the home page, it comes before the button that starts the questions again.
+    const main = within(screen.getByRole("main"));
+    expect(main.getByRole("link", { name: plan }).compareDocumentPosition(main.getByRole("link", { name: STRINGS[lang].home.start }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    await user.click(within(list()).getByRole("link", { name: plan }));
+    expect(where).toBe("/results"); // the address says nothing about the answers
+    expect(pageHeading()).toHaveTextContent(plan);
+    expect(markedAsOpen()).toEqual([plan]);
+
+    await user.click(screen.getByRole("button", { name: startOver }));
+    await user.click(menuButton());
+    expect(within(list()).queryByRole("link", { name: plan })).toBeNull();
+    await user.click(within(list()).getByRole("link", { name: home![0] }));
+    expect(within(screen.getByRole("main")).queryByRole("link", { name: plan })).toBeNull();
+  });
+
+  it("leaves out a plan that isn't finished, and any plan on the questions, where the first tick would move the page", () => {
+    renderAt("/", { answers: { ...EMPTY_ANSWERS, danger: "no", helping: "self", state: "MO" } });
+    expect(document.querySelector('a[href="/results"]')).toBeNull();
+    cleanup();
+    renderAt("/find-help#step=needs", { answers: { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["food"] } });
+    expect(document.querySelector('a[href="/results"]')).toBeNull();
+    // On the last question, "See my results" leads there.
+  });
+
   describe("takes a double tap as one tap, because some people tap everything twice", () => {
     /** A tap at (100, 300), or `away` pixels below it. "false" means that the browser won't follow a link by itself. */
     const tap = (target: Element, away = 0) => fireEvent.click(target, { clientX: 100, clientY: 300 + away });
     /** The second tap lands on what is there by then. The page may have just moved it under the finger. */
     const tapTwice = (first: Element, second: () => Element, away = 8) => {
-      pause = 1000;
+      pace.pause = 1000;
       tap(first);
-      pause = 390;
+      pace.pause = 490;
       return tap(second(), away);
     };
     const inList = (name: string) => within(list()).getByRole("link", { name });
@@ -155,9 +172,9 @@ describe("the menu", () => {
       expect(where).toBe("/programs");
       expectClosed();
       // From a keyboard, too.
-      pause = 1000;
+      pace.pause = 1000;
       fireEvent.click(menuButton());
-      pause = 390;
+      pace.pause = 490;
       for (let i = 0; i < 3; i++) fireEvent.click(menuButton());
       expectOpen();
     });
@@ -170,7 +187,7 @@ describe("the menu", () => {
       expect(tapTwice(inList("How to clear your answers"), clear)).toBe(false);
       expect(tap(clear())).toBe(false);
       expect(saved()).toContain("MO");
-      pause = 1000;
+      pace.pause = 1000;
       tap(clear());
       expect(saved() ?? "").not.toContain("MO");
     });
@@ -187,9 +204,9 @@ describe("the menu", () => {
       fireEvent.click(menuButton());
       tap(inList("All programs"));
       const state = screen.getByLabelText("State");
-      pause = 390;
+      pace.pause = 490;
       expect(fireEvent.mouseDown(state, { clientX: 100, clientY: 308 })).toBe(false);
-      pause = 20; // 0.41 seconds after the tap in the menu
+      pace.pause = 20; // 0.51 seconds after the tap in the menu
       expect(fireEvent.mouseDown(state, { clientX: 100, clientY: 308 })).toBe(true);
     });
 
@@ -198,20 +215,20 @@ describe("the menu", () => {
       for (const number of ["tel:911", "sms:988"]) {
         const link = () => screen.getByRole("main").querySelector(`a[href^="${number}"]`)!;
         let reached = 0;
-        pause = 1000;
+        pace.pause = 1000;
         fireEvent.click(menuButton());
         link().addEventListener("click", (e) => {
           reached++;
           e.preventDefault(); // this test's browser can't open a phone app
         });
         tap(inList("Urgent help"));
-        pause = 130;
+        pace.pause = 130;
         for (let i = 0; i < 3; i++) tap(link(), 8);
         expect(reached, `${number}, up to 0.39 seconds after the first tap`).toBe(0);
         tap(link(), 8);
         expect(reached, `${number}, 0.52 seconds after the first tap`).toBe(1);
         // A number that is somewhere else counts, however soon.
-        pause = 1000;
+        pace.pause = 1000;
         fireEvent.click(menuButton());
         tapTwice(inList("Urgent help"), link, 110);
         expect(reached, `${number}, not where the first tap was`).toBe(2);
@@ -227,10 +244,10 @@ describe("the menu", () => {
       tapTwice(list(), menuButton);
       expectOpen();
       // From a keyboard, which has no place on the screen, on another link.
-      pause = 1000;
+      pace.pause = 1000;
       fireEvent.click(menuButton());
       fireEvent.click(menuButton());
-      pause = 390;
+      pace.pause = 490;
       fireEvent.click(inList("Urgent help"));
       expect(where).toBe("/help-now");
       expectClosed();

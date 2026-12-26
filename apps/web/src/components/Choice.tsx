@@ -30,7 +30,7 @@ export function Choice({ type, name, value, checked, onChange, label, icon, hint
         className="mt-1 size-6 shrink-0 accent-[var(--brand)]"
         aria-describedby={hint ? `${id}-hint` : undefined}
       />
-      <span>
+      <span className="min-w-0">
         <span className="block font-semibold">{icon ? <WithIcon icon={icon}>{label}</WithIcon> : label}</span>
         {hint && (
           <span id={`${id}-hint`} className="block text-muted">

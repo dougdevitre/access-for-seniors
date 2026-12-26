@@ -76,7 +76,26 @@ html.hc {
     color: var(--ink);
     font-family: var(--font-sans);
     line-height: 1.6;
+    /* A word that is too wide for its box, with very large text, breaks instead of being cut off. */
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
+  }
+  /* Browsers keep a group of answers as wide as its longest word, and the page with it. */
+  fieldset {
+    min-width: 0;
+  }
+
+  /* The page's title. Smaller on phones, so that what comes under it is on the first screen more often. */
+  h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  @media (width >= 40rem) {
+    h1 {
+      font-size: 2rem;
+    }
   }
 
   /* Links are always underlined so they never rely on color alone. */
@@ -88,6 +107,20 @@ html.hc {
   }
   a:hover {
     text-decoration-thickness: 0.15em;
+  }
+
+  /* A phone number stays on one line, unless the text is so large that it would stick out.
+     The underline of a link doesn't reach into a box like this one, so the number has its own. */
+  .phone {
+    display: inline-block;
+    width: max-content;
+    max-width: 100%;
+  }
+  a:not(.btn) .phone {
+    text-decoration: underline 0.08em;
+  }
+  a:hover .phone {
+    text-decoration: underline 0.15em;
   }
 
   /* A thick, high-visibility focus ring on everything. */
@@ -139,6 +172,10 @@ html.hc .btn {
     break-inside: avoid;
     border: 1px solid #000 !important;
     box-shadow: none !important;
+  }
+  /* The rest of the card says the first step and number again. It is open on paper, so once is enough. */
+  .card:has([open]) .first-step {
+    display: none;
   }
   /* Browsers leave out the dark background, which would leave white words and a white icon on white paper. */
   .btn {

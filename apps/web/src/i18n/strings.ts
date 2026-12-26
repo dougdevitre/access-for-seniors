@@ -41,7 +41,9 @@ const en = {
   },
 
   display: {
-    toggle: "Text size and contrast",
+    toggle: "Text size",
+    /** Screen readers say this after the word or two that fit on the phone's button. */
+    toggleMore: "and contrast",
     group: "Display settings",
     textSize: "Text size",
     sizeNormal: "Normal text size",
@@ -82,6 +84,9 @@ const en = {
     howToStart: "How to start",
     contact: "Contact",
     haveReady: "What to have ready",
+    /** What a tap opens: always who the program is for, and the steps and the list when there are more. */
+    more: (steps: boolean, list: boolean) =>
+      `Who it's for${steps ? `${list ? "," : " and"} all the steps` : ""}${list ? " and what to have ready" : ""}`,
     whyHere: "Why this is here:",
     source: "Source:",
     lastChecked: (date: string) => `Last checked ${date}. Rules and numbers change, so confirm with the program.`,
@@ -104,17 +109,16 @@ const en = {
   home: {
     title: "Find help for an older adult",
     pageTitle: "Find help for older adults",
-    intro:
-      "Answer a few short questions about meals, rides, Medicare, help at home, caregiving or safety. We'll show free and low-cost programs that may fit, how to reach them, and what to have ready.",
+    intro: "Answer a few short questions. See free or low-cost help: meals, rides, Medicare and more.",
     bullets: [
       "Takes about 3 minutes",
       "No sign-in, and this site does not send what you enter to anyone",
       "You can print or save your list to share with family",
     ],
     start: "Start finding help",
+    talk: "Talk to a person:",
+    talkWho: "This is the Eldercare Locator. It is free and can connect you to local help.",
     byTopic: "Or look by topic",
-    talkTitle: "Rather talk to a person?",
-    talkBody: "The Eldercare Locator is free and can connect you to your local Area Agency on Aging.",
   },
 
   helpNow: {
@@ -163,7 +167,7 @@ const en = {
     dangerTitle: "First, is anyone in danger right now?",
     dangerHint: "For example: someone is hurt, has fallen, is being harmed, or is thinking about suicide.",
     dangerYes: "Yes, someone may be in danger",
-    dangerYesHint: "We'll show you who to call right away",
+    dangerYesHint: "We'll show you who to call",
     dangerNo: "No, not right now",
     helpingTitle: "Who are you looking for help for?",
     helpingSelf: "Myself",
@@ -202,7 +206,7 @@ const en = {
     orBrowse: "Or",
     browseAll: "browse all programs",
     intro:
-      "These programs may fit what you told us. Start with the first one in each list. Programs decide who qualifies, so this is a starting point, not a promise.",
+      "The programs below may fit what you told us. Programs decide who qualifies, so this is a starting point, not a promise.",
     basedOn: "Based on:",
     print: "Print or save as PDF",
     change: "Change my answers",
@@ -213,8 +217,9 @@ const en = {
     noStateContent: (state: string) => `We don't have ${state}-specific programs yet, so these are national programs.`,
     stateRulesVary: (who: Who): string =>
       `State rules vary. Your local Area Agency on Aging can tell you what's available where ${who === "self" ? "you live" : "the person lives"}.`,
-    startHere: "Start here",
-    noProgram: "We don't have a specific program for this yet. The Area Agency on Aging above is the best place to ask.",
+    callFirst: "Call this number first",
+    sayWhat: "Say what you need help with:",
+    noProgram: "We don't have a specific program for this yet. Call the number above and ask.",
     showMore: (n: number) => `Show ${n} more option${n > 1 ? "s" : ""}`,
     showFewer: "Show fewer options",
     lookingElse: "Looking for something else?",
@@ -512,7 +517,8 @@ const es: Strings = {
   },
 
   display: {
-    toggle: "Tamaño de letra y contraste",
+    toggle: "Letra",
+    toggleMore: "(tamaño y contraste)",
     group: "Opciones de pantalla",
     textSize: "Tamaño de letra",
     sizeNormal: "Letra normal",
@@ -554,6 +560,7 @@ const es: Strings = {
     howToStart: "Cómo empezar",
     contact: "Contacto",
     haveReady: "Qué tener a mano",
+    more: (steps, list) => `Para quién es${steps ? `${list ? "," : " y"} todos los pasos` : ""}${list ? " y qué tener a mano" : ""}`,
     whyHere: "Por qué aparece aquí:",
     source: "Fuente:",
     lastChecked: (date: string) => `Revisado por última vez en ${date}. Las reglas y los números cambian, así que confirme con el programa.`,
@@ -576,17 +583,16 @@ const es: Strings = {
   home: {
     title: "Encuentre ayuda para una persona mayor",
     pageTitle: "Ayuda para personas mayores",
-    intro:
-      "Responda unas preguntas cortas sobre comidas, transporte, Medicare, ayuda en casa, cuidado de familiares o seguridad. Le mostraremos programas gratuitos o de bajo costo que podrían servirle, cómo comunicarse con ellos y qué tener a mano.",
+    intro: "Vea ayuda gratis o a bajo costo: comida, transporte, Medicare y más. Son pocas preguntas.",
     bullets: [
       "Toma unos 3 minutos",
       "No necesita iniciar sesión, y este sitio no envía a nadie lo que usted escriba o elija",
       "Puede imprimir o guardar su lista para compartirla con su familia",
     ],
     start: "Empezar a buscar ayuda",
+    talk: "Hable con alguien:",
+    talkWho: "Es el Eldercare Locator. Es gratuito y puede ponerle en contacto con ayuda local.",
     byTopic: "O busque por tema",
-    talkTitle: "¿Prefiere hablar con una persona?",
-    talkBody: "El Eldercare Locator es gratuito y puede ponerle en contacto con su Agencia del Área sobre el Envejecimiento.",
   },
 
   helpNow: {
@@ -633,10 +639,10 @@ const es: Strings = {
     pageTitle: (step: number, total: number) => `Buscar ayuda: paso ${step} de ${total}`,
     progress: (step: number, total: number) => `Paso ${step} de ${total}`,
     progressLabel: "Progreso",
-    dangerTitle: "Primero, ¿hay alguien en peligro ahora mismo?",
-    dangerHint: "Por ejemplo: alguien está herido, se cayó, le están haciendo daño o está pensando en el suicidio.",
+    dangerTitle: "Primero, ¿hay alguien en peligro ahora?",
+    dangerHint: "Por ejemplo: está herido, se cayó, le hacen daño o piensa en el suicidio.",
     dangerYes: "Sí, alguien podría estar en peligro",
-    dangerYesHint: "Le mostraremos a quién llamar de inmediato",
+    dangerYesHint: "Le mostraremos a quién llamar",
     dangerNo: "No, ahora no",
     helpingTitle: "¿Para quién busca ayuda?",
     helpingSelf: "Para mí",
@@ -676,7 +682,7 @@ const es: Strings = {
     orBrowse: "O",
     browseAll: "vea todos los programas",
     intro:
-      "Estos programas podrían servirle según lo que nos contó. Empiece por el primero de cada lista. Cada programa decide quién califica, así que esto es un punto de partida, no una promesa.",
+      "Los programas de abajo podrían servirle según lo que nos contó. Cada programa decide quién califica, así que esto es un punto de partida, no una promesa.",
     basedOn: "Según:",
     print: "Imprimir o guardar como PDF",
     change: "Cambiar mis respuestas",
@@ -687,8 +693,9 @@ const es: Strings = {
     noStateContent: (state: string) => `Todavía no tenemos programas específicos de ${state}, así que estos son programas nacionales.`,
     stateRulesVary: (who: Who): string =>
       `Las reglas cambian según el estado. Su Agencia del Área sobre el Envejecimiento puede decirle qué hay disponible donde ${who === "self" ? "usted vive" : "vive la persona"}.`,
-    startHere: "Empiece aquí",
-    noProgram: "Todavía no tenemos un programa específico para esto. La Agencia del Área sobre el Envejecimiento de arriba es el mejor lugar para preguntar.",
+    callFirst: "Llame primero a este número",
+    sayWhat: "Diga con qué necesita ayuda:",
+    noProgram: "Todavía no tenemos un programa específico para esto. Llame al número de arriba y pregunte.",
     showMore: (n: number) => (n === 1 ? "Mostrar 1 opción más" : `Mostrar ${n} opciones más`),
     showFewer: "Mostrar menos opciones",
     lookingElse: "¿Busca otra cosa?",
@@ -955,8 +962,7 @@ const es: Strings = {
     start: "empezar a buscar ayuda",
   },
 
-  translationNotice:
-    "Esta traducción al español todavía no ha sido revisada por un traductor profesional. Si algo no está claro en la información de un programa, llame a ese programa para confirmar. Los números de teléfono son los mismos que en la versión en inglés.",
+  translationNotice: "Traducción sin revisión profesional. Si tiene dudas, llame al programa.",
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, es };

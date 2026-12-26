@@ -2,6 +2,7 @@ import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { SPANISH_REVIEWED } from "../data/content.es";
 import { useT } from "../lib/NavigatorContext";
+import { useSkipSecondTap } from "../lib/secondTap";
 import { HelpNowBar } from "./HelpNowBar";
 import { DisplaySettings, LanguageSwitch } from "./DisplaySettings";
 import { MainMenu } from "./MainMenu";
@@ -19,6 +20,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
+  useSkipSecondTap();
 
   const toPageStart = () => {
     const main = mainRef.current;
@@ -30,10 +32,11 @@ export function Layout({ children }: { children: ReactNode }) {
     window.scrollTo?.(0, 0);
     if (!main || !h1) return;
     // On a phone the heading can be below the first screen, or at its bottom edge with nothing under it. Then it goes to
-    // the top, so that as much of the page as possible shows. So does a question whose first answer would be out of sight.
-    // No more often than that: it moves 911 and 988 in the red bar off the screen.
+    // the top, so that as much of the page as possible shows. So does a question whose first answer would be out of sight:
+    // 56px is its edge and one line of the largest text. No more often than that: it moves 911 and 988 in the red bar off
+    // the screen.
     const answer = main.querySelector("fieldset label");
-    if ((answer ? answer.getBoundingClientRect().top : h1.getBoundingClientRect().bottom) > window.innerHeight - 40) h1.scrollIntoView?.();
+    if ((answer ? answer.getBoundingClientRect().top : h1.getBoundingClientRect().bottom) > window.innerHeight - 56) h1.scrollIntoView?.();
   };
 
   useEffect(() => {
@@ -62,16 +65,19 @@ export function Layout({ children }: { children: ReactNode }) {
       </a>
       <HelpNowBar />
       <header className="no-print border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="text-[1.35rem] font-bold text-brand no-underline">
+        {/* On phones, the name and the language share a row, "Read aloud" and "Text size" share the next one, and the
+            "Menu" button is under them. So the page itself starts higher, and 911 and 988 stay on the screen more often. */}
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:py-3">
+          <Link to="/" className="flex min-h-11 items-center text-[clamp(19px,6vw,1.35rem)] font-bold text-brand no-underline sm:block sm:text-[1.35rem]">
             {t.siteName}
-            <span className="block text-[0.95rem] font-normal text-muted">{t.tagline}</span>
+            <span className="hidden text-[0.95rem] font-normal text-muted sm:block">{t.tagline}</span>
           </Link>
-          <div className="flex flex-wrap items-start gap-2">
+          <div className="contents sm:flex sm:flex-wrap sm:items-start sm:gap-2">
             <LanguageSwitch />
             {/* Reads the translation notice (when shown) and then the main content. */}
             <ReadAloud getRoots={() => [noticeRef.current, mainRef.current].filter((e): e is HTMLElement => !!e)} />
-            <DisplaySettings />
+            {/* The key closes the text size box on phones when another page opens. The sizes themselves stay as they are. */}
+            <DisplaySettings key={pathname} />
           </div>
         </div>
         <MainMenu toPageStart={toPageStart} />
@@ -79,11 +85,11 @@ export function Layout({ children }: { children: ReactNode }) {
 
       {lang === "es" && !SPANISH_REVIEWED && (
         <div ref={noticeRef} className="border-b border-line bg-accent-soft" role="note">
-          <p className="mx-auto max-w-5xl px-4 py-2 text-accent-ink">{t.translationNotice}</p>
+          <p className="mx-auto max-w-5xl px-4 py-1 text-accent-ink">{t.translationNotice}</p>
         </div>
       )}
 
-      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 focus:outline-none">
+      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-3 pb-8 focus:outline-none sm:pt-8">
         {children}
       </main>
 

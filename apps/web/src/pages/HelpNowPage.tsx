@@ -38,7 +38,7 @@ export function HelpNowPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-[2rem] font-bold">{h.title}</h1>
+      <h1>{h.title}</h1>
 
       <section aria-labelledby="danger-title" className="card space-y-3 rounded-xl border-2 border-danger bg-danger-soft p-5">
         <h2 id="danger-title" className="text-[1.4rem] font-bold text-danger">
