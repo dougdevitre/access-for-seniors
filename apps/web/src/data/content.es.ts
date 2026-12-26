@@ -363,7 +363,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Si alguien perdió dinero o compartió datos personales por una estafa, denunciarlo puede ayudar. La línea nacional es para fraudes contra cualquier persona de 60 años o más. Un encargado de casos ayuda a quien llama a hacer la denuncia y a encontrar ayuda.",
     whoItsFor: "Cualquier persona que crea que ella u otra persona sufrió una estafa. Las estafas le pueden pasar a cualquiera.",
     howToStart: [
-      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con el banco. Haga lo mismo con la compañía de la tarjeta de regalo, la aplicación de pagos o la transferencia, si se usó una. Use un teléfono o sitio web que sabe que es real.",
+      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con el banco. Haga lo mismo con la compañía que se usó para pagar: tarjeta de crédito, tarjeta de regalo, aplicación de pagos, transferencia o criptomonedas. Use un número de teléfono o sitio web que sabe que es real.",
       "Luego llame a la línea nacional o haga una denuncia en internet.",
     ],
     haveReady: ["Lo que pasó, y cuándo", "Cómo se pagó el dinero, y cuánto", "Números de teléfono, correos o sitios web que se usaron"],

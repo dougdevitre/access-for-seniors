@@ -110,9 +110,11 @@ describe("crisis help is always one tap away", () => {
     const { unmount } = renderAt("/help-now");
     const abuse = screen.getByRole("region", { name: /worried about abuse, neglect or scams/i });
     const at = (words: string) => abuse.textContent!.indexOf(words);
-    const order = ["To find the Adult Protective Services number for the state where the person lives:", "1-800-677-1116", "Dial 211", "Missouri only", "1-800-392-0210", "Report online (Missouri, 24/7)"].map(at);
+    const order = ["To find the Adult Protective Services number for the state where help is needed:", "1-800-677-1116", "Dial 211", "Missouri only", "1-800-392-0210", "Report online (Missouri, 24/7)"].map(at);
     expect(order[0]).toBeGreaterThan(0);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+    // Missouri's numbers stand between the Eldercare Locator's and the advice to ask it about a nursing home.
+    expect(within(abuse).getByText(/ask the eldercare locator for the long-term care ombudsman/i).nextElementSibling).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
     unmount();
     // In the list of programs, its card is only there for Missouri.
     const hotline = () => screen.queryAllByRole("link", { name: /1-800-392-0210/ });
@@ -120,6 +122,8 @@ describe("crisis help is always one tap away", () => {
       const { unmount } = renderAt(path);
       expect(hotline(), path).toHaveLength(shown);
       expect(screen.queryAllByText("Missouri only"), path).toHaveLength(shown);
+      // The hotline closes at 8pm. The online form doesn't.
+      expect(screen.queryAllByRole("link", { name: /report online \(missouri, 24\/7\)/i }), path).toHaveLength(shown);
       unmount();
     }
   });
@@ -505,12 +509,12 @@ describe("the numbers at the top of the help plan", () => {
       // A website can wait. A number can't: it is a big button.
       for (const call of within(red(lang)).getAllByRole("link").filter((a) => a.getAttribute("href")!.startsWith("tel:"))) expect(call).toHaveClass("btn");
       const words = red(lang).textContent!;
-      // The office that can help is the one where the older person lives. The helper may live in another state.
-      expect(words.includes(lang === "es" ? "del estado donde vive la persona:" : "for the state where the person lives:"), String(state)).toBe(state !== "MO");
+      // Not "your state": the helper may live in another one. Not "the person" either: nobody has been named yet, and in a plan for "Myself" it could be read as the one who does harm.
+      expect(words.includes(lang === "es" ? "del estado donde se necesita la ayuda:" : "for the state where help is needed:"), String(state)).toBe(state !== "MO");
       // For a scam, whoever moved the money comes before any number, and a label says so: "Missouri only" can stand right above it.
       const scam = words.indexOf(lang === "es" ? "Después de una estafa: Si se envió dinero" : "After a scam: If money");
       expect(scam).toBeGreaterThan(words.indexOf(state === "OH" ? "Dial 211" : "moapss.health.mo.gov"));
-      for (const first of lang === "es" ? ["enseguida con el banco", "la compañía de la tarjeta de regalo", "la aplicación de pagos", "la transferencia"] : ["contact the bank", "gift card company", "payment app", "wire transfer company right away"]) {
+      for (const first of lang === "es" ? ["enseguida con el banco", "tarjeta de crédito", "tarjeta de regalo", "aplicación de pagos", "transferencia", "criptomonedas"] : ["contact the bank", "credit card", "gift card", "payment app", "wire transfer", "cryptocurrency company right away"]) {
         expect(words.indexOf(first), first).toBeGreaterThan(scam);
         expect(words.indexOf(first), first).toBeLessThan(words.indexOf("1-833-372-8311"));
       }

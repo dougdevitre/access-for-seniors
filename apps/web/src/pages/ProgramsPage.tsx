@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { MissouriOnly } from "../components/AbuseNumbers";
 import { ContactLink } from "../components/ContactLink";
 import { LastChecked, ProgramCard } from "../components/ProgramCard";
-import { MO_ADULT_ABUSE_HOTLINE } from "../data/contacts";
+import { MO_ADULT_ABUSE_HOTLINE, MO_ADULT_ABUSE_ONLINE } from "../data/contacts";
 import { NEEDS, type NeedId } from "../data/needs";
 import { PROGRAMS } from "../data/programs";
 import { STATES } from "../data/states";
@@ -81,6 +81,7 @@ export function ProgramsPage() {
         <div>
           <MissouriOnly />
           <ContactLink contact={MO_ADULT_ABUSE_HOTLINE} />
+          <ContactLink contact={MO_ADULT_ABUSE_ONLINE} />
         </div>
       )}
       <p aria-live="polite" className="font-semibold">

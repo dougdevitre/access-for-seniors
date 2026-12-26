@@ -130,7 +130,7 @@ const en = {
     abuseBody:
       "You do not need proof to ask for help. If the person is in danger now, call 911 first. Otherwise, contact Adult Protective Services in the state where the person lives.",
     missouriOnly: "Missouri only",
-    findAps: "To find the Adult Protective Services number for the state where the person lives:",
+    findAps: "To find the Adult Protective Services number for the state where help is needed:",
     ombudsman: "For problems in a nursing home or assisted living, ask the Eldercare Locator for the Long-Term Care Ombudsman.",
     smp: "For Medicare fraud or scams:",
     scamTitle: "Signs it may be a scam",
@@ -149,7 +149,7 @@ const en = {
       "Stop. Don't send money or share account details.",
       "Hang up. Then call the bank, office or person yourself, using a number you know is real.",
       "Talk with someone you trust before you act.",
-      "If money or account details were shared, contact your bank, gift card company, payment app or wire transfer company right away. Use a phone number or website you know is real. Then report it.",
+      "If money or account details were shared, contact your bank, credit card, gift card, payment app, wire transfer or cryptocurrency company right away. Use a phone number or website you know is real. Then report it.",
     ],
     scamReport: "To report a scam or get help with one:",
     afterScam: "After a scam:",
@@ -604,7 +604,7 @@ const es: Strings = {
     abuseBody:
       "No necesita pruebas para pedir ayuda. Si la persona está en peligro ahora, llame primero al 911. Si no, comuníquese con los Servicios de Protección para Adultos (APS) del estado donde vive la persona.",
     missouriOnly: "Solo en Missouri",
-    findAps: "Para encontrar el número de los Servicios de Protección para Adultos del estado donde vive la persona:",
+    findAps: "Para encontrar el número de los Servicios de Protección para Adultos del estado donde se necesita la ayuda:",
     ombudsman:
       "Para problemas en un centro de enfermería (nursing home) o una residencia asistida, pida al Eldercare Locator el contacto del Ombudsman de Cuidado a Largo Plazo.",
     smp: "Para fraude o estafas de Medicare:",
@@ -624,7 +624,7 @@ const es: Strings = {
       "Deténgase. No envíe dinero ni comparta datos de sus cuentas.",
       "Cuelgue. Luego llame usted mismo al banco, a la oficina o a la persona, a un número que sabe que es real.",
       "Hable con alguien de confianza antes de actuar.",
-      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con su banco. Haga lo mismo con la compañía de la tarjeta de regalo, la aplicación de pagos o la transferencia, si se usó una. Use un teléfono o sitio web que sabe que es real. Luego denuncie la estafa.",
+      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con su banco. Haga lo mismo con la compañía que se usó para pagar: tarjeta de crédito, tarjeta de regalo, aplicación de pagos, transferencia o criptomonedas. Use un número de teléfono o sitio web que sabe que es real. Luego denuncie la estafa.",
     ],
     scamReport: "Para denunciar una estafa o recibir ayuda:",
     afterScam: "Después de una estafa:",

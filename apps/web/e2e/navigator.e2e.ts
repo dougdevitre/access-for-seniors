@@ -86,6 +86,14 @@ for (const lang of LANGS) {
     }
   });
 
+  test(`in a low window on a computer, it moves up, so that an answer shows (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 480 });
+    await seed(page, { lang, textSize: "larger" });
+    await page.goto("/");
+    await page.locator('main a[href="/find-help"]').first().click();
+    await expect(page.locator("main label").first()).toBeInViewport({ ratio: 0.5 });
+  });
+
   test(`a "yes" to it shows a number to call without scrolling, on the button or in the red bar (${lang})`, async ({ page }) => {
     for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [320, 568, lang === "es" ? "large" : "larger"]] as const) {
       await page.setViewportSize({ width, height });

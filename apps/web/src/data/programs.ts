@@ -553,7 +553,7 @@ export const PROGRAMS: readonly Program[] = [
       "If someone lost money or shared personal details in a scam, reporting it can help. The national hotline is for fraud against anyone 60 or older. A case manager helps the caller report it and find help.",
     whoItsFor: "Anyone who thinks they or someone else was scammed. Scams can happen to anyone.",
     howToStart: [
-      "If money or account details were shared, contact the bank, gift card company, payment app or wire transfer company right away. Use a phone number or website you know is real.",
+      "If money or account details were shared, contact the bank, credit card, gift card, payment app, wire transfer or cryptocurrency company right away. Use a phone number or website you know is real.",
       "Then call the hotline or report it online.",
     ],
     contacts: [ELDER_FRAUD_HOTLINE, REPORT_FRAUD_FTC, REPORT_FRAUD_IC3],

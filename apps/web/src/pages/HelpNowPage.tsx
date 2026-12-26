@@ -62,8 +62,8 @@ export function HelpNowPage() {
         <p>{h.abuseBody}</p>
         <AbuseNumbers />
         <p>{h.ombudsman}</p>
-        {/* For everyone else, its number is already in this box. */}
-        {answers.state === "MO" && <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />}
+        {/* In Missouri, its number is nowhere else in this box. Without a state, Missouri's numbers come in between. */}
+        {(!answers.state || answers.state === "MO") && <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />}
         <p>{h.smp}</p>
         <ContactLink contact={SENIOR_MEDICARE_PATROL} />
       </section>
