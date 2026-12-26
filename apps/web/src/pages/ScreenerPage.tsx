@@ -174,7 +174,7 @@ export function ScreenerPage() {
 
       {step === "about" && (
         <div className="space-y-6">
-          <div>
+          <div className="space-y-3">
             <h1 id="step-title" tabIndex={-1}>
               {q.aboutTitle}
             </h1>

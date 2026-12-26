@@ -235,6 +235,24 @@ describe("the menu", () => {
       }
     });
 
+    it("and also gets through when some of those taps land beside the number", () => {
+      renderAt("/help-now");
+      const link = () => screen.getByRole("main").querySelector('a[href="tel:911"]')!;
+      let reached = 0;
+      fireEvent.click(menuButton());
+      link().addEventListener("click", (e) => {
+        reached++;
+        e.preventDefault();
+      });
+      tap(inList("Urgent help"));
+      pace.pause = 200;
+      for (let i = 0; i < 4; i++) {
+        tap(screen.getByRole("main"), 40);
+        tap(link(), 8);
+      }
+      expect(reached).toBeGreaterThan(0);
+    });
+
     it("but never a press that is meant", () => {
       renderAt("/about");
       // Somewhere else, however soon.

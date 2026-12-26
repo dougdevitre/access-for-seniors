@@ -366,6 +366,19 @@
       ]
     },
     {
+      "id": "national-elder-fraud-hotline-hours",
+      "claim": "National Elder Fraud Hotline hours: Monday–Friday, 10 a.m. to 6 p.m. ET (from the FBI's page on elder fraud, which gives the same number)",
+      "value": "10am–6pm ET",
+      "source": "https://www.ic3.gov/CrimeInfo/ElderFraud",
+      "verified_on": "2026-12-26",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/src/data/contacts.ts",
+        "apps/web/src/data/content.es.ts",
+        "references/aging-services.md"
+      ]
+    },
+    {
       "id": "msp-qmb-income-2026",
       "claim": "2026 federal QMB monthly income limits: $1,350 individual, $1,824 married couple (higher in AK and HI; states may allow more)",
       "value": "$1,350",

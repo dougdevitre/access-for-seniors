@@ -20,7 +20,6 @@ export const LANGS: readonly Lang[] = ["en", "es"];
 type Who = "self" | "other";
 
 const en = {
-  langName: "English",
   siteName: "Access for Seniors",
   tagline: "Find help for older adults",
   pageTitleSuffix: "Access for Seniors",
@@ -84,9 +83,9 @@ const en = {
     howToStart: "How to start",
     contact: "Contact",
     haveReady: "What to have ready",
-    /** What a tap opens: always who the program is for, and the steps and the list when there are more. */
+    /** What a tap opens: always who the program is for. The steps and contacts, if one of them is not in sight, and the list, if there is one. */
     more: (steps: boolean, list: boolean) =>
-      `Who it's for${steps ? `${list ? "," : " and"} all the steps` : ""}${list ? " and what to have ready" : ""}`,
+      `Who it's for${steps ? `, steps${list ? "," : " and"} contacts` : ""}${list ? " and what to have ready" : ""}`,
     whyHere: "Why this is here:",
     source: "Source:",
     lastChecked: (date: string) => `Last checked ${date}. Rules and numbers change, so confirm with the program.`,
@@ -111,7 +110,7 @@ const en = {
     pageTitle: "Find help for older adults",
     intro: "Answer a few short questions. See free or low-cost help: meals, rides, Medicare and more.",
     bullets: [
-      "Takes about 3 minutes",
+      "The questions take about 3 minutes",
       "No sign-in, and this site does not send what you enter to anyone",
       "You can print or save your list to share with family",
     ],
@@ -217,12 +216,12 @@ const en = {
     noStateContent: (state: string) => `We don't have ${state}-specific programs yet, so these are national programs.`,
     stateRulesVary: (who: Who): string =>
       `State rules vary. Your local Area Agency on Aging can tell you what's available where ${who === "self" ? "you live" : "the person lives"}.`,
-    callFirst: "Call this number first",
+    whoToCall: "Not sure who to call?",
     sayWhat: "Say what you need help with:",
     noProgram: "We don't have a specific program for this yet. Call the number above and ask.",
     showMore: (n: number) => `Show ${n} more option${n > 1 ? "s" : ""}`,
     showFewer: "Show fewer options",
-    lookingElse: "Looking for something else?",
+    lookingElse: "If you need something else,",
     talk: {
       title: "Talking with your family member about help",
       intro:
@@ -496,7 +495,6 @@ const en = {
 export type Strings = typeof en;
 
 const es: Strings = {
-  langName: "Español",
   siteName: "Access for Seniors",
   tagline: "Ayuda para personas mayores",
   pageTitleSuffix: "Access for Seniors",
@@ -560,7 +558,7 @@ const es: Strings = {
     howToStart: "Cómo empezar",
     contact: "Contacto",
     haveReady: "Qué tener a mano",
-    more: (steps, list) => `Para quién es${steps ? `${list ? "," : " y"} todos los pasos` : ""}${list ? " y qué tener a mano" : ""}`,
+    more: (steps, list) => `Para quién es${steps ? `, pasos${list ? "," : " y"} contactos` : ""}${list ? " y qué tener a mano" : ""}`,
     whyHere: "Por qué aparece aquí:",
     source: "Fuente:",
     lastChecked: (date: string) => `Revisado por última vez en ${date}. Las reglas y los números cambian, así que confirme con el programa.`,
@@ -585,7 +583,7 @@ const es: Strings = {
     pageTitle: "Ayuda para personas mayores",
     intro: "Vea ayuda gratis o a bajo costo: comida, transporte, Medicare y más. Son pocas preguntas.",
     bullets: [
-      "Toma unos 3 minutos",
+      "Las preguntas toman unos 3 minutos",
       "No necesita iniciar sesión, y este sitio no envía a nadie lo que usted escriba o elija",
       "Puede imprimir o guardar su lista para compartirla con su familia",
     ],
@@ -693,12 +691,12 @@ const es: Strings = {
     noStateContent: (state: string) => `Todavía no tenemos programas específicos de ${state}, así que estos son programas nacionales.`,
     stateRulesVary: (who: Who): string =>
       `Las reglas cambian según el estado. Su Agencia del Área sobre el Envejecimiento puede decirle qué hay disponible donde ${who === "self" ? "usted vive" : "vive la persona"}.`,
-    callFirst: "Llame primero a este número",
+    whoToCall: "¿No sabe a quién llamar?",
     sayWhat: "Diga con qué necesita ayuda:",
     noProgram: "Todavía no tenemos un programa específico para esto. Llame al número de arriba y pregunte.",
     showMore: (n: number) => (n === 1 ? "Mostrar 1 opción más" : `Mostrar ${n} opciones más`),
     showFewer: "Mostrar menos opciones",
-    lookingElse: "¿Busca otra cosa?",
+    lookingElse: "Si busca otra cosa,",
     talk: {
       title: "Cómo hablar con su familiar sobre recibir ayuda",
       intro:
@@ -732,9 +730,9 @@ const es: Strings = {
   },
 
   localAgency: {
-    title: "Su Agencia Local para Personas Mayores (Area Agency on Aging)",
+    title: "Su Agencia del Área sobre el Envejecimiento (Area Agency on Aging)",
     intro:
-      "Su Area Agency on Aging es la oficina local para comidas, transporte, ayuda en casa, apoyo para cuidadores y más. Escriba un código postal para encontrar la que le corresponde.",
+      "Es la oficina local para comidas, transporte, ayuda en casa, apoyo para cuidadores y más. Escriba un código postal para encontrar la que le corresponde.",
     zipLabel: "Código postal (ZIP)",
     zipHint: "5 dígitos, por ejemplo 65101. Este sitio nunca guarda ni envía su código postal.",
     find: "Buscar mi agencia",
@@ -754,7 +752,7 @@ const es: Strings = {
     call: (name: string) => `Llame a ${name}`,
     approx:
       "Los códigos postales no siempre siguen los límites de los condados, así que esto puede no ser exacto. La agencia puede confirmarlo. También puede llamar a la Línea de Recursos para Personas Mayores de Missouri y marcar su código postal para que le comuniquen.",
-    source: (date: string) => `Fuente: lista de Area Agencies on Aging del Departamento de Salud y Servicios para Personas Mayores de Missouri, copiada el ${date}.`,
+    source: (date: string) => `Fuente: lista de Agencias del Área sobre el Envejecimiento del Departamento de Salud y Servicios para Personas Mayores de Missouri, copiada el ${date}.`,
   },
 
   programs: {
@@ -962,7 +960,7 @@ const es: Strings = {
     start: "empezar a buscar ayuda",
   },
 
-  translationNotice: "Traducción sin revisión profesional. Si tiene dudas, llame al programa.",
+  translationNotice: "Traducción sin revisión profesional. Confirme todo con cada programa.",
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, es };

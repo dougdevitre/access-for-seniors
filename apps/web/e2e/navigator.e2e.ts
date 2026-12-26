@@ -51,8 +51,8 @@ for (const lang of LANGS) {
     }
   });
 
-  test(`the danger question shows its first answer without scrolling (${lang})`, async ({ page }) => {
-    for (const [width, height, textSize] of [[390, 664, "normal"], [412, 732, "larger"], [320, 568, "large"]] as const) {
+  test(`the danger question shows both answers without scrolling (${lang})`, async ({ page }) => {
+    for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [360, 640, "large"], [412, 732, "larger"], [320, 568, "large"]] as const) {
       await page.setViewportSize({ width, height });
       await seed(page, { lang, textSize });
       await page.goto("/");
@@ -60,6 +60,8 @@ for (const lang of LANGS) {
       await expect(page).toHaveURL(/\/find-help$/);
       await expect(page.locator("main h1")).toBeFocused();
       await expect(page.locator("main label").first(), `${width} by ${height}, ${textSize} text`).toBeInViewport({ ratio: 0.5 });
+      // With only "Yes, someone may be in danger" on the screen, it is not clear that there is a "No".
+      await expect(page.locator("main label").nth(1), `the second one, ${width} by ${height}, ${textSize} text`).toBeInViewport({ ratio: 0.7 });
     }
 
     // Opened by its address, or loaded again, the page stays at its top, with 911 and 988. The answer shows there too.
@@ -419,6 +421,29 @@ test("on a computer, ticking the first topic doesn't move the page under the han
       await food.check();
       expect(Math.abs((await top()) - before), `${lang} ${width}px ${textSize}`).toBeLessThan(2);
     }
+  }
+});
+
+test("a phone number is on one line on a phone with the largest text, and underlined in a link", async ({ page }) => {
+  // At 320px, two numbers on the red buttons need two lines in a wide font, as on some Linux machines.
+  await page.setViewportSize({ width: 360, height: 640 });
+  await seed(page, { lang: "es", textSize: "larger", answers: MISSOURI_ANSWERS });
+  for (const path of ["/", "/results", "/programs#state=MO", "/help-now"]) {
+    await page.goto(path);
+    await expect(page.locator("main h1")).toBeVisible();
+    const wrong = await page.evaluate(() => {
+      document.querySelectorAll("details").forEach((d) => (d.open = true));
+      return [...document.querySelectorAll(".phone")]
+        .filter((e) => e.checkVisibility())
+        .filter((e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+          return lines !== 1 || (!e.closest(".btn") && getComputedStyle(e).textDecorationLine !== "underline");
+        })
+        .map((e) => e.textContent);
+    });
+    expect(wrong, path).toEqual([]);
   }
 });
 
@@ -849,7 +874,7 @@ test.describe("read aloud", () => {
     const spoken = await page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
     const h1 = (await page.locator("main h1").first().innerText()).trim();
     expect(spoken[0]).toBe(h1);
-    expect(spoken).toContain("Who it's for, all the steps and what to have ready");
+    expect(spoken).toContain("Who it's for, steps, contacts and what to have ready");
     // What is in it is not read: its last list says what to have ready.
     const hiddenItem = (await page.locator("main details").first().locator("li").last().textContent())?.trim() ?? "";
     expect(hiddenItem.length).toBeGreaterThan(0);

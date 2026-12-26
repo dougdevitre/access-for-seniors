@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { AbuseNumbers } from "../components/AbuseNumbers";
 import { ContactLink } from "../components/ContactLink";
 import { WithIcon } from "../components/Icon";
 import { AAA_PACK_STATES, LocalAgencyFinder } from "../components/LocalAgencyFinder";
 import { LastChecked, ProgramCard } from "../components/ProgramCard";
 import { TalkAboutHelp } from "../components/TalkAboutHelp";
-import { CRISIS_988_CALL, ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB, EMERGENCY_911, MO_ADULT_ABUSE_HOTLINE } from "../data/contacts";
+import { CRISIS_988_CALL, ELDER_FRAUD_HOTLINE, ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB, EMERGENCY_911 } from "../data/contacts";
 import { NEED_ICONS } from "../data/needs";
 import { PROGRAMS } from "../data/programs";
 import { stateName, STATES_WITH_LOCAL_CONTENT } from "../data/states";
@@ -40,10 +41,9 @@ export function ResultsPage() {
   }
 
   const state = stateName(answers.state);
-  // Missouri has a number of its own about abuse. In other states, the Eldercare Locator gives out the right one.
-  const abuseInMissouri = answers.state === "MO" && answers.needs.includes("safety");
-  const ask = answers.needs.filter((n) => n !== "safety" || !abuseInMissouri);
-  const locator = PROGRAMS.find((p) => p.id === FOR_EVERY_NEED)!;
+  // The numbers about abuse and scams are in the red box.
+  const ask = answers.needs.filter((n) => n !== "safety");
+  const program = (id: string) => localizeProgram(PROGRAMS.find((p) => p.id === id)!, lang);
   const hasLocal = answers.state !== null && STATES_WITH_LOCAL_CONTENT.includes(answers.state);
 
   const startOver = () => {
@@ -64,21 +64,32 @@ export function ResultsPage() {
           <div className="flex flex-wrap gap-3">
             <ContactLink contact={EMERGENCY_911} prominent />
             <ContactLink contact={CRISIS_988_CALL} prominent />
-            {abuseInMissouri && <ContactLink contact={MO_ADULT_ABUSE_HOTLINE} prominent />}
           </div>
+          {answers.needs.includes("safety") && (
+            <>
+              <h3 className="text-[1.2rem] font-bold">{t.helpNow.abuseTitle}</h3>
+              <AbuseNumbers prominent />
+              {/* After a scam, the bank comes before any number on this page. This is the scam card's own first step. */}
+              <p>{program("report-scam").howToStart[0]}</p>
+              <ContactLink contact={ELDER_FRAUD_HOTLINE} prominent />
+            </>
+          )}
         </section>
       )}
 
       {ask.length > 0 && (
-        <section aria-labelledby="call-first" className="card space-y-2 rounded-xl border-2 border-brand bg-brand-soft p-5">
-          <h2 id="call-first" className="text-[1.4rem] font-bold">
-            <WithIcon icon="phone">{r.callFirst}</WithIcon>
+        <section aria-labelledby="who-to-call" className="card space-y-2 rounded-xl border-2 border-brand bg-brand-soft p-5">
+          <h2 id="who-to-call" className="text-[1.4rem] font-bold">
+            <WithIcon icon="phone">{r.whoToCall}</WithIcon>
           </h2>
           <ContactLink contact={ELDERCARE_LOCATOR_PHONE} first />
           <p>
             {r.sayWhat} <strong>{ask.map((n) => localizeNeed(n, lang).label).join(", ")}</strong>.
           </p>
-          <p>{localizeProgram(locator, lang).summary}</p>
+          <p>
+            {t.card.haveReady}: <strong>{program(FOR_EVERY_NEED).haveReady![0]}</strong>
+          </p>
+          <p>{program(FOR_EVERY_NEED).summary}</p>
           <ContactLink contact={ELDERCARE_LOCATOR_WEB} />
         </section>
       )}
@@ -132,7 +143,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
   const id = `need-${group.need}`;
   return (
     <section aria-labelledby={id} className="space-y-3">
-      <h2 id={id} className="text-[1.6rem] font-bold">
+      <h2 id={id} className="text-[1.6rem] font-bold print:break-after-avoid">
         <WithIcon icon={NEED_ICONS[group.need]}>{localizeNeed(group.need, lang).label}</WithIcon>
       </h2>
       {group.top.length === 0 ? (

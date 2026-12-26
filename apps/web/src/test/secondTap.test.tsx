@@ -112,6 +112,23 @@ describe("two quick taps count as one", () => {
     print.mockRestore();
   });
 
+  it("but not a tap on 911 right after a press from a keyboard or a helper app, which has no place on the screen", () => {
+    renderAt("/find-help#step=needs");
+    const call = document.querySelector('.crisis-bar a[href="tel:911"]')!;
+    tap(topic(/food or meals/i));
+    pace.pause = 1000;
+    fireEvent.click(screen.getByRole("button", { name: /continue/i }), { clientX: 0, clientY: 0 });
+    pace.pause = 200;
+    expect(fireEvent.click(call, { clientX: 50, clientY: 29 })).toBe(true);
+    // Two quick presses of the same key still count as one.
+    const menu = screen.getByRole("button", { name: "Menu" });
+    pace.pause = 1000;
+    fireEvent.click(menu, { clientX: 0, clientY: 0 });
+    pace.pause = 150;
+    fireEvent.click(menu, { clientX: 0, clientY: 0 });
+    expect(menu).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("and never on the words around them, so that text can be selected with a double click", () => {
     renderAt("/about");
     const words = document.querySelector("main p")!;

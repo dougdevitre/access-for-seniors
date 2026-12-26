@@ -62,7 +62,7 @@ export function HomePage() {
               <li key={n.id}>
                 <Link
                   to={choicesLink("/programs", { need: n.id })}
-                  className="card block min-h-11 rounded-lg border border-line bg-surface p-4 no-underline hover:border-brand"
+                  className="card block h-full min-h-11 rounded-lg border border-line bg-surface p-4 no-underline hover:border-brand"
                 >
                   <span className="block font-bold text-brand underline">
                     <WithIcon icon={NEED_ICONS[n.id]}>{need.label}</WithIcon>

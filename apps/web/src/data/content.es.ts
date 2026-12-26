@@ -48,15 +48,16 @@ export const CONTACTS_ES: Record<string, ContactText> = {
     hours: "lunes a viernes, 8am–9pm ET (hora del Este)",
     note: "Un servicio nacional gratuito que le conecta con ayuda local para personas mayores.",
   },
-  "advance-care-planning-web": { label: "Guía de planificación anticipada de la atención médica del Instituto Nacional sobre el Envejecimiento (en inglés)" },
-  "advance-care-planning-web-es": { label: "La misma guía en español" },
+  "advance-care-planning-web": { label: "La misma guía en inglés" },
+  "advance-care-planning-web-es": { label: "Guía de planificación anticipada de la atención médica del Instituto Nacional sobre el Envejecimiento (en español)" },
   "eldercare-locator-web": { label: "Sitio web del Eldercare Locator" },
   "mo-senior-resource-line": {
     label: "Llame a la Línea de Recursos para Personas Mayores de Missouri",
-    note: "Marque su código postal cuando se lo pidan, y la llamada pasa a su Area Agency on Aging local.",
+    note: "Marque su código postal cuando se lo pidan, y la llamada pasa a su Agencia del Área sobre el Envejecimiento.",
   },
   "elder-fraud-hotline": {
     label: "Llame a la Línea Nacional contra el Fraude a Personas Mayores (National Elder Fraud Hotline)",
+    hours: "lunes a viernes, 10am–6pm ET (hora del Este)",
     note: "Gratis, del Departamento de Justicia de EE. UU., para fraudes contra personas de 60 años o más. Un encargado de casos le ayuda a denunciarlo y a encontrar ayuda.",
   },
   "report-fraud-ftc": { label: "Denuncie una estafa ante la Comisión Federal de Comercio (FTC)" },
@@ -71,7 +72,7 @@ export const CONTACTS_ES: Record<string, ContactText> = {
   "senior-medicare-patrol": { label: "Llame a la Senior Medicare Patrol (SMP)", note: "Ayuda gratuita con fraude, errores y estafas de Medicare." },
   "ship-web": { label: "Encuentre el Programa Estatal de Asistencia sobre Seguros de Salud (SHIP) de su estado" },
   "meals-on-wheels-web": { label: "Meals on Wheels America" },
-  "medicaid-web": { label: "Medicaid.gov" },
+  "medicaid-web": { label: "Busque la oficina de Medicaid de su estado" },
   "medicare-web": { label: "Medicare.gov" },
   "arch-respite-web": { label: "ARCH National Respite Network (red nacional de relevo)" },
   "family-caregiver-alliance-web": { label: "Family Caregiver Alliance (alianza de cuidadores familiares)" },
@@ -122,7 +123,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary: "Comidas saludables llevadas hasta la puerta, muchas veces con una visita amable de la persona que las entrega.",
     whoItsFor: "Normalmente para personas de 60 años o más a quienes les cuesta salir de casa o cocinar.",
     howToStart: [
-      "Comuníquese con la Agencia del Área sobre el Envejecimiento o con el programa local de Meals on Wheels.",
+      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte por comidas en casa.",
       "Pregunte por una visita a domicilio o una evaluación por teléfono para empezar.",
     ],
     haveReady: [...BASIC, "Cualquier dieta especial (por ejemplo, baja en sal o para diabetes)"],
@@ -132,7 +133,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary: "Comidas que se sirven en centros para personas mayores y otros lugares de la comunidad. Una buena forma de comer bien y ver a otras personas.",
     whoItsFor: "Normalmente para personas de 60 años o más. Muchos lugares piden una donación voluntaria en vez de un pago.",
     howToStart: [
-      "Pida a la Agencia del Área sobre el Envejecimiento los lugares de comida cercanos.",
+      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte por los lugares de comida cercanos.",
       "Pregunte si hay que reservar.",
     ],
     haveReady: BASIC,
@@ -150,7 +151,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   },
   csfp: {
     name: "Caja mensual de alimentos",
-    summary: "Un paquete mensual gratuito de alimentos saludables.",
+    summary: "Un paquete mensual gratuito de alimentos saludables, normalmente para personas de 60 años o más con ingresos limitados.",
     whoItsFor: "Normalmente para personas de 60 años o más con ingresos limitados.",
     howToStart: ["Marque 211 o pregunte a la Agencia del Área sobre el Envejecimiento dónde se ofrece el CSFP cerca de usted."],
     haveReady: INCOME,
@@ -159,7 +160,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Cupones para mercados de agricultores",
     summary: "Cupones para comprar frutas y verduras frescas en mercados de agricultores locales.",
     whoItsFor: "Personas mayores con ingresos limitados, donde se ofrece el programa.",
-    howToStart: ["Pregunte a la Agencia del Área sobre el Envejecimiento si el programa funciona en su zona esta temporada."],
+    howToStart: ["Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte si el programa funciona en su zona esta temporada."],
     haveReady: INCOME,
   },
   "oaa-transportation": {
@@ -168,7 +169,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Muchas Agencias del Área sobre el Envejecimiento organizan viajes a citas médicas, lugares de comida y mandados, a veces con conductores voluntarios.",
     whoItsFor: "Normalmente para personas de 60 años o más. Lo que se ofrece cambia según la zona.",
     howToStart: [
-      "Llame a la Agencia del Área sobre el Envejecimiento y pregunte por transporte.",
+      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte por transporte.",
       "Pregunte con cuánta anticipación hay que reservar y si puede ir un acompañante.",
     ],
     haveReady: [...BASIC, "Fechas y direcciones de las próximas citas", "Si hace falta espacio para una silla de ruedas o andadera"],
@@ -228,7 +229,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Las Agencias del Área sobre el Envejecimiento pueden organizar ayuda en casa, como cuidado personal, tareas del hogar, programas de día para adultos y ayuda legal.",
     whoItsFor: "Normalmente para personas de 60 años o más. Los servicios y las listas de espera cambian según la zona.",
     howToStart: [
-      "Llame a la Agencia del Área sobre el Envejecimiento y pida una evaluación para servicios en casa.",
+      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pida una evaluación para servicios en casa.",
       "Pregunte por las listas de espera y otras opciones mientras espera.",
     ],
     haveReady: [...BASIC, "Qué tareas diarias son difíciles (bañarse, comidas, limpieza, medicinas)"],
@@ -256,7 +257,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary: "Relevo (un descanso corto), consejería, capacitación y grupos de apoyo para quienes cuidan a un familiar.",
     whoItsFor: "Familiares y amigos que cuidan a una persona mayor. Las reglas cambian según la zona.",
     howToStart: [
-      "Llame a la Agencia del Área sobre el Envejecimiento y diga que usted cuida a un familiar.",
+      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y diga que usted cuida a un familiar.",
       "Pregunte por relevo, grupos de apoyo y capacitación para cuidadores.",
     ],
     haveReady: [...BASIC, "Cuántas horas a la semana dedica al cuidado, y qué tareas hace"],
@@ -383,7 +384,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Los centros locales para personas mayores ofrecen comidas, tiempo social y clases, incluidos programas comprobados para mantenerse activo y prevenir caídas.",
     whoItsFor: "Normalmente para personas de 60 años o más. La mayoría de los programas son gratis o de bajo costo.",
     howToStart: [
-      "Pida a la Agencia del Área sobre el Envejecimiento los centros y las clases cercanas.",
+      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte por los centros y las clases cercanas.",
       "Pregunte si hay transporte al centro.",
     ],
     haveReady: BASIC,

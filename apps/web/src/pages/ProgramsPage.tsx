@@ -1,5 +1,7 @@
 import { useMemo } from "react";
+import { ContactLink } from "../components/ContactLink";
 import { LastChecked, ProgramCard } from "../components/ProgramCard";
+import { MO_ADULT_ABUSE_HOTLINE } from "../data/contacts";
 import { NEEDS, type NeedId } from "../data/needs";
 import { PROGRAMS } from "../data/programs";
 import { STATES } from "../data/states";
@@ -73,6 +75,8 @@ export function ProgramsPage() {
         </div>
       </div>
 
+      {/* Its card is only in Missouri's list. Someone who didn't choose a state may well live there. */}
+      {need === "safety" && !state && <ContactLink contact={MO_ADULT_ABUSE_HOTLINE} />}
       <p aria-live="polite" className="font-semibold">
         {pg.showing(list.length)}
       </p>

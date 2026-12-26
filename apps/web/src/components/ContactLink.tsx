@@ -8,7 +8,7 @@ interface Props {
   contact: Contact;
   /** Big button style, for crisis numbers. */
   prominent?: boolean;
-  /** The one number or website to start with, on a card that says the rest further down. */
+  /** A number or website to start with: a big button too, as wide as a phone's screen, and without the note. */
   first?: boolean;
 }
 

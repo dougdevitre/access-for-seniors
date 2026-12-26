@@ -8,7 +8,8 @@ import { useEffect } from "react";
  * If the first tap opened a page or a question, the wait is 0.7 seconds: nobody has read what is under the finger yet.
  *
  * A press farther away always counts. After a choice, 50px is far enough: nothing moves then, and some people do tick
- * several boxes quickly. A number to call or text waits no longer than that, however fast someone taps it.
+ * several boxes quickly. The wait doesn't start again when a second tap misses everything, or is on a number to call or
+ * text. So someone who keeps tapping fast on 911 gets through after that half second (or 0.7).
  */
 export function useSkipSecondTap() {
   useEffect(() => {
@@ -26,7 +27,8 @@ export function useSkipSecondTap() {
       // A list to choose from opens on "mousedown", before the click.
       if (e.type !== "click") return;
       // The next tap is measured from this one, unless this one missed, or was a second tap on a number to call or text.
-      if (again ? !on?.matches('[href^="tel:"], [href^="sms:"]') : on) last = { at: e.timeStamp, x: e.clientX, y: e.clientY, on: on ?? last.on, page: location.href };
+      // A press without a place is far from all others. Its 0, 0 would be the top left corner, next to 911 in the red bar.
+      if (on && !(again && on.matches('[href^="tel:"], [href^="sms:"]'))) last = { at: e.timeStamp, x: e.clientX || -999, y: e.clientY, on, page: location.href };
     };
     // A key held down presses a button again and again.
     const skipRepeat = (e: KeyboardEvent) => {

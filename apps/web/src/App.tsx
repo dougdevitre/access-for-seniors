@@ -38,7 +38,7 @@ function NotFound() {
   usePageTitle(t.notFound.pageTitle);
   return (
     <div className="space-y-3">
-      <h1 className="text-[2rem] font-bold">{t.notFound.title}</h1>
+      <h1>{t.notFound.title}</h1>
       <p>
         <Link to="/">{t.notFound.home}</Link> {t.notFound.or} <Link to="/find-help">{t.notFound.start}</Link>.
       </p>

@@ -106,6 +106,7 @@ export const ELDER_FRAUD_HOTLINE: Contact = {
   label: "Call the National Elder Fraud Hotline",
   kind: "phone",
   value: "1-833-372-8311",
+  hours: "Mon–Fri, 10am–6pm ET",
   note: "Free, from the U.S. Department of Justice, for fraud against anyone 60 or older. A case manager helps you report it and find help.",
 };
 
@@ -164,9 +165,10 @@ export const MEALS_ON_WHEELS_WEB: Contact = {
 
 export const MEDICAID_WEB: Contact = {
   id: "medicaid-web",
-  label: "Medicaid.gov",
+  label: "Find your state's Medicaid office",
   kind: "web",
-  value: "https://www.medicaid.gov",
+  // Medicare's booklet "Medicaid: Getting Started" (April 2026) names this page for it.
+  value: "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip",
 };
 
 export const MEDICARE_SAVINGS_WEB: Contact = {

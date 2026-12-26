@@ -51,18 +51,26 @@ These pages have fixed text, but they are part of the same app, not separate HTM
 Some people tap everything twice, and a shaky hand can too. The second tap would take a tick away again, skip a question, or press something on the page that has just opened. It could even start a call to 911, because that button can come right under the finger after "Urgent help".
 
 - On the whole site, a second tap within half a second, on the same thing or within 100px of the first (about 1.5 cm on a phone), counts as part of the first. The wait is 0.7 seconds when the first tap opened a page or a question. After a choice the distance is 50px, so someone who ticks two topics quickly gets both.
-- Someone who keeps tapping a number to call or text gets through after that wait, however fast they tap.
+- Someone who keeps tapping a number to call or text gets through after that wait, however fast they tap, and also when some of the taps land beside it.
 - Enter, when held down, presses once.
 - Code: `src/lib/secondTap.ts`, used once in `Layout.tsx`.
 - Tests press things faster than a person. In the unit tests, each press comes a second after the one before it (`src/test/pace.ts`). In the browser tests, use `press` from `e2e/helpers.ts` where presses follow each other.
 
 ### Program cards
 
-- A card shows the name, what the program does, a "may not apply" note when it fits, the first step, and the number or website for that step as one big button, with its hours. The words under it name what a tap opens, such as "Who it's for, all the steps and what to have ready": who it is for, every step and contact, what to have ready, why it is in the plan, and the source.
+- A card shows the name, what the program does, a "may not apply" note when it fits, the first step, and the number or website for that step as a big button, with its hours. Any other number to call is a big button too. The words under them name what a tap opens, such as "Who it's for, steps, contacts and what to have ready": who it is for, every step and contact, what to have ready, why it is in the plan, and the source.
 - Nothing is folded on the cards about abuse, scams, care homes and crisis lines. Any program with the need `safety` gets such a card, apart from the Eldercare Locator, which is about every need.
-- The big button is the program's first contact, so that has to be the one its first step is about. A warning that people must see goes in the summary, not in a step: "LIHEAP never charges a fee", for example. What someone in a hurry has to say goes in the first step: "Say if there is a shut-off notice."
+- The first big button is the program's first contact, so that has to be the one its first step names first. There are two exceptions. "Medicaid rides to medical appointments" says to call the number on the person's own card, which this site can't know, so the button opens the page with every state's Medicaid office. "Plan for future health care" starts with thinking and talking, so its button is the guide.
+- A contact whose id ends in `-en` or `-es` is a page in that language. The one in the reader's language comes first, so the button never opens a page in the other language.
+- A warning that people must see goes in the summary, not in a step: "LIHEAP never charges a fee", for example. What someone in a hurry has to say goes in the first step: "Say if there is a shut-off notice."
 - Print, and the first step of every card is there once, with all the rest. A browser that doesn't open folded parts for printing still prints the first step and its number.
-- `src/test/cards.test.tsx` checks all of this, except the print.
+- `src/test/cards.test.tsx` checks all of this, except the print. The browser tests check that.
+
+### Numbers at the top of the help plan
+
+- The blue box "Not sure who to call?" has one number for every topic, the Eldercare Locator, with what to say and what to have ready.
+- Someone who chose "Abuse, neglect or scams" gets those numbers in the red "Safety first" box above it: 911 and 988, then where to report abuse, then the first step after a scam (the bank) and the National Elder Fraud Hotline. If that is their only topic, there is no blue box.
+- `src/components/AbuseNumbers.tsx` holds the numbers to report abuse, for that box and for the "Urgent help" page. In Missouri it is the state's hotline and its online form. Elsewhere it is the Eldercare Locator and 211. Without a state it is all four, because the person may well be in Missouri. For another state with its own hotline here, add it in that file.
 
 ### Icons
 
@@ -99,7 +107,7 @@ The host receives the path and the query string of every page it serves, and can
 - Large tap targets (at least 44px), and links are always underlined.
 - One question per screen. Every question is a fieldset with a legend, and errors use `role="alert"`.
 - **When the browser translates the page.** People who read neither English nor Spanish may use their browser's translation, which swaps every piece of text on the page. After that, React can only change words that are alone in an element. So words that can change while a page is open, such as an agency's name or a button's label, get an element of their own: `<span>{contact.label}</span>`. `src/test/translatePage.ts` imitates the browser for the tests. Known limit: if someone then presses this site's own language button, some words stay in the old language until the page is reloaded.
-- A skip link, and focus moves to the page heading on every navigation and step change. If the heading would be below the screen or at its bottom edge, as on many phones, the page starts at the heading. So does a question whose first answer would be out of sight. No other page does, because that moves 911 and 988 in the red bar off the screen. The focus moves before the page goes to its top. The other way round, the browser's Back button sometimes leaves the heading out of sight.
+- A skip link, and focus moves to the page heading on every navigation and step change. If the heading would be below the screen or at its bottom edge, as on many phones, the page starts at the heading. So does a question whose second answer would be out of sight. No other page does, because that moves 911 and 988 in the red bar off the screen. The focus moves before the page goes to its top. The other way round, the browser's Back button sometimes leaves the heading out of sight.
 - A unique `<title>` per page, and `prefers-reduced-motion` is respected.
 - The print stylesheet turns results into a clean "My Help Plan" with the URLs written out.
 - `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
@@ -109,8 +117,8 @@ The host receives the path and the query string of every page it serves, and can
   - The menu on iPhone SE, iPhone 13 and Pixel 5, in both languages: hidden until opened, targets at least 48px high, no sideways scrolling, no axe violations while open, and 911 and 988 still on screen at the normal text size. It closes on Escape, "Close menu", Back and a picked page, and takes a double tap as one tap, whatever is under the finger by the second one. On the iPhone SE, 911 and 988 stay on screen with large text too, and with the largest text the first link comes into view when it opens. With the browser's own text at 200%, nothing in it sticks out. There is no "Menu" button from 640px up.
   - The crisis bar keeps every link on screen with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5. It stays on one row on the wider phones. On the 320px iPhone SE it may take a second row when the device font is wide, as it is on CI's Linux machines.
   - A double tap counts as one tap on a topic, on "Continue" and on a program card, and two topics ticked quickly both count.
-  - On phones from 320px wide, in both languages: the danger question shows its first answer without scrolling, and a "yes" shows 911, on the button or in the red bar. With large text on the iPhone SE, it is the button. On a 390 by 664 screen, the first answer also shows when the page is opened by its address or loaded again.
-  - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow), also with every card and list opened. None at 390px wide with the browser's own text at 200% either.
+  - On phones from 320px wide, in both languages: the danger question shows both answers without scrolling, and a "yes" shows 911, on the button or in the red bar. With large text on the iPhone SE, it is the button. On a 390 by 664 screen, the first answer also shows when the page is opened by its address or loaded again.
+  - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow), also with every card and list opened. None at 390px wide with the browser's own text at 200% either. A phone number stays on one line from 360px, also with the largest text.
   - The white focus ring on the crisis bar, and the skip link.
   - Every request during a walk through the programs list, the trust pages and the screener, with reloads: known pages only, never a query string.
   - Printing: site chrome hidden, the folded parts printed, each first step printed once, 911 and 988 in black, web addresses written after or under their links, and the names of the other trust pages on `/trust`.
@@ -121,10 +129,11 @@ The host receives the path and the query string of every page it serves, and can
   - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the main links sit behind the "Menu" button, the text-size and contrast controls sit behind another, and the crisis bar uses shorter labels so it fits on one row on most phones. The site's name and the language button share a row, and "Read aloud" and "Text size" share the next one. The text-size box closes when another page opens. Every row added at the top pushes the page itself down, and moves 911 and 988 off the screen more often.
 - **Hand check still to do for the menu:** open it, pick a page and close it with VoiceOver on an iPhone and TalkBack on an Android phone. The button should say "Menu" and whether it is expanded or collapsed. The tests check this in Chromium only.
-- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 113.9 kB of JavaScript and 119.5 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 111.7 kB of JavaScript and 117.4 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
   - The JavaScript limit was 110 kB until 2026-12-25. The trust pages, nearly all of them text in two languages, add about 7 kB. They can't go in a file of their own, because the host would then see who opened them (`src/test/oneFile.test.ts`).
   - The phone menu, the icons and the split into separate trust pages add about 4.3 kB to the whole download, 4.0 kB of it JavaScript.
   - The Missouri agency list is stored twice. People read and check `data-sources/aaa/mo-lookup.json`. The app carries a small copy that a script makes from it (`src/data/aaa/mo.json`), which takes 4 kB less. A test opens the small copy and fails if it says anything the readable list doesn't. See [`data-sources/aaa/README.md`](data-sources/aaa/README.md).
+  - A small plugin in `vite.config.ts` leaves out the parts of React Router that this site never uses, and its warnings for developers. That takes 2 kB less. The browser tests run against that build. If a new version of React Router is written in another way, the plugin does nothing, and the size check shows it.
 
 ### Spanish (Español)
 
@@ -139,7 +148,7 @@ The host receives the path and the query string of every page it serves, and can
 ```
 apps/web/
 ├── index.html
-├── vite.config.ts            ← Vite + Tailwind v4 + Vitest config
+├── vite.config.ts            ← Vite + Tailwind v4 + Vitest config, and what the build leaves out of React Router
 ├── src/
 │   ├── main.tsx / App.tsx    ← router and routes
 │   ├── index.css             ← design tokens, high contrast, print styles (Tailwind reads src/ but not the tests)
@@ -162,7 +171,7 @@ apps/web/
 │   │   ├── secondTap.ts      ← two quick taps count as one, on the whole site
 │   │   ├── storage.ts        ← sessionStorage answers, localStorage display prefs
 │   │   └── NavigatorContext.tsx
-│   ├── components/           ← Layout, MainMenu, HelpNowBar, DisplaySettings, ReadAloud, ProgramCard, Fold, ContactLink, Choice, Icon
+│   ├── components/           ← Layout, MainMenu, HelpNowBar, DisplaySettings, ReadAloud, ProgramCard, Fold, ContactLink, AbuseNumbers, Choice, Icon
 │   ├── pages/                ← Home, Screener, Results, Programs, HelpNow, About, Trust (all of them in TrustPages.tsx)
 │   ├── test/
 │       ├── app.test.tsx      ← end-to-end flows + axe scan
@@ -194,7 +203,7 @@ apps/web/
 
 `src/data/plain-language.test.ts` fails the build when the English text gets harder to read. It uses the Flesch–Kincaid grade (`src/lib/readability.ts`, no dependencies):
 
-- Program cards, the needs list, the interface strings and the trust pages must each average grade 8 or lower. They currently score about 6.6, 5.7, 4.9 and 5.0. The trust pages are part of the interface strings, and are also scored on their own so that legal wording there can't hide in the average.
+- Program cards, the needs list, the interface strings and the trust pages must each average grade 8 or lower. They currently score about 6.8, 5.7, 4.9 and 5.0. The trust pages are part of the interface strings, and are also scored on their own so that legal wording there can't hide in the average.
 - Any program card with 30 or more words must be grade 9.5 or lower. Shorter cards are too noisy to score alone; they still count toward the average and the sentence limit.
 - No sentence may be longer than 25 words.
 

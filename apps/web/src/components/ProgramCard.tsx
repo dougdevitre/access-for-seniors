@@ -21,13 +21,15 @@ interface Props {
 }
 
 /**
- * One program: what it is, the first step, and that step's number or website as a big button. The rest is one tap away,
- * and it holds every step and contact again, so that nobody has to go back up.
+ * One program: what it is, the first step, and big buttons: the number or website for that step, and any other number to
+ * call. The rest is one tap away, and it holds every step and contact again, so that nobody has to go back up.
  */
 export function ProgramCard({ program: raw, match, headingLevel = 3 }: Props) {
   const { t, lang } = useT();
   const { answers } = useNavigator();
   const program = localizeProgram(raw, lang);
+  // A guide in the reader's own language comes before the same guide in the other one.
+  const contacts = [...raw.contacts].sort((a, b) => +b.id.endsWith(`-${lang}`) - +a.id.endsWith(`-${lang}`));
   const H = `h${headingLevel}` as const;
   const stateLabel = program.scope !== "national" ? t.card.stateOnly(stateName(program.scope) ?? program.scope) : null;
   const who = answers.helping === "self" ? "self" : "other";
@@ -65,7 +67,7 @@ export function ProgramCard({ program: raw, match, headingLevel = 3 }: Props) {
 
       <SubHeading level={headingLevel}>{t.card.contact}</SubHeading>
       <div>
-        {raw.contacts.map((c) => (
+        {contacts.map((c) => (
           <ContactLink key={c.id} contact={c} prominent={whole && c.kind !== "web"} />
         ))}
       </div>
@@ -129,12 +131,16 @@ export function ProgramCard({ program: raw, match, headingLevel = 3 }: Props) {
             <p>
               <strong>{t.card.howToStart}:</strong> {program.howToStart[0]}
             </p>
-            <ContactLink contact={raw.contacts[0]!} first />
+            {contacts
+              .filter((c, i) => i === 0 || c.kind === "phone")
+              .map((c) => (
+                <ContactLink key={c.id} contact={c} first />
+              ))}
           </div>
           <Fold
             title={
               <>
-                {t.card.more(program.howToStart.length > 1, !!program.haveReady)}
+                {t.card.more(program.howToStart.length + contacts.length > 2, !!program.haveReady)}
                 <span className="sr-only">: {program.name}</span>
               </>
             }

@@ -18,12 +18,10 @@ export function localizeContact(c: Contact, lang: Lang): Contact {
   return t ? { ...c, label: t.label, hours: t.hours ?? c.hours, note: t.note ?? c.note } : c;
 }
 
-/** Program with its plain-language text and contacts in the chosen language. Official name and source URL stay. */
+/** Program with its plain-language text in the chosen language. Official name and source URL stay. ContactLink does the contacts. */
 export function localizeProgram(p: Program, lang: Lang): Program {
-  const contacts = p.contacts.map((c) => localizeContact(c, lang));
-  if (lang !== "es") return { ...p, contacts };
   const t = PROGRAMS_ES[p.id];
-  if (!t) return { ...p, contacts };
+  if (lang !== "es" || !t) return p;
   return {
     ...p,
     name: t.name,
@@ -31,6 +29,5 @@ export function localizeProgram(p: Program, lang: Lang): Program {
     whoItsFor: t.whoItsFor,
     howToStart: t.howToStart,
     haveReady: t.haveReady ?? p.haveReady,
-    contacts,
   };
 }

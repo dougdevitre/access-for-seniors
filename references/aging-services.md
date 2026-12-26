@@ -155,7 +155,7 @@ General information, not legal advice. Laws and forms differ by state. Sources: 
 | Crisis / suicide | 988 Suicide & Crisis Lifeline | Call or text 988 |
 | General help | 211 | Dial 211 |
 | Medicare fraud | Senior Medicare Patrol | 1-877-808-2468 |
-| Fraud or scams against someone 60+ | National Elder Fraud Hotline (U.S. Department of Justice, Office for Victims of Crime) | 1-833-372-8311 (1-833-FRAUD-11) |
+| Fraud or scams against someone 60+ | National Elder Fraud Hotline (U.S. Department of Justice, Office for Victims of Crime) | 1-833-372-8311 (1-833-FRAUD-11), Mon–Fri, 10am–6pm ET |
 
 ### Scam warning signs
 
@@ -195,7 +195,7 @@ When a resident or family member expresses a need, the Access For Seniors assist
 
 - **ACL (Administration for Community Living):** [acl.gov](https://acl.gov)
 - **Medicare.gov:** [medicare.gov](https://medicare.gov)
-- **CMS (Medicaid):** [cms.gov](https://cms.gov) · [medicaid.gov](https://medicaid.gov)
+- **CMS (Medicaid):** [cms.gov](https://cms.gov) · [medicaid.gov](https://medicaid.gov) · [each state's Medicaid office](https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip)
 - **Eldercare Locator:** [eldercare.acl.gov](https://eldercare.acl.gov) — 1-800-677-1116 (Mon–Fri, 8am–9pm ET)
 - **SHIP (State Health Insurance Assistance):** [shiphelp.org](https://shiphelp.org)
 - **Family Caregiver Alliance:** [caregiver.org](https://caregiver.org)
@@ -205,7 +205,7 @@ When a resident or family member expresses a need, the Access For Seniors assist
 - **Meals on Wheels America:** [mealsonwheelsamerica.org](https://mealsonwheelsamerica.org)
 - **988 Suicide & Crisis Lifeline:** [988lifeline.org](https://988lifeline.org) — call or text 988
 - **Missouri DHSS:** [health.mo.gov](https://health.mo.gov)
-- **National Elder Fraud Hotline (DOJ Office for Victims of Crime):** [ojp.gov](https://www.ojp.gov/feature/elder-abuse/overview) — 1-833-372-8311
+- **National Elder Fraud Hotline (DOJ Office for Victims of Crime):** [ojp.gov](https://www.ojp.gov/feature/elder-abuse/overview) — 1-833-372-8311 (Mon–Fri, 10am–6pm ET, [ic3.gov](https://www.ic3.gov/CrimeInfo/ElderFraud))
 - **Consumer Financial Protection Bureau (scams):** [consumerfinance.gov](https://www.consumerfinance.gov/consumer-tools/fraud/)
 - **FTC ReportFraud:** [reportfraud.ftc.gov](https://reportfraud.ftc.gov) · **FBI IC3:** [ic3.gov](https://www.ic3.gov)
 - **Missouri SHIP (formerly CLAIM):** [missouriship.org](https://www.missouriship.org)
