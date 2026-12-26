@@ -4,6 +4,15 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (a guide for trying the site with older adults, 2026-12-26)
+
+- **Guide:** `docs/try-it-with-older-adults.md` has two pages to read first and one notes page for each person, in English and Spanish. A helper without training sits with an older adult who looks for help for a made-up neighbor. So nobody has to tell or type anything about themselves.
+- **What it covers:** who to ask, what to say, eight things to try on the site, what to watch for, when to stop, and who to call if someone needs real help. The notes are about the screen, never about the person. People say yes out loud instead of signing a form, so no name is written down.
+- **Reporting abuse:** the opening words say that the helper may have to report it. In Missouri, any person must in some cases, not only certain professions ([section 192.2405](https://revisor.mo.gov/main/OneSection.aspx?section=192.2405)). This is a new fact in `facts/ledger.json`, to be checked again by 2027-08-28, when changes to Missouri's laws usually start.
+- **To print:** six PDFs in `docs/print/`, one US Letter page each, with letters of 12 points or more. `npm run print:guide -w apps/web` makes them again after a change to the text.
+- No session has been held yet (roadmap item 19).
+- Tests: `apps/web/src/test/guide.test.ts` fails when a button, a card's title or a phone line changes on the site while the guide still has the old one, and when the two languages don't have the same parts. `apps/web/scripts/print-guide.test.mjs` fails when the PDFs were not made from today's text and layout.
+
 ### Changed (easier to use on a phone, 2026-12-26)
 
 - **Home page:** it now starts with the two ways to get help. "Start finding help" opens the questions, and "Talk to a person" calls the Eldercare Locator, with its hours under it. On a phone, both used to be below the first screen. The introduction is shorter. It still names meals, rides and Medicare, and the list of topics below names the rest.

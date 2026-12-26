@@ -12,6 +12,7 @@ This folder is for humans working **on** or **with** the skill. The skill runtim
 | Look up a term (OAA, AAA, HCBS, BAA…) | [`glossary.md`](glossary.md) |
 | See what's done and what's next | [`roadmap.md`](roadmap.md) |
 | Read how data, consent and AI are handled (navigator live; platform planned) | [`trust.md`](trust.md), or the short public pages at [seniors.dougdevitre.org/trust](https://seniors.dougdevitre.org/trust) |
+| Try the website with older adults and note what to fix | [`try-it-with-older-adults.md`](try-it-with-older-adults.md) (English and Spanish, with PDFs to print) |
 | Review HIPAA planning documents: BAA checklist, data flow, subprocessors, incident runbook | [`compliance/`](compliance/README.md) |
 | Contribute changes | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Report a security issue | [`../SECURITY.md`](../SECURITY.md) |
