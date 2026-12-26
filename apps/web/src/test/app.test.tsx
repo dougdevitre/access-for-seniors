@@ -96,19 +96,21 @@ describe("crisis help is always one tap away", () => {
     expect(screen.getByText("Missouri only")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /1-800-392-0210/ })).toBeInTheDocument();
     expect(screen.getByText(/Daily, 7am–8pm/)).toBeInTheDocument();
-    expect(screen.queryByText(/to find your state's adult protective services number/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/to find the adult protective services number/i)).not.toBeInTheDocument();
+    // "Ask the Eldercare Locator for the Long-Term Care Ombudsman" is of no use without its number.
+    expect(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i).nextElementSibling).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
     unmount();
     renderAt("/help-now", { ...EMPTY_ANSWERS, state: "TX" });
     expect(screen.queryByRole("link", { name: /1-800-392-0210/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Missouri only")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /1-800-677-1116/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: /1-800-677-1116/ })).toHaveLength(1);
   });
 
   it("shows it too, marked as Missouri's, to someone who didn't choose a state", () => {
     const { unmount } = renderAt("/help-now");
     const abuse = screen.getByRole("region", { name: /worried about abuse, neglect or scams/i });
     const at = (words: string) => abuse.textContent!.indexOf(words);
-    const order = ["To find your state's Adult Protective Services number:", "1-800-677-1116", "Dial 211", "Missouri only", "1-800-392-0210", "Report online (Missouri, 24/7)"].map(at);
+    const order = ["To find the Adult Protective Services number for the state where the person lives:", "1-800-677-1116", "Dial 211", "Missouri only", "1-800-392-0210", "Report online (Missouri, 24/7)"].map(at);
     expect(order[0]).toBeGreaterThan(0);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     unmount();
@@ -117,6 +119,7 @@ describe("crisis help is always one tap away", () => {
     for (const [path, shown] of [["/programs#need=safety", 1], ["/programs#need=safety&state=MO", 1], ["/programs#need=safety&state=TX", 0], ["/programs#need=food", 0], ["/programs", 0]] as const) {
       const { unmount } = renderAt(path);
       expect(hotline(), path).toHaveLength(shown);
+      expect(screen.queryAllByText("Missouri only"), path).toHaveLength(shown);
       unmount();
     }
   });
@@ -469,7 +472,7 @@ describe("the numbers at the top of the help plan", () => {
     expect(within(box).getByRole("link", { name: "Call the Eldercare Locator: 1-800-677-1116" })).toHaveAttribute("href", "tel:18006771116");
     expect(box).toHaveTextContent("Hours: Mon–Fri, 8am–9pm ET");
     expect(box).toHaveTextContent("Say what you need help with: Food or meals, Rides.");
-    expect(box).toHaveTextContent("What to have ready: The person's ZIP code or city");
+    expect(box).toHaveTextContent("What to have ready: The ZIP code or city where help is needed");
     // Many cards further down say "Ask the Area Agency on Aging", so the plan has to say first what that is.
     expect(box).toHaveTextContent("Every area of the country has an Area Agency on Aging. It is the local hub for");
     expect(within(box).getByRole("link", { name: /eldercare locator website/i })).toHaveAttribute("href", "https://eldercare.acl.gov");
@@ -482,7 +485,7 @@ describe("the numbers at the top of the help plan", () => {
     const box = plan(["food", "rides"], "es")!;
     expect(box).toHaveTextContent("Horario: lunes a viernes, 8am–9pm ET (hora del Este)");
     expect(box).toHaveTextContent("Diga con qué necesita ayuda: Comida, Transporte.");
-    expect(box).toHaveTextContent("Qué tener a mano: El código postal o la ciudad de la persona");
+    expect(box).toHaveTextContent("Qué tener a mano: El código postal o la ciudad donde se necesita la ayuda");
     expect(box).toHaveTextContent("Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (AAA).");
   });
 
@@ -501,11 +504,16 @@ describe("the numbers at the top of the help plan", () => {
       expect(numbers(lang), String(state)).toEqual([...CRISIS!, ...abuse!, ...FRAUD!]);
       // A website can wait. A number can't: it is a big button.
       for (const call of within(red(lang)).getAllByRole("link").filter((a) => a.getAttribute("href")!.startsWith("tel:"))) expect(call).toHaveClass("btn");
-      // For a scam, the bank comes before any number.
       const words = red(lang).textContent!;
-      const bank = words.indexOf(lang === "es" ? "comuníquese con el banco por un teléfono o sitio web que sabe que es real" : "contact the bank using a phone number or website you know is real");
-      expect(bank).toBeGreaterThan(0);
-      expect(bank).toBeLessThan(words.indexOf("1-833-372-8311"));
+      // The office that can help is the one where the older person lives. The helper may live in another state.
+      expect(words.includes(lang === "es" ? "del estado donde vive la persona:" : "for the state where the person lives:"), String(state)).toBe(state !== "MO");
+      // For a scam, whoever moved the money comes before any number, and a label says so: "Missouri only" can stand right above it.
+      const scam = words.indexOf(lang === "es" ? "Después de una estafa: Si se envió dinero" : "After a scam: If money");
+      expect(scam).toBeGreaterThan(words.indexOf(state === "OH" ? "Dial 211" : "moapss.health.mo.gov"));
+      for (const first of lang === "es" ? ["enseguida con el banco", "la compañía de la tarjeta de regalo", "la aplicación de pagos", "la transferencia"] : ["contact the bank", "gift card company", "payment app", "wire transfer company right away"]) {
+        expect(words.indexOf(first), first).toBeGreaterThan(scam);
+        expect(words.indexOf(first), first).toBeLessThan(words.indexOf("1-833-372-8311"));
+      }
       expect(words).toContain(lang === "es" ? "Horario: lunes a viernes, 10am–6pm ET (hora del Este)" : "Hours: Mon–Fri, 10am–6pm ET");
       if (state === "MO") expect(words).toContain(lang === "es" ? "Horario: todos los días, 7am–8pm" : "Hours: Daily, 7am–8pm");
       expect(follows(red(lang), box)).toBe(true);

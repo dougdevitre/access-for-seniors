@@ -74,6 +74,18 @@ for (const lang of LANGS) {
     }
   });
 
+  test(`on a computer or a tablet, it leaves 911 and 988 on the screen (${lang})`, async ({ page }) => {
+    for (const [width, height, textSize] of lang === "en" ? ([[1280, 593, "large"], [1024, 698, "large"]] as const) : ([[1280, 593, "normal"], [1366, 641, "large"]] as const)) {
+      await page.setViewportSize({ width, height });
+      await seed(page, { lang, textSize });
+      await page.goto("/");
+      await page.locator('main a[href="/find-help"]').first().click();
+      await expect(page.locator("main h1")).toBeFocused();
+      for (const number of ["911", "988"]) await expect(page.locator(`.crisis-bar a[href="tel:${number}"]`), `${width} by ${height}, ${textSize} text`).toBeInViewport({ ratio: 1 });
+      await expect(page.locator("main label").first(), `${width} by ${height}, ${textSize} text`).toBeInViewport({ ratio: 0.5 });
+    }
+  });
+
   test(`a "yes" to it shows a number to call without scrolling, on the button or in the red bar (${lang})`, async ({ page }) => {
     for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [320, 568, lang === "es" ? "large" : "larger"]] as const) {
       await page.setViewportSize({ width, height });
@@ -379,6 +391,41 @@ test("a double tap counts as one tap in the questions and on a program card", as
   await expect(fold.getByText("What to have ready", { exact: true })).toBeVisible();
 });
 
+test("911 in the red bar works right after a tap on the site's name below it, but not as the second half of a double tap", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await seed(page);
+  await page.goto("/");
+  await expect(page.locator("main h1")).toBeVisible();
+  /** Taps these, a fifth of a second apart, and says how many calls that makes. */
+  const calls = (...targets: string[]) =>
+    page.evaluate(async (targets) => {
+      let calls = 0;
+      const count = (e: MouseEvent) => {
+        if (!(e.target as Element).closest('a[href="tel:911"]')) return;
+        calls++;
+        e.preventDefault(); // this browser can't open a phone app
+      };
+      window.addEventListener("click", count);
+      for (const target of targets) {
+        const { x, y, height } = document.querySelector(target)!.getBoundingClientRect();
+        const at = { bubbles: true, cancelable: true, clientX: x + 20, clientY: y + height / 2 };
+        document.elementFromPoint(at.clientX, at.clientY)!.dispatchEvent(new MouseEvent("click", at));
+        await new Promise((done) => setTimeout(done, 200));
+      }
+      window.removeEventListener("click", count);
+      return calls;
+    }, targets);
+  const [name, number, topic] = ['header a[href="/"]', '.crisis-bar a[href="tel:911"]', 'main a[href^="/programs#need="]'] as const;
+  expect(await calls(name, number, name, number, name, number)).toBe(3);
+  await pause(page);
+  expect(await calls(number, number), "a double tap on it is one call").toBe(1);
+  await pause(page);
+  // The next page opens at its top, and puts 911 where the finger still is.
+  await page.locator(topic).first().evaluate((link) => window.scrollBy(0, link.getBoundingClientRect().top - 4));
+  expect(await calls(topic, number)).toBe(0);
+  await expect(page).toHaveURL(/\/programs#need=/);
+});
+
 test.describe("reflow: 320px wide with the largest text", () => {
   test.use({ viewport: { width: 320, height: 640 } });
   for (const lang of LANGS) {
@@ -431,6 +478,14 @@ test("a phone number is on one line on a phone with the largest text, and underl
   for (const path of ["/", "/results", "/programs#state=MO", "/help-now"]) {
     await page.goto(path);
     await expect(page.locator("main h1")).toBeVisible();
+    if (path === "/results") {
+      // The number of the agency that a search finds is in a box inside a box.
+      await page.locator("#zip").fill("63501");
+      await press(page.locator("#local-agency ~ form button[type=submit]"));
+      await expect(page.locator("#local-agency ~ div .btn .phone")).toBeVisible();
+    }
+    // Every number is one of those checked below.
+    await expect(page.locator('main a[href^="tel:1"]:not(:has(.phone))'), path).toHaveCount(0);
     const wrong = await page.evaluate(() => {
       document.querySelectorAll("details").forEach((d) => (d.open = true));
       return [...document.querySelectorAll(".phone")]
@@ -556,8 +611,12 @@ test.describe("printing the help plan", () => {
     await expect(details.first()).not.toHaveAttribute("open", "");
 
     await page.emulateMedia({ media: "print" });
+    // The ZIP code search is of no use on paper until it has found an agency. A topic's heading stays with its first card.
+    await expect(page.locator("#local-agency")).toBeHidden();
+    await expect(page.locator("#need-food")).toHaveCSS("break-after", "avoid");
     // A browser that opens nothing before it prints still has the first step and number of each program.
     const firstSteps = page.locator("main .first-step");
+    expect(await firstSteps.count()).toBeGreaterThan(0);
     await expect(firstSteps.filter({ visible: true })).toHaveCount(await firstSteps.count());
     await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
     // They are among the rest too, so they are printed once.
@@ -572,6 +631,27 @@ test.describe("printing the help plan", () => {
     await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
     await page.emulateMedia({ media: "screen" });
     await expect(details.first()).not.toHaveAttribute("open", "");
+  });
+
+  test("the red box starts under the title and goes on on the next page, but a number keeps its hours and the words that lead to it", async ({ page }) => {
+    for (const lang of LANGS) {
+      for (const state of [null, "MO"]) {
+        await seed(page, { lang, answers: { ...MISSOURI_ANSWERS, state, needs: ["safety"] } });
+        await page.goto("about:blank"); // the same address again wouldn't load the page again
+        await page.goto("/results");
+        await page.emulateMedia({ media: "print" });
+        const box = page.locator("section", { has: page.locator("#safety-first") });
+        await expect(box).toHaveCSS("break-inside", "auto");
+        for (const part of await box.locator(":scope > *").all()) await expect(part).toHaveCSS("break-inside", "avoid");
+        const words = box.locator(":scope > :is(h2, h3, p)");
+        expect(await words.count()).toBeGreaterThan(4);
+        for (const part of await words.all()) {
+          await expect(part).toHaveCSS("break-after", "avoid");
+          await expect(part).toHaveCSS("display", "block"); // "break-after" does nothing on the small "Missouri only" label otherwise
+        }
+        await page.emulateMedia({ media: "screen" });
+      }
+    }
   });
 });
 

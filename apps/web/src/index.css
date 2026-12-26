@@ -173,14 +173,29 @@ html.hc .btn {
     border: 1px solid #000 !important;
     box-shadow: none !important;
   }
+  /* The red box of a help plan can be longer than the rest of the page. It goes on on the next one, but a number keeps
+     its hours and the words that lead to it. */
+  .may-split {
+    break-inside: auto;
+  }
+  .may-split > * {
+    break-inside: avoid;
+  }
+  .may-split > :is(h2, h3, p) {
+    display: block; /* "break-after" does nothing on the small "Missouri only" label otherwise. */
+    break-after: avoid;
+  }
   /* The rest of the card says the first step and number again. It is open on paper, so once is enough. */
   .card:has([open]) .first-step {
     display: none;
   }
-  /* Browsers leave out the dark background, which would leave white words and a white icon on white paper. */
+  /* Browsers leave out the dark background, which would leave white words and a white icon on white paper. And nobody
+     taps a button on paper: without its height, a card about abuse fits on one page in Spanish too. */
   .btn {
     background: none !important;
     color: #000 !important;
+    min-height: 0;
+    padding-block: 2px;
   }
   /* A link with an icon is a flex box: an address that doesn't fit after the words goes under them, not in a column
      beside them, and "pre-wrap" keeps the space before it. */

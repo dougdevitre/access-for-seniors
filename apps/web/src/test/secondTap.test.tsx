@@ -29,6 +29,8 @@ function tap(target: Element, { y = 300, after = 1000 } = {}) {
 }
 const topic = (name: RegExp) => screen.getByRole<HTMLInputElement>("checkbox", { name });
 const wordsOf = (box: HTMLInputElement) => box.closest("label")!.querySelector("span")!;
+/** From here on, the page is in another place, and the red bar with it. In this test's browser every place is 0. */
+const movePage = () => vi.spyOn(document.querySelector(".crisis-bar")!, "getBoundingClientRect").mockReturnValue({ top: -60 } as DOMRect);
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -118,6 +120,7 @@ describe("two quick taps count as one", () => {
     tap(topic(/food or meals/i));
     pace.pause = 1000;
     fireEvent.click(screen.getByRole("button", { name: /continue/i }), { clientX: 0, clientY: 0 });
+    movePage();
     pace.pause = 200;
     expect(fireEvent.click(call, { clientX: 50, clientY: 29 })).toBe(true);
     // Two quick presses of the same key still count as one.
@@ -127,6 +130,22 @@ describe("two quick taps count as one", () => {
     pace.pause = 150;
     fireEvent.click(menu, { clientX: 0, clientY: 0 });
     expect(menu).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("nor a tap on 911 in the red bar after one that hit the site's name below it, however often", () => {
+    renderAt("/about");
+    const call = document.querySelector('.crisis-bar a[href="tel:911"]')!;
+    const name = document.querySelector('header a[href="/"]')!;
+    for (let i = 0; i < 4; i++) {
+      tap(name, { y: 92, after: 300 });
+      expect(tap(call, { y: 29, after: 300 })).toBe(true);
+    }
+    // Two quick taps on the number itself are still one call.
+    expect(tap(call, { y: 29, after: 300 })).toBe(false);
+    // And if the page moves, 911 can come under the finger by accident.
+    tap(name, { y: 92 });
+    movePage();
+    expect(tap(call, { y: 29, after: 300 })).toBe(false);
   });
 
   it("and never on the words around them, so that text can be selected with a double click", () => {

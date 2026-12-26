@@ -65,7 +65,7 @@ export function LocalAgencyFinder({ state }: { state: string }) {
   const errorId = "zip-error";
   return (
     // On paper, it is of no use until an agency is found.
-    <section aria-labelledby="local-agency" className={`${lookup ? "" : "no-print "}card space-y-4 rounded-xl border border-line bg-surface p-5`}>
+    <section aria-labelledby="local-agency" className={`${lookup ? "" : "no-print "}card space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5`}>
       <h2 id="local-agency" className="text-[1.6rem] font-bold">
         <WithIcon icon="pin">{la.title}</WithIcon>
       </h2>
@@ -263,7 +263,7 @@ function AgencyCard({ agency, county, counties }: { agency: Agency; county?: Cou
   const served = counties ?? (county ? [county] : []);
   const phone: Contact = { id: `aaa-${agency.id}`, label: la.call(agency.name), kind: "phone", value: agency.phone };
   return (
-    <div className="rounded-lg border-2 border-brand bg-brand-soft p-4">
+    <div className="rounded-lg border-2 border-brand bg-brand-soft p-3 sm:p-4">
       <h3 className="text-[1.3rem] font-bold">{agency.name}</h3>
       {served.length > 0 && <p className="text-muted">{la.serves(served.map((c) => c.name).join(", "))}</p>}
       <ContactLink contact={phone} first />

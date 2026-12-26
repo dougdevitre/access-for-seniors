@@ -80,7 +80,7 @@ const ACL = { label: "Administration for Community Living (acl.gov)", url: "http
 const NCOA = { label: "National Council on Aging (ncoa.org)", url: "https://ncoa.org" };
 const ELDERCARE = { label: "Eldercare Locator (eldercare.acl.gov)", url: "https://eldercare.acl.gov" };
 
-const BASIC_INFO = ["The person's ZIP code or city", "A short description of what help is needed"];
+const BASIC_INFO = ["The ZIP code or city where help is needed", "A short description of what help is needed"];
 const INCOME_INFO = [
   "Proof of income (Social Security letter, pension statement)",
   "Recent bank statements",
@@ -120,6 +120,7 @@ export const PROGRAMS: readonly Program[] = [
     whoItsFor: "Usually people 60 and older who have a hard time leaving home or cooking.",
     howToStart: [
       "Call the Eldercare Locator, ask for the local Area Agency on Aging, and ask about meals at home.",
+      "Or look for a local program on the Meals on Wheels America website.",
       "Ask about a home visit or phone screening to get started.",
     ],
     contacts: [ELDERCARE_LOCATOR_PHONE, MEALS_ON_WHEELS_WEB],
@@ -153,7 +154,7 @@ export const PROGRAMS: readonly Program[] = [
       "Monthly money on a card to buy groceries. Some states have a simpler application for older adults.",
     whoItsFor:
       "People with limited income. If someone in the home is 60 or older, more savings are allowed. Some medical costs they pay can also lower the income that counts. Rules vary by state.",
-    howToStart: ["Dial 211 or ask the Area Agency on Aging how to apply in your state.", "Ask if a simpler application for older adults is available."],
+    howToStart: ["Dial 211 or call the Eldercare Locator, and ask how to apply in your state.", "Ask if a simpler application for older adults is available."],
     contacts: [DIAL_211, ELDERCARE_LOCATOR_PHONE],
     haveReady: [...INCOME_INFO, "Receipts for the older person's medical costs that insurance does not pay"],
     source: { label: "USDA Food and Nutrition Administration", url: "https://www.fna.usda.gov/snap/recipient/eligibility" },
@@ -167,7 +168,7 @@ export const PROGRAMS: readonly Program[] = [
     scope: "national",
     summary: "A free monthly package of healthy food, usually for people 60 and older with limited income.",
     whoItsFor: "Usually people 60 and older with limited income.",
-    howToStart: ["Dial 211 or ask the Area Agency on Aging where CSFP is offered nearby."],
+    howToStart: ["Dial 211 or call the Eldercare Locator, and ask where CSFP is offered nearby."],
     contacts: [DIAL_211, ELDERCARE_LOCATOR_PHONE],
     haveReady: INCOME_INFO,
     usuallyRequires: ["age60"],
@@ -370,7 +371,7 @@ export const PROGRAMS: readonly Program[] = [
     summary:
       'A "no wrong door" office that can screen for many aging and disability programs at once.',
     whoItsFor: "Older adults and people with disabilities of any age, and their families.",
-    howToStart: ["Dial 211 or call the Area Agency on Aging and ask for the ADRC."],
+    howToStart: ["Dial 211 or call the Eldercare Locator, and ask for the ADRC."],
     contacts: [DIAL_211, ELDERCARE_LOCATOR_PHONE],
     haveReady: BASIC_INFO,
     source: ACL,
@@ -502,7 +503,7 @@ export const PROGRAMS: readonly Program[] = [
     scope: "national",
     summary: "Apartments with lower rent for older adults, often with services on site.",
     whoItsFor: "Usually people 62 and older with very low income. Waitlists are common.",
-    howToStart: ["Dial 211 or ask the Area Agency on Aging for Section 202 buildings nearby.", "Ask to be put on more than one waitlist."],
+    howToStart: ["Dial 211 or call the Eldercare Locator, and ask about Section 202 buildings nearby.", "Ask to be put on more than one waitlist."],
     contacts: [DIAL_211, ELDERCARE_LOCATOR_PHONE],
     haveReady: INCOME_INFO,
     source: NCOA,
@@ -521,7 +522,7 @@ export const PROGRAMS: readonly Program[] = [
     whoItsFor: "Anyone worried about an older adult or an adult with a disability. You do not need proof to make a report.",
     howToStart: [
       "If there is danger right now, call 911.",
-      "Otherwise, call the Eldercare Locator or dial 211 and ask for your state's APS line.",
+      "Otherwise, call the Eldercare Locator or dial 211. Ask for the APS line in the state where the person lives.",
     ],
     contacts: [EMERGENCY_911, ELDERCARE_LOCATOR_PHONE, DIAL_211],
     haveReady: ["What you saw or heard, and when", "The person's address, if you know it"],
@@ -552,7 +553,7 @@ export const PROGRAMS: readonly Program[] = [
       "If someone lost money or shared personal details in a scam, reporting it can help. The national hotline is for fraud against anyone 60 or older. A case manager helps the caller report it and find help.",
     whoItsFor: "Anyone who thinks they or someone else was scammed. Scams can happen to anyone.",
     howToStart: [
-      "If money or account details were shared, contact the bank using a phone number or website you know is real.",
+      "If money or account details were shared, contact the bank, gift card company, payment app or wire transfer company right away. Use a phone number or website you know is real.",
       "Then call the hotline or report it online.",
     ],
     contacts: [ELDER_FRAUD_HOTLINE, REPORT_FRAUD_FTC, REPORT_FRAUD_IC3],

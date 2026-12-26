@@ -8,7 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
  * They used to stay in the download, because the package doesn't say that making them has no effect. It has none:
  * createContext, forwardRef and memo only make an object, and a displayName is for developer tools. React itself is
  * left as it is. If a new version of React Router is written in another way, nothing breaks. The script only gets
- * about 2 kB bigger, and scripts/check-size.mjs will say so.
+ * about 2 kB bigger, and src/test/oneFile.test.ts will say so.
  */
 const withoutUnusedRouterParts: Plugin = {
   name: "without-unused-router-parts",

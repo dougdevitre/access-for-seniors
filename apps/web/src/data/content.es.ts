@@ -97,7 +97,7 @@ export interface ProgramText {
   sourceLabel?: string;
 }
 
-const BASIC = ["El código postal o la ciudad de la persona", "Una descripción corta de la ayuda que se necesita"];
+const BASIC = ["El código postal o la ciudad donde se necesita la ayuda", "Una descripción corta de la ayuda que se necesita"];
 const INCOME = [
   "Comprobante de ingresos (carta del Seguro Social, estado de cuenta de pensión)",
   "Estados de cuenta bancarios recientes",
@@ -124,6 +124,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor: "Normalmente para personas de 60 años o más a quienes les cuesta salir de casa o cocinar.",
     howToStart: [
       "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte por comidas en casa.",
+      "O busque un programa local en el sitio web de Meals on Wheels America.",
       "Pregunte por una visita a domicilio o una evaluación por teléfono para empezar.",
     ],
     haveReady: [...BASIC, "Cualquier dieta especial (por ejemplo, baja en sal o para diabetes)"],
@@ -144,7 +145,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor:
       "Personas con ingresos limitados. Si alguien en el hogar tiene 60 años o más, se permiten más ahorros. Algunos gastos médicos que paga también pueden bajar el ingreso que se cuenta. Las reglas cambian según el estado.",
     howToStart: [
-      "Marque 211 o pregunte a la Agencia del Área sobre el Envejecimiento cómo solicitarlo en su estado.",
+      "Marque 211 o llame al Eldercare Locator, y pregunte cómo solicitarlo en su estado.",
       "Pregunte si hay una solicitud más sencilla para personas mayores.",
     ],
     haveReady: [...INCOME, "Recibos de los gastos médicos de la persona mayor que el seguro no paga"],
@@ -153,7 +154,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Caja mensual de alimentos",
     summary: "Un paquete mensual gratuito de alimentos saludables, normalmente para personas de 60 años o más con ingresos limitados.",
     whoItsFor: "Normalmente para personas de 60 años o más con ingresos limitados.",
-    howToStart: ["Marque 211 o pregunte a la Agencia del Área sobre el Envejecimiento dónde se ofrece el CSFP cerca de usted."],
+    howToStart: ["Marque 211 o llame al Eldercare Locator, y pregunte dónde se ofrece el CSFP cerca de usted."],
     haveReady: INCOME,
   },
   "farmers-market": {
@@ -249,7 +250,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Un solo lugar para preguntar por servicios para personas mayores y con discapacidad",
     summary: "Una oficina de «puerta abierta» que puede revisar muchos programas para personas mayores y con discapacidad a la vez.",
     whoItsFor: "Personas mayores y personas con discapacidad de cualquier edad, y sus familias.",
-    howToStart: ["Marque 211 o llame a la Agencia del Área sobre el Envejecimiento y pida el ADRC."],
+    howToStart: ["Marque 211 o llame al Eldercare Locator, y pida el ADRC."],
     haveReady: BASIC,
   },
   "caregiver-support": {
@@ -321,7 +322,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary: "Apartamentos con renta más baja para personas mayores, muchas veces con servicios en el mismo edificio.",
     whoItsFor: "Normalmente para personas de 62 años o más con ingresos muy bajos. Es común que haya lista de espera.",
     howToStart: [
-      "Marque 211 o pida a la Agencia del Área sobre el Envejecimiento los edificios de la Sección 202 cercanos.",
+      "Marque 211 o llame al Eldercare Locator, y pregunte por los edificios de la Sección 202 cercanos.",
       "Pida que le pongan en más de una lista de espera.",
     ],
     haveReady: INCOME,
@@ -333,7 +334,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor: "Cualquier persona preocupada por una persona mayor o un adulto con discapacidad. No necesita pruebas para hacer una denuncia.",
     howToStart: [
       "Si hay peligro ahora mismo, llame al 911.",
-      "Si no, llame al Eldercare Locator o marque 211 y pida la línea de APS de su estado.",
+      "Si no, llame al Eldercare Locator o marque 211. Pida la línea de APS del estado donde vive la persona.",
     ],
     haveReady: ["Lo que vio o escuchó, y cuándo", "La dirección de la persona, si la sabe"],
   },
@@ -362,7 +363,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Si alguien perdió dinero o compartió datos personales por una estafa, denunciarlo puede ayudar. La línea nacional es para fraudes contra cualquier persona de 60 años o más. Un encargado de casos ayuda a quien llama a hacer la denuncia y a encontrar ayuda.",
     whoItsFor: "Cualquier persona que crea que ella u otra persona sufrió una estafa. Las estafas le pueden pasar a cualquiera.",
     howToStart: [
-      "Si se compartió dinero o datos de cuentas, comuníquese con el banco por un teléfono o sitio web que sabe que es real.",
+      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con el banco. Haga lo mismo con la compañía de la tarjeta de regalo, la aplicación de pagos o la transferencia, si se usó una. Use un teléfono o sitio web que sabe que es real.",
       "Luego llame a la línea nacional o haga una denuncia en internet.",
     ],
     haveReady: ["Lo que pasó, y cuándo", "Cómo se pagó el dinero, y cuánto", "Números de teléfono, correos o sitios web que se usaron"],

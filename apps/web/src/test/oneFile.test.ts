@@ -17,4 +17,6 @@ it("builds the app into one script, with the ZIP code list inside it", async () 
   expect(scripts.map((f) => f.name)).toEqual(["index"]);
   expect(scripts[0]!.dynamicImports).toEqual([]);
   expect(Object.keys(scripts[0]!.modules).some((id) => id.endsWith("/data/aaa/mo.json"))).toBe(true);
+  // Words from the parts of React Router that vite.config.ts leaves out. If they are back, a new version is written in another way.
+  for (const left of ["Cannot submit a", "No routes matched location"]) expect(scripts[0]!.code.includes(left), left).toBe(false);
 }, 60_000);

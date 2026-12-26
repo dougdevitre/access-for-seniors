@@ -56,7 +56,7 @@ export function ResultsPage() {
       <h1>{r.title}</h1>
 
       {result.showSafetyFirst && (
-        <section aria-labelledby="safety-first" className="card space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5">
+        <section aria-labelledby="safety-first" className="card may-split space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5">
           <h2 id="safety-first" className="text-[1.4rem] font-bold text-danger">
             <WithIcon icon="alert">{r.safetyTitle}</WithIcon>
           </h2>
@@ -70,7 +70,9 @@ export function ResultsPage() {
               <h3 className="text-[1.2rem] font-bold">{t.helpNow.abuseTitle}</h3>
               <AbuseNumbers prominent />
               {/* After a scam, the bank comes before any number on this page. This is the scam card's own first step. */}
-              <p>{program("report-scam").howToStart[0]}</p>
+              <p>
+                <strong>{t.helpNow.afterScam}</strong> {program("report-scam").howToStart[0]}
+              </p>
               <ContactLink contact={ELDER_FRAUD_HOTLINE} prominent />
             </>
           )}

@@ -7,6 +7,7 @@ import {
   CRISIS_988_CALL,
   CRISIS_988_SPANISH_TEXT,
   ELDER_FRAUD_HOTLINE,
+  ELDERCARE_LOCATOR_PHONE,
   EMERGENCY_911,
   REPORT_FRAUD_FTC,
   REPORT_FRAUD_IC3,
@@ -61,6 +62,8 @@ export function HelpNowPage() {
         <p>{h.abuseBody}</p>
         <AbuseNumbers />
         <p>{h.ombudsman}</p>
+        {/* For everyone else, its number is already in this box. */}
+        {answers.state === "MO" && <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />}
         <p>{h.smp}</p>
         <ContactLink contact={SENIOR_MEDICARE_PATROL} />
       </section>

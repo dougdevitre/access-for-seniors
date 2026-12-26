@@ -33,10 +33,10 @@ export function Layout({ children }: { children: ReactNode }) {
     if (!main || !h1) return;
     // On a phone the heading can be below the first screen, or at its bottom edge with nothing under it. Then it goes to
     // the top, so that as much of the page as possible shows. So does a question whose second answer would be out of
-    // sight: with only "Yes, someone may be in danger" on the screen, it is not clear that there is a "No". 56px is the
-    // answer's edge and one line of the largest text. No more often than that: it moves 911 and 988 in the red bar off
-    // the screen.
-    const answer = main.querySelector("fieldset label + label");
+    // sight: with only "Yes, someone may be in danger" on the screen, it is not clear that there is a "No". On a wider
+    // screen, only one whose first answer would be. 56px is the answer's edge and one line of the largest text. No more
+    // often than that: it moves 911 and 988 in the red bar off the screen.
+    const answer = main.querySelector(window.innerWidth < 640 ? "fieldset label + label" : "fieldset label");
     if ((answer ? answer.getBoundingClientRect().top : h1.getBoundingClientRect().bottom) > window.innerHeight - 56) h1.scrollIntoView?.();
   };
 

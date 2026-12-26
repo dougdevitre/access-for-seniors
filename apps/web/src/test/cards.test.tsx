@@ -93,6 +93,8 @@ describe("program cards", () => {
     // "Plan for future health care" starts with thinking and talking, so no number or website fits that step.
     for (const { id } of PROGRAMS.filter(({ id }) => !WHOLE.includes(id) && id !== "advance-care-planning")) {
       const step = localizeProgram(PROGRAMS.find((p) => p.id === id)!, lang).howToStart[0]!;
+      // Not only the agency that it leads to: the step has to name what is on the button right under it.
+      if (/Area Agency on Aging|Agencia del Área/.test(step)) expect(step, id).toContain("Eldercare Locator");
       const [first, ...others] = contactsOf(id, lang).map((c) => (NAMED[c.id] ? step.search(NAMED[c.id]!) : -1));
       expect(first, id).toBeGreaterThanOrEqual(0);
       for (const other of others.filter((at) => at >= 0)) expect(first, id).toBeLessThan(other);

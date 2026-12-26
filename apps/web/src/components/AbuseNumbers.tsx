@@ -20,11 +20,17 @@ export function AbuseNumbers({ prominent }: { prominent?: boolean }) {
       )}
       {(!state || state === "MO") && (
         <>
-          <p className="inline-block rounded-md bg-accent-soft px-2 py-0.5 font-semibold text-accent-ink">{t.helpNow.missouriOnly}</p>
+          <MissouriOnly />
           <ContactLink contact={MO_ADULT_ABUSE_HOTLINE} prominent={prominent} />
           <ContactLink contact={MO_ADULT_ABUSE_ONLINE} />
         </>
       )}
     </>
   );
+}
+
+/** Goes above Missouri's hotline: someone who didn't choose a state may be asking about a person in another one. */
+export function MissouriOnly() {
+  const { t } = useT();
+  return <p className="inline-block rounded-md bg-accent-soft px-2 py-0.5 font-semibold text-accent-ink">{t.helpNow.missouriOnly}</p>;
 }
