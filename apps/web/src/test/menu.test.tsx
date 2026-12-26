@@ -147,7 +147,8 @@ describe("the menu", () => {
       expectOpen();
       tapTwice(closeButton()!, menuButton);
       expectClosed();
-      expect(tapTwice(menuButton(), () => inList("All programs"))).toBe(false);
+      // A shaky hand's second tap can land beside the first one.
+      expect(tapTwice(menuButton(), () => inList("All programs"), 90)).toBe(false);
       expect(where).toBe("/about");
       expectOpen();
       tapTwice(inList("All programs"), menuButton);
@@ -184,7 +185,7 @@ describe("the menu", () => {
     it("but never a press that is meant", () => {
       renderAt("/about");
       // Somewhere else, however soon.
-      tapTwice(menuButton(), () => inList("All programs"), 60);
+      tapTwice(menuButton(), () => inList("All programs"), 110);
       expect(where).toBe("/programs");
       // After a tap that just missed.
       tapTwice(list(), menuButton);

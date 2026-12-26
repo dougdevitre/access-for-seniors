@@ -22,7 +22,7 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const secondRef = useRef<HTMLLIElement>(null);
+  const firstRef = useRef<HTMLLIElement>(null);
   /** Closed with a button or Escape, not by opening a page. */
   const byHand = useRef(false);
 
@@ -38,8 +38,8 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   useEffect(() => {
     if (!open) return;
     // On a small phone with large text, the list can open below the edge of the screen, as if nothing had happened.
-    // Two links show that it is a list.
-    secondRef.current?.scrollIntoView?.({ block: "nearest" });
+    // The page moves until the first link shows, and no further: that would push 911 and 988 off the screen more often.
+    firstRef.current?.scrollIntoView?.({ block: "nearest" });
     // The focus may be in the list, which has just gone away.
     return () => {
       if (byHand.current) buttonRef.current?.focus();
@@ -56,14 +56,15 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   // Some people tap everything twice, and a shaky hand can too. The second tap would undo the first one, or press what
   // has just moved under the finger: a link in the list, something on the page that has just opened, or "Menu" itself.
   // So when one of the two is in the menu, the second one doesn't count if it comes within 0.4 seconds, on the same
-  // thing or in the same place. A press somewhere else always counts, and so does a number to call or text.
+  // thing or near it: 100px is about 1.5 cm on a phone, and less than from one link to the next in the row on a computer.
+  // A press farther away always counts, and so does a number to call or text.
   useEffect(() => {
     let last = { at: -Infinity, x: 0, y: 0, on: null as Element | null, inMenu: false };
     const skipSecondTap = (e: MouseEvent) => {
       const on = (e.target as Element).closest("a, button");
       const inMenu = navRef.current!.contains(on);
       // A press from a keyboard or a helper app can come without a place on the screen: 0, 0.
-      const near = e.clientX + e.clientY > 0 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40;
+      const near = e.clientX + e.clientY > 0 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 100;
       const again =
         e.timeStamp - last.at < 400 && (inMenu || last.inMenu) && (near || on === last.on) && !on?.matches('[href^="tel:"], [href^="sms:"]');
       if (again) {
@@ -107,8 +108,8 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
         <span>{t.nav.menu}</span>
       </button>
       <ul id="main-menu" className={`${open ? "my-2 space-y-1" : "hidden"} sm:my-0 sm:flex sm:flex-wrap sm:gap-1 sm:space-y-0`}>
-        <li>{item("/", "home", t.nav.home)}</li>
-        <li ref={secondRef}>{item("/find-help", "search", t.nav.findHelp)}</li>
+        <li ref={firstRef}>{item("/", "home", t.nav.home)}</li>
+        <li>{item("/find-help", "search", t.nav.findHelp)}</li>
         <li>{item("/programs", "list", t.nav.programs)}</li>
         <li>{item("/help-now", "alert", t.nav.urgent)}</li>
         <li>{item("/about", "info", t.nav.about)}</li>

@@ -41,9 +41,9 @@ These pages have fixed text, but they are part of the same app, not separate HTM
 
 - On phones, the main links and the pages on information and AI sit behind one full-width "Menu" button. On wider screens (640px and up) the main links are a row that is always there, and the other pages are reached from the footer, the About page and `/trust`.
 - 911 and 988 are never in the menu. They are in the red bar at the top of every page.
-- The list opens in the page itself. Nothing is covered, and the next item with the Tab key is the next one on the screen. If the first two links would be below the screen, as on a small phone with large text, the page moves until they show.
+- The list opens in the page itself. Nothing is covered, and the next item with the Tab key is the next one on the screen. If the first link would be below the screen, as on a small phone with large text, the page moves until it shows. It moves no further, because that would push 911 and 988 off the screen more often.
 - It closes when a page or a question step opens, on Escape, with the "Menu" button itself, and with the "Close menu" button after the last link. After Escape or either button, the focus is on the "Menu" button. A page picked from the menu starts at its heading, even if it was already open.
-- A second tap within 0.4 seconds, on the same thing or in the same place, counts as part of the first when either one is on the menu. Some people tap everything twice. The second tap would close the menu again, press something on the page that just opened, or open the menu of the next page. A link that calls or texts a number is never ignored.
+- A second tap within 0.4 seconds, on the same thing or within 100px of the first (about 1.5 cm on a phone), counts as part of the first when either one is on the menu. Some people tap everything twice. The second tap would close the menu again, press something on the page that just opened, or open the menu of the next page. A link that calls or texts a number is never ignored.
 - Code: `src/components/MainMenu.tsx`. The trust pages in it come from `src/data/trustPages.ts`, as do the routes, the list on `/trust` and the "Next" links.
 
 ### Icons
@@ -66,7 +66,7 @@ The host receives the path and the query string of every page it serves, and can
 - The skip link moves focus itself. A jump to `#main` would replace the choices in the address.
 - `src/test/address.test.tsx` and a browser test fail if a choice reaches the path or the query.
 - The browser tests also fail if the browser asks for anything but the site's own pages and files (`e2e/helpers.ts`). That includes a beacon, an image, an added script, a WebSocket, or a page address with something added to it. They can't see something sent at the moment a page is left. The one that walks through the site fails if the browser's storage or cookies hold anything but the answers and the display settings.
-- `address.test.tsx` searches the app's code as well. It fails if it finds another package or script, a common way to send data in the background (such as `fetch`) or to set a cookie, or saving outside `src/lib/storage.ts`.
+- `address.test.tsx` searches the app's code as well. It fails if it finds another package or script, a common way to send data in the background (such as `fetch`) or to set a cookie, saving outside `src/lib/storage.ts`, or a plain link (`<a href="/...">`) to one of the site's own pages, which would ask the host for that page.
 
 ### Safety behavior (from `SKILL.md`, aging-services navigation)
 
@@ -87,7 +87,7 @@ The host receives the path and the query string of every page it serves, and can
 - `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
 - Browser tests (`npm run e2e`, Playwright with Chromium) check what jsdom can't, against the production build:
   - axe with **color contrast on**, on 16 pages and question steps, in both languages and both themes.
-  - The menu on iPhone SE, iPhone 13 and Pixel 5, in both languages: hidden until opened, targets at least 48px high, no sideways scrolling, no axe violations while open, and 911 and 988 still on screen at the normal text size. It closes on Escape, "Close menu", Back and a picked page, and takes a double tap as one tap, whatever is under the finger by the second one. With the largest text on the iPhone SE, the first two links come into view when it opens. With the browser's own text at 200%, nothing in it sticks out. There is no "Menu" button from 640px up.
+  - The menu on iPhone SE, iPhone 13 and Pixel 5, in both languages: hidden until opened, targets at least 48px high, no sideways scrolling, no axe violations while open, and 911 and 988 still on screen at the normal text size. It closes on Escape, "Close menu", Back and a picked page, and takes a double tap as one tap, whatever is under the finger by the second one. On the iPhone SE, 911 and 988 stay on screen with large text too, and with the largest text the first link comes into view when it opens. With the browser's own text at 200%, nothing in it sticks out. There is no "Menu" button from 640px up.
   - The crisis bar keeps every link on screen with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5. It stays on one row on the wider phones. On the 320px iPhone SE it may take a second row when the device font is wide, as it is on CI's Linux machines.
   - On the 320px iPhone SE with large text, in both languages: the danger question shows its answers, and a "yes" shows the 911 button, without scrolling.
   - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow).

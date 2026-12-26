@@ -170,11 +170,11 @@ describe("the trust pages", () => {
     }
   });
 
-  it("keep what the AI would do inside the frame that says it is only a design, and the real tests outside it", () => {
-    renderAt("/trust/ai");
-    const frame = within(screen.getByText(/^This is only a design/).parentElement!);
-    expect(frame.getByRole("heading", { name: "What the AI would do" })).toBeInTheDocument();
-    expect(frame.queryByRole("heading", { name: "How we test the AI design" })).toBeNull();
+  it.each(["en", "es"] as const)("keep what the AI would do in the frame that says it is only a design, and the real tests out of it (%s)", (lang) => {
+    renderAt("/trust/ai", lang);
+    const { platform, ai } = STRINGS[lang].trust;
+    const frame = screen.getByText(platform.status).closest<HTMLElement>(".border-dashed")!;
+    expect(within(frame).getAllByRole("heading").map((heading) => heading.textContent)).toEqual([ai.parts[0]!.title]);
   });
 
   it.each(["en", "es"] as const)("say exactly this on their button and links, and each link names the page it opens (%s)", (lang) => {

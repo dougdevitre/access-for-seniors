@@ -70,7 +70,7 @@ test.describe("the menu on phones", () => {
       links: page.locator("#main-menu a"),
     };
   };
-  /** A tap at a person's speed. The menu takes a second one in the same place within 0.4 seconds as part of the first. */
+  /** A tap at a person's speed. The menu takes a second one in or near the same place within 0.4 seconds as part of the first. */
   const tap = async (target: Locator) => {
     await target.page().waitForTimeout(450);
     await target.tap();
@@ -242,11 +242,22 @@ test.describe("the menu on phones", () => {
         const { button, list, links } = menu(page);
         await button.tap();
         await expect(list).toBeVisible();
-        // The button can be at the bottom of the screen, with the list below it. Two links come into view, or "Home"
-        // could look like all there is.
-        for (const link of [links.nth(0), links.nth(1)]) await expect(link).toBeInViewport({ ratio: 0.9 });
+        // The button can be at the bottom of the screen, with the list below it. The first link comes into view.
+        await expect(links.first()).toBeInViewport({ ratio: 0.9 });
         expect(await sideways(page)).toEqual({ by: 0, wide: [] });
         expect(await axeViolations(page)).toEqual([]);
+      });
+    }
+
+    for (const lang of LANGS) {
+      test(`leaves 911 and 988 on the screen when it opens, with large text too (${lang})`, async ({ page }) => {
+        await seed(page, { lang, textSize: "large" });
+        await page.goto("/about");
+        const { button, links } = menu(page);
+        await button.tap();
+        await expect(links.first()).toBeInViewport({ ratio: 0.9 });
+        // At least half of each, because the page moves a little farther in a wide font.
+        for (const number of ["911", "988"]) await expect(page.locator(`.crisis-bar a[href="tel:${number}"]`)).toBeInViewport({ ratio: 0.5 });
       });
     }
 
@@ -462,7 +473,7 @@ test("every drawing has a shape that fits its box, and grows with the text", asy
         const line = 1; // half as wide as the line it is drawn with, on a 24 by 24 grid
         return {
           next: svg.parentElement!.textContent,
-          drawn: width > 0 && height > 0 && getComputedStyle(svg).stroke !== "none",
+          drawn: width > 0 && height > 0 && getComputedStyle(svg).stroke === getComputedStyle(svg).color, // the color of the words
           inside: x >= line && y >= line && x + width <= 24 - line && y + height <= 24 - line,
           size: Math.round((100 * svg.getBoundingClientRect().width) / parseFloat(getComputedStyle(svg).fontSize)) / 100,
         };

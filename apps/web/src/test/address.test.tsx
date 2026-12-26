@@ -307,6 +307,10 @@ describe("the app's source", () => {
     expect(page.match(/<script.*?>/g)).toEqual(['<script type="module" src="/src/main.tsx">']);
   });
 
+  it("opens its own pages with <Link>, because a plain link asks the host for the page", () => {
+    expect(hits(/<a\b[^>]*?\shref=\{?["'`]\/[^>]*/g)).toEqual([]);
+  });
+
   it("uses none of the common ways to send data in the background or set a cookie, and saves only in lib/storage.ts", () => {
     // The names alone, because "navigator.sendBeacon?.(" and 'localStorage["x"] =' work too.
     expect(hits(/\b(fetch|sendBeacon|XMLHttpRequest|WebSocket|EventSource|new Image|indexedDB|cookieStore)\b|document\.cookie/g)).toEqual([]);
