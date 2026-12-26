@@ -15,7 +15,7 @@ All notable changes to Access For Seniors will be documented in this file.
 - Fixed for people whose browser translates the page: after a second ZIP code lookup, the new agency's phone number was next to the earlier agency's name. The "Read aloud" button also kept its words while it was reading. Both now change as they should.
 - Printing: "Call 911" and "Call or text 988" print in black. They came out pale gray when the browser left out the button's dark background. The overview prints the names of its pages.
 - Tests: `apps/web/src/test/menu.test.tsx` is new. `trust.test.tsx` checks 83 facts, page by page. The browser tests check the menu on three phone sizes in both languages, with the largest text and in high contrast, the icons, and all the new pages.
-- Size: the script grows by 3.9 kB, to 113.3 kB of the 114 kB allowed. The whole download is 118.7 kB of 120 kB. Tailwind no longer reads the test files, which had added styles that no page uses.
+- Size: the script grows by 4.0 kB, to 113.4 kB of the 114 kB allowed. The whole download is 118.8 kB of 120 kB. Tailwind no longer reads the test files, which had added styles that no page uses.
 
 ### Changed (the Missouri agency list takes less room, 2026-12-25)
 
