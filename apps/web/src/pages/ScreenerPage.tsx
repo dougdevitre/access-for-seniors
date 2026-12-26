@@ -83,25 +83,27 @@ export function ScreenerPage() {
   } as const;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="max-w-3xl space-y-6">
-      <p className="font-semibold text-muted" aria-live="polite">
-        {q.progress(index + 1, STEPS.length)}
-      </p>
-      <div
-        className="h-2 w-full overflow-hidden rounded-full bg-brand-soft"
-        role="progressbar"
-        aria-label={q.progressLabel}
-        aria-valuemin={1}
-        aria-valuemax={STEPS.length}
-        aria-valuenow={index + 1}
-        aria-valuetext={q.progress(index + 1, STEPS.length)}
-      >
-        <div className="h-full bg-brand" style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} />
+    <form onSubmit={onSubmit} noValidate className="max-w-3xl space-y-4 sm:space-y-6">
+      <div className="flex items-center gap-4">
+        <p className="shrink-0 font-semibold text-muted" aria-live="polite">
+          {q.progress(index + 1, STEPS.length)}
+        </p>
+        <div
+          className="h-2 grow overflow-hidden rounded-full bg-brand-soft"
+          role="progressbar"
+          aria-label={q.progressLabel}
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={index + 1}
+          aria-valuetext={q.progress(index + 1, STEPS.length)}
+        >
+          <div className="h-full bg-brand" style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} />
+        </div>
       </div>
 
       {step === "danger" && (
         <fieldset {...fieldsetProps} className="space-y-3">
-          <h1 id="step-title" tabIndex={-1} className="text-[1.8rem] leading-tight font-bold">
+          <h1 id="step-title" tabIndex={-1}>
             {q.dangerTitle}
           </h1>
           <p className="text-muted">{q.dangerHint}</p>
@@ -112,7 +114,7 @@ export function ScreenerPage() {
 
       {step === "helping" && (
         <fieldset {...fieldsetProps} className="space-y-3">
-          <h1 id="step-title" tabIndex={-1} className="text-[1.8rem] leading-tight font-bold">
+          <h1 id="step-title" tabIndex={-1}>
             {q.helpingTitle}
           </h1>
           <Choice type="radio" name="helping" value="self" checked={answers.helping === "self"} onChange={() => updateAnswers({ helping: "self" })} label={q.helpingSelf} />
@@ -123,7 +125,7 @@ export function ScreenerPage() {
 
       {step === "state" && (
         <div className="space-y-3">
-          <h1 id="step-title" tabIndex={-1} className="text-[1.8rem] leading-tight font-bold">
+          <h1 id="step-title" tabIndex={-1}>
             {q.stateTitle(who)}
           </h1>
           <p className="text-muted">{q.stateHint}</p>
@@ -148,11 +150,11 @@ export function ScreenerPage() {
 
       {step === "needs" && (
         <fieldset {...fieldsetProps} className="space-y-3">
-          <h1 id="step-title" tabIndex={-1} className="text-[1.8rem] leading-tight font-bold">
+          <h1 id="step-title" tabIndex={-1}>
             {q.needsTitle}
           </h1>
           <p className="text-muted">{q.needsHint}</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {NEEDS.map((n) => (
               <Choice
                 key={n.id}
@@ -172,8 +174,8 @@ export function ScreenerPage() {
 
       {step === "about" && (
         <div className="space-y-6">
-          <div>
-            <h1 id="step-title" tabIndex={-1} className="text-[1.8rem] leading-tight font-bold">
+          <div className="space-y-3">
+            <h1 id="step-title" tabIndex={-1}>
               {q.aboutTitle}
             </h1>
             <p className="text-muted">{q.aboutHint}</p>
@@ -229,7 +231,7 @@ function YesNoUnsureGroup(props: {
           {props.hint}
         </p>
       )}
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {options.map((o) => (
           <Choice key={o.v} type="radio" name={props.name} value={o.v} checked={props.value === o.v} onChange={() => props.onChange(o.v)} label={o.label} />
         ))}

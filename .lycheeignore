@@ -9,3 +9,9 @@
 # but serves the same pages to a browser (checked 2026-12-18). Links there were
 # verified by hand when added; re-check them when the caregiving content is reviewed.
 ^https?://(www\.)?nia\.nih\.gov
+
+# consumer.ftc.gov answers lychee with 404 Not Found for every page, its front page too,
+# but opens normally for a reader (checked 2026-12-26). The page about scams was read in
+# full when the link was added. Read it again when the National Elder Fraud Hotline is due
+# for its re-check in facts/ledger.json.
+^https?://consumer\.ftc\.gov

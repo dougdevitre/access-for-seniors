@@ -8,17 +8,21 @@ interface Props {
   contact: Contact;
   /** Big button style, for crisis numbers. */
   prominent?: boolean;
+  /** A number or website to start with: a big button too, as wide as a phone's screen, and without the note. */
+  first?: boolean;
 }
 
 /** One phone number, text code or website, with hours right next to it. Shown in the reader's language. */
-export function ContactLink({ contact: raw, prominent = false }: Props) {
+export function ContactLink({ contact: raw, prominent, first }: Props) {
   const { t, lang } = useT();
   const contact = localizeContact(raw, lang);
   // Mark the label's language only when it differs from the page, so screen readers switch voices.
   const labelLang = contact.labelLang && contact.labelLang !== lang ? contact.labelLang : undefined;
-  const base = prominent
-    ? "btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:underline"
-    : "inline-flex align-top font-semibold";
+  const big = prominent || first;
+  const base =
+    big
+      ? `btn inline-flex min-h-12 max-w-full items-center rounded-lg border-2 border-brand bg-brand px-[12px] py-2 font-semibold text-brand-ink no-underline hover:underline ${first ? "w-full sm:w-auto" : ""}`
+      : "inline-flex min-h-11 max-w-full items-center align-top font-semibold print:min-h-0";
 
   let link;
   if (contact.kind === "phone") {
@@ -30,7 +34,7 @@ export function ContactLink({ contact: raw, prominent = false }: Props) {
           <span>{contact.label}</span>
           {!contact.label.includes(contact.value) && (
             <>
-              : <span className="whitespace-nowrap">{contact.value}</span>
+              : <span className="phone">{contact.value}</span>
             </>
           )}
         </WithIcon>
@@ -57,14 +61,14 @@ export function ContactLink({ contact: raw, prominent = false }: Props) {
   }
 
   return (
-    <div className="py-1">
+    <div className="max-w-full py-1">
       {link}
       {contact.hours && (
-        <div className="text-muted">
+        <div className={big ? "mt-1 text-muted" : "text-muted"}>
           {t.contact.hours} {contact.hours}
         </div>
       )}
-      {contact.note && <div className="text-muted">{contact.note}</div>}
+      {contact.note && !first && <div className="text-muted">{contact.note}</div>}
     </div>
   );
 }

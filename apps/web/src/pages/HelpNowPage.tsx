@@ -1,16 +1,14 @@
 import { Link, useLocation } from "react-router";
+import { AbuseNumbers } from "../components/AbuseNumbers";
 import { ContactLink } from "../components/ContactLink";
 import { WithIcon } from "../components/Icon";
 import { NewTabLink } from "../components/NewTabLink";
 import {
   CRISIS_988_CALL,
   CRISIS_988_SPANISH_TEXT,
-  DIAL_211,
-  ELDERCARE_LOCATOR_PHONE,
   ELDER_FRAUD_HOTLINE,
+  ELDERCARE_LOCATOR_PHONE,
   EMERGENCY_911,
-  MO_ADULT_ABUSE_HOTLINE,
-  MO_ADULT_ABUSE_ONLINE,
   REPORT_FRAUD_FTC,
   REPORT_FRAUD_IC3,
   SENIOR_MEDICARE_PATROL,
@@ -34,11 +32,10 @@ export function HelpNowPage() {
   // the address. Clearing the answers can't reach it there, so it counts only while the "yes" is still saved.
   const marked = cameFromScreener(useLocation().state);
   const fromScreener = marked && answers.danger === "yes";
-  const isMissouri = answers.state === "MO";
 
   return (
     <div className="space-y-6">
-      <h1 className="text-[2rem] font-bold">{h.title}</h1>
+      <h1>{h.title}</h1>
 
       <section aria-labelledby="danger-title" className="card space-y-3 rounded-xl border-2 border-danger bg-danger-soft p-5">
         <h2 id="danger-title" className="text-[1.4rem] font-bold text-danger">
@@ -63,20 +60,10 @@ export function HelpNowPage() {
           <WithIcon icon="shield">{h.abuseTitle}</WithIcon>
         </h2>
         <p>{h.abuseBody}</p>
-        {isMissouri ? (
-          <>
-            <p className="inline-block rounded-md bg-accent-soft px-2 py-0.5 font-semibold text-accent-ink">{h.missouriOnly}</p>
-            <ContactLink contact={MO_ADULT_ABUSE_HOTLINE} />
-            <ContactLink contact={MO_ADULT_ABUSE_ONLINE} />
-          </>
-        ) : (
-          <>
-            <p>{h.findAps}</p>
-            <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />
-            <ContactLink contact={DIAL_211} />
-          </>
-        )}
+        <AbuseNumbers />
         <p>{h.ombudsman}</p>
+        {/* In Missouri, its number is nowhere else in this box. Without a state, Missouri's numbers come in between. */}
+        {(!answers.state || answers.state === "MO") && <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />}
         <p>{h.smp}</p>
         <ContactLink contact={SENIOR_MEDICARE_PATROL} />
       </section>

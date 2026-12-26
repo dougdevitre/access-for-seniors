@@ -59,15 +59,14 @@ export interface NeedGroup {
 export interface MatchResult {
   /** Show 911/988 above everything. */
   showSafetyFirst: boolean;
-  /** Always included: the national "start here" route. */
-  startHere: ProgramMatch;
   groups: NeedGroup[];
   /** True when no state was given: we show national routes and say state rules vary. */
   stateUnknown: boolean;
 }
 
 export const TOP_PER_NEED = 3;
-const START_HERE_ID = "eldercare-locator";
+/** About every need. The help plan has its number at the top, so its card isn't repeated under each topic. */
+export const FOR_EVERY_NEED = "eldercare-locator";
 
 const REQUIREMENT_ANSWER: Record<Requirement, keyof Pick<Answers, "age60" | "medicare" | "medicaid">> = {
   age60: "age60",
@@ -79,7 +78,7 @@ function inScope(program: Program, state: string | null): boolean {
   return program.scope === "national" || (state !== null && program.scope === state);
 }
 
-function buildMatch(program: Program, answers: Answers, need: NeedId | null): ProgramMatch {
+function buildMatch(program: Program, answers: Answers, need: NeedId): ProgramMatch {
   const mayNotApply: Requirement[] = [];
   const checkFirst: Requirement[] = [];
   for (const req of program.usuallyRequires ?? []) {
@@ -87,8 +86,7 @@ function buildMatch(program: Program, answers: Answers, need: NeedId | null): Pr
     if (a === "no") mayNotApply.push(req);
     else if (a !== "yes") checkFirst.push(req);
   }
-  const reasons: Reason[] = [];
-  if (need) reasons.push({ kind: "need", need });
+  const reasons: Reason[] = [{ kind: "need", need }];
   if (program.scope !== "national") reasons.push({ kind: "state" });
   for (const req of program.usuallyRequires ?? []) {
     if (answers[REQUIREMENT_ANSWER[req]] === "yes") reasons.push({ kind: "has", req });
@@ -106,12 +104,9 @@ function compare(a: ProgramMatch, b: ProgramMatch): number {
 }
 
 export function matchPrograms(answers: Answers, programs: readonly Program[] = PROGRAMS): MatchResult {
-  const startProgram = programs.find((p) => p.id === START_HERE_ID);
-  if (!startProgram) throw new Error(`Program catalogue is missing "${START_HERE_ID}"`);
-
   const groups: NeedGroup[] = answers.needs.map((need) => {
     const matches = programs
-      .filter((p) => p.id !== START_HERE_ID && p.needs.includes(need) && inScope(p, answers.state))
+      .filter((p) => p.id !== FOR_EVERY_NEED && p.needs.includes(need) && inScope(p, answers.state))
       .map((p) => buildMatch(p, answers, need))
       .sort(compare);
     return { need, top: matches.slice(0, TOP_PER_NEED), more: matches.slice(TOP_PER_NEED) };
@@ -119,7 +114,6 @@ export function matchPrograms(answers: Answers, programs: readonly Program[] = P
 
   return {
     showSafetyFirst: answers.danger === "yes" || answers.needs.includes("safety"),
-    startHere: buildMatch(startProgram, answers, null),
     groups,
     stateUnknown: answers.state === null,
   };

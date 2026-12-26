@@ -20,7 +20,6 @@ export const LANGS: readonly Lang[] = ["en", "es"];
 type Who = "self" | "other";
 
 const en = {
-  langName: "English",
   siteName: "Access for Seniors",
   tagline: "Find help for older adults",
   pageTitleSuffix: "Access for Seniors",
@@ -41,7 +40,9 @@ const en = {
   },
 
   display: {
-    toggle: "Text size and contrast",
+    toggle: "Text size",
+    /** Screen readers say this after the word or two that fit on the phone's button. */
+    toggleMore: "and contrast",
     group: "Display settings",
     textSize: "Text size",
     sizeNormal: "Normal text size",
@@ -82,6 +83,9 @@ const en = {
     howToStart: "How to start",
     contact: "Contact",
     haveReady: "What to have ready",
+    /** What a tap opens: always who the program is for. The steps and contacts, if one of them is not in sight, and the list, if there is one. */
+    more: (steps: boolean, list: boolean) =>
+      `Who it's for${steps ? `, steps${list ? "," : " and"} contacts` : ""}${list ? " and what to have ready" : ""}`,
     whyHere: "Why this is here:",
     source: "Source:",
     lastChecked: (date: string) => `Last checked ${date}. Rules and numbers change, so confirm with the program.`,
@@ -104,17 +108,16 @@ const en = {
   home: {
     title: "Find help for an older adult",
     pageTitle: "Find help for older adults",
-    intro:
-      "Answer a few short questions about meals, rides, Medicare, help at home, caregiving or safety. We'll show free and low-cost programs that may fit, how to reach them, and what to have ready.",
+    intro: "Answer a few short questions. See free or low-cost help: meals, rides, Medicare and more.",
     bullets: [
-      "Takes about 3 minutes",
+      "The questions take about 3 minutes",
       "No sign-in, and this site does not send what you enter to anyone",
       "You can print or save your list to share with family",
     ],
     start: "Start finding help",
+    talk: "Talk to a person:",
+    talkWho: "This is the Eldercare Locator. It is free and can connect you to local help.",
     byTopic: "Or look by topic",
-    talkTitle: "Rather talk to a person?",
-    talkBody: "The Eldercare Locator is free and can connect you to your local Area Agency on Aging.",
   },
 
   helpNow: {
@@ -125,9 +128,9 @@ const en = {
     crisisBody: "Free, confidential support by phone or text, any time. You do not have to be in crisis to call.",
     abuseTitle: "If you're worried about abuse, neglect or scams",
     abuseBody:
-      "You do not need proof to ask for help. If the person is in danger now, call 911 first. Otherwise, contact Adult Protective Services in the state where the person lives.",
+      "You do not need proof to ask for help. If the person is in danger now, call 911 first. Otherwise, contact Adult Protective Services in the state where help is needed.",
     missouriOnly: "Missouri only",
-    findAps: "To find your state's Adult Protective Services number:",
+    findAps: "To find the Adult Protective Services number for the state where help is needed:",
     ombudsman: "For problems in a nursing home or assisted living, ask the Eldercare Locator for the Long-Term Care Ombudsman.",
     smp: "For Medicare fraud or scams:",
     scamTitle: "Signs it may be a scam",
@@ -146,9 +149,10 @@ const en = {
       "Stop. Don't send money or share account details.",
       "Hang up. Then call the bank, office or person yourself, using a number you know is real.",
       "Talk with someone you trust before you act.",
-      "If money or account details were shared, contact your bank using a phone number or website you know is real. Then report it.",
+      "If money or account details were shared, contact your bank right away. Do the same with the company behind any credit card, gift card, prepaid card or payment app that was used or shared. For a wire transfer or cryptocurrency, contact the company that was used to send it. Use a phone number or website you know is real. Then report it.",
     ],
     scamReport: "To report a scam or get help with one:",
+    afterScam: "After a scam:",
     scamSource: "Warning signs from the Consumer Financial Protection Bureau",
     nextTitle: "When things are safe",
     nextBody: "You can keep looking for longer-term help, like meals, rides or caregiver support.",
@@ -163,7 +167,7 @@ const en = {
     dangerTitle: "First, is anyone in danger right now?",
     dangerHint: "For example: someone is hurt, has fallen, is being harmed, or is thinking about suicide.",
     dangerYes: "Yes, someone may be in danger",
-    dangerYesHint: "We'll show you who to call right away",
+    dangerYesHint: "We'll show you who to call",
     dangerNo: "No, not right now",
     helpingTitle: "Who are you looking for help for?",
     helpingSelf: "Myself",
@@ -202,7 +206,7 @@ const en = {
     orBrowse: "Or",
     browseAll: "browse all programs",
     intro:
-      "These programs may fit what you told us. Start with the first one in each list. Programs decide who qualifies, so this is a starting point, not a promise.",
+      "The programs below may fit what you told us. Programs decide who qualifies, so this is a starting point, not a promise.",
     basedOn: "Based on:",
     print: "Print or save as PDF",
     change: "Change my answers",
@@ -213,11 +217,12 @@ const en = {
     noStateContent: (state: string) => `We don't have ${state}-specific programs yet, so these are national programs.`,
     stateRulesVary: (who: Who): string =>
       `State rules vary. Your local Area Agency on Aging can tell you what's available where ${who === "self" ? "you live" : "the person lives"}.`,
-    startHere: "Start here",
-    noProgram: "We don't have a specific program for this yet. The Area Agency on Aging above is the best place to ask.",
+    whoToCall: "Not sure who to call?",
+    sayWhat: "Say what you need help with:",
+    noProgram: "We don't have a specific program for this yet. Call the number above and ask.",
     showMore: (n: number) => `Show ${n} more option${n > 1 ? "s" : ""}`,
     showFewer: "Show fewer options",
-    lookingElse: "Looking for something else?",
+    lookingElse: "If you need something else,",
     talk: {
       title: "Talking with your family member about help",
       intro:
@@ -491,7 +496,6 @@ const en = {
 export type Strings = typeof en;
 
 const es: Strings = {
-  langName: "Español",
   siteName: "Access for Seniors",
   tagline: "Ayuda para personas mayores",
   pageTitleSuffix: "Access for Seniors",
@@ -512,7 +516,8 @@ const es: Strings = {
   },
 
   display: {
-    toggle: "Tamaño de letra y contraste",
+    toggle: "Letra",
+    toggleMore: "(tamaño y contraste)",
     group: "Opciones de pantalla",
     textSize: "Tamaño de letra",
     sizeNormal: "Letra normal",
@@ -554,6 +559,7 @@ const es: Strings = {
     howToStart: "Cómo empezar",
     contact: "Contacto",
     haveReady: "Qué tener a mano",
+    more: (steps, list) => `Para quién es${steps ? `, pasos${list ? "," : " y"} contactos` : ""}${list ? " y qué tener a mano" : ""}`,
     whyHere: "Por qué aparece aquí:",
     source: "Fuente:",
     lastChecked: (date: string) => `Revisado por última vez en ${date}. Las reglas y los números cambian, así que confirme con el programa.`,
@@ -576,17 +582,16 @@ const es: Strings = {
   home: {
     title: "Encuentre ayuda para una persona mayor",
     pageTitle: "Ayuda para personas mayores",
-    intro:
-      "Responda unas preguntas cortas sobre comidas, transporte, Medicare, ayuda en casa, cuidado de familiares o seguridad. Le mostraremos programas gratuitos o de bajo costo que podrían servirle, cómo comunicarse con ellos y qué tener a mano.",
+    intro: "Vea ayuda gratis o a bajo costo: comida, transporte, Medicare y más. Son pocas preguntas.",
     bullets: [
-      "Toma unos 3 minutos",
+      "Las preguntas toman unos 3 minutos",
       "No necesita iniciar sesión, y este sitio no envía a nadie lo que usted escriba o elija",
       "Puede imprimir o guardar su lista para compartirla con su familia",
     ],
     start: "Empezar a buscar ayuda",
+    talk: "Hable con alguien:",
+    talkWho: "Es el Eldercare Locator. Es gratuito y puede ponerle en contacto con ayuda local.",
     byTopic: "O busque por tema",
-    talkTitle: "¿Prefiere hablar con una persona?",
-    talkBody: "El Eldercare Locator es gratuito y puede ponerle en contacto con su Agencia del Área sobre el Envejecimiento.",
   },
 
   helpNow: {
@@ -597,9 +602,9 @@ const es: Strings = {
     crisisBody: "Apoyo gratuito y confidencial por teléfono o texto, a cualquier hora. No tiene que estar en crisis para llamar.",
     abuseTitle: "Si le preocupa el abuso, el descuido o una estafa",
     abuseBody:
-      "No necesita pruebas para pedir ayuda. Si la persona está en peligro ahora, llame primero al 911. Si no, comuníquese con los Servicios de Protección para Adultos (APS) del estado donde vive la persona.",
+      "No necesita pruebas para pedir ayuda. Si la persona está en peligro ahora, llame primero al 911. Si no, comuníquese con los Servicios de Protección para Adultos (APS) del estado donde se necesita la ayuda.",
     missouriOnly: "Solo en Missouri",
-    findAps: "Para encontrar el número de los Servicios de Protección para Adultos de su estado:",
+    findAps: "Para encontrar el número de los Servicios de Protección para Adultos del estado donde se necesita la ayuda:",
     ombudsman:
       "Para problemas en un centro de enfermería (nursing home) o una residencia asistida, pida al Eldercare Locator el contacto del Ombudsman de Cuidado a Largo Plazo.",
     smp: "Para fraude o estafas de Medicare:",
@@ -619,9 +624,10 @@ const es: Strings = {
       "Deténgase. No envíe dinero ni comparta datos de sus cuentas.",
       "Cuelgue. Luego llame usted mismo al banco, a la oficina o a la persona, a un número que sabe que es real.",
       "Hable con alguien de confianza antes de actuar.",
-      "Si se compartió dinero o datos de cuentas, comuníquese con su banco por un teléfono o sitio web que sabe que es real. Luego denúncielo.",
+      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con su banco. Haga lo mismo con la compañía de la tarjeta de crédito, tarjeta de regalo, tarjeta prepagada o aplicación de pagos, según el caso. Si el pago fue por transferencia o en criptomonedas, comuníquese con la compañía que se usó para enviarlo. Use un número de teléfono o sitio web que sabe que es real. Luego denuncie la estafa.",
     ],
     scamReport: "Para denunciar una estafa o recibir ayuda:",
+    afterScam: "Después de una estafa:",
     scamSource: "Señales de advertencia de la Oficina para la Protección Financiera del Consumidor (CFPB)",
     nextTitle: "Cuando todo esté seguro",
     nextBody: "Puede seguir buscando ayuda a más largo plazo, como comidas, transporte o apoyo para cuidadores.",
@@ -633,10 +639,10 @@ const es: Strings = {
     pageTitle: (step: number, total: number) => `Buscar ayuda: paso ${step} de ${total}`,
     progress: (step: number, total: number) => `Paso ${step} de ${total}`,
     progressLabel: "Progreso",
-    dangerTitle: "Primero, ¿hay alguien en peligro ahora mismo?",
-    dangerHint: "Por ejemplo: alguien está herido, se cayó, le están haciendo daño o está pensando en el suicidio.",
+    dangerTitle: "Primero, ¿hay alguien en peligro ahora?",
+    dangerHint: "Por ejemplo: está herido, se cayó, le hacen daño o piensa en el suicidio.",
     dangerYes: "Sí, alguien podría estar en peligro",
-    dangerYesHint: "Le mostraremos a quién llamar de inmediato",
+    dangerYesHint: "Le mostraremos a quién llamar",
     dangerNo: "No, ahora no",
     helpingTitle: "¿Para quién busca ayuda?",
     helpingSelf: "Para mí",
@@ -676,7 +682,7 @@ const es: Strings = {
     orBrowse: "O",
     browseAll: "vea todos los programas",
     intro:
-      "Estos programas podrían servirle según lo que nos contó. Empiece por el primero de cada lista. Cada programa decide quién califica, así que esto es un punto de partida, no una promesa.",
+      "Los programas de abajo podrían servirle según lo que nos contó. Cada programa decide quién califica, así que esto es un punto de partida, no una promesa.",
     basedOn: "Según:",
     print: "Imprimir o guardar como PDF",
     change: "Cambiar mis respuestas",
@@ -687,11 +693,12 @@ const es: Strings = {
     noStateContent: (state: string) => `Todavía no tenemos programas específicos de ${state}, así que estos son programas nacionales.`,
     stateRulesVary: (who: Who): string =>
       `Las reglas cambian según el estado. Su Agencia del Área sobre el Envejecimiento puede decirle qué hay disponible donde ${who === "self" ? "usted vive" : "vive la persona"}.`,
-    startHere: "Empiece aquí",
-    noProgram: "Todavía no tenemos un programa específico para esto. La Agencia del Área sobre el Envejecimiento de arriba es el mejor lugar para preguntar.",
+    whoToCall: "¿No sabe a quién llamar?",
+    sayWhat: "Diga con qué necesita ayuda:",
+    noProgram: "Todavía no tenemos un programa específico para esto. Llame al número de arriba y pregunte.",
     showMore: (n: number) => (n === 1 ? "Mostrar 1 opción más" : `Mostrar ${n} opciones más`),
     showFewer: "Mostrar menos opciones",
-    lookingElse: "¿Busca otra cosa?",
+    lookingElse: "Si busca otra cosa,",
     talk: {
       title: "Cómo hablar con su familiar sobre recibir ayuda",
       intro:
@@ -725,9 +732,9 @@ const es: Strings = {
   },
 
   localAgency: {
-    title: "Su Agencia Local para Personas Mayores (Area Agency on Aging)",
+    title: "Su Agencia del Área sobre el Envejecimiento (Area Agency on Aging)",
     intro:
-      "Su Area Agency on Aging es la oficina local para comidas, transporte, ayuda en casa, apoyo para cuidadores y más. Escriba un código postal para encontrar la que le corresponde.",
+      "Es la oficina local para comidas, transporte, ayuda en casa, apoyo para cuidadores y más. Escriba un código postal para encontrar la que le corresponde.",
     zipLabel: "Código postal (ZIP)",
     zipHint: "5 dígitos, por ejemplo 65101. Este sitio nunca guarda ni envía su código postal.",
     find: "Buscar mi agencia",
@@ -747,7 +754,7 @@ const es: Strings = {
     call: (name: string) => `Llame a ${name}`,
     approx:
       "Los códigos postales no siempre siguen los límites de los condados, así que esto puede no ser exacto. La agencia puede confirmarlo. También puede llamar a la Línea de Recursos para Personas Mayores de Missouri y marcar su código postal para que le comuniquen.",
-    source: (date: string) => `Fuente: lista de Area Agencies on Aging del Departamento de Salud y Servicios para Personas Mayores de Missouri, copiada el ${date}.`,
+    source: (date: string) => `Fuente: lista de Agencias del Área sobre el Envejecimiento del Departamento de Salud y Servicios para Personas Mayores de Missouri, copiada el ${date}.`,
   },
 
   programs: {
@@ -955,8 +962,7 @@ const es: Strings = {
     start: "empezar a buscar ayuda",
   },
 
-  translationNotice:
-    "Esta traducción al español todavía no ha sido revisada por un traductor profesional. Si algo no está claro en la información de un programa, llame a ese programa para confirmar. Los números de teléfono son los mismos que en la versión en inglés.",
+  translationNotice: "Traducción sin revisión profesional. Confirme todo con cada programa.",
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, es };

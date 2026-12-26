@@ -1,6 +1,7 @@
 import { CRISIS_988_CALL } from "../data/contacts";
 import { useT } from "../lib/NavigatorContext";
 import { ContactLink } from "./ContactLink";
+import { Fold } from "./Fold";
 import { WithIcon } from "./Icon";
 import { NewTabLink } from "./NewTabLink";
 
@@ -22,18 +23,20 @@ export function TalkAboutHelp() {
         <WithIcon icon="chat">{k.title}</WithIcon>
       </h2>
       <p>{k.intro}</p>
-      <h3 className="text-[1.2rem] font-bold">{k.signsTitle}</h3>
-      <ul className="list-disc space-y-1 pl-6">
-        {k.signs.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ul>
-      <h3 className="text-[1.2rem] font-bold">{k.stepsTitle}</h3>
-      <ul className="list-disc space-y-1 pl-6">
-        {k.steps.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ul>
+      <Fold title={k.signsTitle}>
+        <ul className="mt-3 list-disc space-y-1 pl-6">
+          {k.signs.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      </Fold>
+      <Fold title={k.stepsTitle}>
+        <ul className="mt-3 list-disc space-y-1 pl-6">
+          {k.steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      </Fold>
       <p>{k.selfCare}</p>
       <p className="font-bold">{k.crisis}</p>
       <ContactLink contact={CRISIS_988_CALL} />

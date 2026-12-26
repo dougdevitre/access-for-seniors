@@ -1,5 +1,8 @@
 import { useMemo } from "react";
-import { ProgramCard } from "../components/ProgramCard";
+import { MissouriOnly } from "../components/AbuseNumbers";
+import { ContactLink } from "../components/ContactLink";
+import { LastChecked, ProgramCard } from "../components/ProgramCard";
+import { MO_ADULT_ABUSE_HOTLINE, MO_ADULT_ABUSE_ONLINE } from "../data/contacts";
 import { NEEDS, type NeedId } from "../data/needs";
 import { PROGRAMS } from "../data/programs";
 import { STATES } from "../data/states";
@@ -40,7 +43,7 @@ export function ProgramsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-[2rem] font-bold">{pg.title}</h1>
+      <h1>{pg.title}</h1>
       <p className="max-w-3xl">{pg.intro}</p>
 
       <div className="no-print flex flex-wrap gap-6 rounded-lg border border-line bg-surface p-4">
@@ -73,6 +76,14 @@ export function ProgramsPage() {
         </div>
       </div>
 
+      {/* Its card is only in Missouri's list. Someone who didn't choose a state may well live there. */}
+      {need === "safety" && !state && (
+        <div>
+          <MissouriOnly />
+          <ContactLink contact={MO_ADULT_ABUSE_HOTLINE} />
+          <ContactLink contact={MO_ADULT_ABUSE_ONLINE} />
+        </div>
+      )}
       <p aria-live="polite" className="font-semibold">
         {pg.showing(list.length)}
       </p>
@@ -81,6 +92,7 @@ export function ProgramsPage() {
           <ProgramCard key={p.id} program={p} headingLevel={2} />
         ))}
       </div>
+      <LastChecked />
     </div>
   );
 }

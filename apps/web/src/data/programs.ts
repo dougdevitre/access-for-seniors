@@ -61,7 +61,7 @@ export interface Program {
   summary: string;
   /** Who it is usually for. Never a promise of eligibility. */
   whoItsFor: string;
-  /** Ordered first steps. */
+  /** What to do, in order. The first step is always in sight on the card, right above the first contact. The others are one tap away. */
   howToStart: string[];
   contacts: Contact[];
   /** What to have ready before calling or applying. */
@@ -80,7 +80,7 @@ const ACL = { label: "Administration for Community Living (acl.gov)", url: "http
 const NCOA = { label: "National Council on Aging (ncoa.org)", url: "https://ncoa.org" };
 const ELDERCARE = { label: "Eldercare Locator (eldercare.acl.gov)", url: "https://eldercare.acl.gov" };
 
-const BASIC_INFO = ["The person's ZIP code or city", "A short description of what help is needed"];
+const BASIC_INFO = ["The ZIP code or city where help is needed", "A short description of what help is needed"];
 const INCOME_INFO = [
   "Proof of income (Social Security letter, pension statement)",
   "Recent bank statements",
@@ -88,7 +88,7 @@ const INCOME_INFO = [
 ];
 
 export const PROGRAMS: readonly Program[] = [
-  // ---------------- Start here ----------------
+  // ---------------- Every topic ----------------
   {
     id: "eldercare-locator",
     name: "Find your local Area Agency on Aging",
@@ -119,13 +119,11 @@ export const PROGRAMS: readonly Program[] = [
     summary: "Healthy meals brought to the door, often with a friendly check-in from the person who delivers them.",
     whoItsFor: "Usually people 60 and older who have a hard time leaving home or cooking.",
     howToStart: [
-      "Contact the local Area Agency on Aging or Meals on Wheels program.",
+      "Call the Eldercare Locator, ask for the local Area Agency on Aging, and ask about meals at home.",
+      "Or look for a local program on the Meals on Wheels America website.",
       "Ask about a home visit or phone screening to get started.",
     ],
-    contacts: [
-      MEALS_ON_WHEELS_WEB,
-      ELDERCARE_LOCATOR_PHONE,
-    ],
+    contacts: [ELDERCARE_LOCATOR_PHONE, MEALS_ON_WHEELS_WEB],
     haveReady: [...BASIC_INFO, "Any diet needs (for example low-salt or diabetic)"],
     usuallyRequires: ["age60"],
     source: { label: "Meals on Wheels America", url: "https://mealsonwheelsamerica.org" },
@@ -139,7 +137,7 @@ export const PROGRAMS: readonly Program[] = [
     scope: "national",
     summary: "Meals served at senior centers and community sites. A good way to eat well and see other people.",
     whoItsFor: "Usually people 60 and older. Many sites ask for a voluntary donation instead of a fee.",
-    howToStart: ["Ask the Area Agency on Aging for meal sites nearby.", "Ask whether the site needs a reservation."],
+    howToStart: ["Call the Eldercare Locator, ask for the local Area Agency on Aging, and ask for meal sites nearby.", "Ask whether the site needs a reservation."],
     contacts: [ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB],
     haveReady: BASIC_INFO,
     usuallyRequires: ["age60"],
@@ -156,7 +154,7 @@ export const PROGRAMS: readonly Program[] = [
       "Monthly money on a card to buy groceries. Some states have a simpler application for older adults.",
     whoItsFor:
       "People with limited income. If someone in the home is 60 or older, more savings are allowed. Some medical costs they pay can also lower the income that counts. Rules vary by state.",
-    howToStart: ["Dial 211 or ask the Area Agency on Aging how to apply in your state.", "Ask if a simpler application for older adults is available."],
+    howToStart: ["Dial 211 or call the Eldercare Locator, and ask how to apply in your state.", "Ask if a simpler application for older adults is available."],
     contacts: [DIAL_211, ELDERCARE_LOCATOR_PHONE],
     haveReady: [...INCOME_INFO, "Receipts for the older person's medical costs that insurance does not pay"],
     source: { label: "USDA Food and Nutrition Administration", url: "https://www.fna.usda.gov/snap/recipient/eligibility" },
@@ -168,9 +166,9 @@ export const PROGRAMS: readonly Program[] = [
     officialName: "Commodity Supplemental Food Program (CSFP)",
     needs: ["food"],
     scope: "national",
-    summary: "A free monthly package of healthy food.",
+    summary: "A free monthly package of healthy food, usually for people 60 and older with limited income.",
     whoItsFor: "Usually people 60 and older with limited income.",
-    howToStart: ["Dial 211 or ask the Area Agency on Aging where CSFP is offered nearby."],
+    howToStart: ["Dial 211 or call the Eldercare Locator, and ask where CSFP is offered nearby."],
     contacts: [DIAL_211, ELDERCARE_LOCATOR_PHONE],
     haveReady: INCOME_INFO,
     usuallyRequires: ["age60"],
@@ -185,7 +183,7 @@ export const PROGRAMS: readonly Program[] = [
     scope: "national",
     summary: "Coupons to buy fresh fruits and vegetables at local farmers' markets.",
     whoItsFor: "Older adults with limited income, where the program is offered.",
-    howToStart: ["Ask the Area Agency on Aging if the program runs in your area this season."],
+    howToStart: ["Call the Eldercare Locator, ask for the local Area Agency on Aging, and ask if the program runs in your area this season."],
     contacts: [ELDERCARE_LOCATOR_PHONE],
     haveReady: INCOME_INFO,
     usuallyRequires: ["age60"],
@@ -203,7 +201,7 @@ export const PROGRAMS: readonly Program[] = [
     summary: "Many Area Agencies on Aging arrange rides to medical visits, meal sites and errands, sometimes with volunteer drivers.",
     whoItsFor: "Usually people 60 and older. What is offered varies by area.",
     howToStart: [
-      "Call the Area Agency on Aging and ask about rides.",
+      "Call the Eldercare Locator, ask for the local Area Agency on Aging, and ask about rides.",
       "Ask how far ahead to book and whether a helper can ride along.",
     ],
     contacts: [ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB],
@@ -280,8 +278,8 @@ export const PROGRAMS: readonly Program[] = [
     whoItsFor:
       "People with Medicare who have limited income and savings. The limits go up each year, and some states allow more. Even if you don't think you qualify, you should still apply.",
     howToStart: [
-      "Apply through your state's Medicaid office. Your state decides which program fits.",
       "A free SHIP counselor can check if you may qualify and help you apply.",
+      "Apply through your state's Medicaid office. Your state decides which program fits.",
     ],
     contacts: [SHIP_WEB, MEDICARE_SAVINGS_WEB],
     haveReady: [...INCOME_INFO, "Medicare card"],
@@ -337,7 +335,7 @@ export const PROGRAMS: readonly Program[] = [
       "Area Agencies on Aging can arrange in-home help such as personal care, chores, adult day programs, and legal help.",
     whoItsFor: "Usually people 60 and older. Services and waitlists vary by area.",
     howToStart: [
-      "Call the Area Agency on Aging and ask for an in-home services assessment.",
+      "Call the Eldercare Locator, ask for the local Area Agency on Aging, and ask for an in-home services assessment.",
       "Ask about waitlists and other options while you wait.",
     ],
     contacts: [ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB],
@@ -373,7 +371,7 @@ export const PROGRAMS: readonly Program[] = [
     summary:
       'A "no wrong door" office that can screen for many aging and disability programs at once.',
     whoItsFor: "Older adults and people with disabilities of any age, and their families.",
-    howToStart: ["Dial 211 or call the Area Agency on Aging and ask for the ADRC."],
+    howToStart: ["Dial 211 or call the Eldercare Locator, and ask for the ADRC."],
     contacts: [DIAL_211, ELDERCARE_LOCATOR_PHONE],
     haveReady: BASIC_INFO,
     source: ACL,
@@ -429,7 +427,7 @@ export const PROGRAMS: readonly Program[] = [
     summary: "Respite (a short break), counseling, training and support groups for people caring for a family member.",
     whoItsFor: "Family members and friends caring for an older adult. Rules vary by area.",
     howToStart: [
-      "Call the Area Agency on Aging and say you are a family caregiver.",
+      "Call the Eldercare Locator, ask for the local Area Agency on Aging, and say you are a family caregiver.",
       "Ask about respite, support groups and caregiver training.",
     ],
     contacts: [ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB],
@@ -471,13 +469,12 @@ export const PROGRAMS: readonly Program[] = [
     officialName: "Low Income Home Energy Assistance Program (LIHEAP)",
     needs: ["bills"],
     scope: "national",
-    summary: "Help paying utility bills, and sometimes emergency help if service is about to be shut off.",
+    summary:
+      "Help paying utility bills, and sometimes emergency help if service is about to be shut off. LIHEAP never charges a fee. If someone asks you to pay to get it, it is a scam.",
     whoItsFor:
       "Households with limited income. Homes with an older adult are a focus of the program. How to apply depends on where you live.",
     howToStart: [
-      "Dial 211 or call the National Energy Assistance Referral line to find out how to apply in your area.",
-      "Say if there is a shut-off notice.",
-      "LIHEAP never charges a fee. If someone asks you to pay to get it, it is a scam.",
+      "Dial 211 or call the National Energy Assistance Referral line to find out how to apply in your area. Say if there is a shut-off notice.",
     ],
     contacts: [DIAL_211, ENERGY_ASSISTANCE_REFERRAL],
     haveReady: [...INCOME_INFO, "A recent utility bill", "Any shut-off notice"],
@@ -506,7 +503,7 @@ export const PROGRAMS: readonly Program[] = [
     scope: "national",
     summary: "Apartments with lower rent for older adults, often with services on site.",
     whoItsFor: "Usually people 62 and older with very low income. Waitlists are common.",
-    howToStart: ["Dial 211 or ask the Area Agency on Aging for Section 202 buildings nearby.", "Ask to be put on more than one waitlist."],
+    howToStart: ["Dial 211 or call the Eldercare Locator, and ask about Section 202 buildings nearby.", "Ask to be put on more than one waitlist."],
     contacts: [DIAL_211, ELDERCARE_LOCATOR_PHONE],
     haveReady: INCOME_INFO,
     source: NCOA,
@@ -525,7 +522,7 @@ export const PROGRAMS: readonly Program[] = [
     whoItsFor: "Anyone worried about an older adult or an adult with a disability. You do not need proof to make a report.",
     howToStart: [
       "If there is danger right now, call 911.",
-      "Otherwise, call the Eldercare Locator or dial 211 and ask for your state's APS line.",
+      "Otherwise, call the Eldercare Locator or dial 211. Ask for the APS line in the state where help is needed.",
     ],
     contacts: [EMERGENCY_911, ELDERCARE_LOCATOR_PHONE, DIAL_211],
     haveReady: ["What you saw or heard, and when", "The person's address, if you know it"],
@@ -556,7 +553,7 @@ export const PROGRAMS: readonly Program[] = [
       "If someone lost money or shared personal details in a scam, reporting it can help. The national hotline is for fraud against anyone 60 or older. A case manager helps the caller report it and find help.",
     whoItsFor: "Anyone who thinks they or someone else was scammed. Scams can happen to anyone.",
     howToStart: [
-      "If money or account details were shared, contact the bank using a phone number or website you know is real.",
+      "If money or account details were shared, contact the bank right away. Do the same with the company behind any credit card, gift card, prepaid card or payment app that was used or shared. For a wire transfer or cryptocurrency, contact the company that was used to send it. Use a phone number or website you know is real.",
       "Then call the hotline or report it online.",
     ],
     contacts: [ELDER_FRAUD_HOTLINE, REPORT_FRAUD_FTC, REPORT_FRAUD_IC3],
@@ -593,7 +590,7 @@ export const PROGRAMS: readonly Program[] = [
     summary:
       "Local senior centers offer meals, social time and classes, including proven programs for staying active and preventing falls.",
     whoItsFor: "Usually people 60 and older. Most programs are free or low cost.",
-    howToStart: ["Ask the Area Agency on Aging for senior centers and classes nearby.", "Ask whether rides to the center are available."],
+    howToStart: ["Call the Eldercare Locator, ask for the local Area Agency on Aging, and ask for senior centers and classes nearby.", "Ask whether rides to the center are available."],
     contacts: [ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB],
     haveReady: BASIC_INFO,
     usuallyRequires: ["age60"],
@@ -667,7 +664,7 @@ export const PROGRAMS: readonly Program[] = [
     officialName: "Missouri Division of Senior & Disability Services",
     needs: ["home", "caregiver"],
     scope: "MO",
-    summary: "The Missouri state office for help at home. Its website has a map of local Area Agencies on Aging.",
+    summary: "The Missouri state office for help at home. Its website has a map of local Area Agencies on Aging (AAA).",
     whoItsFor: "Older adults and adults with a disability who live in Missouri, and their families.",
     howToStart: ["Visit health.mo.gov and look for Senior & Disability Services and the AAA map."],
     contacts: [MO_DHSS_WEB],

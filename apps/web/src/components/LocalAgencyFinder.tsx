@@ -64,7 +64,8 @@ export function LocalAgencyFinder({ state }: { state: string }) {
 
   const errorId = "zip-error";
   return (
-    <section aria-labelledby="local-agency" className="card space-y-4 rounded-xl border border-line bg-surface p-5">
+    // On paper, it is of no use until an agency is found.
+    <section aria-labelledby="local-agency" className={`${lookup ? "" : "no-print "}card space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5`}>
       <h2 id="local-agency" className="text-[1.6rem] font-bold">
         <WithIcon icon="pin">{la.title}</WithIcon>
       </h2>
@@ -94,7 +95,7 @@ export function LocalAgencyFinder({ state }: { state: string }) {
             }}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `zip-hint ${errorId}` : "zip-hint"}
-            className="min-h-12 w-40 rounded-lg border-2 border-line bg-surface px-3 text-ink"
+            className="min-h-12 w-40 max-w-full rounded-lg border-2 border-line bg-surface px-3 text-ink"
           />
           <button type="submit" className="btn min-h-12 rounded-lg border-2 border-brand bg-brand px-5 font-bold text-brand-ink">
             {la.find}
@@ -262,10 +263,10 @@ function AgencyCard({ agency, county, counties }: { agency: Agency; county?: Cou
   const served = counties ?? (county ? [county] : []);
   const phone: Contact = { id: `aaa-${agency.id}`, label: la.call(agency.name), kind: "phone", value: agency.phone };
   return (
-    <div className="rounded-lg border-2 border-brand bg-brand-soft p-4">
+    <div className="rounded-lg border-2 border-brand bg-brand-soft p-3 sm:p-4">
       <h3 className="text-[1.3rem] font-bold">{agency.name}</h3>
       {served.length > 0 && <p className="text-muted">{la.serves(served.map((c) => c.name).join(", "))}</p>}
-      <ContactLink contact={phone} />
+      <ContactLink contact={phone} first />
     </div>
   );
 }

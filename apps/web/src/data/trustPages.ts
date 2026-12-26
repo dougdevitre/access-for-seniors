@@ -1,8 +1,8 @@
 import type { IconName } from "../components/Icon";
 
 /**
- * The pages on how we handle information and AI, in reading order. The routes, the phone menu, the list on
- * /trust and the "Next" link at the end of each page but the last all come from here. Each id is the page's
+ * The pages on how we handle information and AI, in reading order. The routes, the list on /trust and the
+ * "Next" link at the end of each page but the last all come from here. Each id is the page's
  * address (/trust/website), its text in strings.ts (`trust.website`) and its content in TrustPages.tsx.
  *
  * No lock, shield or check mark on these pages: they could read as a promise that information is secure.

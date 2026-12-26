@@ -4,13 +4,15 @@
  * jsdom cannot compute color contrast, so contrast is checked by design tokens
  * in index.css and by the manual checklist in apps/web/README.md.
  */
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { PROGRAMS } from "../data/programs";
 import { TRUST_PAGES } from "../data/trustPages";
+import { localizeProgram } from "../i18n/localize";
 import { EMPTY_ANSWERS, matchPrograms, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 import { translatePage } from "./translatePage";
@@ -75,6 +77,12 @@ describe("crisis help is always one tap away", () => {
     }
   });
 
+  it.each([["en", "suicide"], ["es", "suicidio"]])("names suicide in the first question, about danger (%s)", (lang, word) => {
+    if (lang === "es") spanish();
+    renderAt("/find-help");
+    expect(screen.getByRole("main")).toHaveTextContent(word);
+  });
+
   it("sends a 'yes, someone may be in danger' answer straight to 911 and 988", async () => {
     const user = userEvent.setup();
     renderAt("/find-help");
@@ -90,10 +98,36 @@ describe("crisis help is always one tap away", () => {
     expect(screen.getByText("Missouri only")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /1-800-392-0210/ })).toBeInTheDocument();
     expect(screen.getByText(/Daily, 7am–8pm/)).toBeInTheDocument();
+    expect(screen.queryByText(/to find the adult protective services number/i)).not.toBeInTheDocument();
+    // "Ask the Eldercare Locator for the Long-Term Care Ombudsman" is of no use without its number.
+    expect(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i).nextElementSibling).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
     unmount();
     renderAt("/help-now", { ...EMPTY_ANSWERS, state: "TX" });
     expect(screen.queryByRole("link", { name: /1-800-392-0210/ })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /1-800-677-1116/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Missouri only")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /1-800-677-1116/ })).toHaveLength(1);
+  });
+
+  it("shows it too, marked as Missouri's, to someone who didn't choose a state", () => {
+    const { unmount } = renderAt("/help-now");
+    const abuse = screen.getByRole("region", { name: /worried about abuse, neglect or scams/i });
+    const at = (words: string) => abuse.textContent!.indexOf(words);
+    const order = ["To find the Adult Protective Services number for the state where help is needed:", "1-800-677-1116", "Dial 211", "Missouri only", "1-800-392-0210", "Report online (Missouri, 24/7)"].map(at);
+    expect(order[0]).toBeGreaterThan(0);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    // Missouri's numbers stand between the Eldercare Locator's and the advice to ask it about a nursing home.
+    expect(within(abuse).getByText(/ask the eldercare locator for the long-term care ombudsman/i).nextElementSibling).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
+    unmount();
+    // In the list of programs, its card is only there for Missouri.
+    const hotline = () => screen.queryAllByRole("link", { name: /1-800-392-0210/ });
+    for (const [path, shown] of [["/programs#need=safety", 1], ["/programs#need=safety&state=MO", 1], ["/programs#need=safety&state=TX", 0], ["/programs#need=food", 0], ["/programs", 0]] as const) {
+      const { unmount } = renderAt(path);
+      expect(hotline(), path).toHaveLength(shown);
+      expect(screen.queryAllByText("Missouri only"), path).toHaveLength(shown);
+      // The hotline closes at 8pm. The online form doesn't.
+      expect(screen.queryAllByRole("link", { name: /report online \(missouri, 24\/7\)/i }), path).toHaveLength(shown);
+      unmount();
+    }
   });
 });
 
@@ -114,6 +148,20 @@ describe("scams", () => {
     // Describes what a call or message does; never blames the person who was targeted.
     expect(section.textContent).not.toMatch(/\b(fell for|gullible|naive|careless|should have known)\b/i);
     await expectNoAxeViolations(container);
+  });
+
+  // The advice is stored twice in each language. Only "your bank" and "the bank" may differ, and "Urgent help" ends with one more sentence.
+  it.each(["en", "es"] as const)("says whom to contact first in the same words on the urgent help page and on the card about scams (%s)", (lang) => {
+    if (lang === "es") spanish();
+    renderAt("/help-now");
+    const onCard = localizeProgram(PROGRAMS.find((p) => p.id === "report-scam")!, lang).howToStart[0]!;
+    const here = screen.getByRole("region", { name: lang === "es" ? "Señales de que puede ser una estafa" : "Signs it may be a scam" });
+    // All of the last tip, so that nothing can be missing on the card.
+    expect(within(here).getAllByRole("listitem").at(-1)!.textContent).toBe(
+      lang === "es" ? `${onCard.replace("con el banco", "con su banco")} Luego denuncie la estafa.` : `${onCard.replace("contact the bank", "contact your bank")} Then report it.`,
+    );
+    // It also has to fit a prepaid card, and someone who gave their card details but paid nothing.
+    for (const words of lang === "es" ? ["tarjeta prepagada", "según el caso"] : ["prepaid card", "used or shared"]) expect(onCard).toContain(words);
   });
 
   it("keeps reporting a scam and Medicare fraud help in the first three cards for the safety need", () => {
@@ -198,7 +246,7 @@ describe("screener", () => {
     await user.click(screen.getByRole("button", { name: /see my results/i }));
 
     expect(screen.getByRole("heading", { level: 1, name: /your help plan/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Start here" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Not sure who to call?" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Food or meals" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Medicare questions" })).toBeInTheDocument();
     // Missouri-only program is shown and labelled.
@@ -402,7 +450,7 @@ describe("local Area Agency on Aging (Missouri)", () => {
     await user.type(screen.getByLabelText(/código postal/i), "65203");
     await user.click(screen.getByRole("button", { name: /buscar mi agencia/i }));
     expect(await screen.findByText(/65203 probablemente está en Boone County/)).toBeInTheDocument();
-    const region = screen.getByRole("region", { name: /su agencia local para personas mayores/i });
+    const region = screen.getByRole("region", { name: /su agencia del área sobre el envejecimiento/i });
     expect(within(region).getByRole("link", { name: /llame a aging best/i })).toBeInTheDocument();
   });
 });
@@ -431,6 +479,99 @@ describe("results", () => {
   });
 });
 
+describe("the numbers at the top of the help plan", () => {
+  const plan = (needs: Answers["needs"], lang: "en" | "es" = "en", state: string | null = "MO") => {
+    if (lang === "es") spanish();
+    renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "family", state, needs });
+    return screen.queryByRole("region", { name: lang === "es" ? "¿No sabe a quién llamar?" : "Not sure who to call?" });
+  };
+  const follows = (a: Element, b: Element) => a.compareDocumentPosition(b) === Node.DOCUMENT_POSITION_FOLLOWING;
+
+  it("are the Eldercare Locator, with its hours, what to say and what to have ready, before anything else in the plan", () => {
+    const box = plan(["food", "rides"])!;
+    expect(within(box).getByRole("link", { name: "Call the Eldercare Locator: 1-800-677-1116" })).toHaveAttribute("href", "tel:18006771116");
+    expect(box).toHaveTextContent("Hours: Mon–Fri, 8am–9pm ET");
+    expect(box).toHaveTextContent("Say what you need help with: Food or meals, Rides.");
+    expect(box).toHaveTextContent("What to have ready: The ZIP code or city where help is needed");
+    // Many cards further down say "Ask the Area Agency on Aging", so the plan has to say first what that is.
+    expect(box).toHaveTextContent("Every area of the country has an Area Agency on Aging. It is the local hub for");
+    expect(within(box).getByRole("link", { name: /eldercare locator website/i })).toHaveAttribute("href", "https://eldercare.acl.gov");
+    const main = screen.getByRole("main");
+    expect(main.querySelector("h1 + *")).toBe(box);
+    for (const next of [screen.getByText(/programs decide who qualifies/i), screen.getByRole("heading", { level: 2, name: "Food or meals" })]) expect(follows(box, next)).toBe(true);
+  });
+
+  it("says the same in Spanish", () => {
+    const box = plan(["food", "rides"], "es")!;
+    expect(box).toHaveTextContent("Horario: lunes a viernes, 8am–9pm ET (hora del Este)");
+    expect(box).toHaveTextContent("Diga con qué necesita ayuda: Comida, Transporte.");
+    expect(box).toHaveTextContent("Qué tener a mano: El código postal o la ciudad donde se necesita la ayuda");
+    expect(box).toHaveTextContent("Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (en inglés, Area Agency on Aging).");
+  });
+
+  const red = (lang: "en" | "es" = "en") => screen.getByRole("region", { name: lang === "es" ? "La seguridad primero" : "Safety first" });
+  const numbers = (lang?: "en" | "es") => within(red(lang)).getAllByRole("link").map((a) => a.getAttribute("href"));
+  const [CRISIS, LOCATOR, MISSOURI, FRAUD] = [
+    ["tel:911", "tel:988"],
+    ["tel:18006771116", "tel:211"],
+    ["tel:18003920210", "https://moapss.health.mo.gov"],
+    ["tel:18333728311"],
+  ];
+
+  it.each(["en", "es"] as const)("are 911, 988, the ones about abuse and the one about scams, for someone who is worried about either (%s)", (lang) => {
+    for (const [state, abuse] of [["MO", MISSOURI], ["OH", LOCATOR], [null, [...LOCATOR!, ...MISSOURI!]]] as const) {
+      const box = plan(["food", "safety"], lang, state)!;
+      expect(numbers(lang), String(state)).toEqual([...CRISIS!, ...abuse!, ...FRAUD!]);
+      // A website can wait. A number can't: it is a big button.
+      for (const call of within(red(lang)).getAllByRole("link").filter((a) => a.getAttribute("href")!.startsWith("tel:"))) expect(call).toHaveClass("btn");
+      const words = red(lang).textContent!;
+      // Not "your state": the helper may live in another one. Not "the person" either: nobody has been named yet, and in a plan for "Myself" it could be read as the one who does harm.
+      expect(words.includes(lang === "es" ? "del estado donde se necesita la ayuda:" : "for the state where help is needed:"), String(state)).toBe(state !== "MO");
+      // For a scam, whoever moved the money comes before any number, and a label says so: "Missouri only" can stand right above it.
+      const scam = words.indexOf(lang === "es" ? "Después de una estafa: Si se envió dinero" : "After a scam: If money");
+      expect(scam).toBeGreaterThan(words.indexOf(state === "OH" ? "Dial 211" : "moapss.health.mo.gov"));
+      for (const first of lang === "es" ? ["enseguida con el banco", "tarjeta de crédito", "tarjeta de regalo", "aplicación de pagos", "transferencia", "criptomonedas"] : ["contact the bank", "credit card", "gift card", "payment app", "wire transfer", "cryptocurrency"]) {
+        expect(words.indexOf(first), first).toBeGreaterThan(scam);
+        expect(words.indexOf(first), first).toBeLessThan(words.indexOf("1-833-372-8311"));
+      }
+      expect(words).toContain(lang === "es" ? "Horario: lunes a viernes, 10am–6pm ET (hora del Este)" : "Hours: Mon–Fri, 10am–6pm ET");
+      if (state === "MO") expect(words).toContain(lang === "es" ? "Horario: todos los días, 7am–8pm" : "Hours: Daily, 7am–8pm");
+      expect(follows(red(lang), box)).toBe(true);
+      expect(box).toHaveTextContent(lang === "es" ? "Diga con qué necesita ayuda: Comida." : "Say what you need help with: Food or meals.");
+      cleanup();
+    }
+  });
+
+  it("are no more than those when abuse or scams are the only topic, and only 911 and 988 for someone in danger with another topic", () => {
+    for (const state of ["MO", "OH"]) {
+      expect(plan(["safety"], "en", state), state).toBeNull();
+      expect(numbers(), state).toContain("tel:18333728311");
+      cleanup();
+    }
+    renderAt("/results", { ...EMPTY_ANSWERS, danger: "yes", helping: "family", state: "MO", needs: ["food"] });
+    expect(numbers()).toEqual(CRISIS);
+    cleanup();
+    expect(plan(["care-facility"])).toHaveTextContent("Say what you need help with: Concerns about care in a facility.");
+    expect(screen.queryByRole("region", { name: "Safety first" })).toBeNull();
+  });
+});
+
+describe("the home page", () => {
+  it.each(["en", "es"] as const)("starts with the two ways to get help: the questions, and a person's number with its hours (%s)", (lang) => {
+    if (lang === "es") spanish();
+    renderAt("/");
+    const main = within(screen.getByRole("main"));
+    const start = main.getByRole("link", { name: lang === "es" ? "Empezar a buscar ayuda" : "Start finding help" });
+    const call = main.getByRole("link", { name: lang === "es" ? "Hable con alguien: 1-800-677-1116" : "Talk to a person: 1-800-677-1116" });
+    expect(call).toHaveAttribute("href", "tel:18006771116");
+    // Nothing but the title and the short introduction comes before them, and the hours come right after the number.
+    expect(main.getAllByRole("link").slice(0, 2)).toEqual([start, call]);
+    expect(start.closest("div")!.previousElementSibling!.tagName).toBe("P");
+    expect(call.nextElementSibling).toHaveTextContent(lang === "es" ? /^Horario: lunes a viernes, 8am–9pm ET/ : /^Hours: Mon–Fri, 8am–9pm ET/);
+    expect(call.nextElementSibling).toHaveTextContent(/Eldercare Locator/);
+  });
+});
+
 describe("display settings", () => {
   it("changes text size and contrast on the page and remembers them", async () => {
     const user = userEvent.setup();
@@ -453,6 +594,19 @@ describe("display settings on phones", () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(document.getElementById("display-settings-panel")).not.toHaveClass("hidden");
+  });
+
+  it("closes them when another page opens, so that it starts higher up, and keeps what was chosen", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+    const toggle = () => screen.getByRole("button", { name: /text size and contrast/i });
+    await user.click(toggle());
+    await user.click(screen.getByRole("button", { name: /largest text size/i }));
+    expect(toggle()).toHaveAttribute("aria-expanded", "true"); // someone may want to try another size
+    await user.click(screen.getByRole("link", { name: "Start finding help" }));
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    expect(document.documentElement.dataset.textSize).toBe("larger");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 });
 
@@ -499,7 +653,7 @@ describe("Spanish", () => {
     await user.click(toEs);
     expect(document.documentElement.lang).toBe("es");
     expect(screen.getByRole("heading", { level: 1, name: /encuentre ayuda para una persona mayor/i })).toBeInTheDocument();
-    expect(screen.getByRole("note")).toHaveTextContent(/no ha sido revisada por un traductor profesional/i);
+    expect(screen.getByRole("note")).toHaveTextContent("Traducción sin revisión profesional. Confirme todo con cada programa.");
     expect(JSON.parse(localStorage.getItem("afs.navigator.prefs.v1")!).lang).toBe("es");
     await user.click(screen.getByRole("button", { name: /view this page in english/i }));
     expect(document.documentElement.lang).toBe("en");
@@ -593,16 +747,16 @@ describe("SNAP and LIHEAP details", () => {
   it("LIHEAP offers the federal referral line with its hours and warns about fee scams, in English and Spanish", () => {
     const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["bills"] };
     const { unmount } = renderAt("/results", answers);
-    expect(screen.getByRole("link", { name: /national energy assistance referral/i })).toHaveAttribute("href", "tel:18666746327");
-    expect(screen.getByText(/mon–fri, 9am–7pm et/i)).toBeInTheDocument();
+    // Once in sight, and once with the other contacts, one tap away.
+    const line = () => screen.getAllByRole("link", { name: /national energy assistance referral/i });
+    expect(line().map((a) => a.getAttribute("href"))).toEqual(Array(2).fill("tel:18666746327"));
+    expect(screen.getAllByText(/mon–fri, 9am–7pm et/i)).toHaveLength(2);
     expect(screen.getByText(/liheap never charges a fee/i)).toBeInTheDocument();
     unmount();
     spanish();
     renderAt("/results", answers);
-    expect(screen.getByRole("link", { name: /ayuda con la energía \(national energy assistance referral\)/i })).toHaveAttribute(
-      "href",
-      "tel:18666746327",
-    );
+    expect(line()).toHaveLength(2);
+    expect(line()[0]).toHaveTextContent(/ayuda con la energía/i);
     expect(screen.getByText(/liheap nunca cobra una tarifa/i)).toBeInTheDocument();
   });
 });
@@ -666,9 +820,10 @@ describe("planning ahead", () => {
       "href",
       "https://www.nia.nih.gov/espanol/planificacion-legal-financiera/planificacion-anticipada-cuidados-salud",
     );
-    expect(screen.getByRole("link", { name: /advance care planning guide from the national institute on aging/i })).toHaveAttribute(
-      "href",
-      "https://www.nia.nih.gov/health/advance-care-planning/advance-care-planning-advance-directives-health-care",
+    // On the button in sight, and again with the other contacts.
+    const guides = screen.getAllByRole("link", { name: /advance care planning guide from the national institute on aging/i });
+    expect(guides.map((a) => a.getAttribute("href"))).toEqual(
+      Array(2).fill("https://www.nia.nih.gov/health/advance-care-planning/advance-care-planning-advance-directives-health-care"),
     );
   });
 
@@ -681,7 +836,11 @@ describe("planning ahead", () => {
     expect(screen.getByRole("heading", { level: 3, name: /planifique su atención médica futura/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: /ayuda para planificar y con preguntas legales/i })).toBeInTheDocument();
     expect(screen.getByText(/información general, no asesoría legal/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /la misma guía en español/i })).toBeInTheDocument();
+    // The button opens the guide in Spanish. The one in English is with the other contacts.
+    const guide = screen.getAllByRole("link", { name: /^guía de planificación anticipada .*\(en español\)/i });
+    expect(guide.map((a) => a.getAttribute("href"))).toEqual(Array(2).fill(expect.stringContaining("https://www.nia.nih.gov/espanol/")));
+    expect(guide[0]).toHaveClass("btn");
+    expect(screen.getByRole("link", { name: /la misma guía en inglés/i })).toHaveAttribute("href", expect.stringContaining("https://www.nia.nih.gov/health/"));
   });
 });
 

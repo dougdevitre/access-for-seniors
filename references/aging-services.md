@@ -155,7 +155,7 @@ General information, not legal advice. Laws and forms differ by state. Sources: 
 | Crisis / suicide | 988 Suicide & Crisis Lifeline | Call or text 988 |
 | General help | 211 | Dial 211 |
 | Medicare fraud | Senior Medicare Patrol | 1-877-808-2468 |
-| Fraud or scams against someone 60+ | National Elder Fraud Hotline (U.S. Department of Justice, Office for Victims of Crime) | 1-833-372-8311 (1-833-FRAUD-11) |
+| Fraud or scams against someone 60+ | National Elder Fraud Hotline (U.S. Department of Justice, Office for Victims of Crime) | 1-833-372-8311 (1-833-FRAUD-11), Mon–Fri, 10am–6pm ET |
 
 ### Scam warning signs
 
@@ -167,7 +167,7 @@ From the Consumer Financial Protection Bureau ([consumerfinance.gov](https://www
 - asks for access to money or financial information (cards, accounts, access codes);
 - pressures you to act right away, or creates an urgent emergency (voices can be cloned with AI).
 
-What to do (warning-signs answer): don't pay or share account details; contact the organization or person yourself, using an official number you know is theirs; talk with someone you trust. If money or account details were shared, contact your bank using a phone number or website you know is real (the "who do I contact" answer: contact "financial institutions using trusted websites and phone numbers"). Report scams to the FTC at [reportfraud.ftc.gov](https://reportfraud.ftc.gov) or to the FBI's Internet Crime Complaint Center at [ic3.gov](https://www.ic3.gov), per the CFPB's "Who do I contact for help with a scam or fraud?" answer ([en-1777](https://www.consumerfinance.gov/ask-cfpb/who-do-i-contact-for-help-with-a-scam-or-fraud-en-1777/), last reviewed 2026-08-28). The National Elder Fraud Hotline is for fraud against anyone 60 or older; the caller can be any age.
+What to do (warning-signs answer): don't pay or share account details; contact the organization or person yourself, using an official number you know is theirs; talk with someone you trust. If money or account details were shared, contact the bank right away, and the credit card, gift card, payment app, wire transfer or cryptocurrency company if one was used or its details were shared. The FTC says to contact each of them "immediately" and to ask for the money back ([What To Do if You Were Scammed](https://consumer.ftc.gov/articles/what-do-if-you-were-scammed), dated June 2026, read 2026-12-26). The CFPB says "contact your bank or the company you used right away" ([en-2092](https://www.consumerfinance.gov/ask-cfpb/what-are-some-common-types-of-fraud-and-scams-en-2092/), last reviewed 2026-08-28), which also fits a prepaid card. Use a phone number or website you know is real (the "who do I contact" answer: contact "financial institutions using trusted websites and phone numbers"). Report scams to the FTC at [reportfraud.ftc.gov](https://reportfraud.ftc.gov) or to the FBI's Internet Crime Complaint Center at [ic3.gov](https://www.ic3.gov), per the CFPB's "Who do I contact for help with a scam or fraud?" answer ([en-1777](https://www.consumerfinance.gov/ask-cfpb/who-do-i-contact-for-help-with-a-scam-or-fraud-en-1777/), last reviewed 2026-08-28). The National Elder Fraud Hotline is for fraud against anyone 60 or older; the caller can be any age.
 
 Voice rules: describe what the call or message does, never the person who was targeted. Scams can happen to anyone; never imply blame.
 
@@ -195,7 +195,7 @@ When a resident or family member expresses a need, the Access For Seniors assist
 
 - **ACL (Administration for Community Living):** [acl.gov](https://acl.gov)
 - **Medicare.gov:** [medicare.gov](https://medicare.gov)
-- **CMS (Medicaid):** [cms.gov](https://cms.gov) · [medicaid.gov](https://medicaid.gov)
+- **CMS (Medicaid):** [cms.gov](https://cms.gov) · [medicaid.gov](https://medicaid.gov) · [each state's Medicaid office](https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip)
 - **Eldercare Locator:** [eldercare.acl.gov](https://eldercare.acl.gov) — 1-800-677-1116 (Mon–Fri, 8am–9pm ET)
 - **SHIP (State Health Insurance Assistance):** [shiphelp.org](https://shiphelp.org)
 - **Family Caregiver Alliance:** [caregiver.org](https://caregiver.org)
@@ -205,9 +205,9 @@ When a resident or family member expresses a need, the Access For Seniors assist
 - **Meals on Wheels America:** [mealsonwheelsamerica.org](https://mealsonwheelsamerica.org)
 - **988 Suicide & Crisis Lifeline:** [988lifeline.org](https://988lifeline.org) — call or text 988
 - **Missouri DHSS:** [health.mo.gov](https://health.mo.gov)
-- **National Elder Fraud Hotline (DOJ Office for Victims of Crime):** [ojp.gov](https://www.ojp.gov/feature/elder-abuse/overview) — 1-833-372-8311
+- **National Elder Fraud Hotline (DOJ Office for Victims of Crime):** [ojp.gov](https://www.ojp.gov/feature/elder-abuse/overview) — 1-833-372-8311 (Mon–Fri, 10am–6pm ET, [ic3.gov](https://www.ic3.gov/CrimeInfo/ElderFraud))
 - **Consumer Financial Protection Bureau (scams):** [consumerfinance.gov](https://www.consumerfinance.gov/consumer-tools/fraud/)
-- **FTC ReportFraud:** [reportfraud.ftc.gov](https://reportfraud.ftc.gov) · **FBI IC3:** [ic3.gov](https://www.ic3.gov)
+- **FTC (after a scam):** [consumer.ftc.gov](https://consumer.ftc.gov/articles/what-do-if-you-were-scammed) · **FTC ReportFraud:** [reportfraud.ftc.gov](https://reportfraud.ftc.gov) · **FBI IC3:** [ic3.gov](https://www.ic3.gov)
 - **Missouri SHIP (formerly CLAIM):** [missouriship.org](https://www.missouriship.org)
 - **USDA Food and Nutrition Administration (SNAP):** [fna.usda.gov](https://www.fna.usda.gov/snap/eligibility/elderly-disabled-special-rules)
 - **LIHEAP (HHS Administration for Children and Families):** [acf.gov](https://acf.gov/ocs/programs/liheap) — NEAR line 1-866-674-6327

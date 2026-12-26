@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
 
 const require = createRequire(import.meta.url);
 const AXE_PATH = require.resolve("axe-core/axe.min.js");
@@ -86,6 +86,30 @@ export const ROUTES = [...new Set(PAGES.map((p) => p.path.split("#")[0]!))];
 
 /** Links from before the choices moved after the "#". One test opens them on purpose. */
 const OLD_LINKS = ["/programs?need=food&state=MO", "/find-help?step=needs", "/help-now?from=screener"];
+
+/**
+ * Waits as long as a person does between two presses. The site takes a quick second one, in or near the same place, as
+ * part of the first (src/lib/secondTap.ts), and a test can be that fast.
+ */
+export const pause = (page: Page) => page.waitForTimeout(750);
+
+/** A press at a person's speed, for a test that presses several things in a row. */
+export const press = async (target: Locator) => {
+  await pause(target.page());
+  await target.click();
+};
+
+/** Two quick taps in the middle of something. Gives back the words that the second one landed on. */
+export const tapTwice = (target: Locator) =>
+  target.evaluate(async (first) => {
+    const { x, y, width, height } = first.getBoundingClientRect();
+    const at = { bubbles: true, cancelable: true, clientX: x + width / 2, clientY: y + height / 2 };
+    first.dispatchEvent(new MouseEvent("click", at));
+    await new Promise((done) => setTimeout(done, 50)); // what the first one opens is there by now
+    const second = document.elementFromPoint(at.clientX, at.clientY)!;
+    second.dispatchEvent(new MouseEvent("click", at));
+    return second.closest("a, button, label, summary")?.textContent;
+  });
 
 /** How far the page can be scrolled sideways, in pixels, and what sticks out. */
 export function sideways(page: Page): Promise<{ by: number; wide: string[] }> {

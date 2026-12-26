@@ -95,8 +95,7 @@ function TrustFrame({ icon, title, back = false, children }: { icon: IconName; t
   const { t, lang } = useT();
   usePageTitle(title);
   return (
-    // Long Spanish words have to wrap on a narrow phone with large text, or the whole page scrolls sideways.
-    <div className="max-w-3xl space-y-8 break-words">
+    <div className="max-w-3xl space-y-8">
       <div className="space-y-3">
         {back && (
           // "Read aloud" starts with this page's name, not the other page's.
@@ -106,7 +105,7 @@ function TrustFrame({ icon, title, back = false, children }: { icon: IconName; t
             </Link>
           </p>
         )}
-        <h1 className="scroll-mt-3 text-[1.8rem] leading-tight font-bold">
+        <h1 className="scroll-mt-3">
           <WithIcon icon={icon}>{title}</WithIcon>
         </h1>
         <p className="text-muted">{t.trust.updated(formatMonthYear(TRUST_LAST_UPDATED, lang))}</p>

@@ -1,16 +1,18 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { AbuseNumbers } from "../components/AbuseNumbers";
 import { ContactLink } from "../components/ContactLink";
 import { WithIcon } from "../components/Icon";
 import { AAA_PACK_STATES, LocalAgencyFinder } from "../components/LocalAgencyFinder";
-import { ProgramCard } from "../components/ProgramCard";
+import { LastChecked, ProgramCard } from "../components/ProgramCard";
 import { TalkAboutHelp } from "../components/TalkAboutHelp";
-import { CRISIS_988_CALL, EMERGENCY_911 } from "../data/contacts";
+import { CRISIS_988_CALL, ELDER_FRAUD_HOTLINE, ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB, EMERGENCY_911 } from "../data/contacts";
 import { NEED_ICONS } from "../data/needs";
+import { PROGRAMS } from "../data/programs";
 import { stateName, STATES_WITH_LOCAL_CONTENT } from "../data/states";
-import { localizeNeed } from "../i18n/localize";
+import { localizeNeed, localizeProgram } from "../i18n/localize";
 import { choicesLink } from "../lib/addressChoices";
-import { isComplete, matchPrograms, type NeedGroup } from "../lib/match";
+import { FOR_EVERY_NEED, isComplete, matchPrograms, type NeedGroup } from "../lib/match";
 import { useNavigator, useT } from "../lib/NavigatorContext";
 import { usePageTitle } from "../lib/usePageTitle";
 
@@ -26,7 +28,7 @@ export function ResultsPage() {
   if (!isComplete(answers)) {
     return (
       <div className="max-w-3xl space-y-4">
-        <h1 className="text-[2rem] font-bold">{r.title}</h1>
+        <h1>{r.title}</h1>
         <p>{r.needMore}</p>
         <Link to="/find-help" className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-6 font-bold text-brand-ink no-underline">
           {r.answerQuestions}
@@ -39,6 +41,9 @@ export function ResultsPage() {
   }
 
   const state = stateName(answers.state);
+  // The numbers about abuse and scams are in the red box.
+  const ask = answers.needs.filter((n) => n !== "safety");
+  const program = (id: string) => localizeProgram(PROGRAMS.find((p) => p.id === id)!, lang);
   const hasLocal = answers.state !== null && STATES_WITH_LOCAL_CONTENT.includes(answers.state);
 
   const startOver = () => {
@@ -47,9 +52,51 @@ export function ResultsPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
+      <h1>{r.title}</h1>
+
+      {result.showSafetyFirst && (
+        <section aria-labelledby="safety-first" className="card may-split space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5">
+          <h2 id="safety-first" className="text-[1.4rem] font-bold text-danger">
+            <WithIcon icon="alert">{r.safetyTitle}</WithIcon>
+          </h2>
+          <p>{r.safetyBody}</p>
+          <div className="flex flex-wrap gap-3">
+            <ContactLink contact={EMERGENCY_911} prominent />
+            <ContactLink contact={CRISIS_988_CALL} prominent />
+          </div>
+          {answers.needs.includes("safety") && (
+            <>
+              <h3 className="text-[1.2rem] font-bold">{t.helpNow.abuseTitle}</h3>
+              <AbuseNumbers prominent />
+              {/* After a scam, the bank comes before any number on this page. This is the scam card's own first step. */}
+              <p>
+                <strong>{t.helpNow.afterScam}</strong> {program("report-scam").howToStart[0]}
+              </p>
+              <ContactLink contact={ELDER_FRAUD_HOTLINE} prominent />
+            </>
+          )}
+        </section>
+      )}
+
+      {ask.length > 0 && (
+        <section aria-labelledby="who-to-call" className="card space-y-2 rounded-xl border-2 border-brand bg-brand-soft p-5">
+          <h2 id="who-to-call" className="text-[1.4rem] font-bold">
+            <WithIcon icon="phone">{r.whoToCall}</WithIcon>
+          </h2>
+          <ContactLink contact={ELDERCARE_LOCATOR_PHONE} first />
+          <p>
+            {r.sayWhat} <strong>{ask.map((n) => localizeNeed(n, lang).label).join(", ")}</strong>.
+          </p>
+          <p>
+            {t.card.haveReady}: <strong>{program(FOR_EVERY_NEED).haveReady![0]}</strong>
+          </p>
+          <p>{program(FOR_EVERY_NEED).summary}</p>
+          <ContactLink contact={ELDERCARE_LOCATOR_WEB} />
+        </section>
+      )}
+
       <div className="space-y-3">
-        <h1 className="text-[2rem] font-bold">{r.title}</h1>
         <p className="max-w-3xl text-[1.1rem]">{r.intro}</p>
         <p className="text-muted">
           {r.basedOn} {answers.needs.map((n) => localizeNeed(n, lang).label).join(", ")}
@@ -68,31 +115,11 @@ export function ResultsPage() {
         </div>
       </div>
 
-      {result.showSafetyFirst && (
-        <section aria-labelledby="safety-first" className="card space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5">
-          <h2 id="safety-first" className="text-[1.4rem] font-bold text-danger">
-            <WithIcon icon="alert">{r.safetyTitle}</WithIcon>
-          </h2>
-          <p>{r.safetyBody}</p>
-          <div className="flex flex-wrap gap-3">
-            <ContactLink contact={EMERGENCY_911} prominent />
-            <ContactLink contact={CRISIS_988_CALL} prominent />
-          </div>
-        </section>
-      )}
-
       {(result.stateUnknown || !hasLocal) && (
         <p className="max-w-3xl rounded-lg border border-line bg-brand-soft p-4">
           {result.stateUnknown ? r.noState : r.noStateContent(state ?? "")} {r.stateRulesVary(who)}
         </p>
       )}
-
-      <section aria-labelledby="start-here" className="space-y-3">
-        <h2 id="start-here" className="text-[1.6rem] font-bold">
-          <WithIcon icon="arrow">{r.startHere}</WithIcon>
-        </h2>
-        <ProgramCard program={result.startHere.program} match={result.startHere} headingLevel={3} highlight />
-      </section>
 
       {answers.state && AAA_PACK_STATES.includes(answers.state) && <LocalAgencyFinder state={answers.state} />}
 
@@ -107,6 +134,7 @@ export function ResultsPage() {
       <p className="no-print">
         {r.lookingElse} <Link to="/programs">{r.browseAll}</Link>.
       </p>
+      <LastChecked />
     </div>
   );
 }
@@ -117,7 +145,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
   const id = `need-${group.need}`;
   return (
     <section aria-labelledby={id} className="space-y-3">
-      <h2 id={id} className="text-[1.6rem] font-bold">
+      <h2 id={id} className="text-[1.6rem] font-bold print:break-after-avoid">
         <WithIcon icon={NEED_ICONS[group.need]}>{localizeNeed(group.need, lang).label}</WithIcon>
       </h2>
       {group.top.length === 0 ? (
@@ -141,7 +169,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
           >
             {showMore ? t.results.showFewer : t.results.showMore(group.more.length)}
           </button>
-          <div id={`${id}-more`} className={`grid gap-4 ${showMore ? "" : "hidden print:grid"}`}>
+          <div id={`${id}-more`} className={`grid grid-cols-1 gap-4 ${showMore ? "" : "hidden print:grid"}`}>
             {group.more.map((m) => (
               <ProgramCard key={m.program.id} program={m.program} match={m} headingLevel={3} />
             ))}
