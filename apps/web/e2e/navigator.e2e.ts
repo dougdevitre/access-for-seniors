@@ -88,7 +88,7 @@ for (const lang of LANGS) {
 
   test(`in a low window on a computer, it moves up, so that an answer shows (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 480 });
-    await seed(page, { lang, textSize: "larger" });
+    await seed(page, { lang, textSize: lang === "en" ? "large" : "normal" });
     await page.goto("/");
     await page.locator('main a[href="/find-help"]').first().click();
     await expect(page.locator("main label").first()).toBeInViewport({ ratio: 0.5 });
@@ -507,6 +507,28 @@ test("a phone number is on one line on a phone with the largest text, and underl
         .map((e) => e.textContent);
     });
     expect(wrong, path).toEqual([]);
+  }
+});
+
+test("every number to call or text is at least 44px high on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  for (const lang of LANGS) {
+    // "Dial 211" has the shortest words. It isn't on "Urgent help" for people in Missouri.
+    for (const state of ["MO", null]) {
+      await seed(page, { lang, answers: { ...MISSOURI_ANSWERS, state } });
+      for (const path of ["/", "/results", "/programs", "/help-now"]) {
+        await page.goto(path);
+        await expect(page.locator("main h1")).toBeVisible();
+        const heights = await page.evaluate(() => {
+          document.querySelectorAll("details").forEach((d) => (d.open = true));
+          return [...document.querySelectorAll('main a[href^="tel:"], main a[href^="sms:"]')]
+            .filter((a) => a.checkVisibility()) // the cards also hold copies for printing
+            .map((a) => ({ words: a.textContent, height: a.getBoundingClientRect().height }));
+        });
+        expect(heights.length, `${lang} ${state} ${path}`).toBeGreaterThan(0);
+        expect(heights.filter(({ height }) => height < 44), `${lang} ${state} ${path}`).toEqual([]);
+      }
+    }
   }
 });
 

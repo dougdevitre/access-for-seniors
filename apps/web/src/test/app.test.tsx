@@ -10,7 +10,9 @@ import axe from "axe-core";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { PROGRAMS } from "../data/programs";
 import { TRUST_PAGES } from "../data/trustPages";
+import { localizeProgram } from "../i18n/localize";
 import { EMPTY_ANSWERS, matchPrograms, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 import { translatePage } from "./translatePage";
@@ -146,6 +148,15 @@ describe("scams", () => {
     // Describes what a call or message does; never blames the person who was targeted.
     expect(section.textContent).not.toMatch(/\b(fell for|gullible|naive|careless|should have known)\b/i);
     await expectNoAxeViolations(container);
+  });
+
+  // The advice is stored twice in each language. Only "your bank" and "the bank" may differ.
+  it.each(["en", "es"] as const)("says whom to contact first in the same words on the urgent help page and on the card about scams (%s)", (lang) => {
+    if (lang === "es") spanish();
+    renderAt("/help-now");
+    const onCard = localizeProgram(PROGRAMS.find((p) => p.id === "report-scam")!, lang).howToStart[0]!;
+    const here = screen.getByRole("region", { name: lang === "es" ? "Señales de que puede ser una estafa" : "Signs it may be a scam" });
+    expect(here).toHaveTextContent(lang === "es" ? onCard.replace("con el banco", "con su banco") : onCard.replace("contact the bank", "contact your bank"));
   });
 
   it("keeps reporting a scam and Medicare fraud help in the first three cards for the safety need", () => {
@@ -490,7 +501,7 @@ describe("the numbers at the top of the help plan", () => {
     expect(box).toHaveTextContent("Horario: lunes a viernes, 8am–9pm ET (hora del Este)");
     expect(box).toHaveTextContent("Diga con qué necesita ayuda: Comida, Transporte.");
     expect(box).toHaveTextContent("Qué tener a mano: El código postal o la ciudad donde se necesita la ayuda");
-    expect(box).toHaveTextContent("Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (AAA).");
+    expect(box).toHaveTextContent("Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (en inglés, Area Agency on Aging).");
   });
 
   const red = (lang: "en" | "es" = "en") => screen.getByRole("region", { name: lang === "es" ? "La seguridad primero" : "Safety first" });
@@ -514,7 +525,7 @@ describe("the numbers at the top of the help plan", () => {
       // For a scam, whoever moved the money comes before any number, and a label says so: "Missouri only" can stand right above it.
       const scam = words.indexOf(lang === "es" ? "Después de una estafa: Si se envió dinero" : "After a scam: If money");
       expect(scam).toBeGreaterThan(words.indexOf(state === "OH" ? "Dial 211" : "moapss.health.mo.gov"));
-      for (const first of lang === "es" ? ["enseguida con el banco", "tarjeta de crédito", "tarjeta de regalo", "aplicación de pagos", "transferencia", "criptomonedas"] : ["contact the bank", "credit card", "gift card", "payment app", "wire transfer", "cryptocurrency company right away"]) {
+      for (const first of lang === "es" ? ["enseguida con el banco", "tarjeta de crédito", "tarjeta de regalo", "aplicación de pagos", "transferencia", "criptomonedas"] : ["contact the bank", "credit card", "gift card", "payment app", "wire transfer", "cryptocurrency"]) {
         expect(words.indexOf(first), first).toBeGreaterThan(scam);
         expect(words.indexOf(first), first).toBeLessThan(words.indexOf("1-833-372-8311"));
       }

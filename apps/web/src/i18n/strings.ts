@@ -128,7 +128,7 @@ const en = {
     crisisBody: "Free, confidential support by phone or text, any time. You do not have to be in crisis to call.",
     abuseTitle: "If you're worried about abuse, neglect or scams",
     abuseBody:
-      "You do not need proof to ask for help. If the person is in danger now, call 911 first. Otherwise, contact Adult Protective Services in the state where the person lives.",
+      "You do not need proof to ask for help. If the person is in danger now, call 911 first. Otherwise, contact Adult Protective Services in the state where help is needed.",
     missouriOnly: "Missouri only",
     findAps: "To find the Adult Protective Services number for the state where help is needed:",
     ombudsman: "For problems in a nursing home or assisted living, ask the Eldercare Locator for the Long-Term Care Ombudsman.",
@@ -149,7 +149,7 @@ const en = {
       "Stop. Don't send money or share account details.",
       "Hang up. Then call the bank, office or person yourself, using a number you know is real.",
       "Talk with someone you trust before you act.",
-      "If money or account details were shared, contact your bank, credit card, gift card, payment app, wire transfer or cryptocurrency company right away. Use a phone number or website you know is real. Then report it.",
+      "If money or account details were shared, contact your bank right away. Do the same with the company behind any credit card, gift card, prepaid card, payment app, wire transfer or cryptocurrency that was used or shared. Use a phone number or website you know is real. Then report it.",
     ],
     scamReport: "To report a scam or get help with one:",
     afterScam: "After a scam:",
@@ -602,7 +602,7 @@ const es: Strings = {
     crisisBody: "Apoyo gratuito y confidencial por teléfono o texto, a cualquier hora. No tiene que estar en crisis para llamar.",
     abuseTitle: "Si le preocupa el abuso, el descuido o una estafa",
     abuseBody:
-      "No necesita pruebas para pedir ayuda. Si la persona está en peligro ahora, llame primero al 911. Si no, comuníquese con los Servicios de Protección para Adultos (APS) del estado donde vive la persona.",
+      "No necesita pruebas para pedir ayuda. Si la persona está en peligro ahora, llame primero al 911. Si no, comuníquese con los Servicios de Protección para Adultos (APS) del estado donde se necesita la ayuda.",
     missouriOnly: "Solo en Missouri",
     findAps: "Para encontrar el número de los Servicios de Protección para Adultos del estado donde se necesita la ayuda:",
     ombudsman:
@@ -624,7 +624,7 @@ const es: Strings = {
       "Deténgase. No envíe dinero ni comparta datos de sus cuentas.",
       "Cuelgue. Luego llame usted mismo al banco, a la oficina o a la persona, a un número que sabe que es real.",
       "Hable con alguien de confianza antes de actuar.",
-      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con su banco. Haga lo mismo con la compañía que se usó para pagar: tarjeta de crédito, tarjeta de regalo, aplicación de pagos, transferencia o criptomonedas. Use un número de teléfono o sitio web que sabe que es real. Luego denuncie la estafa.",
+      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con su banco. Haga lo mismo con la compañía de la tarjeta de crédito, tarjeta de regalo, tarjeta prepagada, aplicación de pagos, transferencia o criptomonedas, según el caso. Use un número de teléfono o sitio web que sabe que es real. Luego denuncie la estafa.",
     ],
     scamReport: "Para denunciar una estafa o recibir ayuda:",
     afterScam: "Después de una estafa:",

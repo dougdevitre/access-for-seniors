@@ -109,7 +109,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   "eldercare-locator": {
     name: "Encuentre su Agencia del Área sobre el Envejecimiento",
     summary:
-      "Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (AAA). Es el centro local para comidas, transporte, ayuda en casa, apoyo para cuidadores y asesoría sobre beneficios. El Eldercare Locator, que es gratuito, le conecta con la suya.",
+      "Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (en inglés, Area Agency on Aging). Es el centro local para comidas, transporte, ayuda en casa, apoyo para cuidadores y asesoría sobre beneficios. El Eldercare Locator, que es gratuito, le conecta con la suya.",
     whoItsFor: "Personas mayores, sus familias y cuidadores. La mayoría de los servicios son para personas de 60 años o más.",
     howToStart: [
       "Llame al Eldercare Locator o busque en su sitio web con un código postal.",
@@ -334,7 +334,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor: "Cualquier persona preocupada por una persona mayor o un adulto con discapacidad. No necesita pruebas para hacer una denuncia.",
     howToStart: [
       "Si hay peligro ahora mismo, llame al 911.",
-      "Si no, llame al Eldercare Locator o marque 211. Pida la línea de APS del estado donde vive la persona.",
+      "Si no, llame al Eldercare Locator o marque 211. Pida la línea de APS del estado donde se necesita la ayuda.",
     ],
     haveReady: ["Lo que vio o escuchó, y cuándo", "La dirección de la persona, si la sabe"],
   },
@@ -363,7 +363,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Si alguien perdió dinero o compartió datos personales por una estafa, denunciarlo puede ayudar. La línea nacional es para fraudes contra cualquier persona de 60 años o más. Un encargado de casos ayuda a quien llama a hacer la denuncia y a encontrar ayuda.",
     whoItsFor: "Cualquier persona que crea que ella u otra persona sufrió una estafa. Las estafas le pueden pasar a cualquiera.",
     howToStart: [
-      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con el banco. Haga lo mismo con la compañía que se usó para pagar: tarjeta de crédito, tarjeta de regalo, aplicación de pagos, transferencia o criptomonedas. Use un número de teléfono o sitio web que sabe que es real.",
+      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con el banco. Haga lo mismo con la compañía de la tarjeta de crédito, tarjeta de regalo, tarjeta prepagada, aplicación de pagos, transferencia o criptomonedas, según el caso. Use un número de teléfono o sitio web que sabe que es real.",
       "Luego llame a la línea nacional o haga una denuncia en internet.",
     ],
     haveReady: ["Lo que pasó, y cuándo", "Cómo se pagó el dinero, y cuánto", "Números de teléfono, correos o sitios web que se usaron"],

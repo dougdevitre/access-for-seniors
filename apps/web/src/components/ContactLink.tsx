@@ -22,7 +22,7 @@ export function ContactLink({ contact: raw, prominent, first }: Props) {
   const base =
     big
       ? `btn inline-flex min-h-12 max-w-full items-center rounded-lg border-2 border-brand bg-brand px-[12px] py-2 font-semibold text-brand-ink no-underline hover:underline ${first ? "w-full sm:w-auto" : ""}`
-      : "inline-flex max-w-full align-top font-semibold";
+      : "inline-flex min-h-11 max-w-full items-center align-top font-semibold print:min-h-0";
 
   let link;
   if (contact.kind === "phone") {
