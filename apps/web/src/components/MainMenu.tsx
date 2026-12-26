@@ -11,8 +11,9 @@ const BUTTON = "flex min-h-12 w-full items-center justify-center gap-[0.5em] rou
  * "Menu" button, with the pages on information and AI under them. The list opens in the page itself, right
  * after the button: nothing is covered, and what comes next with the Tab key is what comes next on the screen.
  *
- * It closes when a page or a step opens (from a link, or the browser's Back button), on Escape, and with the
- * button at the end of the list. `toPageStart` scrolls to the top and moves the focus to the page's heading.
+ * It closes when a page or a step opens (from a link, or the browser's Back button), on Escape, with the "Menu"
+ * button itself and with the one at the end of the list. `toPageStart` scrolls to the top and moves the focus to
+ * the page's heading.
  */
 export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   const { t } = useT();
@@ -27,8 +28,9 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
 
   // Closed in the same step as the page change, so the new page is in its final place when the focus moves to it.
   // A choice in the program list changes the address too, but in place: the page must not jump while someone uses it.
+  // A saved link to a step of the page that is already open changes the address, but not the key.
   const [last, setLast] = useState({ key, hash });
-  if (key !== last.key) {
+  if (key !== last.key || hash !== last.hash) {
     setLast({ key, hash });
     if (!inPlace || hash === last.hash) setOpen(false);
   }
@@ -63,7 +65,7 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   const item = (to: string, icon: IconName, label: string) => {
     const here = matchPath(to, pathname) !== null;
     return (
-      // The drawings are left out where they would push the row onto a second line, such as on a tablet.
+      // The drawings are left out where they can push the row onto a second line, such as on a tablet.
       <Link
         to={to}
         aria-current={here ? "page" : undefined}

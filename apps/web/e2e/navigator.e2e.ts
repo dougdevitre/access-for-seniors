@@ -138,6 +138,17 @@ test.describe("the menu on phones", () => {
       await expectClosed(page);
     });
 
+    test("closes when a saved link opens a step of the page that is already open", async ({ page }) => {
+      await seed(page);
+      await page.goto("/find-help");
+      const { button, list } = menu(page);
+      await tap(button);
+      await expect(list).toBeVisible();
+      await page.goto("/find-help#step=needs");
+      await expect(page.locator("main h1")).toBeFocused();
+      await expectClosed(page);
+    });
+
     test("takes a double tap as one tap", async ({ page }) => {
       await seed(page);
       await page.goto("/about");
@@ -336,6 +347,8 @@ test("on paper, 911 and 988 are black and a web address never squeezes the words
     if (path === "/help-now") {
       for (const number of ["911", "988"]) await expect(page.locator(`main a[href="tel:${number}"]`).first()).toHaveCSS("color", "rgb(0, 0, 0)");
     }
+    const links = await page.locator('main a[href^="http"]:visible').evaluateAll((all) => all.map((a) => ({ to: a.getAttribute("href")!, adds: getComputedStyle(a, "::after").content })));
+    expect(links.filter(({ to, adds }) => !adds.includes(to)), `links on ${path} without their address on paper`).toEqual([]);
     const lines = await page.evaluate(() => {
       // The height of each link's words, with the address the print styles add after them and then without it.
       const heights = () => [...document.querySelectorAll('main a[href^="http"] > span:first-child')].map((e) => e.getBoundingClientRect().height);
@@ -350,7 +363,7 @@ test("on paper, 911 and 988 are black and a web address never squeezes the words
   // A printed copy of the overview still says which other pages there are.
   await page.goto("/trust");
   await page.emulateMedia({ media: "print" });
-  await expect(page.locator('main a[href="/trust/website"]')).toBeVisible();
+  await expect(page.locator('main a[href^="/trust/"]:visible')).toHaveCount(ROUTES.filter((path) => path.startsWith("/trust/")).length);
 });
 
 test("every drawing has a shape that fits its box, and grows with the text", async ({ page }) => {
@@ -358,6 +371,8 @@ test("every drawing has a shape that fits its box, and grows with the text", asy
   await seed(page, { textSize: "larger", answers: MISSOURI_ANSWERS });
   for (const { path } of PAGES) {
     await page.goto(path);
+    // A step opens in the page that is already there, where two quick presses of "Menu" count as a double tap.
+    await page.reload();
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     const drawings = await page.locator("svg:visible").evaluateAll((all) =>
       (all as SVGSVGElement[]).map((svg) => {

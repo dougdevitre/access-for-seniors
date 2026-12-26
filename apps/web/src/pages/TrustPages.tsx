@@ -40,7 +40,7 @@ export function TrustPage() {
         <h2 id="short" className="text-[1.4rem] font-bold">
           {short.title}
         </h2>
-        <Bullets items={[short.items[0]!, t.about.privacy.host, ...short.items.slice(1)]} />
+        <Bullets items={[short.items[0]!, `${t.about.privacy.host} ${short.firstHours}`, ...short.items.slice(1)]} />
       </section>
       {/* On paper too, so that a printed copy says there is more. */}
       <section aria-labelledby="more" className="space-y-3">

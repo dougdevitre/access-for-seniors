@@ -140,7 +140,7 @@ describe("the trust pages", () => {
       "/trust/questions": [
         "Post on GitHub (opens in a new tab)",
         "Security policy on GitHub (opens in a new tab)",
-        "Full version of these pages on GitHub (opens in a new tab)",
+        'Full version of "How we handle information and AI" on GitHub (opens in a new tab)',
       ],
     },
     es: {
@@ -150,7 +150,7 @@ describe("the trust pages", () => {
       "/trust/questions": [
         "Página de GitHub (en inglés) para publicar un mensaje (se abre en una pestaña nueva)",
         "Política de seguridad informática en GitHub (en inglés) (se abre en una pestaña nueva)",
-        "Versión completa de estas páginas en GitHub (en inglés) (se abre en una pestaña nueva)",
+        "Versión completa de «Cómo manejamos la información y la IA» en GitHub (en inglés) (se abre en una pestaña nueva)",
       ],
     },
   };
@@ -661,7 +661,22 @@ const OVERVIEW: Claim[] = [
       "It does not send what you type or pick to us or to anyone else.",
     ],
   },
+  {
+    fact: "in short: read aloud can send words to a voice company on some phones",
+    en: "If you use read aloud, some phones may send the words it reads to a voice company.",
+    es: "Si usa el botón «Leer en voz alta», algunos teléfonos pueden enviar las palabras que leen a una empresa de voz.",
+    doc: ["If you use read aloud, some phones may send the words it reads to a voice company."],
+  },
   VISIT_RECORDS,
+  {
+    fact: "in short: visit records from the site's first hours can hold some answers",
+    en: "Records from this site's first hours, on December 24 and 25, 2026, can hold some answers.",
+    es: "Los registros de las primeras horas de este sitio, el 24 y el 25 de diciembre de 2026, pueden incluir algunas respuestas.",
+    doc: [
+      "Records from the site's first hours, on 2026-12-24 and 2026-12-25, can hold more.",
+      "They can hold a topic, a state or a yes to the danger question, or show that a Missouri ZIP code was looked up.",
+    ],
+  },
   {
     fact: "in short: the full platform is a plan, and no one uses it",
     en: "The full platform, with an AI companion, is only a plan. No one uses it today.",
@@ -1097,7 +1112,7 @@ const AI: Claim[] = [
   {
     fact: "a score is not a diagnosis and never changes care",
     en: "The score for how connected a resident seems would not be a diagnosis, and would never change care on its own.",
-    es: "El puntaje de qué tan conectado parece estar un residente no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
+    es: "El puntaje de qué tan conectado con los demás parece estar un residente no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
     doc: [
       '"Access For Seniors does not diagnose loneliness".',
       "Scores never cause automatic changes to care.",
@@ -1339,9 +1354,9 @@ const QUESTIONS: Claim[] = [
     ],
   },
   {
-    fact: "the full version has more detail, the sources and more open questions",
-    en: "More detail, the sources and more open questions.",
-    es: "Más detalles, las fuentes y más preguntas abiertas.",
+    fact: "the full version has more detail, the sources and more of what is not decided",
+    en: "More detail, the sources and more of what is not decided.",
+    es: "Más detalles, las fuentes y más de lo que no se ha decidido.",
     doc: ["This page has the detail, the sources and the main open questions."],
   },
 ];

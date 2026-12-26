@@ -148,6 +148,16 @@ describe("the menu", () => {
     expectClosed();
   });
 
+  it("ignores a second tap that lands on a link, and doesn't leave it to the browser", () => {
+    renderAt("/about");
+    fireEvent.click(menuButton());
+    pause = 150;
+    // "false" means that the browser won't follow the link by itself. That would load the site again.
+    expect(fireEvent.click(within(list()).getByRole("link", { name: "All programs" }))).toBe(false);
+    expect(where).toBe("/about");
+    expectOpen();
+  });
+
   it("keeps 911 and 988 outside, so they never wait behind a button", () => {
     renderAt("/");
     for (const number of ["tel:911", "tel:988"]) {

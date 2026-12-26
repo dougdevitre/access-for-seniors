@@ -337,10 +337,11 @@ const en = {
     short: {
       title: "The short version",
       items: [
-        "This website is online. It uses no AI, and it does not send your answers to us or anyone else.",
+        "This website is online. It uses no AI, and it does not send your answers to us or anyone else. If you use read aloud, some phones may send the words it reads to a voice company.",
         "The full platform, with an AI companion, is only a plan. No one uses it today.",
         "We do not claim HIPAA compliance, and we have no security certification. HIPAA is the US health-privacy law.",
       ],
+      firstHours: "Records from this site's first hours, on December 24 and 25, 2026, can hold some answers.",
     },
 
     website: {
@@ -468,7 +469,10 @@ const en = {
         text: "Ask a question, or tell us if something here is wrong. Posts are public and need a free account. Leave out names, health details and anything private.",
       },
       security: { link: "Security policy on GitHub", text: "Found a security problem on this website? Follow this policy. Please don't post it in public." },
-      full: { link: "Full version of these pages on GitHub", text: "More detail, the sources and more open questions." },
+      full: {
+        link: 'Full version of "How we handle information and AI" on GitHub',
+        text: "More detail, the sources and more of what is not decided.",
+      },
     },
   },
 
@@ -800,10 +804,11 @@ const es: Strings = {
     short: {
       title: "En pocas palabras",
       items: [
-        "Este sitio web está en línea. No usa inteligencia artificial (IA), y no envía lo que usted responde, ni a nosotros ni a nadie más.",
+        "Este sitio web está en línea. No usa inteligencia artificial (IA), y no envía lo que usted responde, ni a nosotros ni a nadie más. Si usa el botón «Leer en voz alta», algunos teléfonos pueden enviar las palabras que leen a una empresa de voz.",
         "La plataforma completa, con un acompañante de IA, es solo un plan. Hoy nadie la usa.",
         "No afirmamos cumplir con HIPAA, y no tenemos ninguna certificación de seguridad. HIPAA es la ley de privacidad de la salud de EE. UU.",
       ],
+      firstHours: "Los registros de las primeras horas de este sitio, el 24 y el 25 de diciembre de 2026, pueden incluir algunas respuestas.",
     },
 
     website: {
@@ -876,7 +881,7 @@ const es: Strings = {
             "La IA también calificaría cada conversación, leería las notas del personal, escribiría notas breves para la familia y predeciría quién podría empezar a participar menos. También podría moderar conversaciones en grupo entre residentes. El personal podría usar IA para consultar datos de los residentes. El diseño no prevé pedir permiso a los residentes para eso.",
             "La IA tendría instrucciones de no dar consejos médicos ni legales. Aun así, podría equivocarse.",
             "Si ciertas palabras indicaran peligro, primero saldría un mensaje de seguridad fijo y se avisaría al personal. Algunas palabras de peligro podrían pasarse por alto, y entonces quizás no se avisaría al personal.",
-            "El puntaje de qué tan conectado parece estar un residente no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
+            "El puntaje de qué tan conectado con los demás parece estar un residente no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
           ],
         },
         {
@@ -933,7 +938,10 @@ const es: Strings = {
         link: "Política de seguridad informática en GitHub (en inglés)",
         text: "¿Encontró una falla de seguridad en este sitio web? Siga esta política. Por favor, no publique los detalles.",
       },
-      full: { link: "Versión completa de estas páginas en GitHub (en inglés)", text: "Más detalles, las fuentes y más preguntas abiertas." },
+      full: {
+        link: "Versión completa de «Cómo manejamos la información y la IA» en GitHub (en inglés)",
+        text: "Más detalles, las fuentes y más de lo que no se ha decidido.",
+      },
     },
   },
 

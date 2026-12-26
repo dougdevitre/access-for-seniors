@@ -42,7 +42,7 @@ These pages have fixed text, but they are part of the same app, not separate HTM
 - On phones, the main links and the pages on information and AI sit behind one full-width "Menu" button. On wider screens (640px and up) the main links are a row that is always there, and the other pages are reached from the footer, the About page and `/trust`.
 - 911 and 988 are never in the menu. They are in the red bar at the top of every page.
 - The list opens in the page itself. Nothing is covered, and the next item with the Tab key is the next one on the screen. If the first link would be below the screen, as on a small phone with large text, the page moves until it shows.
-- It closes when a page or a question step opens, on Escape, and with the "Close menu" button after the last link. Escape and "Close menu" put the focus back on the "Menu" button. A page picked from the menu starts at its heading, even if it was already open.
+- It closes when a page or a question step opens, on Escape, with the "Menu" button itself, and with the "Close menu" button after the last link. After Escape or either button, the focus is on the "Menu" button. A page picked from the menu starts at its heading, even if it was already open.
 - A second tap within 0.4 seconds counts as part of the first. Some people tap everything twice, and the second tap would close the menu again, or press what had just moved under the finger. This is for the menu only: a tap on 911 or 988 is never ignored.
 - Code: `src/components/MainMenu.tsx`. The trust pages in it come from `src/data/trustPages.ts`, as do the routes, the list on `/trust` and the "Next" links.
 
@@ -51,7 +51,7 @@ These pages have fixed text, but they are part of the same app, not separate HTM
 - `src/components/Icon.tsx` holds small line drawings made for this site, one path each. There is no icon font or package, and nothing extra to download.
 - An icon goes next to words that say the same thing, never in place of them. Screen readers skip it. Use `WithIcon` for a heading or a link on its own line, so the icon lines up with the first line of the words.
 - The size is in the style sheet, and grows with the text. `Icon` also sets a width and a height for phones too old to read the style sheet. Without them, one icon would fill the screen.
-- The row of links leaves its icons out between 640 and 1024px, where they would push it onto a second line.
+- The row of links leaves its icons out between 640 and 1024px, where they can push it onto a second line.
 - Each topic has one icon (`NEED_ICONS` in `src/data/needs.ts`), the same on the home page, in the questions and in the help plan.
 - No lock, shield or check mark on the trust pages or next to a line about privacy: they could read as a promise that information is secure.
 - `src/test/menu.test.tsx` fails if an icon is read by screen readers, stands alone, has no width and height, or is no longer used anywhere. A browser test fails if one has no shape, sticks out of its box or doesn't grow with the text.
@@ -100,9 +100,9 @@ The host receives the path and the query string of every page it serves, and can
   - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the main links sit behind the "Menu" button, the text-size and contrast controls sit behind another, and the crisis bar uses shorter labels so it fits on one row on most phones.
 - **Hand check still to do for the menu:** open it, pick a page and close it with VoiceOver on an iPhone and TalkBack on an Android phone. The button should say "Menu" and whether it is expanded or collapsed. The tests check this in Chromium only.
-- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 112.8 kB of JavaScript and 118.2 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 113.0 kB of JavaScript and 118.4 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
   - The JavaScript limit was 110 kB until 2026-12-25. The trust pages, nearly all of them text in two languages, add about 7 kB. They can't go in a file of their own, because the host would then see who opened them (`src/test/oneFile.test.ts`).
-  - The phone menu, the icons and the split into separate trust pages add about 3.7 kB.
+  - The phone menu, the icons and the split into separate trust pages add about 3.8 kB to the whole download, 3.6 kB of it JavaScript.
   - The Missouri agency list is stored twice. People read and check `data-sources/aaa/mo-lookup.json`. The app carries a small copy that a script makes from it (`src/data/aaa/mo.json`), which takes 4 kB less. A test opens the small copy and fails if it says anything the readable list doesn't. See [`data-sources/aaa/README.md`](data-sources/aaa/README.md).
 
 ### Spanish (Español)
