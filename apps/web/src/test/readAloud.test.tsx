@@ -11,6 +11,8 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { NavigatorProvider } from "../lib/NavigatorContext";
+import { drawingsIn } from "./drawings";
+import { translatePage } from "./translatePage";
 
 class FakeUtterance {
   voice: SpeechSynthesisVoice | null = null;
@@ -141,7 +143,9 @@ describe("read aloud", () => {
   it("stops when pressed again, and when Escape is pressed", async () => {
     const user = userEvent.setup();
     renderAt("/");
+    expect(drawingsIn(readButton())).toEqual(["speaker"]);
     await user.click(readButton());
+    expect(drawingsIn(stopButton())).toEqual(["stop"]);
     await user.click(stopButton());
     expect(synth.cancel).toHaveBeenCalled();
     expect(readButton()).toHaveFocus();
@@ -151,6 +155,23 @@ describe("read aloud", () => {
     await user.keyboard("{Escape}");
     expect(synth.cancel).toHaveBeenCalled();
     expect(readButton()).toBeInTheDocument();
+  });
+
+  it("says how to stop it, also when the browser translates the page", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+    translatePage();
+    await user.click(readButton());
+    expect(stopButton()).toBeInTheDocument();
+  });
+
+  it("starts a page on information and AI with that page's name, not with the link back", async () => {
+    const user = userEvent.setup();
+    renderAt("/trust/clear");
+    expect(within(screen.getByRole("main")).getByRole("link", { name: /^back to: /i })).toBeInTheDocument();
+    await user.click(readButton());
+    expect(at(0).text).toBe("How to clear your answers");
+    expect(text()).not.toMatch(/back to/i);
   });
 
   it("goes back to 'Read aloud' when the page has been read", async () => {

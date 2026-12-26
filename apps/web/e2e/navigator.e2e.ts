@@ -1,5 +1,5 @@
-import { devices, expect, type Page } from "@playwright/test";
-import { axeViolations, MISSOURI_ANSWERS, PAGES, ROUTES, seed, test, type Lang } from "./helpers";
+import { devices, expect, type Locator, type Page } from "@playwright/test";
+import { axeViolations, MISSOURI_ANSWERS, PAGES, ROUTES, seed, sideways, test, type Lang } from "./helpers";
 
 const LANGS: Lang[] = ["en", "es"];
 
@@ -39,6 +39,291 @@ test.describe("crisis bar on phones", () => {
   }
 });
 
+for (const lang of LANGS) {
+  test(`the danger question shows its first answer without scrolling (${lang})`, async ({ page }) => {
+    for (const [width, height, textSize] of [[390, 664, "normal"], [412, 732, "larger"], [320, 568, "large"]] as const) {
+      await page.setViewportSize({ width, height });
+      await seed(page, { lang, textSize });
+      await page.goto("/");
+      await page.locator('main a[href="/find-help"]').first().click();
+      await expect(page).toHaveURL(/\/find-help$/);
+      await expect(page.locator("main h1")).toBeFocused();
+      await expect(page.locator("main label").first(), `${width} by ${height}, ${textSize} text`).toBeInViewport({ ratio: 0.5 });
+    }
+  });
+
+  test(`a "yes" to it shows a number to call without scrolling, on the button or in the red bar (${lang})`, async ({ page }) => {
+    for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [320, 568, "normal"], [320, 568, "large"]] as const) {
+      await page.setViewportSize({ width, height });
+      await seed(page, { lang, textSize });
+      await page.goto("/find-help");
+      await page.locator("main label").first().click();
+      await page.locator('main button[type="submit"]').click();
+      await expect(page).toHaveURL(/\/help-now$/);
+      await expect(page.locator("main h1")).toBeFocused();
+      const inSight = await page.locator('a[href="tel:911"]').evaluateAll((all) =>
+        all.filter((e) => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= innerHeight).length,
+      );
+      expect(inSight, `${width} by ${height}, ${textSize} text`).toBeGreaterThan(0);
+    }
+    // With large text, the red bar has scrolled away by the time the heading is in view. Then it has to be the button.
+    await expect(page.locator('main a[href="tel:911"]')).toBeInViewport({ ratio: 0.9 });
+  });
+}
+
+test.describe("the menu on phones", () => {
+  const phone = (device: "iPhone SE" | "Pixel 5" | "iPhone 13") => {
+    const { defaultBrowserType: _ignored, ...descriptor } = devices[device];
+    return descriptor;
+  };
+  const menu = (page: Page) => {
+    const nav = page.getByRole("navigation", { name: /^(Main|Principal)$/ });
+    return {
+      button: nav.getByRole("button", { name: /^Men[uú]$/ }),
+      close: nav.getByRole("button", { name: /^(Close menu|Cerrar el menú)$/ }),
+      list: page.locator("#main-menu"),
+      links: page.locator("#main-menu a"),
+    };
+  };
+  /** A tap at a person's speed. The menu takes a second one in or near the same place within 0.4 seconds as part of the first. */
+  const tap = async (target: Locator) => {
+    await target.page().waitForTimeout(450);
+    await target.tap();
+  };
+  const expectClosed = async (page: Page) => {
+    const { button, close, list } = menu(page);
+    await expect(list).toBeHidden();
+    await expect(close).toHaveCount(0);
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+  };
+
+  for (const device of ["iPhone SE", "Pixel 5", "iPhone 13"] as const) {
+    test.describe(device, () => {
+      test.use(phone(device));
+      for (const lang of LANGS) {
+        test(`is one big button that opens a list that fits (${lang})`, async ({ page }) => {
+          await seed(page, { lang });
+          await page.goto("/about");
+          const { button, close, list, links } = menu(page);
+          await expectClosed(page);
+          await expect(button).toBeInViewport({ ratio: 1 });
+          expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+
+          await button.tap();
+          await expect(list).toBeVisible();
+          await expect(links).toHaveCount(ROUTES.length - 1); // every page but the help plan
+          const width = await page.evaluate(() => document.documentElement.clientWidth);
+          for (const link of await links.all()) {
+            const box = (await link.boundingBox())!;
+            expect(box.height, await link.innerText()).toBeGreaterThanOrEqual(48);
+            expect(box.x).toBeGreaterThanOrEqual(0);
+            expect(box.x + box.width).toBeLessThanOrEqual(width);
+            // The drawing has its full size beside the words, even when they take several lines.
+            const drawing = (await link.locator("svg").boundingBox())!;
+            expect(drawing.width).toBeGreaterThanOrEqual(20);
+            expect(drawing.height).toBeCloseTo(drawing.width, 0);
+          }
+          expect(await sideways(page)).toEqual({ by: 0, wide: [] });
+          expect(await axeViolations(page)).toEqual([]);
+          // Opening the menu moves nothing above it: 911 and 988 are where they were.
+          for (const number of ["911", "988"]) await expect(page.locator(`.crisis-bar a[href="tel:${number}"]`)).toBeInViewport({ ratio: 1 });
+
+          // From the bottom of the list, one tap closes it and brings the button back on screen.
+          await close.scrollIntoViewIfNeeded();
+          expect((await close.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+          await tap(close);
+          await expectClosed(page);
+          await expect(button).toBeFocused();
+          await expect(button).toBeInViewport({ ratio: 1 });
+        });
+      }
+    });
+  }
+
+  test.describe("whichever phone it is", () => {
+    test.use(phone("iPhone SE"));
+
+    test("opens a page, closes, and starts at the page's heading", async ({ page }) => {
+      await seed(page, { textSize: "larger" }); // so that the heading is below the first screen until the page moves
+      await page.goto("/");
+      const { button, links } = menu(page);
+      await tap(button);
+      await tap(links.filter({ hasText: "How to clear your answers" }));
+      await expect(page).toHaveURL(/\/trust\/clear$/);
+      await expectClosed(page);
+      const h1 = page.getByRole("heading", { level: 1, name: "How to clear your answers" });
+      await expect(h1).toBeFocused();
+      // Not all of it: when the browser scrolls it to the edge of the screen, part of a pixel can be left out.
+      await expect(h1).toBeInViewport({ ratio: 0.9 });
+
+      // The page that is already open: the menu closes and the focus goes to its heading again.
+      await tap(button);
+      await tap(links.filter({ hasText: "How to clear your answers" }));
+      await expectClosed(page);
+      await expect(h1).toBeFocused();
+      await expect(h1).toBeInViewport({ ratio: 0.9 });
+
+      // Back closes it too.
+      await tap(button);
+      await page.goBack();
+      await expect(page).toHaveURL(/\/$/);
+      await expectClosed(page);
+    });
+
+    test("closes when a saved link opens a step of the page that is already open", async ({ page }) => {
+      await seed(page);
+      await page.goto("/find-help");
+      const { button, list } = menu(page);
+      await tap(button);
+      await expect(list).toBeVisible();
+      await page.goto("/find-help#step=needs");
+      await expect(page.locator("main h1")).toBeFocused();
+      await expectClosed(page);
+    });
+
+    test("takes a double tap as one tap, whatever is under the finger by the second one", async ({ page }) => {
+      await seed(page);
+      const { button, list } = menu(page);
+      /** Two quick taps in the middle of something. Gives back the words that the second one landed on. */
+      const tapTwice = (target: Locator) =>
+        target.evaluate(async (first) => {
+          const { x, y, width, height } = first.getBoundingClientRect();
+          const at = { bubbles: true, cancelable: true, clientX: x + width / 2, clientY: y + height / 2 };
+          first.dispatchEvent(new MouseEvent("click", at));
+          await new Promise((done) => setTimeout(done, 50)); // the list or the new page is there by now
+          const second = document.elementFromPoint(at.clientX, at.clientY)!;
+          second.dispatchEvent(new MouseEvent("click", at));
+          return second.closest("a, button, label")?.textContent;
+        });
+      await page.goto("/about");
+      expect(await tapTwice(button)).toBe("Menu");
+      await expect(list).toBeVisible();
+
+      // From the menu to a page: the second tap doesn't press anything there.
+      await tap(list.getByRole("link", { name: "Find help" }).and(page.locator(":visible")));
+      await expect(page).toHaveURL(/\/find-help$/);
+
+      // From a page to "Menu", which is under the finger when the next page opens at its top.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/");
+      const start = page.getByRole("link", { name: "Start finding help" });
+      await start.evaluate((link, to) => {
+        const { y, height } = link.getBoundingClientRect();
+        window.scrollBy(0, y + height / 2 - to);
+      }, await button.evaluate((e) => e.getBoundingClientRect().y + e.getBoundingClientRect().height / 2));
+      expect(await tapTwice(start)).toBe("Menu");
+      await expect(page).toHaveURL(/\/find-help$/);
+      await expectClosed(page);
+    });
+
+    // As tall as the smallest iPhones with the browser's bars, in the language with the longest words above the heading.
+    test("opens a page at the top of the screen when its heading would be at the bottom, with nothing under it", async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 553 });
+      await seed(page, { lang: "es" });
+      await page.goto("/about");
+      const { button, list } = menu(page);
+      for (const path of ["/programs", "/help-now", "/trust", "/trust/ai"]) {
+        await tap(button);
+        await tap(list.locator(`a[href="${path}"]`));
+        await expect(page).toHaveURL(new RegExp(`${path}$`));
+        const h1 = page.locator("main h1");
+        await expect(h1).toBeFocused();
+        const { top, under } = await h1.evaluate((h) => ({ top: h.getBoundingClientRect().top, under: innerHeight - h.getBoundingClientRect().bottom }));
+        expect(top, path).toBeGreaterThanOrEqual(-1);
+        expect(under, path).toBeGreaterThan(553 / 2);
+      }
+    });
+
+    test("works from a keyboard, and its links can't be reached while it is closed", async ({ page }) => {
+      await seed(page);
+      await page.goto("/about");
+      const { button, links } = menu(page);
+      await expect(button).toBeVisible();
+      await button.focus();
+      // Held down for a moment, the key repeats. The first time is after about half a second.
+      await page.keyboard.down("Enter");
+      await page.waitForTimeout(500);
+      await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
+      await page.keyboard.press("Tab");
+      await expect(links.first()).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expectClosed(page);
+      await expect(button).toBeFocused();
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => !!document.activeElement?.closest("main"))).toBe(true);
+    });
+
+    for (const lang of LANGS) {
+      test(`fits with the largest text and high contrast (${lang})`, async ({ page }) => {
+        await seed(page, { lang, textSize: "larger", highContrast: true });
+        await page.goto("/trust/platform");
+        const { button, list, links } = menu(page);
+        await button.tap();
+        await expect(list).toBeVisible();
+        // The button can be at the bottom of the screen, with the list below it. The first link comes into view.
+        await expect(links.first()).toBeInViewport({ ratio: 0.9 });
+        expect(await sideways(page)).toEqual({ by: 0, wide: [] });
+        expect(await axeViolations(page)).toEqual([]);
+      });
+    }
+
+    for (const lang of LANGS) {
+      test(`leaves 911 and 988 on the screen when it opens, with large text too (${lang})`, async ({ page }) => {
+        await seed(page, { lang, textSize: "large" });
+        await page.goto("/about");
+        const { button, links } = menu(page);
+        await button.tap();
+        await expect(links.first()).toBeInViewport({ ratio: 0.9 });
+        // At least half of each, because the page moves a little farther in a wide font.
+        for (const number of ["911", "988"]) await expect(page.locator(`.crisis-bar a[href="tel:${number}"]`)).toBeInViewport({ ratio: 0.5 });
+      });
+    }
+
+    for (const lang of LANGS) {
+      test(`fits with the browser's text at 200% (${lang})`, async ({ page }) => {
+        await seed(page, { lang });
+        await page.goto("/trust");
+        await page.evaluate(() => (document.documentElement.style.fontSize = "36px")); // the usual size is 18px
+        const { button, list } = menu(page);
+        await tap(button);
+        await expect(list).toBeVisible();
+        // Only the menu: in a wide font, a long Spanish word further down the page can stick out a little.
+        const tooWide = await list.locator("*").evaluateAll((all) =>
+          all.filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth || (e.clientWidth && e.scrollWidth > e.clientWidth)).map((e) => e.textContent),
+        );
+        expect(tooWide).toEqual([]);
+      });
+    }
+  });
+});
+
+test("wider screens show the main links in a row, with no Menu button", async ({ page }) => {
+  await seed(page, { lang: "es", textSize: "larger" });
+  for (const width of [640, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/trust");
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    await expect(nav.getByRole("link")).toHaveCount(5);
+    await expect(nav.getByRole("button")).toHaveCount(0);
+    expect(await sideways(page), `${width}px`).toEqual({ by: 0, wide: [] });
+  }
+
+  // On a tablet there is no room for the drawings: with them, the row would take a second line.
+  await seed(page);
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.goto("/trust");
+  const row = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+  const tops = await row.evaluateAll((links) => links.map((a) => a.getBoundingClientRect().top));
+  expect(new Set(tops).size, tops.join(", ")).toBe(1);
+
+  // On a computer there is, but not always with the largest text.
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(row.locator("svg:visible")).toHaveCount(5);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = "larger"));
+  await expect(row.locator("svg:visible")).toHaveCount(0);
+});
+
 test.describe("reflow: 320px wide with the largest text", () => {
   test.use({ viewport: { width: 320, height: 640 } });
   for (const lang of LANGS) {
@@ -47,15 +332,8 @@ test.describe("reflow: 320px wide with the largest text", () => {
         await seed(page, { lang, textSize: "larger", answers });
         await page.goto(path);
         await expect(page.locator("main h1").first()).toBeVisible();
-        const overflow = await page.evaluate(() => {
-          const doc = document.documentElement;
-          const wide = [...document.querySelectorAll<HTMLElement>("body *")]
-            .filter((e) => e.getBoundingClientRect().right > doc.clientWidth + 1)
-            .slice(0, 5)
-            .map((e) => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}.${[...e.classList].slice(0, 3).join(".")}`);
-          return { scroll: doc.scrollWidth, client: doc.clientWidth, wide };
-        });
-        expect(overflow.scroll, `too wide: ${overflow.wide.join(" | ")}`).toBeLessThanOrEqual(overflow.client);
+        const { by, wide } = await sideways(page);
+        expect(by, `too wide: ${wide.join(" | ")}`).toBe(0);
       });
     }
   }
@@ -170,9 +448,64 @@ test.describe("printing the help plan", () => {
   });
 });
 
+test("on paper, 911 and 988 are black and a web address never squeezes the words of its link", async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 900 });
+  await seed(page, { answers: MISSOURI_ANSWERS });
+  for (const path of ["/help-now", "/results", "/trust/questions"]) {
+    await page.goto(path);
+    await expect(page.locator("main h1").first()).toBeVisible();
+    await page.emulateMedia({ media: "print" });
+    for (const button of await page.locator("main .btn:visible").all()) await expect(button).toHaveCSS("color", "rgb(0, 0, 0)");
+    if (path === "/help-now") {
+      for (const number of ["911", "988"]) await expect(page.locator(`main a[href="tel:${number}"]`).first()).toHaveCSS("color", "rgb(0, 0, 0)");
+    }
+    const links = await page.locator('main a[href^="http"]:visible').evaluateAll((all) => all.map((a) => ({ to: a.getAttribute("href")!, adds: getComputedStyle(a, "::after").content })));
+    expect(links.filter(({ to, adds }) => !adds.includes(to)), `links on ${path} without their address on paper`).toEqual([]);
+    const lines = await page.evaluate(() => {
+      // The height of each link's words, with the address the print styles add after them and then without it.
+      const heights = () => [...document.querySelectorAll('main a[href^="http"] > span:first-child')].map((e) => e.getBoundingClientRect().height);
+      const printed = heights();
+      document.styleSheets[0]!.insertRule("a::after { content: none !important }", 0);
+      return { printed, alone: heights() };
+    });
+    expect(lines.printed.length, path).toBeGreaterThan(0);
+    expect(lines.printed, path).toEqual(lines.alone);
+    await page.emulateMedia({ media: "screen" });
+  }
+  // A printed copy of the overview still says which other pages there are.
+  await page.goto("/trust");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator('main a[href^="/trust/"]:visible')).toHaveCount(ROUTES.filter((path) => path.startsWith("/trust/")).length);
+});
+
+test("every drawing has a shape that fits its box, and grows with the text", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await seed(page, { textSize: "larger", answers: MISSOURI_ANSWERS });
+  for (const { path } of PAGES) {
+    await page.goto(path);
+    // A step opens in the page that is already there, where two quick presses of "Menu" count as a double tap.
+    await page.reload();
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    const drawings = await page.locator("svg:visible").evaluateAll((all) =>
+      (all as SVGSVGElement[]).map((svg) => {
+        const { x, y, width, height } = svg.getBBox();
+        const line = 1; // half as wide as the line it is drawn with, on a 24 by 24 grid
+        return {
+          next: svg.parentElement!.textContent,
+          drawn: width > 0 && height > 0 && getComputedStyle(svg).stroke === getComputedStyle(svg).color, // the color of the words
+          inside: x >= line && y >= line && x + width <= 24 - line && y + height <= 24 - line,
+          size: Math.round((100 * svg.getBoundingClientRect().width) / parseFloat(getComputedStyle(svg).fontSize)) / 100,
+        };
+      }),
+    );
+    expect(drawings.length, path).toBeGreaterThan(12);
+    expect(drawings.filter((d) => !d.drawn || !d.inside || d.size !== 1.25), path).toEqual([]);
+  }
+});
+
 test("deep links load straight into the app (SPA fallback)", async ({ page }) => {
   await seed(page, { answers: MISSOURI_ANSWERS });
-  for (const path of ["/results", "/programs#need=food", "/find-help#step=needs", "/help-now", "/about", "/trust"]) {
+  for (const path of ["/results", "/programs#need=food", "/find-help#step=needs", "/help-now", "/about", "/trust", "/trust/clear", "/trust/gaps"]) {
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
     await expect(page.locator("main h1").first()).toBeVisible();
@@ -254,7 +587,19 @@ test.describe("choices stay out of what the host receives", () => {
     await onward.click();
     await expect(page).toHaveURL(/\/find-help#step=helping$/);
 
-    // Everything the browser asked the host for: known pages and files, and never a query.
+    // The pages on information and AI: from the footer, from their list, with "Next", with "See" and with the link back.
+    await page.getByRole("contentinfo").getByRole("link", { name: "How we handle information and AI" }).click();
+    for (const path of ["/trust/website", "/trust/clear", "/trust/platform", "/trust/gaps", "/trust/platform", "/trust"]) {
+      await page.locator(`main a[href="${path}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+    }
+    for (const path of ["/trust", "/trust/clear", "/trust/questions"]) {
+      await nav.getByRole("link", { name: "About" }).click();
+      await page.locator(`main a[href="${path}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+    }
+
+    // Everything the browser asked the host for: the pages opened or reloaded above, their files, and never a query.
     const pages = asked.filter((a) => a.page).map((a) => a.url.pathname);
     expect(pages).toEqual(["/", "/programs", "/find-help", "/help-now"]);
     expect(asked.length).toBeGreaterThan(pages.length);
@@ -310,7 +655,7 @@ test.describe("Clear my answers now", () => {
     expect(await saved(page)).toContain('"MO"');
 
     const other = await context.newPage();
-    await other.goto("/trust");
+    await other.goto("/trust/clear");
     await press(other);
 
     await expect(page.getByRole("link", { name: /answer the questions/i })).toBeVisible();
@@ -321,7 +666,7 @@ test.describe("Clear my answers now", () => {
     test(`shows its message on a small phone, even from the bottom edge of the screen (${lang})`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 568 });
       await seed(page, { lang, textSize: "larger" });
-      await page.goto("/trust");
+      await page.goto("/trust/clear");
       const button = page.getByRole("button", { name: lang === "es" ? "Borrar mis respuestas ahora" : "Clear my answers now" });
       await button.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().bottom - window.innerHeight));
       await button.click();
@@ -339,7 +684,7 @@ test.describe("Clear my answers now", () => {
     const onward = page.getByRole("link", { name: /continue finding services/i });
     await expect(onward).toBeVisible();
 
-    await page.getByRole("contentinfo").getByRole("link", { name: "How we handle information and AI" }).click();
+    await page.getByRole("contentinfo").getByRole("link", { name: "How to clear your answers" }).click();
     await press(page);
 
     await page.goBack();

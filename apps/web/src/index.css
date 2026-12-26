@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Tailwind makes a style for every class name it finds, even a plain word in a comment. Only the app's own code counts. */
+@import "tailwindcss" source("./");
+@source not "./test";
+@source not "./**/*.test.*";
 
 /*
  * Design tokens. Colors are CSS variables so high-contrast mode can swap them
@@ -137,8 +140,19 @@ html.hc .btn {
     border: 1px solid #000 !important;
     box-shadow: none !important;
   }
+  /* Browsers leave out the dark background, which would leave white words and a white icon on white paper. */
+  .btn {
+    background: none !important;
+    color: #000 !important;
+  }
+  /* A link with an icon is a flex box: an address that doesn't fit after the words goes under them, not in a column
+     beside them, and "pre-wrap" keeps the space before it. */
+  a[href^="http"] {
+    flex-wrap: wrap;
+  }
   a[href^="http"]::after {
     content: " (" attr(href) ")";
+    white-space: pre-wrap;
     font-size: 0.9em;
     word-break: break-all;
   }

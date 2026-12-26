@@ -2,7 +2,7 @@
  * Answers are kept in sessionStorage only: they stay on this device, survive a
  * page refresh, and are cleared when the tab closes. A browser that reopens a
  * closed tab can bring them back (checked in Chromium), so the pages say so and
- * the trust page has a "Clear my answers now" button. Each tab has its own answers,
+ * /trust/clear has a "Clear my answers now" button. Each tab has its own answers,
  * so that button also tells this site's other open pages to clear theirs. Nothing
  * is sent to a server.
  * Display preferences (text size, contrast) are not personal, so they go in

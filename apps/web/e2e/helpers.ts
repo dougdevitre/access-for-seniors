@@ -73,6 +73,12 @@ export const PAGES: { path: string; answers?: Record<string, unknown> }[] = [
   { path: "/help-now", answers: MISSOURI_ANSWERS },
   { path: "/about" },
   { path: "/trust" },
+  { path: "/trust/website" },
+  { path: "/trust/clear" },
+  { path: "/trust/platform" },
+  { path: "/trust/ai" },
+  { path: "/trust/gaps" },
+  { path: "/trust/questions" },
 ];
 
 /** The address of each page, without the choices after the "#". */
@@ -80,6 +86,18 @@ export const ROUTES = [...new Set(PAGES.map((p) => p.path.split("#")[0]!))];
 
 /** Links from before the choices moved after the "#". One test opens them on purpose. */
 const OLD_LINKS = ["/programs?need=food&state=MO", "/find-help?step=needs", "/help-now?from=screener"];
+
+/** How far the page can be scrolled sideways, in pixels, and what sticks out. */
+export function sideways(page: Page): Promise<{ by: number; wide: string[] }> {
+  return page.evaluate(() => {
+    const doc = document.documentElement;
+    const wide = [...document.querySelectorAll<HTMLElement>("body *")]
+      .filter((e) => e.getBoundingClientRect().right > doc.clientWidth + 1)
+      .slice(0, 5)
+      .map((e) => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}.${[...e.classList].slice(0, 3).join(".")}`);
+    return { by: Math.max(0, doc.scrollWidth - doc.clientWidth), wide };
+  });
+}
 
 /** Run axe-core in the real browser, with color contrast on, and return readable violations. */
 export async function axeViolations(page: Page): Promise<string[]> {

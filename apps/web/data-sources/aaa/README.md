@@ -1,6 +1,6 @@
 # Area Agency on Aging (AAA) data packs
 
-These files feed the planned "Enter your ZIP code" lookup (roadmap item 4).
+These files feed the "Enter your ZIP code" lookup (roadmap item 4).
 A pack answers: which county is this ZIP code in, and which Area Agency on
 Aging serves that county? The app code is `src/lib/aaaLookup.ts`. The build
 script is `scripts/build-aaa-lookup.mjs`.
@@ -10,6 +10,14 @@ Packs in the app: Missouri (`src/data/aaa/mo.json`, built 2026-12-17 from
 downloaded and checked. The Missouri pack still needs the spot-check by a
 person in step 5. The screen that uses it is `src/components/LocalAgencyFinder.tsx`,
 shown on the results page when the state is Missouri.
+
+Each state has three files:
+
+| File | What it is |
+|---|---|
+| `data-sources/aaa/mo-agencies.json` | The state's list of agencies and their counties, written by hand from the source |
+| `data-sources/aaa/mo-lookup.json` | The readable list: every ZIP code, its counties and their agencies. Check this one. |
+| `src/data/aaa/mo.json` | The app's copy of the readable list, packed small because everyone downloads it. Never edit it by hand. |
 
 ## Sources (primary only)
 
@@ -43,13 +51,21 @@ shown on the results page when the state is Missouri.
      --relationship ~/Downloads/tab20_zcta520_county20_natl.txt \
      --census-retrieved YYYY-MM-DD \
      --agencies data-sources/aaa/mo-agencies.json \
-     --out src/data/aaa/mo.json
+     --out data-sources/aaa/mo-lookup.json
    ```
 
    It stops without writing anything if a column is missing, a county name
    doesn't match, a county is listed twice, or any county has no agency.
-5. Spot-check at least five ZIP codes, including one that crosses a county
-   line, against the state's list.
+5. Spot-check at least five ZIP codes in the readable list, including one that
+   crosses a county line, against the state's list.
+6. Write the app's copy, from `apps/web`:
+
+   ```bash
+   node scripts/pack-aaa-lookup.mjs data-sources/aaa/mo-lookup.json src/data/aaa/mo.json
+   ```
+
+   Do this again after any change to the readable list. A test fails until the
+   two say the same.
 
 ## Safety rules
 
@@ -60,7 +76,8 @@ shown on the results page when the state is Missouri.
 - The lookup returns "unknown" when it can't place a ZIP. The screen must then
   show the Eldercare Locator phone number. The Missouri screen also shows the
   Missouri Senior Resource Line, which routes callers by ZIP code.
-- `src/data/data-integrity.test.ts` checks every pack in `src/data/aaa/`: the
-  pack must be consistent, and each agency phone number must be in
-  `facts/ledger.json` with the pack file listed.
+- `src/data/data-integrity.test.ts` checks every pack in `src/data/aaa/`: it must
+  say exactly what the readable list says, give each county the agency the
+  state's list gives it, and be consistent. Each agency phone number must be in
+  `facts/ledger.json`, with the pack and the readable list among its files.
 - Educational information only. People should confirm with the agency.

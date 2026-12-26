@@ -1,10 +1,11 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import moPack from "../data/aaa/mo.json";
 import { type Contact, ELDERCARE_LOCATOR_PHONE, MO_SENIOR_RESOURCE_LINE } from "../data/contacts";
-import { type AaaLookupResult, type Agency, type County, lookupAaa, normalizeZip, type StateAaaPack } from "../lib/aaaLookup";
+import { type AaaLookupResult, type Agency, type County, lookupAaa, normalizeZip, type StateAaaPack, unpackAaa } from "../lib/aaaLookup";
 import { useT } from "../lib/NavigatorContext";
 import { Choice } from "./Choice";
 import { ContactLink } from "./ContactLink";
+import { WithIcon } from "./Icon";
 
 /**
  * "Enter your ZIP code" → the local Area Agency on Aging (roadmap item 4).
@@ -21,7 +22,7 @@ import { ContactLink } from "./ContactLink";
  * src/test/oneFile.test.ts fails if the build splits one off. See docs/trust.md, "Where it runs".
  */
 const PACKS: Record<string, StateAaaPack> = {
-  MO: moPack as unknown as StateAaaPack,
+  MO: unpackAaa(moPack),
 };
 
 /** States that have a verified ZIP → agency pack. */
@@ -65,7 +66,7 @@ export function LocalAgencyFinder({ state }: { state: string }) {
   return (
     <section aria-labelledby="local-agency" className="card space-y-4 rounded-xl border border-line bg-surface p-5">
       <h2 id="local-agency" className="text-[1.6rem] font-bold">
-        {la.title}
+        <WithIcon icon="pin">{la.title}</WithIcon>
       </h2>
       <p className="max-w-3xl">{la.intro}</p>
 

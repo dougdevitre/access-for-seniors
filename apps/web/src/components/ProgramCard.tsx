@@ -7,6 +7,8 @@ import type { Strings } from "../i18n/strings";
 import type { ProgramMatch, Reason } from "../lib/match";
 import { useNavigator, useT } from "../lib/NavigatorContext";
 import { ContactLink } from "./ContactLink";
+import { Icon } from "./Icon";
+import { NewTabLink } from "./NewTabLink";
 import { formatMonthYear } from "../lib/format";
 
 interface Props {
@@ -104,10 +106,10 @@ export function ProgramCard({ program: raw, match, headingLevel = 3, highlight =
 
       <p className="mt-4 border-t border-line pt-3 text-[0.9rem] text-muted">
         {t.card.source}{" "}
-        <a href={program.source.url} target="_blank" rel="noopener noreferrer">
+        <NewTabLink href={program.source.url}>
+          <Icon name="external" className="mr-[0.3em] inline align-[-0.25em]" />
           {sourceLabel}
-          <span className="sr-only"> {t.contact.newTab}</span>
-        </a>
+        </NewTabLink>
         . {t.card.lastChecked(formatMonthYear(CONTENT_LAST_VERIFIED, lang))}
       </p>
     </article>

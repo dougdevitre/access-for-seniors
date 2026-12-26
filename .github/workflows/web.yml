@@ -7,7 +7,7 @@ name: Web app
 # guardrails that fail when a phone number is not in facts/ledger.json or a
 # link points at a site not listed in references/aging-services.md, so the
 # ledger and reference file are watched here too.
-# docs/trust.md is watched because a test fails when it and the public trust page
+# docs/trust.md is watched because a test fails when it and the public trust pages
 # (/trust) stop saying the same thing.
 # vercel.json (the Vercel hosting settings) is watched too: an infra test holds
 # its headers and route rule equal to the AWS stack's.

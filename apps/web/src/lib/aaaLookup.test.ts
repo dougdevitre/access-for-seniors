@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lookupAaa, normalizeZip, validatePack, type StateAaaPack } from "./aaaLookup";
+import { lookupAaa, normalizeZip, unpackAaa, validatePack, type StateAaaPack } from "./aaaLookup";
 
 // Synthetic test data only: made-up agencies and 555 numbers, not real listings.
 const pack: StateAaaPack = {
@@ -69,6 +69,37 @@ describe("lookupAaa", () => {
     const proto = { "12345": { counties: ["29001"] } };
     const p: StateAaaPack = { ...pack, zips: Object.assign(Object.create(proto) as StateAaaPack["zips"], pack.zips) };
     expect(lookupAaa("12345", p)).toEqual({ kind: "unknown", zip: "12345" });
+  });
+});
+
+describe("unpackAaa", () => {
+  it("reads the small copy the app ships", () => {
+    const { sources, agencies } = pack;
+    expect(
+      unpackAaa({
+        state: "MO",
+        fips: "29",
+        sources,
+        agencies,
+        counties: "001:First County:0,510:St. Louis city:1",
+        gaps: "501 1607 9003 1",
+        zipCounties: "001 510+001 510+ 001+510+",
+      }),
+    ).toStrictEqual({
+      state: "MO",
+      sources,
+      agencies,
+      counties: [
+        { fips: "29001", name: "First County", agencyId: "a" },
+        { fips: "29510", name: "St. Louis city", agencyId: "b" },
+      ],
+      zips: {
+        "00501": { counties: ["29001"] },
+        "02108": { counties: ["29510", "29001"] },
+        "11111": { counties: ["29510"], outside: true },
+        "11112": { counties: ["29001", "29510"], outside: true },
+      },
+    });
   });
 });
 

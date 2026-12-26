@@ -1,5 +1,7 @@
 import { Link, useLocation } from "react-router";
 import { ContactLink } from "../components/ContactLink";
+import { WithIcon } from "../components/Icon";
+import { NewTabLink } from "../components/NewTabLink";
 import {
   CRISIS_988_CALL,
   CRISIS_988_SPANISH_TEXT,
@@ -40,15 +42,16 @@ export function HelpNowPage() {
 
       <section aria-labelledby="danger-title" className="card space-y-3 rounded-xl border-2 border-danger bg-danger-soft p-5">
         <h2 id="danger-title" className="text-[1.4rem] font-bold text-danger">
-          {h.dangerTitle}
+          <WithIcon icon="alert">{h.dangerTitle}</WithIcon>
         </h2>
-        <p>{h.dangerBody}</p>
+        {/* The number comes before the sentence, so that it is on the first screen of a small phone too. */}
         <ContactLink contact={EMERGENCY_911} prominent />
+        <p>{h.dangerBody}</p>
       </section>
 
       <section aria-labelledby="crisis-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
         <h2 id="crisis-title" className="text-[1.4rem] font-bold">
-          {h.crisisTitle}
+          <WithIcon icon="chat">{h.crisisTitle}</WithIcon>
         </h2>
         <p>{h.crisisBody}</p>
         <ContactLink contact={CRISIS_988_CALL} prominent />
@@ -57,7 +60,7 @@ export function HelpNowPage() {
 
       <section aria-labelledby="abuse-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
         <h2 id="abuse-title" className="text-[1.4rem] font-bold">
-          {h.abuseTitle}
+          <WithIcon icon="shield">{h.abuseTitle}</WithIcon>
         </h2>
         <p>{h.abuseBody}</p>
         {isMissouri ? (
@@ -80,7 +83,7 @@ export function HelpNowPage() {
 
       <section aria-labelledby="scam-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
         <h2 id="scam-title" className="text-[1.4rem] font-bold">
-          {h.scamTitle}
+          <WithIcon icon="dollar">{h.scamTitle}</WithIcon>
         </h2>
         <p>{h.scamIntro}</p>
         <ul className="list-disc space-y-1 pl-6">
@@ -100,16 +103,15 @@ export function HelpNowPage() {
         <ContactLink contact={REPORT_FRAUD_FTC} />
         <ContactLink contact={REPORT_FRAUD_IC3} />
         <p className="text-muted">
-          <a href={SCAM_SOURCE} target="_blank" rel="noopener noreferrer">
-            {h.scamSource}
-            <span className="sr-only"> {t.contact.newTab}</span>
-          </a>
+          <NewTabLink href={SCAM_SOURCE} className="inline-flex align-top">
+            <WithIcon icon="external">{h.scamSource}</WithIcon>
+          </NewTabLink>
         </p>
       </section>
 
       <section aria-labelledby="next-title" className="no-print space-y-3">
         <h2 id="next-title" className="text-[1.3rem] font-bold">
-          {h.nextTitle}
+          <WithIcon icon="arrow">{h.nextTitle}</WithIcon>
         </h2>
         <p>{h.nextBody}</p>
         <Link

@@ -9,7 +9,7 @@
  * limits below leave room for them.
  *
  * Spanish text is not scored: Flesch–Kincaid is an English formula. The Spanish
- * trust page and privacy lines keep to the same sentence limit.
+ * trust pages and privacy lines keep to the same sentence limit.
  * When a test fails, shorten sentences and use shorter words; do not raise
  * the limit without a reviewer agreeing.
  */
@@ -77,7 +77,7 @@ const tooLong = (texts: string[]): string[] =>
   texts.flatMap((t) => t.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).filter(Boolean).length > SENTENCE_MAX_WORDS);
 
 describe("plain language (Spanish)", () => {
-  it(`no sentence on the trust page or in the privacy lines is longer than ${SENTENCE_MAX_WORDS} words`, () => {
+  it(`no sentence on the trust pages or in the privacy lines is longer than ${SENTENCE_MAX_WORDS} words`, () => {
     expect(tooLong(stringValues([STRINGS.es.trust, STRINGS.es.about.privacy]))).toEqual([]);
   });
 });
@@ -105,7 +105,7 @@ describe("plain language (English)", () => {
 
   // Scored on its own, because privacy and AI text drifts toward legal wording
   // and the rest of the interface would hide it in the average.
-  it(`the trust page averages grade ${OVERALL_MAX_GRADE} or lower`, () => {
+  it(`the trust pages average grade ${OVERALL_MAX_GRADE} or lower`, () => {
     const lines = stringValues(STRINGS.en.trust).filter((s) => s.split(/\s+/).length >= 6);
     expect(lines.length).toBeGreaterThan(40);
     expect(readability(lines).grade).toBeLessThanOrEqual(OVERALL_MAX_GRADE);

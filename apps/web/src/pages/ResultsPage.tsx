@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ContactLink } from "../components/ContactLink";
+import { WithIcon } from "../components/Icon";
 import { AAA_PACK_STATES, LocalAgencyFinder } from "../components/LocalAgencyFinder";
 import { ProgramCard } from "../components/ProgramCard";
 import { TalkAboutHelp } from "../components/TalkAboutHelp";
 import { CRISIS_988_CALL, EMERGENCY_911 } from "../data/contacts";
+import { NEED_ICONS } from "../data/needs";
 import { stateName, STATES_WITH_LOCAL_CONTENT } from "../data/states";
 import { localizeNeed } from "../i18n/localize";
 import { choicesLink } from "../lib/addressChoices";
@@ -54,8 +56,8 @@ export function ResultsPage() {
           {state ? ` · ${state}` : ""}
         </p>
         <div className="no-print flex flex-wrap gap-3">
-          <button type="button" onClick={() => window.print()} className="btn min-h-12 rounded-lg border-2 border-brand bg-brand px-5 font-bold text-brand-ink">
-            {r.print}
+          <button type="button" onClick={() => window.print()} className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-5 text-left font-bold text-brand-ink">
+            <WithIcon icon="print">{r.print}</WithIcon>
           </button>
           <Link to={choicesLink("/find-help", { step: "needs" })} className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand no-underline hover:underline">
             {r.change}
@@ -69,7 +71,7 @@ export function ResultsPage() {
       {result.showSafetyFirst && (
         <section aria-labelledby="safety-first" className="card space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5">
           <h2 id="safety-first" className="text-[1.4rem] font-bold text-danger">
-            {r.safetyTitle}
+            <WithIcon icon="alert">{r.safetyTitle}</WithIcon>
           </h2>
           <p>{r.safetyBody}</p>
           <div className="flex flex-wrap gap-3">
@@ -87,7 +89,7 @@ export function ResultsPage() {
 
       <section aria-labelledby="start-here" className="space-y-3">
         <h2 id="start-here" className="text-[1.6rem] font-bold">
-          {r.startHere}
+          <WithIcon icon="arrow">{r.startHere}</WithIcon>
         </h2>
         <ProgramCard program={result.startHere.program} match={result.startHere} headingLevel={3} highlight />
       </section>
@@ -116,7 +118,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
       <h2 id={id} className="text-[1.6rem] font-bold">
-        {localizeNeed(group.need, lang).label}
+        <WithIcon icon={NEED_ICONS[group.need]}>{localizeNeed(group.need, lang).label}</WithIcon>
       </h2>
       {group.top.length === 0 ? (
         <p>{t.results.noProgram}</p>

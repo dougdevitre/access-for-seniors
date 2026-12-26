@@ -1,3 +1,5 @@
+import type { IconName } from "../components/Icon";
+
 /** The needs a person can pick in the screener, in plain language. */
 
 export type NeedId =
@@ -34,6 +36,21 @@ export const NEEDS: readonly Need[] = [
   { id: "connection", label: "Company and things to do", hint: "Activities, classes, and time with other people" },
   { id: "planning", label: "Planning ahead", hint: "Choosing who decides for you, advance directives, and legal questions" },
 ] as const;
+
+/** The drawing next to each need: on the home page, in the questions and in the help plan. */
+export const NEED_ICONS: Record<NeedId, IconName> = {
+  food: "food",
+  rides: "car",
+  medicare: "card",
+  medicine: "pill",
+  home: "homeHelp",
+  caregiver: "heart",
+  bills: "bolt",
+  safety: "shield",
+  "care-facility": "building",
+  connection: "people",
+  planning: "page",
+};
 
 export function needLabel(id: NeedId): string {
   return NEEDS.find((n) => n.id === id)?.label ?? id;

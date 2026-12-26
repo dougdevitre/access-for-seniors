@@ -10,8 +10,10 @@ import axe from "axe-core";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { TRUST_PAGES } from "../data/trustPages";
 import { EMPTY_ANSWERS, matchPrograms, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
+import { translatePage } from "./translatePage";
 
 function renderAt(path: string, initialAnswers?: Answers) {
   return render(
@@ -22,6 +24,9 @@ function renderAt(path: string, initialAnswers?: Answers) {
     </MemoryRouter>,
   );
 }
+
+/** The pages on information and AI. */
+const TRUST_PATHS = ["/trust", ...TRUST_PAGES.map(({ id }) => `/trust/${id}`)];
 
 async function expectNoAxeViolations(container: HTMLElement) {
   const results = await axe.run(container, {
@@ -43,7 +48,7 @@ const spanish = () => localStorage.setItem("afs.navigator.prefs.v1", JSON.string
 
 describe("crisis help is always one tap away", () => {
   it("shows 911 and 988 links on every page", () => {
-    for (const path of ["/", "/find-help", "/programs", "/about", "/trust", "/results"]) {
+    for (const path of ["/", "/find-help", "/programs", "/about", "/results", ...TRUST_PATHS]) {
       const { unmount } = renderAt(path);
       const bar = screen.getByRole("region", { name: /emergency and crisis help/i });
       expect(within(bar).getByRole("link", { name: /call 911/i })).toHaveAttribute("href", "tel:911");
@@ -291,6 +296,17 @@ describe("local Area Agency on Aging (Missouri)", () => {
     expect(within(finder()).queryByRole("heading", { level: 3, name: "St. Louis Area Agency on Aging" })).not.toBeInTheDocument();
   });
 
+  it("names the right agency next to its number after a second lookup, also when the browser translates the page", async () => {
+    const user = userEvent.setup();
+    renderAt("/results", mo);
+    for (const [zip, agency] of [["65101", "Aging Best"], ["63101", "St. Louis Area Agency on Aging"]] as const) {
+      translatePage();
+      await find(user, zip);
+      expect(within(finder()).getByRole("heading", { level: 3 })).toHaveTextContent(agency);
+      expect(within(finder()).getAllByRole("link")[0]).toHaveTextContent(new RegExp(`^Call ${agency}: 1-`));
+    }
+  });
+
   it("asks which county when a ZIP crosses agency lines, and never picks one", async () => {
     const user = userEvent.setup();
     const { container } = renderAt("/results", mo);
@@ -461,7 +477,7 @@ describe("accessibility (axe)", () => {
     ["/programs", undefined],
     ["/help-now", done],
     ["/about", undefined],
-    ["/trust", undefined],
+    ...TRUST_PATHS.map((path): [string, undefined] => [path, undefined]),
     ["/missing-page", undefined],
   ];
   for (const [path, a] of pages) {
@@ -557,7 +573,7 @@ describe("Spanish", () => {
     ["/programs", undefined],
     ["/help-now", done],
     ["/about", undefined],
-    ["/trust", undefined],
+    ...TRUST_PATHS.map((path) => [path, undefined]),
   ] as [string, Answers | undefined][]) {
     it(`${path} in Spanish has no detectable WCAG A/AA violations`, async () => {
       spanish();

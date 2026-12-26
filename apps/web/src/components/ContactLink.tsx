@@ -1,6 +1,8 @@
 import { type Contact, smsHref, telHref } from "../data/contacts";
 import { localizeContact } from "../i18n/localize";
 import { useT } from "../lib/NavigatorContext";
+import { WithIcon } from "./Icon";
+import { NewTabLink } from "./NewTabLink";
 
 interface Props {
   contact: Contact;
@@ -16,36 +18,41 @@ export function ContactLink({ contact: raw, prominent = false }: Props) {
   const labelLang = contact.labelLang && contact.labelLang !== lang ? contact.labelLang : undefined;
   const base = prominent
     ? "btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:underline"
-    : "font-semibold";
+    : "inline-flex align-top font-semibold";
 
   let link;
   if (contact.kind === "phone") {
     link = (
       <a className={base} href={telHref(contact.value)} lang={labelLang}>
-        {contact.label}
-        {!contact.label.includes(contact.value) && (
-          <>
-            : <span className="whitespace-nowrap">{contact.value}</span>
-          </>
-        )}
+        <WithIcon icon="phone">
+          {/* In an element of its own, or a second ZIP code lookup would show the new number next to the old agency's
+              name when the browser translates the page (src/test/translatePage.ts). */}
+          <span>{contact.label}</span>
+          {!contact.label.includes(contact.value) && (
+            <>
+              : <span className="whitespace-nowrap">{contact.value}</span>
+            </>
+          )}
+        </WithIcon>
       </a>
     );
   } else if (contact.kind === "text") {
     link = (
       <a className={base} href={smsHref(contact.value, contact.smsBody)} lang={labelLang}>
-        {contact.label}
+        <WithIcon icon="chat">{contact.label}</WithIcon>
       </a>
     );
   } else {
     const host = new URL(contact.value).host.replace(/^www\./, "");
     link = (
-      <a className={base} href={contact.value} target="_blank" rel="noopener noreferrer">
-        {contact.label}
-        {/* Long site names like mealsonwheelsamerica.org can't wrap on their own: at 320px with the
-            largest text they would push the page sideways. */}
-        <span className="font-normal [overflow-wrap:anywhere]"> ({host})</span>
-        <span className="sr-only"> {t.contact.newTab}</span>
-      </a>
+      <NewTabLink className={base} href={contact.value}>
+        <WithIcon icon="external">
+          <span>{contact.label}</span>
+          {/* Long site names like mealsonwheelsamerica.org can't wrap on their own: at 320px with the
+              largest text they would push the page sideways. */}
+          <span className="font-normal [overflow-wrap:anywhere]"> ({host})</span>
+        </WithIcon>
+      </NewTabLink>
     );
   }
 

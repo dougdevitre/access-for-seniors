@@ -1,15 +1,16 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { SPANISH_REVIEWED } from "../data/content.es";
 import { useT } from "../lib/NavigatorContext";
 import { HelpNowBar } from "./HelpNowBar";
 import { DisplaySettings, LanguageSwitch } from "./DisplaySettings";
+import { MainMenu } from "./MainMenu";
 import { ReadAloud } from "./ReadAloud";
 
 /**
  * Page shell: skip link, crisis bar, header, main, footer.
- * On every route change it scrolls to the top and moves focus to the page's
- * <h1>, so screen reader and keyboard users land at the start of the new page.
+ * On every route change it moves focus to the page's <h1> and scrolls to the
+ * top, so screen reader and keyboard users land at the start of the new page.
  * The skip link moves focus to <main> without changing the address.
  */
 export function Layout({ children }: { children: ReactNode }) {
@@ -19,17 +20,25 @@ export function Layout({ children }: { children: ReactNode }) {
   const noticeRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
 
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+  const toPageStart = () => {
+    const main = mainRef.current;
+    const h1 = main?.querySelector("h1");
+    h1?.setAttribute("tabindex", "-1");
+    // The focus comes first, and it may scroll. After the Back button, the browser returns to where the page was left,
+    // sometimes a moment too late. A focus that scrolls makes it do that now, before the page goes to its top.
+    h1?.focus();
     window.scrollTo?.(0, 0);
-    const h1 = mainRef.current?.querySelector("h1");
-    if (h1) {
-      h1.setAttribute("tabindex", "-1");
-      h1.focus();
-    }
+    if (!main || !h1) return;
+    // On a phone the heading can be below the first screen, or at its bottom edge with nothing under it. Then it goes to
+    // the top, so that as much of the page as possible shows. So does a question whose first answer would be out of sight.
+    // No more often than that: it moves 911 and 988 in the red bar off the screen.
+    const answer = main.querySelector("fieldset label");
+    if ((answer ? answer.getBoundingClientRect().top : h1.getBoundingClientRect().bottom) > window.innerHeight - 40) h1.scrollIntoView?.();
+  };
+
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else toPageStart();
   }, [pathname]);
 
   // The skip link moves focus itself instead of following "#main". Choices live after the "#"
@@ -41,14 +50,6 @@ export function Layout({ children }: { children: ReactNode }) {
     main.focus();
     main.scrollIntoView?.();
   };
-
-  const nav = [
-    { to: "/", label: t.nav.home, end: true },
-    { to: "/find-help", label: t.nav.findHelp },
-    { to: "/programs", label: t.nav.programs },
-    { to: "/help-now", label: t.nav.urgent },
-    { to: "/about", label: t.nav.about },
-  ];
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -73,25 +74,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <DisplaySettings />
           </div>
         </div>
-        <nav aria-label={t.nav.label} className="mx-auto max-w-5xl px-4 pb-2">
-          <ul className="flex flex-wrap gap-x-1 gap-y-1">
-            {nav.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `inline-flex min-h-11 items-center rounded-md px-2 font-semibold sm:px-3 ${
-                      isActive ? "bg-brand text-brand-ink no-underline" : "text-brand"
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <MainMenu toPageStart={toPageStart} />
       </header>
 
       {lang === "es" && !SPANISH_REVIEWED && (
@@ -111,11 +94,18 @@ export function Layout({ children }: { children: ReactNode }) {
             <strong className="text-ink">{t.footer.disclaimerSafety}</strong> {t.footer.disclaimerConfirm}
           </p>
           <p>{t.footer.privacy}</p>
-          <p className="no-print">
-            <Link to="/trust" className="inline-flex min-h-11 items-center">
-              {t.trust.title}
-            </Link>
-          </p>
+          <ul className="no-print">
+            <li>
+              <Link to="/trust" className="inline-flex min-h-11 items-center">
+                {t.trust.title}
+              </Link>
+            </li>
+            <li>
+              <Link to="/trust/clear" className="inline-flex min-h-11 items-center">
+                {t.trust.clear.title}
+              </Link>
+            </li>
+          </ul>
           <p className="no-print">
             {t.footer.partOf} <a href="https://dougdevitre.org">Access To</a>
             {t.footer.partOfRest} <Link to="/about">{t.footer.aboutLink}</Link>

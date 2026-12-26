@@ -18,6 +18,7 @@ import { MemoryRouter, useLocation, type InitialEntry, type Location } from "rea
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "../App";
 import { NEEDS } from "../data/needs";
+import { TRUST_PAGES } from "../data/trustPages";
 import { EMPTY_ANSWERS, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 
@@ -228,6 +229,7 @@ describe("links between pages", () => {
       [{ pathname: "/help-now", state: { from: "screener" } }, done],
       ["/about", undefined],
       ["/trust", undefined],
+      ...TRUST_PAGES.map(({ id }): [InitialEntry, undefined] => [`/trust/${id}`, undefined]),
       ["/missing-page", undefined],
     ];
     let checked = 0;
@@ -303,6 +305,10 @@ describe("the app's source", () => {
     expect(hits(/<script|["'`]script["'`]/g)).toEqual([]);
     const page = readFileSync(join(SRC, "../index.html"), "utf8");
     expect(page.match(/<script.*?>/g)).toEqual(['<script type="module" src="/src/main.tsx">']);
+  });
+
+  it("opens its own pages with <Link>, because a plain link asks the host for the page", () => {
+    expect(hits(/<a\b[^>]*?\shref=\{?["'`]\/[^>]*/g)).toEqual([]);
   });
 
   it("uses none of the common ways to send data in the background or set a cookie, and saves only in lib/storage.ts", () => {

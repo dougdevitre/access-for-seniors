@@ -1,7 +1,8 @@
 import { Link } from "react-router";
-import { NEEDS } from "../data/needs";
+import { NEED_ICONS, NEEDS } from "../data/needs";
 import { ELDERCARE_LOCATOR_PHONE } from "../data/contacts";
 import { ContactLink } from "../components/ContactLink";
+import { WithIcon } from "../components/Icon";
 import { localizeNeed } from "../i18n/localize";
 import { useT } from "../lib/NavigatorContext";
 import { choicesLink } from "../lib/addressChoices";
@@ -43,7 +44,9 @@ export function HomePage() {
                   to={choicesLink("/programs", { need: n.id })}
                   className="card block min-h-11 rounded-lg border border-line bg-surface p-4 no-underline hover:border-brand"
                 >
-                  <span className="block font-bold text-brand underline">{need.label}</span>
+                  <span className="block font-bold text-brand underline">
+                    <WithIcon icon={NEED_ICONS[n.id]}>{need.label}</WithIcon>
+                  </span>
                   <span className="block text-muted">{need.hint}</span>
                 </Link>
               </li>
@@ -54,7 +57,7 @@ export function HomePage() {
 
       <section aria-labelledby="talk-title" className="card space-y-2 rounded-xl border border-line bg-brand-soft p-5">
         <h2 id="talk-title" className="text-[1.3rem] font-bold">
-          {t.home.talkTitle}
+          <WithIcon icon="chat">{t.home.talkTitle}</WithIcon>
         </h2>
         <p>{t.home.talkBody}</p>
         <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />

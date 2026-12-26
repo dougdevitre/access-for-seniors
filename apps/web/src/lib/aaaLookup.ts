@@ -18,6 +18,8 @@
  * - "unknown" or "invalid": show the Eldercare Locator phone number.
  * Every agency phone number must be in facts/ledger.json, with the pack file
  * in its "files" list (checked by src/data/data-integrity.test.ts).
+ *
+ * The app ships a small copy of each list (PackedAaa), because everyone downloads it.
  */
 
 export interface Agency {
@@ -50,6 +52,41 @@ export interface StateAaaPack {
    * `outside` is true when part of the ZIP lies in another state.
    */
   zips: Record<string, { counties: string[]; outside?: boolean }>;
+}
+
+/**
+ * A list as it is stored in src/data/aaa/. scripts/pack-aaa-lookup.mjs writes it from the readable
+ * list in data-sources/aaa/, and src/data/data-integrity.test.ts checks that both say the same.
+ */
+export interface PackedAaa {
+  state: string;
+  /** The state's two-digit FIPS code, which starts the code of every county in it. */
+  fips: string;
+  sources: StateAaaPack["sources"];
+  agencies: Agency[];
+  /** "001:Adair County:5,…": the rest of the county's code, its name, and its agency's place in `agencies`. */
+  counties: string;
+  /** Each ZIP as the gap from the one before it: "63005 1 5 …" is 63005, 63006, 63011 … */
+  gaps: string;
+  /** The counties of each ZIP, in the same order. A "+" at the end: part of the ZIP is in another state. */
+  zipCounties: string;
+}
+
+export function unpackAaa(p: PackedAaa): StateAaaPack {
+  const counties = p.counties.split(",").map((c): County => {
+    const [code, name, agency] = c.split(":");
+    return { fips: p.fips + code!, name: name!, agencyId: p.agencies[Number(agency)]!.id };
+  });
+  const gaps = p.gaps.split(" ");
+  const zips: StateAaaPack["zips"] = {};
+  let zip = 0;
+  p.zipCounties.split(" ").forEach((text, i) => {
+    zip += Number(gaps[i]);
+    const outside = text.endsWith("+");
+    const codes = (outside ? text.slice(0, -1) : text).split("+").map((code) => p.fips + code);
+    zips[String(zip).padStart(5, "0")] = outside ? { counties: codes, outside } : { counties: codes };
+  });
+  return { state: p.state, sources: p.sources, agencies: p.agencies, counties, zips };
 }
 
 export type AaaLookupResult =

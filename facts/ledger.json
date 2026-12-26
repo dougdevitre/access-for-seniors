@@ -213,6 +213,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
@@ -225,6 +226,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
@@ -237,6 +239,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
@@ -249,6 +252,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
@@ -261,6 +265,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
@@ -273,6 +278,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
@@ -285,6 +291,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
@@ -297,6 +304,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
@@ -309,6 +317,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
@@ -321,6 +330,7 @@
       "recheck_days": 180,
       "files": [
         "apps/web/data-sources/aaa/mo-agencies.json",
+        "apps/web/data-sources/aaa/mo-lookup.json",
         "apps/web/src/data/aaa/mo.json"
       ]
     },
