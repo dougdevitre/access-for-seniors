@@ -22,7 +22,8 @@ export function App() {
         <Route path="/help-now" element={<HelpNowPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/trust" element={<TrustPage />} />
-        {/* The key gives each page its own heading element, so a screen reader announces every new one. */}
+        {/* The key on the page itself, not the one on the route, gives each page its own heading element. Without it
+            a screen reader doesn't announce the page that the browser's Back button brings back. */}
         {TRUST_PAGES.map(({ id }) => (
           <Route key={id} path={`/trust/${id}`} element={<TrustSubPage key={id} id={id} />} />
         ))}

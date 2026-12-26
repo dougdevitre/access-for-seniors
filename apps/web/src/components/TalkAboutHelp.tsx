@@ -39,12 +39,12 @@ export function TalkAboutHelp() {
       <ContactLink contact={CRISIS_988_CALL} />
       <ul className="space-y-1 text-muted">
         <li>
-          <NewTabLink href={TALK_SOURCE_NIA} className="inline-flex">
+          <NewTabLink href={TALK_SOURCE_NIA} className="inline-flex align-top">
             <WithIcon icon="external">{k.sourceNia}</WithIcon>
           </NewTabLink>
         </li>
         <li>
-          <NewTabLink href={TALK_SOURCE_CDC} className="inline-flex">
+          <NewTabLink href={TALK_SOURCE_CDC} className="inline-flex align-top">
             <WithIcon icon="external">{k.sourceCdc}</WithIcon>
           </NewTabLink>
         </li>

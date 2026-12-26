@@ -41,17 +41,20 @@ These pages have fixed text, but they are part of the same app, not separate HTM
 
 - On phones, the main links and the pages on information and AI sit behind one full-width "Menu" button. On wider screens (640px and up) the main links are a row that is always there, and the other pages are reached from the footer, the About page and `/trust`.
 - 911 and 988 are never in the menu. They are in the red bar at the top of every page.
-- The list opens in the page itself. Nothing is covered, and the next item with the Tab key is the next one on the screen.
+- The list opens in the page itself. Nothing is covered, and the next item with the Tab key is the next one on the screen. If the first link would be below the screen, as on a small phone with large text, the page moves until it shows.
 - It closes when a page or a question step opens, on Escape, and with the "Close menu" button after the last link. Escape and "Close menu" put the focus back on the "Menu" button. A page picked from the menu starts at its heading, even if it was already open.
+- A second tap within 0.4 seconds counts as part of the first. Some people tap everything twice, and the second tap would close the menu again, or press what had just moved under the finger. This is for the menu only: a tap on 911 or 988 is never ignored.
 - Code: `src/components/MainMenu.tsx`. The trust pages in it come from `src/data/trustPages.ts`, as do the routes, the list on `/trust` and the "Next" links.
 
 ### Icons
 
 - `src/components/Icon.tsx` holds small line drawings made for this site, one path each. There is no icon font or package, and nothing extra to download.
 - An icon goes next to words that say the same thing, never in place of them. Screen readers skip it. Use `WithIcon` for a heading or a link on its own line, so the icon lines up with the first line of the words.
+- The size is in the style sheet, and grows with the text. `Icon` also sets a width and a height for phones too old to read the style sheet. Without them, one icon would fill the screen.
+- The row of links leaves its icons out between 640 and 1024px, where they would push it onto a second line.
 - Each topic has one icon (`NEED_ICONS` in `src/data/needs.ts`), the same on the home page, in the questions and in the help plan.
 - No lock, shield or check mark on the trust pages or next to a line about privacy: they could read as a promise that information is secure.
-- `src/test/menu.test.tsx` fails if an icon is read by screen readers, stands alone, or is no longer used anywhere.
+- `src/test/menu.test.tsx` fails if an icon is read by screen readers, stands alone, has no width and height, or is no longer used anywhere. A browser test fails if one has no shape, sticks out of its box or doesn't grow with the text.
 
 ### What goes in a page address
 
@@ -83,12 +86,12 @@ The host receives the path and the query string of every page it serves, and can
 - `axe-core` runs WCAG 2.0, 2.1 and 2.2 A/AA rules on every page in CI. jsdom cannot measure color contrast, so `src/test/contrast.test.ts` computes the contrast of every text/background token pair in `src/index.css`. It requires 4.5:1 for text and 3:1 for focus indicators in the default theme, and 7:1 for text in high-contrast mode.
 - Browser tests (`npm run e2e`, Playwright with Chromium) check what jsdom can't, against the production build:
   - axe with **color contrast on**, on 16 pages and question steps, in both languages and both themes.
-  - The menu on iPhone SE, iPhone 13 and Pixel 5, in both languages: hidden until opened, targets at least 48px high, no sideways scrolling, no axe violations while open, and 911 and 988 still on screen. It closes on Escape, "Close menu", Back and a picked page. There is no "Menu" button from 640px up.
+  - The menu on iPhone SE, iPhone 13 and Pixel 5, in both languages: hidden until opened, targets at least 48px high, no sideways scrolling, no axe violations while open, and 911 and 988 still on screen at the normal text size. It closes on Escape, "Close menu", Back and a picked page, and takes a double tap as one tap. With the largest text on the iPhone SE, the first link comes into view when it opens. There is no "Menu" button from 640px up.
   - The crisis bar keeps every link on screen with 44px+ tap targets on iPhone SE, iPhone 13 and Pixel 5. It stays on one row on the wider phones. On the 320px iPhone SE it may take a second row when the device font is wide, as it is on CI's Linux machines.
   - No sideways scrolling at 320px wide with the largest text (WCAG 1.4.10 Reflow).
   - The white focus ring on the crisis bar, and the skip link.
-  - Every request during a walk through the programs list and the screener, with reloads: known pages only, never a query string.
-  - Printing: site chrome hidden, "What to have ready" printed, 911 and 988 in black, and web addresses written after or under their links.
+  - Every request during a walk through the programs list, the trust pages and the screener, with reloads: known pages only, never a query string.
+  - Printing: site chrome hidden, "What to have ready" printed, 911 and 988 in black, web addresses written after or under their links, and the names of the other trust pages on `/trust`.
   - "Clear my answers now": it also clears a help plan open in another tab, its message is fully on screen on a small phone, and the Back button shows no sign of a "yes" to the danger question.
   - Read aloud, with a fake speech engine: starts from the keyboard, never on its own, skips closed lists and collapsed options, has no axe violations while reading, and stops on Escape.
 - **Read aloud.** A "Read aloud" button in the header reads the page with the browser's built-in speech (the Web Speech API), in English or Spanish. It never starts on its own. Press it again ("Stop reading") or press Escape to stop. It also stops on a new page, a new screener step or a language change, and goes back to "Read aloud" if the phone stops the speech (a call, the screen locking). It reads the main content, after the translation notice when that is shown. It does not read the header, crisis bar or footer. It skips anything hidden on screen: closed "What to have ready" lists, collapsed "more options", and screen-reader-only text. Text marked as the other language (official English program names on Spanish pages) gets a voice for that language when the device has one. It reads 911 and 988 digit by digit, a little slower than the default rate, and avoids Apple's novelty voices. If the browser is still loading its voices, it waits up to 1.5 seconds. Browsers without speech don't show the button. Code: `src/components/ReadAloud.tsx` and `src/lib/readAloud.ts`.
@@ -96,9 +99,9 @@ The host receives the path and the query string of every page it serves, and can
   - **Hand checks before the roadmap item is done** (automated tests use a fake speech engine): with a real voice, on an iPhone (Safari, including one on iOS 16 or 17.0–17.3 if possible), an Android phone (Chrome) and a Windows or Mac computer, read the home page and the results page in both languages, and check that Stop and Escape work. On Android, note whether the phone's speech engine settings use an online voice. Then repeat with VoiceOver on the iPhone, TalkBack on Android and NVDA on Windows. The button must be reachable and say "Read aloud" or "Stop reading", and the screen reader must stay usable while the page is read. Note any device that shows the "no voice" message.
 - On phones the main links sit behind the "Menu" button, the text-size and contrast controls sit behind another, and the crisis bar uses shorter labels so it fits on one row on most phones.
 - **Hand check still to do for the menu:** open it, pick a page and close it with VoiceOver on an iPhone and TalkBack on an Android phone. The button should say "Menu" and whether it is expanded or collapsed. The tests check this in Chromium only.
-- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 112.5 kB of JavaScript and 118.0 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
+- **Bundle-size budget.** Many older adults use older phones and slow or metered connections. CI fails when the gzipped build goes over the limits in `size-budget.json`: JavaScript 114 kB, CSS 8 kB, and 120 kB for HTML, CSS and JavaScript together. Today it is 112.8 kB of JavaScript and 118.2 kB in total. `scripts/check-size.mjs` does the check, and `scripts/check-size.test.mjs` tests it.
   - The JavaScript limit was 110 kB until 2026-12-25. The trust pages, nearly all of them text in two languages, add about 7 kB. They can't go in a file of their own, because the host would then see who opened them (`src/test/oneFile.test.ts`).
-  - The phone menu, the icons and the split into separate trust pages add about 3 kB.
+  - The phone menu, the icons and the split into separate trust pages add about 3.7 kB.
   - The Missouri agency list is stored twice. People read and check `data-sources/aaa/mo-lookup.json`. The app carries a small copy that a script makes from it (`src/data/aaa/mo.json`), which takes 4 kB less. A test opens the small copy and fails if it says anything the readable list doesn't. See [`data-sources/aaa/README.md`](data-sources/aaa/README.md).
 
 ### Spanish (Español)
@@ -117,7 +120,7 @@ apps/web/
 ├── vite.config.ts            ← Vite + Tailwind v4 + Vitest config
 ├── src/
 │   ├── main.tsx / App.tsx    ← router and routes
-│   ├── index.css             ← design tokens, high contrast, print styles
+│   ├── index.css             ← design tokens, high contrast, print styles (Tailwind reads src/ but not the tests)
 │   ├── i18n/
 │   │   ├── strings.ts        ← interface text, English and Spanish (typed: a missing key fails the build)
 │   │   └── localize.ts       ← applies Spanish content by id; numbers and links never change
@@ -166,7 +169,7 @@ apps/web/
 
 `src/data/plain-language.test.ts` fails the build when the English text gets harder to read. It uses the Flesch–Kincaid grade (`src/lib/readability.ts`, no dependencies):
 
-- Program cards, the needs list, the interface strings and the trust pages must each average grade 8 or lower. They currently score about 6.6, 5.7, 4.9 and 4.9. The trust pages are part of the interface strings, and are also scored on their own so that legal wording there can't hide in the average.
+- Program cards, the needs list, the interface strings and the trust pages must each average grade 8 or lower. They currently score about 6.6, 5.7, 5.0 and 5.0. The trust pages are part of the interface strings, and are also scored on their own so that legal wording there can't hide in the average.
 - Any program card with 30 or more words must be grade 9.5 or lower. Shorter cards are too noisy to score alone; they still count toward the average and the sentence limit.
 - No sentence may be longer than 25 words.
 
@@ -185,7 +188,12 @@ Program and agency names (Medicare, Area Agency on Aging) stay as they are, beca
    - If a sentence was only reworded, check that all three still say the same thing. Then paste in the new wording.
    - The same file also checks, word for word, the headings, the date line, the button and its message, the links and the whole footer.
 
-To add a page, add its id and icon to `src/data/trustPages.ts`, its text to `strings.ts`, its content to `TrustPages.tsx` and its headings and claims to `trust.test.tsx`. Then add its address to `PAGES` in `e2e/helpers.ts`, which allows only the pages it lists.
+To add a page:
+
+1. Add its id and icon to `src/data/trustPages.ts`, its text to `strings.ts` and its content to `TrustPages.tsx`.
+2. Add its address to `PAGES` in `src/test/trust.test.tsx`, and its headings, first facts and claims to the same file.
+3. Add its name to `LINKS` in `src/test/menu.test.tsx`, in both languages.
+4. Add its address to `PAGES` in `e2e/helpers.ts`. The browser tests allow only the pages it lists.
 
 Anywhere else in the app's texts (`src/i18n/strings.ts` and `src/data/`), a line about "this site", or one that makes a promise about people's information, must be in the `PROMISES` list in that file. Check it against `docs/trust.md` before you add it.
 

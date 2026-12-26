@@ -113,28 +113,30 @@ describe("the trust pages", () => {
   const HEADINGS: Record<Lang, Record<Path, string[]>> = {
     en: {
       "/trust": ["How we handle information and AI", "The short version", "Read more"],
-      "/trust/website": ["This website (online)", "What it keeps", "What it does not do", "What others can see"],
+      "/trust/website": ["Your privacy on this website", "What it keeps", "What it does not do", "What others can see"],
       "/trust/clear": ["How to clear your answers"],
       "/trust/platform": ["The full platform (planned, not in use)", "What it would keep, and who would see it", "Saying yes or no"],
       "/trust/ai": ["The full platform's AI (planned, not in use)", "What the AI would do", "How we test the AI design"],
       "/trust/gaps": ["What is missing or not decided", "What is not in place", "What is not decided yet"],
-      "/trust/questions": ["Questions and problems"],
+      "/trust/questions": ["Questions about this website"],
     },
     es: {
       "/trust": ["Cómo manejamos la información y la IA", "En pocas palabras", "Más información"],
-      "/trust/website": ["Este sitio web (en línea)", "Qué guarda", "Qué no hace", "Qué pueden ver otros"],
+      "/trust/website": ["Su privacidad en este sitio web", "Qué guarda", "Qué no hace", "Qué pueden ver otros"],
       "/trust/clear": ["Cómo borrar sus respuestas"],
       "/trust/platform": ["La plataforma completa (planificada, no está en uso)", "Qué guardaría y quién lo vería", "Decir sí o no"],
       "/trust/ai": ["La IA de la plataforma completa (planificada, no está en uso)", "Qué haría la IA", "Cómo probamos el diseño de la IA"],
       "/trust/gaps": ["Qué falta y qué no se ha decidido", "Qué falta todavía", "Qué no se ha decidido"],
-      "/trust/questions": ["Preguntas y problemas"],
+      "/trust/questions": ["Preguntas sobre este sitio web"],
     },
   };
 
-  /** What the button says, and the links that leave this site. */
+  /** What the button says, and the links in the text. */
   const BUTTON_AND_LINKS: Record<Lang, Partial<Record<Path, string[]>>> = {
     en: {
       "/trust/clear": ["Clear my answers now"],
+      "/trust/platform": ["What is missing or not decided"],
+      "/trust/gaps": ["The full platform (planned, not in use)"],
       "/trust/questions": [
         "Post on GitHub (opens in a new tab)",
         "Security policy on GitHub (opens in a new tab)",
@@ -143,6 +145,8 @@ describe("the trust pages", () => {
     },
     es: {
       "/trust/clear": ["Borrar mis respuestas ahora"],
+      "/trust/platform": ["Qué falta y qué no se ha decidido"],
+      "/trust/gaps": ["La plataforma completa (planificada, no está en uso)"],
       "/trust/questions": [
         "Página de GitHub (en inglés) para publicar un mensaje (se abre en una pestaña nueva)",
         "Política de seguridad informática en GitHub (en inglés) (se abre en una pestaña nueva)",
@@ -179,13 +183,28 @@ describe("the trust pages", () => {
     });
   });
 
+  it("lead from the overview to each page in turn and back, with the focus on a new heading each time", async () => {
+    const user = userEvent.setup();
+    renderAt("/trust");
+    const pageHeading = () => screen.getByRole("heading", { level: 1 });
+    for (const path of [...PAGES.slice(1), "/trust"] as Path[]) {
+      const before = pageHeading();
+      await user.click(screen.getByRole("main").querySelector(`a[href="${path}"]`)!);
+      expect(pageHeading(), path).toHaveTextContent(HEADINGS.en[path][0]!);
+      expect(pageHeading(), path).toHaveFocus();
+      // When only the words of the same heading change, a screen reader says nothing.
+      expect(pageHeading(), path).not.toBe(before);
+    }
+  });
+
   it("say nothing in a picture or a hidden label, and show no shield, lock or check mark next to words about information", () => {
     for (const path of [...PAGES, "/about"]) {
       const { unmount } = renderAt(path);
       const main = screen.getByRole("main");
       expect(main.querySelector("img, input, iframe, [aria-label], [title], svg:not([aria-hidden=true])"), path).toBeNull();
-      const drawings = drawingsIn(main);
-      expect(drawings.length, path).toBeGreaterThan(0);
+      expect(drawingsIn(main).length, path).toBeGreaterThan(0);
+      // On phones, the menu shows a drawing next to the same words.
+      const drawings = [...drawingsIn(main), ...drawingsIn(document.querySelector('#main-menu a[href="/trust"]')!.closest("li")!)];
       expect(drawings.filter((name) => !name || /^(shield|lock|key|check|badge|seal)/i.test(name)), path).toEqual([]);
       unmount();
     }
@@ -216,12 +235,12 @@ describe("the trust pages", () => {
         "residents are told the companion is a computer program",
       ],
       "/trust/ai": [
-        "no one uses the full platform",
+        "what the full platform is",
         "the companion would use an Anthropic model, by chat or phone",
         "the tests are real, but the companion is not built",
       ],
       "/trust/gaps": ["not in place: HIPAA compliance", "not in place: HIPAA compliance", "the page lists only some of the open questions"],
-      "/trust/questions": ["posts on GitHub are public"],
+      "/trust/questions": ["no phone line or email for privacy questions"],
     });
   });
 
@@ -277,6 +296,10 @@ describe("the way to the trust pages", () => {
       expect(link).toHaveAttribute("href", href);
       expect(link.closest("section")).toHaveAttribute("aria-labelledby", "privacy");
     }
+    // The page that says how to report a mistake, next to the line that asks people to.
+    const report = within(screen.getByRole("main")).getByRole("link", { name: trust.questions.title });
+    expect(report).toHaveAttribute("href", "/trust/questions");
+    expect(report.closest("section")).toHaveAttribute("aria-labelledby", "accuracy");
   });
 });
 
@@ -553,7 +576,70 @@ interface Claim {
  * There is a list for each page, in the order the page says them.
  * From docs/trust.md, quote the whole sentences or table rows that state the fact, not a sentence there about what
  * this page says. If they mean something only under their heading, quote the heading first.
+ *
+ * The first few are on more than one page, because people can open a page without seeing the others.
  */
+const VISIT_RECORDS: Claim = {
+  fact: "visit records can hold the internet address and the page, not the answers",
+  en: "Vercel, the company hosting this site, keeps visit records that can include your internet (IP) address and the page you opened, but not your answers.",
+  es: "Vercel, la empresa que aloja este sitio, guarda registros de visitas. Pueden incluir su dirección de internet (IP) y la página que abrió, pero no sus respuestas.",
+  doc: [
+    "The company that hosts the website keeps visit records.",
+    "They can include your internet address and which page you land on or reload.",
+    "They do not show what you pick or answer: the navigator keeps that out of the part of an address that browsers send to a website.",
+  ],
+};
+
+const IN_THIS_TAB: Claim = {
+  fact: "answers stay in this browser tab, and a reopened tab can bring them back",
+  en: "Your answers are kept in this browser tab only. Closing the tab clears them, but some browsers can bring back a closed tab with its answers.",
+  es: "Sus respuestas se guardan solo en esta pestaña del navegador. Al cerrarla se borran, pero algunos navegadores pueden volver a abrir una pestaña cerrada con sus respuestas.",
+  doc: [
+    "It keeps your answers only in your browser tab.",
+    "Closing the tab clears them, but some browsers can bring back a closed tab with its answers.",
+    `| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the "How to clear your answers" page wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |`,
+  ],
+};
+
+const ZIP_CODE: Claim = {
+  fact: "the site never saves or sends the ZIP code, but the browser may keep it",
+  en: "This site never saves or sends your ZIP code. Your browser may keep it to fill in forms.",
+  es: "Este sitio nunca guarda ni envía su código postal. Su navegador puede guardarlo para rellenar formularios.",
+  doc: ["| Your ZIP code, when you look up a local agency | Only on the page while you use it | Never saved and never sent by the site. Your browser may keep it on this device, to fill in forms later. |"],
+};
+
+const BROWSER_HISTORY: Claim = {
+  fact: "browser history can show pages, a topic or a state",
+  en: "Your browser's history can show the pages you opened here, and a topic or state you picked.",
+  es: "El historial de su navegador puede mostrar las páginas que abrió aquí, y un tema o un estado que eligió.",
+  doc: [
+    "Your browser's own history, on your device, can show which pages you opened here.",
+    "It can also show a topic or state you picked, because those are in the page address after the # sign.",
+  ],
+};
+
+const WHAT_IT_IS: Claim = {
+  fact: "what the full platform is",
+  en: "The full platform would help people in senior living stay connected, with an AI companion, a staff dashboard, a family app, scores and alerts.",
+  es: "La plataforma completa ayudaría a quienes viven en centros residenciales para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de inteligencia artificial (IA), un panel para el personal, una aplicación para la familia, puntajes y alertas.",
+  doc: ["| The full platform: AI companion, caregiver dashboard, family app, engagement scores, alerts | Planned (design only) | It is written down as a design. No resident, family member or facility uses it. |"],
+};
+
+const ONLY_A_DESIGN: Claim[] = [
+  {
+    fact: "no one uses the full platform",
+    en: "This is only a design. No resident, family or facility uses it.",
+    es: "Es solo un diseño. Ningún residente, ninguna familia ni ningún centro la usa.",
+    doc: ["| The full platform: AI companion, caregiver dashboard, family app, engagement scores, alerts | Planned (design only) | It is written down as a design. No resident, family member or facility uses it. |"],
+  },
+  {
+    fact: "the design is a goal, not a promise",
+    en: "What follows is a goal, not a promise.",
+    es: "Lo que sigue es una meta, no una promesa.",
+    doc: ["It is a design goal, not a working system and not a promise."],
+  },
+];
+
 const OVERVIEW: Claim[] = [
   {
     fact: "the page is general information, not legal advice",
@@ -574,6 +660,7 @@ const OVERVIEW: Claim[] = [
       "It does not send what you type or pick to us or to anyone else.",
     ],
   },
+  VISIT_RECORDS,
   {
     fact: "in short: the full platform is a plan, and no one uses it",
     en: "The full platform, with an AI companion, is only a plan. No one uses it today.",
@@ -598,20 +685,11 @@ const OVERVIEW: Claim[] = [
 const WEBSITE: Claim[] = [
   {
     fact: "the website went online on December 24, 2026",
-    en: "It has been online since December 24, 2026.",
-    es: "Está en línea desde el 24 de diciembre de 2026.",
+    en: "This website has been online since December 24, 2026.",
+    es: "Este sitio web está en línea desde el 24 de diciembre de 2026.",
     doc: ['The free "Find Help" navigator is online at seniors.dougdevitre.org, since 2026-12-24.'],
   },
-  {
-    fact: "answers stay in this browser tab, and a reopened tab can bring them back",
-    en: "Your answers are kept in this browser tab only. Closing the tab clears them, but some browsers can bring back a closed tab with its answers.",
-    es: "Sus respuestas se guardan solo en esta pestaña del navegador. Al cerrarla se borran, pero algunos navegadores pueden volver a abrir una pestaña cerrada con sus respuestas.",
-    doc: [
-      "It keeps your answers only in your browser tab.",
-      "Closing the tab clears them, but some browsers can bring back a closed tab with its answers.",
-      `| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the "How to clear your answers" page wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |`,
-    ],
-  },
+  IN_THIS_TAB,
   {
     fact: "display settings are saved on this device",
     en: "Text size, contrast and language settings are saved on this device so the site looks right next time.",
@@ -621,16 +699,11 @@ const WEBSITE: Claim[] = [
       "| Display settings: text size, high contrast, language | On this device, in this browser | Kept for your next visit |",
     ],
   },
-  {
-    fact: "the site never saves or sends the ZIP code, but the browser may keep it",
-    en: "This site never saves or sends your ZIP code. Your browser may keep it to fill in forms.",
-    es: "Este sitio nunca guarda ni envía su código postal. Su navegador puede guardarlo para rellenar formularios.",
-    doc: ["| Your ZIP code, when you look up a local agency | Only on the page while you use it | Never saved and never sent by the site. Your browser may keep it on this device, to fill in forms later. |"],
-  },
+  ZIP_CODE,
   {
     fact: "the website uses no AI, only simple rules",
     en: "It uses no AI. Simple rules pick the programs you see.",
-    es: "No usa IA. Unas reglas sencillas eligen los programas que usted ve.",
+    es: "No usa inteligencia artificial (IA). Unas reglas sencillas eligen los programas que usted ve.",
     doc: [
       "The navigator does not use AI, analytics or tracking.",
       "Simple, written rules match your answers to programs.",
@@ -655,16 +728,7 @@ const WEBSITE: Claim[] = [
       "It does not receive what you picked.",
     ],
   },
-  {
-    fact: "visit records can hold the internet address and the page, not the answers",
-    en: "Vercel, the company hosting this site, keeps visit records that can include your internet (IP) address and the page you opened, but not your answers.",
-    es: "Vercel, la empresa que aloja este sitio, guarda registros de visitas. Pueden incluir su dirección de internet (IP) y la página que abrió, pero no sus respuestas.",
-    doc: [
-      "The company that hosts the website keeps visit records.",
-      "They can include your internet address and which page you land on or reload.",
-      "They do not show what you pick or answer: the navigator keeps that out of the part of an address that browsers send to a website.",
-    ],
-  },
+  VISIT_RECORDS,
   {
     fact: "we can see some visit records, they can show a rough location, and how long they are kept is not confirmed",
     en: "Those records can also show a rough location. We have not confirmed how long Vercel keeps them. We can see some of those records.",
@@ -689,15 +753,7 @@ const WEBSITE: Claim[] = [
       "So a visit record from before then can show that a Missouri ZIP code was looked up, but not which one.",
     ],
   },
-  {
-    fact: "browser history can show pages, a topic or a state",
-    en: "Your browser's history can show the pages you opened here, and a topic or state you picked.",
-    es: "El historial de su navegador puede mostrar las páginas que abrió aquí, y un tema o un estado que eligió.",
-    doc: [
-      "Your browser's own history, on your device, can show which pages you opened here.",
-      "It can also show a topic or state you picked, because those are in the page address after the # sign.",
-    ],
-  },
+  BROWSER_HISTORY,
   {
     fact: "read aloud uses only voices the browser says are built in, and the phone may still use an online one",
     en: "Read aloud uses only voices that your browser says are built into your device. On some phones, the phone's own speech settings may still use an online voice.",
@@ -734,6 +790,7 @@ const CLEAR: Claim[] = [
     es: "Este botón borra sus respuestas en esta pestaña. También intenta borrarlas en otras pestañas abiertas de este sitio.",
     doc: [`| Your answers: whether someone is in danger, who you are helping, your state, and the help you need. Also yes, no or unsure for age 60+, Medicare and Medicaid. | In this browser tab only | Kept if you refresh the page. Cleared when you close the tab, but a browser that reopens the closed tab can bring them back. "Clear my answers now" on the "How to clear your answers" page wipes them at once. It also asks this site's other open tabs to clear theirs. A tab that is asleep, or that has moved on to another site, can miss that, so check each tab you used. |`],
   },
+  IN_THIS_TAB,
   {
     fact: "on a shared device: clear the answers, then the history and saved form data",
     en: 'On a shared device, press "Clear my answers now" on this page before you close the tab. Then clear your browser history and saved form data.',
@@ -743,10 +800,12 @@ const CLEAR: Claim[] = [
       "Then clear the browser history and saved form data too.",
     ],
   },
+  BROWSER_HISTORY,
+  ZIP_CODE,
   {
     fact: "display settings go when the site's data is cleared",
-    en: "To remove display settings, clear this site's data in your browser settings.",
-    es: "Para quitar las opciones de pantalla, borre los datos de este sitio en la configuración de su navegador.",
+    en: "To remove your text size, contrast and language settings, clear this site's data in your browser settings.",
+    es: "Para quitar las opciones de tamaño de letra, contraste e idioma, borre los datos de este sitio en la configuración de su navegador.",
     doc: [
       "To remove saved display settings, clear this site's data in your browser.",
       'In your browser settings, look for Privacy, then "Clear browsing data" or "Cookies and site data."',
@@ -763,29 +822,8 @@ const CLEAR: Claim[] = [
   },
 ];
 
-/** Both pages about the platform say this, because people can open one of them without seeing the other. */
-const ONLY_A_DESIGN: Claim[] = [
-  {
-    fact: "no one uses the full platform",
-    en: "This is only a design. No resident, family or facility uses it.",
-    es: "Es solo un diseño. Ningún residente, ninguna familia ni ningún centro la usa.",
-    doc: ["| The full platform: AI companion, caregiver dashboard, family app, engagement scores, alerts | Planned (design only) | It is written down as a design. No resident, family member or facility uses it. |"],
-  },
-  {
-    fact: "the design is a goal, not a promise",
-    en: "What follows is a goal, not a promise.",
-    es: "Lo que sigue es una meta, no una promesa.",
-    doc: ["It is a design goal, not a working system and not a promise."],
-  },
-];
-
 const PLATFORM: Claim[] = [
-  {
-    fact: "what the full platform is",
-    en: "It would help people in senior living stay connected, with an AI companion, a staff dashboard, a family app, scores and alerts.",
-    es: "Ayudaría a quienes viven en centros residenciales para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de IA, un panel para el personal, una aplicación para la familia, puntajes y alertas.",
-    doc: ["| The full platform: AI companion, caregiver dashboard, family app, engagement scores, alerts | Planned (design only) | It is written down as a design. No resident, family member or facility uses it. |"],
-  },
+  WHAT_IT_IS,
   ...ONLY_A_DESIGN,
   {
     fact: "full records of talks, memories and staff notes would be kept",
@@ -897,6 +935,16 @@ const PLATFORM: Claim[] = [
     doc: ["If the same conversation raises any other alert, even for an emergency, that alert goes to staff only too."],
   },
   {
+    fact: "who could read full talks is not decided",
+    en: "Some of this is not decided, such as who could read full talks.",
+    es: "Parte de esto no se ha decidido, como quién podría leer las conversaciones completas.",
+    doc: [
+      "One option in the design conflicts with this.",
+      "## 10. Questions still open",
+      "Whether supervisors could read full transcripts, with a reason on record, is also open.",
+    ],
+  },
+  {
     fact: "residents are told the companion is a computer program",
     en: "Residents would be told that the AI is a computer program.",
     es: "Se les diría a los residentes que la IA es un programa de computadora.",
@@ -996,6 +1044,7 @@ const PLATFORM: Claim[] = [
 ];
 
 const AI: Claim[] = [
+  WHAT_IT_IS,
   ...ONLY_A_DESIGN,
   {
     fact: "the companion would use an Anthropic model, by chat or phone",
@@ -1046,8 +1095,8 @@ const AI: Claim[] = [
   },
   {
     fact: "a score is not a diagnosis and never changes care",
-    en: "A score would not be a diagnosis, and would never change care on its own.",
-    es: "Un puntaje no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
+    en: "The score for how connected a resident seems would not be a diagnosis, and would never change care on its own.",
+    es: "El puntaje de qué tan conectado parece estar un residente no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
     doc: [
       '"Access For Seniors does not diagnose loneliness".',
       "Scores never cause automatic changes to care.",
@@ -1116,8 +1165,8 @@ const GAPS: Claim[] = [
   // Not in place. Take a point off the page only when docs/trust.md says it is done.
   {
     fact: "not in place: HIPAA compliance",
-    en: "We do not claim HIPAA compliance.",
-    es: "No afirmamos cumplir con HIPAA.",
+    en: "We do not claim HIPAA compliance. HIPAA is the US health-privacy law.",
+    es: "No afirmamos cumplir con HIPAA. HIPAA es la ley de privacidad de la salud de EE. UU.",
     doc: ["Access For Seniors does not claim HIPAA compliance (HIPAA is the US health-privacy law)."],
   },
   {
@@ -1137,7 +1186,7 @@ const GAPS: Claim[] = [
   },
   {
     fact: "not in place: a privacy phone line or email",
-    en: "We have no privacy phone line or privacy email.",
+    en: "We have no phone line or email for privacy questions.",
     es: "No tenemos teléfono ni correo electrónico para temas de privacidad.",
     doc: [
       "## 10. Questions still open",
@@ -1181,7 +1230,7 @@ const GAPS: Claim[] = [
   {
     fact: "open: what outside companies keep and AI training",
     en: "What outside companies would keep, and if they could use it to train AI",
-    es: "Qué guardarían las empresas externas, y si podrían usarlo para entrenar IA",
+    es: "Qué guardarían las empresas externas, y si podrían usarlo para entrenar inteligencia artificial (IA)",
     doc: [
       "## 10. Questions still open",
       "Nothing says what Anthropic, ElevenLabs, Twilio, Clerk or AWS keep, or for how long.",
@@ -1208,8 +1257,8 @@ const GAPS: Claim[] = [
   },
   {
     fact: "open: asking for a copy",
-    en: "How to ask for a copy of your information",
-    es: "Cómo pedir una copia de su información",
+    en: "How people would ask for a copy of their information",
+    es: "Cómo se pediría una copia de la información",
     doc: [
       "## 10. Questions still open",
       "No route is set for asking for a copy of your data, or for checking who is asking.",
@@ -1265,6 +1314,12 @@ const GAPS: Claim[] = [
 
 const QUESTIONS: Claim[] = [
   {
+    fact: "no phone line or email for privacy questions",
+    en: "We have no phone line or email for privacy questions.",
+    es: "No tenemos teléfono ni correo electrónico para temas de privacidad.",
+    doc: ["## 11. How to report a problem", "There is no privacy phone line or privacy email yet."],
+  },
+  {
     fact: "posts on GitHub are public",
     en: "Ask a question, or tell us if something here is wrong. Posts are public and need a free account. Leave out names, health details and anything private.",
     es: "Haga una pregunta, o díganos si algo aquí es incorrecto. Lo que se escribe allí es público y requiere una cuenta gratuita. No incluya nombres, datos de salud ni nada privado.",
@@ -1275,7 +1330,7 @@ const QUESTIONS: Claim[] = [
   },
   {
     fact: "security problems go to the policy, not to a public post",
-    en: "Found a security problem? Follow this policy. Please don't post it in public.",
+    en: "Found a security problem on this website? Follow this policy. Please don't post it in public.",
     es: "¿Encontró una falla de seguridad en este sitio web? Siga esta política. Por favor, no publique los detalles.",
     doc: [
       "A security problem: follow `SECURITY.md`.",
@@ -1341,11 +1396,12 @@ describe("the pages and docs/trust.md say the same thing", () => {
     // Every paragraph and point the pages show, however it ends. Checked elsewhere in this file: the headings (HEADINGS),
     // the button and links (BUTTON_AND_LINKS), and the message that shows after a press (DONE).
     const next = { en: "Next:", es: "Siguiente:" }[lang];
+    const see = { en: / See \.$/, es: / Vea \.$/ }[lang]; // what is left of "See …" without its link
     const unchecked = PAGES.flatMap((path) => {
       const { unmount } = renderAt(path, lang);
       const main = screen.getByRole("main");
       main.querySelectorAll("a, button").forEach((e) => e.remove());
-      const points = [...main.querySelectorAll("p, li")].map((e) => e.textContent!.trim()).filter((s) => s !== next && !DATE_LINE[lang].test(s));
+      const points = [...main.querySelectorAll("p, li")].map((e) => e.textContent!.trim().replace(see, "")).filter((s) => s !== next && !DATE_LINE[lang].test(s));
       main.querySelectorAll("p, li, h1, h2").forEach((e) => e.remove());
       expect(main.textContent, `words outside a paragraph, point, heading, link or button on ${path}`).toBe("");
       unmount();
@@ -1370,11 +1426,11 @@ describe("the pages and docs/trust.md say the same thing", () => {
     // To change one, change it here too, on purpose.
     const honest = [
       "We do not claim HIPAA compliance, and we have no security certification. HIPAA is the US health-privacy law.",
-      "We do not claim HIPAA compliance.",
+      "We do not claim HIPAA compliance. HIPAA is the US health-privacy law.",
       "We have no security certification or outside audit, such as a SOC 2 report.",
       "We have no signed health-privacy contract (a business associate agreement, or BAA) with a facility or outside company.",
       "No afirmamos cumplir con HIPAA, y no tenemos ninguna certificación de seguridad. HIPAA es la ley de privacidad de la salud de EE. UU.",
-      "No afirmamos cumplir con HIPAA.",
+      "No afirmamos cumplir con HIPAA. HIPAA es la ley de privacidad de la salud de EE. UU.",
       "No tenemos ninguna certificación de seguridad ni auditoría externa, como un informe SOC 2.",
       "No tenemos ningún contrato firmado de privacidad de la salud (en inglés, business associate agreement o BAA) con un centro ni con una empresa externa.",
     ];

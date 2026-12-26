@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { NavLink, useLocation, useNavigationType } from "react-router";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { Link, matchPath, useLocation, useNavigationType } from "react-router";
 import { TRUST_PAGES } from "../data/trustPages";
 import { useT } from "../lib/NavigatorContext";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconName, WithIcon } from "./Icon";
 
 const BUTTON = "flex min-h-12 w-full items-center justify-center gap-[0.5em] rounded-lg border-2 border-brand bg-surface px-3 font-bold text-brand sm:hidden";
 
@@ -11,78 +11,94 @@ const BUTTON = "flex min-h-12 w-full items-center justify-center gap-[0.5em] rou
  * "Menu" button, with the pages on information and AI under them. The list opens in the page itself, right
  * after the button: nothing is covered, and what comes next with the Tab key is what comes next on the screen.
  *
- * It closes when another page or step opens (a link, or the browser's Back button), on Escape, and with the
+ * It closes when a page or a step opens (from a link, or the browser's Back button), on Escape, and with the
  * button at the end of the list. `toPageStart` scrolls to the top and moves the focus to the page's heading.
  */
 export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
   const { t } = useT();
-  const { pathname, key } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const inPlace = useNavigationType() === "REPLACE";
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  /** Where the focus goes once the list is gone. */
-  const afterClose = useRef<(() => void) | null>(null);
+  const firstRef = useRef<HTMLLIElement>(null);
+  const lastPress = useRef(-Infinity);
+  /** Closed with a button or Escape, not by opening a page. */
+  const byHand = useRef(false);
 
   // Closed in the same step as the page change, so the new page is in its final place when the focus moves to it.
-  // A filter on "All programs" changes the address too, but in place: the page must not jump while someone uses it.
-  const [lastKey, setLastKey] = useState(key);
-  if (key !== lastKey) {
-    setLastKey(key);
-    if (!inPlace) setOpen(false);
+  // A choice in the program list changes the address too, but in place: the page must not jump while someone uses it.
+  const [last, setLast] = useState({ key, hash });
+  if (key !== last.key) {
+    setLast({ key, hash });
+    if (!inPlace || hash === last.hash) setOpen(false);
   }
 
   useEffect(() => {
-    if (open) return;
-    afterClose.current?.();
-    afterClose.current = null;
+    if (!open) return;
+    // On a small phone with large text, the list can open below the edge of the screen, as if nothing had happened.
+    firstRef.current?.scrollIntoView?.({ block: "nearest" });
+    // The focus may be in the list, which has just gone away.
+    return () => {
+      if (byHand.current) buttonRef.current?.focus();
+      else toPageStart();
+      byHand.current = false;
+    };
   }, [open]);
 
-  const close = (then: () => void) => {
-    afterClose.current = then;
+  const close = () => {
+    byHand.current = true;
     setOpen(false);
   };
-  const backToButton = () => close(() => buttonRef.current?.focus());
 
-  const item = (to: string, icon: IconName, label: string) => (
-    <NavLink
-      to={to}
-      end
-      onClick={() => {
-        // A link to the page that is already open changes no page, so the menu closes here.
-        if (open && to === pathname) close(toPageStart);
-      }}
-      className={({ isActive }) =>
-        `flex min-h-12 items-center gap-[0.5em] rounded-md px-3 py-1 font-semibold sm:inline-flex sm:min-h-11 ${
-          isActive ? "bg-brand text-brand-ink no-underline" : "text-brand"
-        }`
-      }
-    >
-      <Icon name={icon} />
-      {label}
-    </NavLink>
-  );
+  // Some people tap everything twice, and a shaky hand can too. The second tap would undo the first one, or press
+  // what has just moved under the finger.
+  const skipSecondTap = (e: MouseEvent) => {
+    if (e.timeStamp - lastPress.current < 400) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    lastPress.current = e.timeStamp;
+  };
+
+  const item = (to: string, icon: IconName, label: string) => {
+    const here = matchPath(to, pathname) !== null;
+    return (
+      // The drawings are left out where they would push the row onto a second line, such as on a tablet.
+      <Link
+        to={to}
+        aria-current={here ? "page" : undefined}
+        className={`flex min-h-12 items-center rounded-md px-[12px] py-1 font-semibold break-words sm:inline-flex sm:min-h-11 sm:max-lg:[&_svg]:hidden ${
+          here ? "bg-brand text-brand-ink no-underline" : "text-brand"
+        }`}
+      >
+        <WithIcon icon={icon}>{label}</WithIcon>
+      </Link>
+    );
+  };
 
   return (
     <nav
       aria-label={t.nav.label}
       onKeyDown={(e) => {
-        if (open && e.key === "Escape") backToButton();
+        if (open && e.key === "Escape") close();
       }}
+      onClickCapture={skipSecondTap}
       className="mx-auto max-w-5xl px-4 pb-3 sm:pb-2"
     >
-      <button ref={buttonRef} type="button" aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(!open)} className={BUTTON}>
+      <button ref={buttonRef} type="button" aria-expanded={open} aria-controls="main-menu" onClick={open ? close : () => setOpen(true)} className={BUTTON}>
         <Icon name={open ? "close" : "menu"} />
         {t.nav.menu}
       </button>
       <ul id="main-menu" className={`${open ? "my-2 space-y-1" : "hidden"} sm:my-0 sm:flex sm:flex-wrap sm:gap-1 sm:space-y-0`}>
-        <li>{item("/", "home", t.nav.home)}</li>
+        <li ref={firstRef}>{item("/", "home", t.nav.home)}</li>
         <li>{item("/find-help", "search", t.nav.findHelp)}</li>
         <li>{item("/programs", "list", t.nav.programs)}</li>
         <li>{item("/help-now", "alert", t.nav.urgent)}</li>
         <li>{item("/about", "info", t.nav.about)}</li>
         <li className="border-t border-line pt-1 sm:hidden">
           {item("/trust", "folder", t.trust.title)}
-          <ul className="mt-1 ml-5 space-y-1 border-l-2 border-line pl-2">
+          {/* Indents in px: they don't grow with the text, so large words keep their room. */}
+          <ul className="mt-1 ml-[20px] space-y-1 border-l-2 border-line pl-[8px]">
             {TRUST_PAGES.map(({ id, icon }) => (
               <li key={id}>{item(`/trust/${id}`, icon, t.trust[id].title)}</li>
             ))}
@@ -90,7 +106,7 @@ export function MainMenu({ toPageStart }: { toPageStart: () => void }) {
         </li>
       </ul>
       {open && (
-        <button type="button" onClick={backToButton} className={BUTTON}>
+        <button type="button" onClick={close} className={BUTTON}>
           <Icon name="close" />
           {t.nav.close}
         </button>

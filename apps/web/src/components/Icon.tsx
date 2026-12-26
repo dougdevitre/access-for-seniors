@@ -40,16 +40,20 @@ export const DRAWINGS = {
   shield: "M12 3 4.5 5.8v5.7c0 4.6 2.8 7.9 7.5 9.5 4.7-1.6 7.5-4.9 7.5-9.5V5.8z",
   speaker: "M3.5 9.5h4L12.5 5v14l-5-4.5h-4zM16 9.2c1.4 1.7 1.4 3.9 0 5.6M18.8 6.5c3 3.3 3 7.7 0 11",
   stop: "M6 6h12v12H6z",
-  toggle: "M8 7h8a5 5 0 0 1 0 10H8A5 5 0 0 1 8 7M16 10.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6",
   trash: "M4 7h16M9 7V3.5h6V7M6 7l1 14h10l1-14M10 11v6M14 11v6",
 } as const;
 
 export type IconName = keyof typeof DRAWINGS;
 
-/** Sized in "em", so it grows with the words when someone picks a larger text size. */
+/**
+ * Sized in "em", so it grows with the words when someone picks a larger text size. The width and height are for
+ * phones too old to read that size from the style sheet: without them, a drawing would fill their whole screen.
+ */
 export function Icon({ name, className = "" }: { name: IconName; className?: string }) {
   return (
     <svg
+      width="24"
+      height="24"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

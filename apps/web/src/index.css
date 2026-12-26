@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Tailwind makes a style for every class name it finds, even a plain word in a comment. Only the app's own code counts. */
+@import "tailwindcss" source("./");
+@source not "./test";
+@source not "./**/*.test.*";
 
 /*
  * Design tokens. Colors are CSS variables so high-contrast mode can swap them

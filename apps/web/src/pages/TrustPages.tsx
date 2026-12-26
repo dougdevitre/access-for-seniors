@@ -10,7 +10,7 @@ import { clearOtherPages } from "../lib/storage";
 import { usePageTitle } from "../lib/usePageTitle";
 
 /** Change this date when the text on any of these pages changes. */
-export const TRUST_LAST_UPDATED = "2026-12-25";
+export const TRUST_LAST_UPDATED = "2026-12-26";
 
 const REPO = "https://github.com/dougdevitre/access-for-seniors";
 /** The project's GitHub pages, which are in English. */
@@ -27,7 +27,8 @@ const GITHUB = {
  * the same thing.
  *
  * People can open any of these pages from a link, without seeing the others. So each one has to be true on its
- * own: a page about the platform says in its heading that it is planned and not in use.
+ * own: a page about the platform says in its heading that it is planned and not in use, and a line that another
+ * page's words depend on is shown on both.
  */
 export function TrustPage() {
   const { t } = useT();
@@ -39,16 +40,17 @@ export function TrustPage() {
         <h2 id="short" className="text-[1.4rem] font-bold">
           {short.title}
         </h2>
-        <Bullets items={short.items} />
+        <Bullets items={[short.items[0]!, t.about.privacy.host, ...short.items.slice(1)]} />
       </section>
-      <section aria-labelledby="more" className="no-print space-y-3">
+      {/* On paper too, so that a printed copy says there is more. */}
+      <section aria-labelledby="more" className="space-y-3">
         <h2 id="more" className="text-[1.4rem] font-bold">
           {more}
         </h2>
-        <ul className="space-y-3">
+        <ul className="space-y-3 print:space-y-1">
           {TRUST_PAGES.map(({ id, icon }) => (
             <li key={id}>
-              <Link to={`/trust/${id}`} className="card block rounded-lg border border-line bg-surface p-4 font-bold hover:border-brand">
+              <Link to={`/trust/${id}`} className="card block rounded-lg border border-line bg-surface p-4 font-bold hover:border-brand print:p-1">
                 <WithIcon icon={icon}>{t.trust[id].title}</WithIcon>
               </Link>
             </li>
@@ -99,7 +101,8 @@ function TrustFrame({ icon, title, back = false, children }: { icon: IconName; t
         {back && (
           <p className="no-print">
             <Link to="/trust" className="inline-flex min-h-11 items-center gap-[0.5em]">
-              <Icon name="arrow" className="rotate-180" />
+              {/* Turned around with the older of two ways, because Chrome before version 104 knows only that one. */}
+              <Icon name="arrow" className="[transform:rotate(180deg)]" />
               {t.trust.title}
             </Link>
           </p>
@@ -131,6 +134,7 @@ function Website() {
 function Clear() {
   const { t } = useT();
   const c = t.trust.clear;
+  const { history, zip } = t.trust.website;
   const { resetAnswers } = useNavigator();
   const [cleared, setCleared] = useState(false);
   const doneRef = useRef<HTMLParagraphElement>(null);
@@ -160,20 +164,25 @@ function Clear() {
           {cleared && c.done}
         </p>
       </div>
-      <Bullets items={c.items} />
+      {/* Why to clear them, then what to do, then what else can stay behind. */}
+      <Bullets items={[t.about.privacy.answers, c.items[0]!, history, zip, ...c.items.slice(1)]} />
     </>
   );
 }
 
 function Platform() {
   const { t } = useT();
-  const { intro, parts } = t.trust.platform;
+  const { intro, undecided, parts } = t.trust.platform;
   return (
     <>
       <p>{intro}</p>
       <OnlyPlanned />
-      <Part icon="folder" {...parts[0]!} />
-      <Part icon="toggle" {...parts[1]!} />
+      <Part icon="folder" {...parts[0]!}>
+        <p>
+          {undecided} <See id="gaps" />
+        </p>
+      </Part>
+      <Part icon="question" {...parts[1]!} />
     </>
   );
 }
@@ -183,8 +192,11 @@ function Ai() {
   const { parts } = t.trust.ai;
   return (
     <>
-      <OnlyPlanned />
-      <Part icon="list" {...parts[0]!} />
+      <p>{t.trust.platform.intro}</p>
+      {/* The tests are real, so they stay outside the frame. */}
+      <OnlyPlanned>
+        <Part icon="list" {...parts[0]!} />
+      </OnlyPlanned>
       <Part icon="search" {...parts[1]!} />
     </>
   );
@@ -196,41 +208,70 @@ function Gaps() {
   return (
     <>
       <Part icon="no" title={notYet.title} items={SPANISH_REVIEWED ? notYet.items : [...notYet.items, notYet.spanish]} />
-      <Part icon="question" title={open.title} items={open.items}>
-        <p>{open.intro}</p>
-      </Part>
+      <Part
+        icon="question"
+        title={open.title}
+        intro={
+          <>
+            {open.intro} <See id="platform" />
+          </>
+        }
+        items={open.items}
+      />
     </>
   );
 }
 
 function Questions() {
   const { t } = useT();
-  return (["issues", "security", "full"] as const).map((k) => (
-    <div key={k}>
-      <NewTabLink href={GITHUB[k]} hrefLang="en" className="inline-flex min-h-11 items-center font-semibold">
-        <WithIcon icon="external">{t.trust.questions[k].link}</WithIcon>
-      </NewTabLink>
-      <p>{t.trust.questions[k].text}</p>
-    </div>
-  ));
+  const q = t.trust.questions;
+  return (
+    <>
+      <p>{q.intro}</p>
+      {(["issues", "security", "full"] as const).map((k) => (
+        <div key={k}>
+          <NewTabLink href={GITHUB[k]} hrefLang="en" className="inline-flex min-h-11 items-center font-semibold">
+            <WithIcon icon="external">{q[k].link}</WithIcon>
+          </NewTabLink>
+          <p>{q[k].text}</p>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** "See", and a link to another of these pages. */
+function See({ id }: { id: TrustPageId }) {
+  const { t } = useT();
+  return (
+    <>
+      {t.trust.see} <Link to={`/trust/${id}`}>{t.trust[id].title}</Link>.
+    </>
+  );
 }
 
 /** The dashed frame sets a plan apart from what is real. The words say it too, here and in the page's heading. */
-function OnlyPlanned() {
+function OnlyPlanned({ children }: { children?: ReactNode }) {
   const { t } = useT();
-  return <p className="rounded-xl border-2 border-dashed border-muted bg-surface p-5 font-bold">{t.trust.platform.status}</p>;
+  return (
+    <div className="space-y-5 rounded-xl border-2 border-dashed border-muted bg-surface p-5">
+      <p className="font-bold">{t.trust.platform.status}</p>
+      {children}
+    </div>
+  );
 }
 
-/** A heading and its points, with anything that goes between them. */
-function Part({ icon, title, items, children }: { icon: IconName; title: string; items: string[]; children?: ReactNode }) {
+/** A heading and its points, with anything that goes before or after the points. */
+function Part({ icon, title, intro, items, children }: { icon: IconName; title: string; intro?: ReactNode; items: string[]; children?: ReactNode }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="space-y-3">
       <h2 id={id} className="text-[1.4rem] font-bold print:break-after-avoid">
         <WithIcon icon={icon}>{title}</WithIcon>
       </h2>
-      {children}
+      {intro && <p>{intro}</p>}
       <Bullets items={items} />
+      {children}
     </section>
   );
 }

@@ -4,7 +4,7 @@ This page explains what Access For Seniors does with information, how consent wo
 
 It is for older adults, their families, and organizations that may use the platform. Examples are senior-living facilities and Area Agencies on Aging.
 
-A shorter version is on the website, in English and Spanish: [How we handle information and AI](https://seniors.dougdevitre.org/trust) and the six short pages it links to. This page has the detail, the sources and the main open questions.
+A shorter version is on the website, in English and Spanish: [How we handle information and AI](https://seniors.dougdevitre.org/trust) and the short pages it links to. This page has the detail, the sources and the main open questions.
 
 This page is educational information only. It is not legal, medical or financial advice. If anyone is in danger, call **911**. For crisis support, call or text **988**.
 

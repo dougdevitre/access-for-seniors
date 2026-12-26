@@ -25,6 +25,9 @@ export function Layout({ children }: { children: ReactNode }) {
     const h1 = mainRef.current?.querySelector("h1");
     h1?.setAttribute("tabindex", "-1");
     h1?.focus();
+    // On a small phone the heading can be below the first screen. The browser scrolls to what gets the focus, but
+    // not when it has the focus already, as when the menu has just closed and called this too.
+    h1?.scrollIntoView?.({ block: "nearest" });
   };
 
   useEffect(() => {

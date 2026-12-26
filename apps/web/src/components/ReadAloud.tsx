@@ -165,7 +165,7 @@ export function ReadAloud({ getRoots }: { getRoots: () => Element[] }) {
       <button
         type="button"
         onClick={reading ? stop : start}
-        className={`inline-flex min-h-11 items-center gap-[0.4em] rounded-md border px-3 font-semibold ${
+        className={`inline-flex min-h-11 items-center gap-[0.25em] rounded-md border pr-3 pl-2 font-semibold ${
           reading ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink"
         }`}
       >

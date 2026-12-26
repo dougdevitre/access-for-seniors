@@ -50,7 +50,7 @@ export function HelpNowPage() {
 
       <section aria-labelledby="crisis-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
         <h2 id="crisis-title" className="text-[1.4rem] font-bold">
-          <WithIcon icon="heart">{h.crisisTitle}</WithIcon>
+          <WithIcon icon="chat">{h.crisisTitle}</WithIcon>
         </h2>
         <p>{h.crisisBody}</p>
         <ContactLink contact={CRISIS_988_CALL} prominent />
@@ -102,7 +102,7 @@ export function HelpNowPage() {
         <ContactLink contact={REPORT_FRAUD_FTC} />
         <ContactLink contact={REPORT_FRAUD_IC3} />
         <p className="text-muted">
-          <NewTabLink href={SCAM_SOURCE} className="inline-flex">
+          <NewTabLink href={SCAM_SOURCE} className="inline-flex align-top">
             <WithIcon icon="external">{h.scamSource}</WithIcon>
           </NewTabLink>
         </p>

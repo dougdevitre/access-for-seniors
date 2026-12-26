@@ -18,7 +18,7 @@ export function ContactLink({ contact: raw, prominent = false }: Props) {
   const labelLang = contact.labelLang && contact.labelLang !== lang ? contact.labelLang : undefined;
   const base = prominent
     ? "btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:underline"
-    : "inline-flex font-semibold";
+    : "inline-flex align-top font-semibold";
 
   let link;
   if (contact.kind === "phone") {

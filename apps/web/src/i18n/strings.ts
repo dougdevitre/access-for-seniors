@@ -292,7 +292,7 @@ const en = {
     what1:
       "Access for Seniors helps older adults, families and caregivers find free and low-cost programs for meals, rides, Medicare, help at home, caregiver support and safety. It is part of Access To, a set of open-source tools for the access gaps that matter most.",
     what2:
-      "This page shows national programs everywhere, plus extra state programs where we have checked them (Missouri so far). Rules and availability vary by state and area, so the list is a starting point, not a decision about eligibility.",
+      "The program list shows national programs everywhere, plus extra state programs where we have checked them (Missouri so far). Rules and availability vary by state and area, so the list is a starting point, not a decision about eligibility.",
     privacyTitle: "Your privacy",
     /** Shown on this page in this order, and by name on the trust pages (TrustPages.tsx). */
     privacy: {
@@ -331,6 +331,7 @@ const en = {
     updated: (date: string) => `Last updated in ${date}.`,
     more: "Read more",
     next: "Next:",
+    see: "See",
 
     short: {
       title: "The short version",
@@ -342,8 +343,8 @@ const en = {
     },
 
     website: {
-      title: "This website (online)",
-      intro: "It has been online since December 24, 2026.",
+      title: "Your privacy on this website",
+      intro: "This website has been online since December 24, 2026.",
       keeps: "What it keeps",
       zip: "This site never saves or sends your ZIP code. Your browser may keep it to fill in forms.",
       doesNot: "What it does not do",
@@ -363,15 +364,16 @@ const en = {
       done: "The answers in this tab are cleared. If you used this site in another tab, check that they are gone there too. On a shared device, also clear your browser history.",
       items: [
         "On a shared device, press \"Clear my answers now\" on this page before you close the tab. Then clear your browser history and saved form data.",
-        "To remove display settings, clear this site's data in your browser settings.",
+        "To remove your text size, contrast and language settings, clear this site's data in your browser settings.",
         "To leave less behind next time, use private browsing, and close the private window when you are done.",
       ],
     },
 
     platform: {
       title: "The full platform (planned, not in use)",
-      intro: "It would help people in senior living stay connected, with an AI companion, a staff dashboard, a family app, scores and alerts.",
+      intro: "The full platform would help people in senior living stay connected, with an AI companion, a staff dashboard, a family app, scores and alerts.",
       status: "This is only a design. No resident, family or facility uses it. What follows is a goal, not a promise.",
+      undecided: "Some of this is not decided, such as who could read full talks.",
       parts: [
         {
           title: "What it would keep, and who would see it",
@@ -410,7 +412,7 @@ const en = {
             "AI would also rate each talk, read staff notes, write short notes to family, and predict who may soon take part less. It could also lead group talks between residents. Staff could use AI to look up residents. The design does not ask residents for a yes to that.",
             "It would be told not to give medical or legal advice. It could still be wrong.",
             "If certain words point to danger, a fixed safety message would come first, and staff would be alerted. Some danger words could be missed, and then staff might not be alerted.",
-            "A score would not be a diagnosis, and would never change care on its own.",
+            "The score for how connected a resident seems would not be a diagnosis, and would never change care on its own.",
           ],
         },
         {
@@ -430,10 +432,10 @@ const en = {
       notYet: {
         title: "What is not in place",
         items: [
-          "We do not claim HIPAA compliance.",
+          "We do not claim HIPAA compliance. HIPAA is the US health-privacy law.",
           "We have no security certification or outside audit, such as a SOC 2 report.",
           "We have no signed health-privacy contract (a business associate agreement, or BAA) with a facility or outside company.",
-          "We have no privacy phone line or privacy email.",
+          "We have no phone line or email for privacy questions.",
           "No person has checked the Missouri agency list in our ZIP code search yet.",
         ],
         /** Shown only while SPANISH_REVIEWED is false. */
@@ -447,7 +449,7 @@ const en = {
           "What outside companies would keep, and if they could use it to train AI",
           "Where the information would be stored",
           "How people would be told about a data breach",
-          "How to ask for a copy of your information",
+          "How people would ask for a copy of their information",
           "How a resident could say no to the score",
           "How a resident would see or correct what the AI remembers",
           "Which privacy protections a facility could turn off. The design allows it, but does not say which ones.",
@@ -458,12 +460,13 @@ const en = {
     },
 
     questions: {
-      title: "Questions and problems",
+      title: "Questions about this website",
+      intro: "We have no phone line or email for privacy questions.",
       issues: {
         link: "Post on GitHub",
         text: "Ask a question, or tell us if something here is wrong. Posts are public and need a free account. Leave out names, health details and anything private.",
       },
-      security: { link: "Security policy on GitHub", text: "Found a security problem? Follow this policy. Please don't post it in public." },
+      security: { link: "Security policy on GitHub", text: "Found a security problem on this website? Follow this policy. Please don't post it in public." },
       full: { link: "Full version of these pages on GitHub", text: "More detail, the sources and more open questions." },
     },
   },
@@ -757,7 +760,7 @@ const es: Strings = {
     what1:
       "Access for Seniors ayuda a personas mayores, familias y cuidadores a encontrar programas gratuitos o de bajo costo de comidas, transporte, Medicare, ayuda en casa, apoyo para cuidadores y seguridad. Es parte de Access To, un conjunto de herramientas de código abierto para las brechas de acceso que más importan.",
     what2:
-      "Esta página muestra programas nacionales en todas partes, y además programas estatales donde los hemos revisado (por ahora, Missouri). Las reglas y la disponibilidad cambian según el estado y la zona, así que la lista es un punto de partida, no una decisión sobre quién califica.",
+      "La lista de programas muestra programas nacionales en todas partes, y además programas estatales donde los hemos revisado (por ahora, Missouri). Las reglas y la disponibilidad cambian según el estado y la zona, así que la lista es un punto de partida, no una decisión sobre quién califica.",
     privacyTitle: "Su privacidad",
     privacy: {
       noTracking: "No pide iniciar sesión, no tiene anuncios, no rastrea y no usa cookies.",
@@ -790,6 +793,7 @@ const es: Strings = {
     updated: (date: string) => `Última actualización: ${date}.`,
     more: "Más información",
     next: "Siguiente:",
+    see: "Vea",
 
     short: {
       title: "En pocas palabras",
@@ -801,12 +805,12 @@ const es: Strings = {
     },
 
     website: {
-      title: "Este sitio web (en línea)",
-      intro: "Está en línea desde el 24 de diciembre de 2026.",
+      title: "Su privacidad en este sitio web",
+      intro: "Este sitio web está en línea desde el 24 de diciembre de 2026.",
       keeps: "Qué guarda",
       zip: "Este sitio nunca guarda ni envía su código postal. Su navegador puede guardarlo para rellenar formularios.",
       doesNot: "Qué no hace",
-      noAi: "No usa IA. Unas reglas sencillas eligen los programas que usted ve.",
+      noAi: "No usa inteligencia artificial (IA). Unas reglas sencillas eligen los programas que usted ve.",
       others: "Qué pueden ver otros",
       hostMore:
         "Esos registros también pueden mostrar una ubicación aproximada. No hemos confirmado cuánto tiempo los guarda Vercel. Nosotros podemos ver algunos de esos registros.",
@@ -822,15 +826,16 @@ const es: Strings = {
       done: "Las respuestas de esta pestaña se borraron. Si usó este sitio en otra pestaña, compruebe que también se borraron allí. En un dispositivo compartido, borre también el historial del navegador.",
       items: [
         "En un dispositivo compartido, presione «Borrar mis respuestas ahora» en esta página antes de cerrar la pestaña. Después, borre el historial del navegador y los datos de formularios guardados.",
-        "Para quitar las opciones de pantalla, borre los datos de este sitio en la configuración de su navegador.",
+        "Para quitar las opciones de tamaño de letra, contraste e idioma, borre los datos de este sitio en la configuración de su navegador.",
         "Para dejar menos rastro la próxima vez, use la navegación privada y cierre la ventana privada al terminar.",
       ],
     },
 
     platform: {
       title: "La plataforma completa (planificada, no está en uso)",
-      intro: "Ayudaría a quienes viven en centros residenciales para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de IA, un panel para el personal, una aplicación para la familia, puntajes y alertas.",
+      intro: "La plataforma completa ayudaría a quienes viven en centros residenciales para personas mayores a mantenerse en contacto con los demás. Tendría un acompañante de inteligencia artificial (IA), un panel para el personal, una aplicación para la familia, puntajes y alertas.",
       status: "Es solo un diseño. Ningún residente, ninguna familia ni ningún centro la usa. Lo que sigue es una meta, no una promesa.",
+      undecided: "Parte de esto no se ha decidido, como quién podría leer las conversaciones completas.",
       parts: [
         {
           title: "Qué guardaría y quién lo vería",
@@ -869,7 +874,7 @@ const es: Strings = {
             "La IA también calificaría cada conversación, leería las notas del personal, escribiría notas breves para la familia y predeciría quién podría empezar a participar menos. También podría moderar conversaciones en grupo entre residentes. El personal podría usar IA para consultar datos de los residentes. El diseño no prevé pedir permiso a los residentes para eso.",
             "La IA tendría instrucciones de no dar consejos médicos ni legales. Aun así, podría equivocarse.",
             "Si ciertas palabras indicaran peligro, primero saldría un mensaje de seguridad fijo y se avisaría al personal. Algunas palabras de peligro podrían pasarse por alto, y entonces quizás no se avisaría al personal.",
-            "Un puntaje no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
+            "El puntaje de qué tan conectado parece estar un residente no sería un diagnóstico, y nunca cambiaría la atención por sí solo.",
           ],
         },
         {
@@ -889,7 +894,7 @@ const es: Strings = {
       notYet: {
         title: "Qué falta todavía",
         items: [
-          "No afirmamos cumplir con HIPAA.",
+          "No afirmamos cumplir con HIPAA. HIPAA es la ley de privacidad de la salud de EE. UU.",
           "No tenemos ninguna certificación de seguridad ni auditoría externa, como un informe SOC 2.",
           "No tenemos ningún contrato firmado de privacidad de la salud (en inglés, business associate agreement o BAA) con un centro ni con una empresa externa.",
           "No tenemos teléfono ni correo electrónico para temas de privacidad.",
@@ -902,10 +907,10 @@ const es: Strings = {
         intro: "Estas son algunas de las preguntas abiertas sobre la plataforma completa, que es solo un plan.",
         items: [
           "Cuánto tiempo se guardarían algunos registros, como los perfiles y las fotos",
-          "Qué guardarían las empresas externas, y si podrían usarlo para entrenar IA",
+          "Qué guardarían las empresas externas, y si podrían usarlo para entrenar inteligencia artificial (IA)",
           "Dónde se guardaría la información",
           "Cómo se avisaría a las personas de una filtración de datos",
-          "Cómo pedir una copia de su información",
+          "Cómo se pediría una copia de la información",
           "Cómo podría un residente decir que no al puntaje",
           "Cómo vería o corregiría un residente lo que la IA recuerda",
           "Qué protecciones de privacidad podría desactivar un centro. El diseño lo permite, pero no dice cuáles.",
@@ -916,7 +921,8 @@ const es: Strings = {
     },
 
     questions: {
-      title: "Preguntas y problemas",
+      title: "Preguntas sobre este sitio web",
+      intro: "No tenemos teléfono ni correo electrónico para temas de privacidad.",
       issues: {
         link: "Página de GitHub (en inglés) para publicar un mensaje",
         text: "Haga una pregunta, o díganos si algo aquí es incorrecto. Lo que se escribe allí es público y requiere una cuenta gratuita. No incluya nombres, datos de salud ni nada privado.",

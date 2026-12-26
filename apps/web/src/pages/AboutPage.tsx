@@ -43,7 +43,9 @@ export function AboutPage() {
           <WithIcon icon="search">{a.accuracyTitle}</WithIcon>
         </h2>
         <p>{a.accuracy(formatMonthYear(CONTENT_LAST_VERIFIED, lang))}</p>
-        <p>{a.report}</p>
+        <p>
+          {a.report} {t.trust.see} <Link to="/trust/questions">{t.trust.questions.title}</Link>.
+        </p>
       </section>
 
       <section className="space-y-2" aria-labelledby="disclaimer">
