@@ -339,7 +339,8 @@ describe("the privacy promises outside these pages", () => {
   /**
    * Every line in the app's texts (strings.ts, and the programs, phone lines and topics in src/data) that makes a promise
    * about people's information (see PROMISE). Left out: the trust pages and the About page's privacy lines, which have their
-   * own checks. The lines that say "confidential" are about another organization's service.
+   * own checks. The lines that say "confidential" are about another organization's service, and the three about supporting
+   * this site are about money: that nobody has to pay.
    */
   const PROMISES = {
     en: [
@@ -349,6 +350,9 @@ describe("the privacy promises outside these pages", () => {
       "Free, confidential support by phone or text, any time. You do not have to be in crisis to call.",
       "5 digits, for example 65101. This site never saves or sends your ZIP code.",
       "Your privacy",
+      "Supporting this site",
+      "This site is free. You never have to pay to use it. If someone says you must pay, it is a scam.",
+      "Doug Devitre builds this site. If you would like to support its development, you can use",
       "Free and confidential. For Spanish, call 988 and press 2.",
       "A free, confidential advocate who helps residents with problems about care, rights, or being asked to leave.",
       "Free, confidential support by phone or text, 24 hours a day, for anyone going through a hard time, not only a crisis.",
@@ -360,6 +364,9 @@ describe("the privacy promises outside these pages", () => {
       "Apoyo gratuito y confidencial por teléfono o texto, a cualquier hora. No tiene que estar en crisis para llamar.",
       "5 dígitos, por ejemplo 65101. Este sitio nunca guarda ni envía su código postal.",
       "Su privacidad",
+      "Apoyar este sitio",
+      "Este sitio es gratis. Nunca tiene que pagar para usarlo. Si alguien le dice que debe pagar, es una estafa.",
+      "Doug Devitre crea este sitio. Si desea apoyar su desarrollo, puede usar",
       "Gratis y confidencial. Para español, llame al 988 y marque 2.",
       "Apoyo gratuito y confidencial por teléfono o texto, las 24 horas, para cualquier persona que esté pasando por un momento difícil, no solo en una crisis.",
       "Un defensor gratuito y confidencial que ayuda a los residentes con problemas de cuidado, de derechos o si les piden que se vayan.",

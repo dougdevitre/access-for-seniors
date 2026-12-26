@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { WithIcon } from "../components/Icon";
+import { NewTabLink } from "../components/NewTabLink";
 import { CONTENT_LAST_VERIFIED } from "../data/programs";
 import { formatMonthYear } from "../lib/format";
 import { useT } from "../lib/NavigatorContext";
@@ -54,6 +55,25 @@ export function AboutPage() {
         </h2>
         <p>
           {a.disclaimer1} <strong>{t.footer.disclaimerSafety}</strong> {a.disclaimer2}
+        </p>
+      </section>
+
+      {/* Only here, never in the footer: most readers are older adults, and scam callers ask for payment apps by name. */}
+      <section className="no-print space-y-2" aria-labelledby="support">
+        <h2 id="support" className="text-[1.4rem] font-bold">
+          <WithIcon icon="heart">{a.support.title}</WithIcon>
+        </h2>
+        <p>{a.support.free}</p>
+        <p>
+          {a.support.how}{" "}
+          <NewTabLink href="https://venmo.com/u/dougdevitre" className="inline-flex min-h-11 items-center">
+            Venmo
+          </NewTabLink>{" "}
+          {a.support.or}{" "}
+          <NewTabLink href="https://cash.app/$DougDevitre" className="inline-flex min-h-11 items-center">
+            Cash App
+          </NewTabLink>
+          .
         </p>
       </section>
 
