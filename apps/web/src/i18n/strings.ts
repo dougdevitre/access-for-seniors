@@ -321,6 +321,13 @@ const en = {
     disclaimerTitle: "Educational information only",
     disclaimer1: "Access for Seniors is not legal, medical, mental health, financial or safety advice, and using it creates no professional relationship.",
     disclaimer2: "Information can be wrong or out of date, so confirm anything important with the official source or a licensed professional.",
+    /** The scam warning comes first: scam callers often ask older adults to pay by payment app. */
+    support: {
+      title: "Supporting this site",
+      free: "This site is free. You never have to pay to use it. If someone says you must pay, it is a scam.",
+      how: "Doug Devitre builds this site. If you would like to support its development, you can use",
+      or: "or",
+    },
     start: "Start finding help",
   },
 
@@ -797,6 +804,12 @@ const es: Strings = {
       "Access for Seniors no ofrece asesoramiento legal, médico, de salud mental, financiero ni de seguridad, y usarlo no crea ninguna relación profesional.",
     disclaimer2:
       "La información puede tener errores o estar desactualizada, así que confirme todo lo importante con la fuente oficial o con un profesional con licencia.",
+    support: {
+      title: "Apoyar este sitio",
+      free: "Este sitio es gratis. Nunca tiene que pagar para usarlo. Si alguien le dice que debe pagar, es una estafa.",
+      how: "Doug Devitre crea este sitio. Si desea apoyar su desarrollo, puede usar",
+      or: "o",
+    },
     start: "Empezar a buscar ayuda",
   },
 

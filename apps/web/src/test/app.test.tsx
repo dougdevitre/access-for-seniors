@@ -844,6 +844,30 @@ describe("planning ahead", () => {
   });
 });
 
+describe("the support links", () => {
+  const SUPPORT = ["https://venmo.com/u/dougdevitre", "https://cash.app/$DougDevitre"];
+  const support = () => [...document.querySelectorAll<HTMLAnchorElement>("a")].filter((a) => /venmo|cash\.app/.test(a.href));
+
+  it("are on the About page, after the words that say nobody has to pay", () => {
+    renderAt("/about");
+    const section = screen.getByRole("region", { name: "Supporting this site" });
+    expect(section).toHaveTextContent(/This site is free\. You never have to pay to use it\. If someone says you must pay, it is a scam\./);
+    expect(section).not.toHaveTextContent(/donat|gift/i);
+    expect(support().map((a) => a.getAttribute("href"))).toEqual(SUPPORT);
+    for (const a of support()) {
+      expect(section).toContainElement(a);
+      expect(a.rel).toContain("noreferrer");
+      expect(a).toHaveTextContent(/opens in a new tab/i);
+    }
+  });
+
+  // Scam callers ask older adults to pay by payment app, so these links never stand beside help or advice.
+  it.each(["/", "/find-help", "/programs", "/help-now", "/results", "/trust"])("are not on %s", (path) => {
+    renderAt(path);
+    expect(support()).toEqual([]);
+  });
+});
+
 describe("about page: the host's visit records", () => {
   it("says what the hosting company can record, in English and Spanish", () => {
     const { unmount } = renderAt("/about");
