@@ -553,7 +553,7 @@ export const PROGRAMS: readonly Program[] = [
       "If someone lost money or shared personal details in a scam, reporting it can help. The national hotline is for fraud against anyone 60 or older. A case manager helps the caller report it and find help.",
     whoItsFor: "Anyone who thinks they or someone else was scammed. Scams can happen to anyone.",
     howToStart: [
-      "If money or account details were shared, contact the bank right away. Do the same with the company behind any credit card, gift card, prepaid card, payment app, wire transfer or cryptocurrency that was used or shared. Use a phone number or website you know is real.",
+      "If money or account details were shared, contact the bank right away. Do the same with the company behind any credit card, gift card, prepaid card or payment app that was used or shared. For a wire transfer or cryptocurrency, contact the company that was used to send it. Use a phone number or website you know is real.",
       "Then call the hotline or report it online.",
     ],
     contacts: [ELDER_FRAUD_HOTLINE, REPORT_FRAUD_FTC, REPORT_FRAUD_IC3],
@@ -664,7 +664,7 @@ export const PROGRAMS: readonly Program[] = [
     officialName: "Missouri Division of Senior & Disability Services",
     needs: ["home", "caregiver"],
     scope: "MO",
-    summary: "The Missouri state office for help at home. Its website has a map of local Area Agencies on Aging.",
+    summary: "The Missouri state office for help at home. Its website has a map of local Area Agencies on Aging (AAA).",
     whoItsFor: "Older adults and adults with a disability who live in Missouri, and their families.",
     howToStart: ["Visit health.mo.gov and look for Senior & Disability Services and the AAA map."],
     contacts: [MO_DHSS_WEB],

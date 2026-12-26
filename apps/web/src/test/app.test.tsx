@@ -150,13 +150,18 @@ describe("scams", () => {
     await expectNoAxeViolations(container);
   });
 
-  // The advice is stored twice in each language. Only "your bank" and "the bank" may differ.
+  // The advice is stored twice in each language. Only "your bank" and "the bank" may differ, and "Urgent help" ends with one more sentence.
   it.each(["en", "es"] as const)("says whom to contact first in the same words on the urgent help page and on the card about scams (%s)", (lang) => {
     if (lang === "es") spanish();
     renderAt("/help-now");
     const onCard = localizeProgram(PROGRAMS.find((p) => p.id === "report-scam")!, lang).howToStart[0]!;
     const here = screen.getByRole("region", { name: lang === "es" ? "Señales de que puede ser una estafa" : "Signs it may be a scam" });
-    expect(here).toHaveTextContent(lang === "es" ? onCard.replace("con el banco", "con su banco") : onCard.replace("contact the bank", "contact your bank"));
+    // All of the last tip, so that nothing can be missing on the card.
+    expect(within(here).getAllByRole("listitem").at(-1)!.textContent).toBe(
+      lang === "es" ? `${onCard.replace("con el banco", "con su banco")} Luego denuncie la estafa.` : `${onCard.replace("contact the bank", "contact your bank")} Then report it.`,
+    );
+    // It also has to fit a prepaid card, and someone who gave their card details but paid nothing.
+    for (const words of lang === "es" ? ["tarjeta prepagada", "según el caso"] : ["prepaid card", "used or shared"]) expect(onCard).toContain(words);
   });
 
   it("keeps reporting a scam and Medicare fraud help in the first three cards for the safety need", () => {

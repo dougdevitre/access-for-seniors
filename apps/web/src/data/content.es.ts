@@ -363,7 +363,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Si alguien perdió dinero o compartió datos personales por una estafa, denunciarlo puede ayudar. La línea nacional es para fraudes contra cualquier persona de 60 años o más. Un encargado de casos ayuda a quien llama a hacer la denuncia y a encontrar ayuda.",
     whoItsFor: "Cualquier persona que crea que ella u otra persona sufrió una estafa. Las estafas le pueden pasar a cualquiera.",
     howToStart: [
-      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con el banco. Haga lo mismo con la compañía de la tarjeta de crédito, tarjeta de regalo, tarjeta prepagada, aplicación de pagos, transferencia o criptomonedas, según el caso. Use un número de teléfono o sitio web que sabe que es real.",
+      "Si se envió dinero o se dieron datos de cuentas, comuníquese enseguida con el banco. Haga lo mismo con la compañía de la tarjeta de crédito, tarjeta de regalo, tarjeta prepagada o aplicación de pagos, según el caso. Si el pago fue por transferencia o en criptomonedas, comuníquese con la compañía que se usó para enviarlo. Use un número de teléfono o sitio web que sabe que es real.",
       "Luego llame a la línea nacional o haga una denuncia en internet.",
     ],
     haveReady: ["Lo que pasó, y cuándo", "Cómo se pagó el dinero, y cuánto", "Números de teléfono, correos o sitios web que se usaron"],
@@ -419,7 +419,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   },
   "mo-dsds": {
     name: "Servicios para personas mayores y con discapacidad de Missouri",
-    summary: "La oficina estatal de Missouri para ayuda en casa. Su sitio web tiene un mapa de las Agencias del Área sobre el Envejecimiento.",
+    summary: "La oficina estatal de Missouri para ayuda en casa. Su sitio web tiene un mapa de las Agencias del Área sobre el Envejecimiento (en inglés, AAA).",
     whoItsFor: "Personas mayores y adultos con una discapacidad que viven en Missouri, y sus familias.",
     howToStart: ["Visite health.mo.gov y busque Senior & Disability Services y el mapa de las AAA."],
     haveReady: BASIC,

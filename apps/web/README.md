@@ -70,7 +70,7 @@ Some people tap everything twice, and a shaky hand can too. The second tap would
 ### Numbers at the top of the help plan
 
 - The blue box "Not sure who to call?" has one number for every topic, the Eldercare Locator, with what to say and what to have ready.
-- Someone who chose "Abuse, neglect or scams" gets those numbers in the red "Safety first" box above it: 911 and 988, then where to report abuse, then "After a scam" with whom to contact first (the bank, and the company behind the card, payment app, wire transfer or cryptocurrency) and the National Elder Fraud Hotline. If that is their only topic, there is no blue box.
+- Someone who chose "Abuse, neglect or scams" gets those numbers in the red "Safety first" box above it: 911 and 988, then where to report abuse, then "After a scam" with whom to contact first (the bank, the company behind the card or payment app, and the one that was used to send a wire transfer or cryptocurrency) and the National Elder Fraud Hotline. If that is their only topic, there is no blue box.
 - `src/components/AbuseNumbers.tsx` holds the numbers to report abuse, for that box and for the "Urgent help" page. In Missouri it is the state's hotline and its online form. Elsewhere it is the Eldercare Locator and 211. Without a state it is all four, because the person may well be in Missouri. "Missouri only" stands above the hotline, also in the list of programs. For another state with its own hotline here, add it in that file.
 
 ### Icons
