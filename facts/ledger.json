@@ -111,6 +111,21 @@
       ]
     },
     {
+      "id": "mo-abuse-report-any-person",
+      "claim": "In Missouri, any person must immediately report to the state when they have reasonable cause to suspect that an eligible adult is likely to suffer serious physical harm, or bullying, and needs protective services (section 192.2405, subsection 1(1), effective 2023-08-28). Listed professions, and people responsible for an eligible adult's care, must also immediately report suspected abuse or neglect. The penalty in section 565.188 applies only to that second group.",
+      "value": "In Missouri, everyone must in some cases",
+      "match": [
+        "In Missouri, everyone must in some cases",
+        "En Missouri, todos deben hacerlo en algunos casos"
+      ],
+      "source": "https://revisor.mo.gov/main/OneSection.aspx?section=192.2405",
+      "verified_on": "2026-12-26",
+      "recheck_on": "2027-08-28",
+      "files": [
+        "docs/try-it-with-older-adults.md"
+      ]
+    },
+    {
       "id": "mo-ship-phone",
       "claim": "Missouri SHIP (State Health Insurance Assistance Program) toll-free number",
       "value": "1-800-390-3330",

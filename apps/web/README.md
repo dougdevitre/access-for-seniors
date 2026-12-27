@@ -181,11 +181,13 @@ apps/web/
 │       ├── menu.test.tsx     ← the main menu, and the icons next to words
 │       ├── readAloud.test.tsx ← the read-aloud button, with a fake speech engine
 │       ├── trust.test.tsx    ← the trust pages and docs/trust.md say the same thing
+│       ├── guide.test.ts     ← the paper guide for trying the site names buttons and phone lines as the site does
 │       └── contrast.test.ts  ← WCAG contrast of every token pair
 ├── e2e/                      ← Playwright browser tests (navigator.e2e.ts, helpers.ts)
 ├── scripts/check-size.mjs    ← bundle-size budget check (+ check-size.test.mjs)
 ├── scripts/build-aaa-lookup.mjs ← builds a ZIP → county → Area Agency on Aging list (+ test)
 ├── scripts/pack-aaa-lookup.mjs  ← makes the app's small copy of that list (+ test)
+├── scripts/print-guide.mjs   ← makes the PDFs of docs/try-it-with-older-adults.md, the guide for trying the site (+ test)
 ├── data-sources/aaa/         ← the readable agency lists, their sources, and how to build them
 ├── size-budget.json          ← gzip limits checked in CI
 ├── playwright.config.ts

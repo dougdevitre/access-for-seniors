@@ -8,7 +8,9 @@ name: Web app
 # link points at a site not listed in references/aging-services.md, so the
 # ledger and reference file are watched here too.
 # docs/trust.md is watched because a test fails when it and the public trust pages
-# (/trust) stop saying the same thing.
+# (/trust) stop saying the same thing. docs/try-it-with-older-adults.md (the paper
+# guide for trying the site) and its PDFs in docs/print/ are watched because tests hold
+# its labels equal to the site's, and the PDFs equal to its text.
 # vercel.json (the Vercel hosting settings) is watched too: an infra test holds
 # its headers and route rule equal to the AWS stack's.
 on:
@@ -21,6 +23,8 @@ on:
       - "facts/ledger.json"
       - "references/aging-services.md"
       - "docs/trust.md"
+      - "docs/try-it-with-older-adults.md"
+      - "docs/print/**"
       - "vercel.json"
       - ".github/workflows/web.yml"
   push:
@@ -33,6 +37,8 @@ on:
       - "facts/ledger.json"
       - "references/aging-services.md"
       - "docs/trust.md"
+      - "docs/try-it-with-older-adults.md"
+      - "docs/print/**"
       - "vercel.json"
       - ".github/workflows/web.yml"
   workflow_dispatch:
@@ -71,10 +77,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Test the scripts (size check, agency list, printed guide)
+        run: npm run test:scripts -w apps/web
+
       - name: Check the bundle-size budget (apps/web/size-budget.json)
-        run: |
-          npm run test:scripts -w apps/web
-          npm run size -w apps/web
+        run: npm run size -w apps/web
 
       - name: Synthesize the AWS hosting stack (cdk-nag, no deploy)
         run: npm run synth -w infra

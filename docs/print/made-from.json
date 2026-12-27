@@ -1,0 +1,13 @@
+{
+  "note": "Written by apps/web/scripts/print-guide.mjs: what the PDFs were made from, and which PDFs these are.",
+  "en": "1f5303b38cb8c0bda84e1ad598abee531aac2b99da2d6400931eb7f87d7d47e8",
+  "es": "61b916bebb760ca15f75f57e27f00d118048eb37147cc02b91942a2f06b725f2",
+  "files": {
+    "english-1-before": "5b05bbf1613017e42138f8b825432af3306b839e450a8496409adeaca0584ee9",
+    "english-2-together": "f6fe4cc8bb4a66cacb342f66454fcd8454bb52015839570afe27a8a7ee94546f",
+    "english-3-notes": "f69501175f5a771a9f68a006b0a6951c50a5e6720d45aba97006a19c4871a1d9",
+    "espanol-1-antes": "a7bf59bd2ae7fdaf7947cbc409d42cdad1bd6f4d4a967ba07626fe14b2862b43",
+    "espanol-2-juntos": "34e911f3f167b5828857bbba1ed3e9be3f95f00551bc8996430e61eb0a4112dd",
+    "espanol-3-notas": "2111658a58866b967b6be54b1aa1c3aa1e5ef0d2c457b6579df6c98176b8e437"
+  }
+}

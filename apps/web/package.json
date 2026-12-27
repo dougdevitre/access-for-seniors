@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "e2e": "vite build && playwright test",
     "size": "node scripts/check-size.mjs",
-    "test:scripts": "node --test scripts/check-size.test.mjs scripts/build-aaa-lookup.test.mjs scripts/pack-aaa-lookup.test.mjs"
+    "print:guide": "node scripts/print-guide.mjs",
+    "test:scripts": "node --test scripts/check-size.test.mjs scripts/build-aaa-lookup.test.mjs scripts/pack-aaa-lookup.test.mjs scripts/print-guide.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
