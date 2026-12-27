@@ -98,7 +98,7 @@ export const MO_SENIOR_RESOURCE_LINE: Contact = {
   label: "Call the Missouri Senior Resource Line",
   kind: "phone",
   value: "1-800-235-5503",
-  note: "Enter your ZIP code when asked, and the call goes to your local Area Agency on Aging.",
+  note: "When asked, enter the ZIP code where help is needed. The call goes to the Area Agency on Aging there.",
 };
 
 export const ELDER_FRAUD_HOTLINE: Contact = {

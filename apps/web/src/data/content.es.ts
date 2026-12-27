@@ -53,7 +53,7 @@ export const CONTACTS_ES: Record<string, ContactText> = {
   "eldercare-locator-web": { label: "Sitio web del Eldercare Locator" },
   "mo-senior-resource-line": {
     label: "Llame a la Línea de Recursos para Personas Mayores de Missouri",
-    note: "Marque su código postal cuando se lo pidan, y la llamada pasa a su Agencia del Área sobre el Envejecimiento.",
+    note: "Cuando se lo pidan, marque el código postal donde se necesita la ayuda. La llamada pasa a la Agencia del Área sobre el Envejecimiento (Area Agency on Aging) de esa zona.",
   },
   "elder-fraud-hotline": {
     label: "Llame a la Línea Nacional contra el Fraude a Personas Mayores (National Elder Fraud Hotline)",

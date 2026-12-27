@@ -99,17 +99,33 @@ describe("crisis help is always one tap away", () => {
     expect(screen.getByRole("link", { name: /1-800-392-0210/ })).toBeInTheDocument();
     expect(screen.getByText(/Daily, 7am–8pm/)).toBeInTheDocument();
     expect(screen.queryByText(/to find the adult protective services number/i)).not.toBeInTheDocument();
-    // "Ask the Eldercare Locator for the Long-Term Care Ombudsman" is of no use without its number.
-    expect(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i).nextElementSibling).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
+    // Missouri is an answer about one person. The next worry can be about someone in another state.
+    const other = screen.getByText("Is help needed outside Missouri? Ask the Eldercare Locator for the right Adult Protective Services number:");
+    const locator = other.nextElementSibling!;
+    expect(locator).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
+    // "Ask the Eldercare Locator for the Long-Term Care Ombudsman" is of no use without its number, which is right above it.
+    expect(locator.nextElementSibling).toBe(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i));
+    const abuse = within(screen.getByRole("region", { name: /worried about abuse, neglect or scams/i }));
+    // 211 answers for the place someone calls from, not for another state.
+    expect(abuse.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["tel:18003920210", "https://moapss.health.mo.gov", "tel:18006771116", "tel:18778082468"]);
     unmount();
     renderAt("/help-now", { ...EMPTY_ANSWERS, state: "TX" });
+    expect(screen.queryByText(/is help needed outside missouri/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /1-800-392-0210/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Missouri only")).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /1-800-677-1116/ })).toHaveLength(1);
   });
 
+  it("says in Spanish too whom to ask when help is needed outside Missouri", () => {
+    spanish();
+    renderAt("/help-now", { ...EMPTY_ANSWERS, state: "MO" });
+    const other = screen.getByText("¿Se necesita ayuda fuera de Missouri? Pida al Eldercare Locator el número correcto de los Servicios de Protección para Adultos:");
+    expect(other.nextElementSibling).toHaveTextContent("Llame al Eldercare Locator: 1-800-677-1116Horario: lunes a viernes, 8am–9pm ET (hora del Este)");
+  });
+
   it("shows it too, marked as Missouri's, to someone who didn't choose a state", () => {
     const { unmount } = renderAt("/help-now");
+    expect(screen.queryByText(/is help needed outside missouri/i)).not.toBeInTheDocument();
     const abuse = screen.getByRole("region", { name: /worried about abuse, neglect or scams/i });
     const at = (words: string) => abuse.textContent!.indexOf(words);
     const order = ["To find the Adult Protective Services number for the state where help is needed:", "1-800-677-1116", "Dial 211", "Missouri only", "1-800-392-0210", "Report online (Missouri, 24/7)"].map(at);
@@ -337,9 +353,9 @@ describe("local Area Agency on Aging (Missouri)", () => {
     expect(within(finder()).getByRole("link", { name: /missouri senior resource line/i })).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole("button", { name: /not your county/i }));
-    expect(screen.getByLabelText("Choose your county")).toHaveFocus();
-    await user.selectOptions(screen.getByLabelText("Choose your county"), "Boone County");
+    await user.click(screen.getByRole("button", { name: "Wrong county?" }));
+    expect(screen.getByLabelText("In which county is help needed?")).toHaveFocus();
+    await user.selectOptions(screen.getByLabelText("In which county is help needed?"), "Boone County");
     expect(within(finder()).getByRole("heading", { level: 3, name: "Aging Best" })).toBeInTheDocument();
     expect(within(finder()).queryByRole("heading", { level: 3, name: "St. Louis Area Agency on Aging" })).not.toBeInTheDocument();
   });
@@ -359,7 +375,7 @@ describe("local Area Agency on Aging (Missouri)", () => {
     const user = userEvent.setup();
     const { container } = renderAt("/results", mo);
     await find(user, "63014");
-    const q = await screen.findByRole("group", { name: /63014 crosses county lines/i });
+    const q = await screen.findByRole("group", { name: "ZIP code 63014 crosses county lines. In which county is help needed?" });
     expect(within(finder()).queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
     await user.click(within(q).getByLabelText("Gasconade County"));
@@ -375,17 +391,21 @@ describe("local Area Agency on Aging (Missouri)", () => {
     expect(await screen.findByText(/same agency serves all of it/i)).toBeInTheDocument();
     expect(within(finder()).getByRole("heading", { level: 3, name: "Region X Area Agency on Aging" })).toBeInTheDocument();
     // ZIP areas only approximate ZIP codes, so this answer can be corrected too.
-    await user.click(screen.getByRole("button", { name: /not your county/i }));
-    expect(screen.getByLabelText("Choose your county")).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Wrong county?" }));
+    expect(screen.getByLabelText("In which county is help needed?")).toHaveFocus();
   });
 
-  it("offers 'another state' when a ZIP crosses the state line", async () => {
+  it("offers 'outside Missouri' when a ZIP crosses the state line, and then leaves out Missouri's line", async () => {
     const user = userEvent.setup();
     renderAt("/results", mo);
     await find(user, "63673");
-    const q = await screen.findByRole("group", { name: /county or state lines/i });
-    await user.click(within(q).getByLabelText("In another state"));
-    expect(within(finder()).getByRole("link", { name: /eldercare locator/i })).toBeInTheDocument();
+    const q = await screen.findByRole("group", { name: "ZIP code 63673 crosses county or state lines. Where is help needed?" });
+    expect(within(finder()).getByRole("link", { name: /1-800-235-5503/ })).toBeInTheDocument();
+    await user.click(within(q).getByLabelText("Outside Missouri"));
+    expect(within(finder()).getByRole("link", { name: /1-800-677-1116/ })).toBeInTheDocument();
+    expect(within(finder()).queryByRole("link", { name: /1-800-235-5503/ })).not.toBeInTheDocument();
+    await user.click(within(q).getByLabelText("Perry County"));
+    expect(within(finder()).getByRole("link", { name: /1-800-235-5503/ })).toBeInTheDocument();
   });
 
   it("is forgiving about typos and shows other ways to find help for an unknown ZIP", async () => {
@@ -401,8 +421,8 @@ describe("local Area Agency on Aging (Missouri)", () => {
 
     await find(user, "90210");
     expect(await screen.findByText(/couldn't find zip code 90210/i)).toBeInTheDocument();
-    expect(within(finder()).getByRole("link", { name: /1-800-235-5503/ })).toBeInTheDocument();
-    expect(within(finder()).getByRole("link", { name: /1-800-677-1116/ })).toBeInTheDocument();
+    // The national number first: Missouri's line can't help with another state.
+    expect(within(finder()).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["tel:18006771116", "tel:18002355503"]);
 
     await find(user, "63103-1234");
     expect(await screen.findByText(/63103 is most likely/)).toBeInTheDocument();
@@ -430,15 +450,15 @@ describe("local Area Agency on Aging (Missouri)", () => {
     await go("1");
     expect(screen.getByRole("alert")).toHaveTextContent(/código postal de 5 dígitos/i);
     await go("63014");
-    expect(await screen.findByRole("group", { name: /63014 cruza límites de condados\. ¿en qué condado/i })).toBeInTheDocument();
+    expect(await screen.findByRole("group", { name: "El código postal 63014 cruza límites de condados. ¿En qué condado se necesita la ayuda?" })).toBeInTheDocument();
     await go("63673");
-    const q = await screen.findByRole("group", { name: /cruza límites de condados o estados/i });
-    await user.click(within(q).getByLabelText("En otro estado"));
-    expect(screen.getByText(/fuera de missouri/i)).toBeInTheDocument();
+    const q = await screen.findByRole("group", { name: "El código postal 63673 cruza límites de condados o estados. ¿Dónde se necesita la ayuda?" });
+    await user.click(within(q).getByLabelText("Fuera de Missouri"));
+    expect(screen.getByText(/código postal fuera de missouri/i)).toBeInTheDocument();
     await go("64804");
     expect(await screen.findByText(/la misma agencia atiende toda la zona/i)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /¿no es su condado\?/i }));
-    expect(screen.getByLabelText("Elija su condado")).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "¿Es otro condado?" }));
+    expect(screen.getByLabelText("¿En qué condado se necesita la ayuda?")).toHaveFocus();
     await go("90210");
     expect(await screen.findByText(/no encontramos el código postal 90210/i)).toBeInTheDocument();
   });
@@ -497,7 +517,8 @@ describe("the numbers at the top of the help plan", () => {
     expect(box).toHaveTextContent("Every area of the country has an Area Agency on Aging. It is the local hub for");
     expect(within(box).getByRole("link", { name: /eldercare locator website/i })).toHaveAttribute("href", "https://eldercare.acl.gov");
     const main = screen.getByRole("main");
-    expect(main.querySelector("h1 + *")).toBe(box);
+    // The phone list between them is only on paper.
+    expect(main.querySelector("h1 + .hidden + *")).toBe(box);
     for (const next of [screen.getByText(/programs decide who qualifies/i), screen.getByRole("heading", { level: 2, name: "Food or meals" })]) expect(follows(box, next)).toBe(true);
   });
 
@@ -747,10 +768,10 @@ describe("SNAP and LIHEAP details", () => {
   it("LIHEAP offers the federal referral line with its hours and warns about fee scams, in English and Spanish", () => {
     const answers: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["bills"] };
     const { unmount } = renderAt("/results", answers);
-    // Once in sight, and once with the other contacts, one tap away.
+    // Once in sight, once with the other contacts, one tap away, and once in the phone list on paper.
     const line = () => screen.getAllByRole("link", { name: /national energy assistance referral/i });
     expect(line().map((a) => a.getAttribute("href"))).toEqual(Array(2).fill("tel:18666746327"));
-    expect(screen.getAllByText(/mon–fri, 9am–7pm et/i)).toHaveLength(2);
+    expect(screen.getAllByText(/mon–\u2060?fri, 9am–\u2060?7pm et/i)).toHaveLength(3); // the printed list holds the hours together
     expect(screen.getByText(/liheap never charges a fee/i)).toBeInTheDocument();
     unmount();
     spanish();

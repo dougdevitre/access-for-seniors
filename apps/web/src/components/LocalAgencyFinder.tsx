@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import moPack from "../data/aaa/mo.json";
 import { type Contact, ELDERCARE_LOCATOR_PHONE, MO_SENIOR_RESOURCE_LINE } from "../data/contacts";
+import type { Strings } from "../i18n/strings";
 import { type AaaLookupResult, type Agency, type County, lookupAaa, normalizeZip, type StateAaaPack, unpackAaa } from "../lib/aaaLookup";
 import { useT } from "../lib/NavigatorContext";
 import { Choice } from "./Choice";
@@ -11,10 +12,10 @@ import { WithIcon } from "./Icon";
  * "Enter your ZIP code" → the local Area Agency on Aging (roadmap item 4).
  *
  * Follows the rules in src/lib/aaaLookup.ts:
- * - one county: show it as the most likely county, and always offer "Not your county?";
+ * - one county: show it as the most likely county, and always offer "Wrong county?";
  * - several counties: ask which one, never pick for the person (unless every one of
  *   them has the same agency and none is in another state: then show that agency,
- *   still with "Not your county?");
+ *   still with "Wrong county?");
  * - unknown ZIP: show the Missouri Senior Resource Line and the Eldercare Locator.
  * The ZIP code is kept only in this component's memory: never stored or sent anywhere.
  * Packs are part of the app's main file on purpose. A pack loaded on first use is a request the
@@ -31,14 +32,22 @@ export const AAA_PACK_STATES: readonly string[] = Object.keys(PACKS);
 type Lookup = { pack: StateAaaPack; result: AaaLookupResult };
 const OUTSIDE = "outside";
 
-export function LocalAgencyFinder({ state }: { state: string }) {
+/** The agency's number, for its card and for the printed list of numbers. */
+export const agencyPhone = (agency: Agency, la: Strings["localAgency"]): Contact => ({
+  id: `aaa-${agency.id}`,
+  label: la.call(agency.name),
+  kind: "phone",
+  value: agency.phone,
+});
+
+export function LocalAgencyFinder({ state, onAgency }: { state: string; onAgency: (agency?: Agency | null) => void }) {
   const { t } = useT();
   const la = t.localAgency;
   const [zip, setZip] = useState("");
   // A flag, not the text: the message is translated when shown, so it follows a language switch.
   const [error, setError] = useState(false);
   const [lookup, setLookup] = useState<Lookup | null>(null);
-  // County the person chose: from the "which county?" question or the "Not your county?" list.
+  // County the person chose: from the "which county?" question or the "Wrong county?" list.
   const [chosen, setChosen] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const zipRef = useRef<HTMLInputElement>(null);
@@ -112,6 +121,7 @@ export function LocalAgencyFinder({ state }: { state: string }) {
         {lookup && (
           <LookupResult
             lookup={lookup}
+            onAgency={onAgency}
             chosen={chosen}
             onChoose={setChosen}
             picking={picking}
@@ -126,12 +136,12 @@ export function LocalAgencyFinder({ state }: { state: string }) {
   );
 }
 
-function LookupResult(props: { lookup: Lookup; chosen: string | null; onChoose: (fips: string) => void; picking: boolean; onPick: () => void }) {
+function LookupResult(props: { lookup: Lookup; onAgency: (agency?: Agency | null) => void; chosen: string | null; onChoose: (fips: string) => void; picking: boolean; onPick: () => void }) {
   const { t } = useT();
   const la = t.localAgency;
   const { pack, result } = props.lookup;
   const countyRef = useRef<HTMLSelectElement>(null);
-  // "Not your county?" replaces the button with the county list: move focus there so
+  // "Wrong county?" replaces the button with the county list: move focus there so
   // keyboard and screen reader users aren't sent back to the top of the page.
   useEffect(() => {
     if (props.picking) countyRef.current?.focus();
@@ -141,6 +151,14 @@ function LookupResult(props: { lookup: Lookup; chosen: string | null; onChoose: 
     const agency = county && pack.agencies.find((a) => a.id === county.agencyId);
     return county && agency ? { county, agency } : null;
   };
+
+  // In another state, Missouri's line can't help: this box and the printed list leave it out.
+  const { chosen, onAgency } = props;
+  useEffect(() => {
+    if (chosen !== OUTSIDE) return;
+    onAgency(null);
+    return () => onAgency();
+  }, [chosen, onAgency]);
 
   if (result.kind === "invalid") return null;
 
@@ -162,7 +180,7 @@ function LookupResult(props: { lookup: Lookup; chosen: string | null; onChoose: 
     </>
   );
 
-  // "Not your county?": every county in the state.
+  // "Wrong county?": every county in the state.
   if (props.picking) {
     const picked = find(props.chosen);
     const counties = [...pack.counties].sort((a, b) => a.name.localeCompare(b.name));
@@ -187,7 +205,7 @@ function LookupResult(props: { lookup: Lookup; chosen: string | null; onChoose: 
             ))}
           </select>
         </div>
-        {picked && <AgencyCard {...picked} />}
+        {picked && <AgencyCard {...picked} onShow={props.onAgency} />}
         <p className="text-muted">{la.otherState}</p>
         <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />
         {footer}
@@ -199,7 +217,7 @@ function LookupResult(props: { lookup: Lookup; chosen: string | null; onChoose: 
     return (
       <>
         <p className="font-semibold">{la.likely(result.zip, result.county.name)}</p>
-        <AgencyCard county={result.county} agency={result.agency} />
+        <AgencyCard county={result.county} agency={result.agency} onShow={props.onAgency} />
         <button type="button" onClick={props.onPick} className="no-print btn min-h-12 rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand">
           {la.notYourCounty}
         </button>
@@ -215,7 +233,7 @@ function LookupResult(props: { lookup: Lookup; chosen: string | null; onChoose: 
     return (
       <>
         <p className="font-semibold">{la.sameAgency(result.zip)}</p>
-        <AgencyCard agency={only.agency} counties={result.options.map((o) => o.county)} />
+        <AgencyCard agency={only.agency} counties={result.options.map((o) => o.county)} onShow={props.onAgency} />
         {/* ZIP areas only approximate ZIP codes, so an address may sit in a neighbouring county. */}
         <button type="button" onClick={props.onPick} className="no-print btn min-h-12 rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand">
           {la.notYourCounty}
@@ -245,28 +263,31 @@ function LookupResult(props: { lookup: Lookup; chosen: string | null; onChoose: 
           <Choice type="radio" name="aaa-county" value={OUTSIDE} checked={props.chosen === OUTSIDE} onChange={() => props.onChoose(OUTSIDE)} label={la.anotherState} />
         )}
       </fieldset>
-      {picked && <AgencyCard {...picked} />}
+      {picked && <AgencyCard {...picked} onShow={props.onAgency} />}
       {props.chosen === OUTSIDE && (
         <>
           <p>{la.otherState}</p>
           <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />
         </>
       )}
-      {footer}
+      {props.chosen !== OUTSIDE && footer}
     </>
   );
 }
 
-function AgencyCard({ agency, county, counties }: { agency: Agency; county?: County; counties?: County[] }) {
+function AgencyCard({ agency, county, counties, onShow }: { agency: Agency; county?: County; counties?: County[]; onShow: (agency?: Agency | null) => void }) {
   const { t } = useT();
   const la = t.localAgency;
   const served = counties ?? (county ? [county] : []);
-  const phone: Contact = { id: `aaa-${agency.id}`, label: la.call(agency.name), kind: "phone", value: agency.phone };
+  useEffect(() => {
+    onShow(agency);
+    return () => onShow();
+  }, [agency, onShow]);
   return (
     <div className="rounded-lg border-2 border-brand bg-brand-soft p-3 sm:p-4">
       <h3 className="text-[1.3rem] font-bold">{agency.name}</h3>
       {served.length > 0 && <p className="text-muted">{la.serves(served.map((c) => c.name).join(", "))}</p>}
-      <ContactLink contact={phone} first />
+      <ContactLink contact={agencyPhone(agency, la)} first />
     </div>
   );
 }
@@ -274,8 +295,8 @@ function AgencyCard({ agency, county, counties }: { agency: Agency; county?: Cou
 function Fallbacks() {
   return (
     <>
-      <ContactLink contact={MO_SENIOR_RESOURCE_LINE} />
       <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />
+      <ContactLink contact={MO_SENIOR_RESOURCE_LINE} />
     </>
   );
 }

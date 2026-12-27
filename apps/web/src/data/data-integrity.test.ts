@@ -12,14 +12,14 @@ import { type PackedAaa, unpackAaa, validatePack, type StateAaaPack } from "../l
 import { describe, expect, it } from "vitest";
 import * as contacts from "./contacts";
 import { NEEDS } from "./needs";
-import { PROGRAMS } from "./programs";
+import { CONTENT_LAST_VERIFIED, PROGRAMS } from "./programs";
 import { STATES } from "./states";
 import { CONTACTS_ES, NEEDS_ES, PROGRAMS_ES } from "./content.es";
 import { STRINGS } from "../i18n/strings";
 
 const repoRoot = resolve(__dirname, "../../../..");
 const ledger = JSON.parse(readFileSync(resolve(repoRoot, "facts/ledger.json"), "utf8")) as {
-  facts: { value: string; files: string[] }[];
+  facts: { value: string; verified_on: string; files: string[] }[];
 };
 const agingServices = readFileSync(resolve(repoRoot, "references/aging-services.md"), "utf8");
 
@@ -44,6 +44,12 @@ describe("phone numbers", () => {
       const fact = ledger.facts.find((f) => f.value === c.value)!;
       expect(fact.files, `${c.value} ledger entry should list apps/web/src/data/contacts.ts`).toContain("apps/web/src/data/contacts.ts");
     }
+  });
+
+  it("no number was checked before the month that the printed phone list gives", () => {
+    const month = CONTENT_LAST_VERIFIED.slice(0, 7);
+    const early = ledger.facts.filter((f) => allContacts.some((c) => c.kind === "phone" && c.value === f.value) && f.verified_on.slice(0, 7) < month);
+    expect(early.map((f) => `${f.value}: ${f.verified_on}`), 'The list says "Checked in … or later". Check these numbers again before CONTENT_LAST_VERIFIED moves on.').toEqual([]);
   });
 
   it("the Eldercare Locator number always comes with its hours", () => {

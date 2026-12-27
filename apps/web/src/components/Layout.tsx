@@ -56,7 +56,8 @@ export function Layout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    // On paper no flex box: some browsers may not start a new page inside one.
+    <div className="flex min-h-screen flex-col print:block">
       <a
         href="#main"
         onClick={skipToMain}
@@ -90,7 +91,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-3 pb-8 focus:outline-none sm:pt-8">
+      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-3 pb-8 focus:outline-none sm:pt-8 print:pt-2">
         {children}
       </main>
 
