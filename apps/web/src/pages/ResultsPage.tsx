@@ -109,7 +109,8 @@ export function ResultsPage() {
 
       <div className="space-y-3">
         <p className="max-w-3xl text-[1.1rem]">{r.intro}</p>
-        <p className="text-muted">
+        {/* Not on paper: the box above it already names the topics, and this line often stood alone on page 2. */}
+        <p className="no-print text-muted">
           {r.basedOn} {answers.needs.map((n) => localizeNeed(n, lang).label).join(", ")}
           {state ? ` · ${state}` : ""}
         </p>

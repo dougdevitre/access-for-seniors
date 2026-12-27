@@ -78,7 +78,9 @@ describe("the phone list of a printed help plan", () => {
         : "When asked, enter the ZIP code where help is needed. The call goes to the Area Agency on Aging there. It is the local office for meals, rides, help at home and more.",
     );
     expect(list(lang)).toHaveTextContent(
-      es ? "Revisados en octubre de 2026 o después. Si un número no funciona, marque 211." : "Checked in October 2026 or later. If a number doesn't work, dial 211.",
+      es
+        ? "Revisados en octubre de 2026 o después. Si uno no funciona, marque 211 desde la zona donde se necesita la ayuda."
+        : "Checked in October 2026 or later. If a number doesn't work, dial 211 from the area where help is needed.",
     );
     expect(list(lang)).toHaveTextContent(`Access for Seniors: ${location.host}`);
   });
@@ -161,5 +163,6 @@ describe("the phone list of a printed help plan", () => {
     expect(areaAgency()).not.toHaveClass("no-print");
     // The note about national programs would often stand alone on page 2.
     expect(screen.getByText(/so these are national programs/)).toHaveClass("no-print");
+    expect(screen.getByText(/^Based on:/)).toHaveClass("no-print");
   });
 });

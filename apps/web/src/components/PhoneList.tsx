@@ -40,9 +40,8 @@ export function PhoneList({ groups, local }: { groups: NeedGroup[]; local: Conta
           </li>
         ))}
       </ul>
-      <p className="border-t border-line pt-1">{t.results.listChecked(formatMonthYear(CONTENT_LAST_VERIFIED, lang))}</p>
-      <p>
-        {t.siteName}: {location.host}
+      <p className="border-t border-line pt-1">
+        {t.results.listChecked(formatMonthYear(CONTENT_LAST_VERIFIED, lang))} {t.siteName}: {location.host}
       </p>
     </section>
   );
