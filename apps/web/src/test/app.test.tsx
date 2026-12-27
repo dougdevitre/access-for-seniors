@@ -845,7 +845,7 @@ describe("planning ahead", () => {
 });
 
 describe("the support links", () => {
-  const SUPPORT = ["https://venmo.com/u/dougdevitre", "https://cash.app/$DougDevitre"];
+  const SUPPORT = ["https://venmo.com/u/dougdevitre", "https://cash.app/$DouglasDevitre"];
   const support = () => [...document.querySelectorAll<HTMLAnchorElement>("a")].filter((a) => /venmo|cash\.app/.test(a.href));
 
   it("are on the About page, after the words that say nobody has to pay", () => {

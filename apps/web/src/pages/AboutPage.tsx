@@ -70,7 +70,7 @@ export function AboutPage() {
             Venmo
           </NewTabLink>{" "}
           {a.support.or}{" "}
-          <NewTabLink href="https://cash.app/$DougDevitre" className="inline-flex min-h-11 items-center">
+          <NewTabLink href="https://cash.app/$DouglasDevitre" className="inline-flex min-h-11 items-center">
             Cash App
           </NewTabLink>
           .
