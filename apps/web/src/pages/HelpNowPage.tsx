@@ -35,7 +35,7 @@ export function HelpNowPage() {
   const fromScreener = marked && answers.danger === "yes";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 print:space-y-2">
       <h1>{h.title}</h1>
 
       <section aria-labelledby="danger-title" className="card space-y-3 rounded-xl border-2 border-danger bg-danger-soft p-5">
@@ -63,11 +63,13 @@ export function HelpNowPage() {
         </h2>
         <Ask words={h.stroke} />
         <Ask words={h.fall} />
-        {/* Again, because on a phone the button at the top is out of sight here. */}
-        <ContactLink contact={EMERGENCY_911} first />
+        {/* Again, because on a phone the button at the top is out of sight here. Not on paper: the words above it already name 911. */}
+        <div className="no-print">
+          <ContactLink contact={EMERGENCY_911} first />
+        </div>
       </section>
 
-      <section aria-labelledby="abuse-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
+      <section aria-labelledby="abuse-title" className="card may-split space-y-3 rounded-xl border border-line bg-surface p-5">
         <h2 id="abuse-title" className="text-[1.4rem] font-bold">
           <WithIcon icon="shield">{h.abuseTitle}</WithIcon>
         </h2>
@@ -76,13 +78,13 @@ export function HelpNowPage() {
         {/* The state is an answer about one person. The next worry can be about someone in another state. */}
         {answers.state === "MO" && <FindAps lead={h.otherState} />}
         <p>{h.ombudsman}</p>
-        {/* Without a state, Missouri's numbers come between this and the number above. */}
-        {!answers.state && <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />}
+        {/* Again, because "Closed now?" and other numbers come between this and the number above. */}
+        <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />
         <p>{h.smp}</p>
         <ContactLink contact={SENIOR_MEDICARE_PATROL} />
       </section>
 
-      <section aria-labelledby="scam-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
+      <section aria-labelledby="scam-title" className="card may-split space-y-3 rounded-xl border border-line bg-surface p-5">
         <h2 id="scam-title" className="text-[1.4rem] font-bold">
           <WithIcon icon="dollar">{h.scamTitle}</WithIcon>
         </h2>

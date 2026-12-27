@@ -713,14 +713,16 @@
     {
       "id": "stroke-call-911",
       "claim": "CDC: signs of a stroke come suddenly: trouble walking, dizziness, loss of balance, trouble seeing, numbness or weakness in the face, arm or leg, confusion, trouble speaking, or a severe headache with no known cause. Call 9-1-1 right away. Don't drive to the hospital or let someone else drive you, and note when it began. A TIA, whose signs go away after a short time, is a medical emergency, just like a major stroke (https://www.cdc.gov/stroke/about/index.html).",
-      "value": "It can be a stroke. Call 911, even if it goes away. Don't go by car.",
+      "value": "It can be a stroke. Call 911, even if it goes away. Don't go to the hospital by car.",
       "match": [
         "A suddenly weak or numb arm, leg or face?",
-        "Or sudden trouble speaking, seeing or walking, sudden confusion, or a sudden, very bad headache? It can be a stroke. Call 911, even if it goes away. Don't go by car.",
-        "¿De repente hay debilidad o adormecimiento en la cara, un brazo o una pierna?",
-        "¿O de repente hay confusión, problemas para hablar, ver o caminar, o un dolor de cabeza muy fuerte? Puede ser un derrame cerebral. Llame al 911, aunque las señales desaparezcan. No vaya en auto.",
+        "Or sudden trouble speaking, seeing or walking, sudden confusion, or a sudden, very bad headache? It can be a stroke. Call 911, even if it goes away. Don't go to the hospital by car.",
+        "¿Debilidad o adormecimiento repentinos en la cara, un brazo o una pierna?",
+        "¿O confusión repentina, problemas repentinos para hablar, ver o caminar, o un dolor de cabeza repentino y muy fuerte? Puede ser un derrame cerebral. Llame al 911, aunque las señales desaparezcan. No vaya al hospital en auto.",
         "Or an arm suddenly went weak, even if it got better.",
-        "O de repente sintió débil un brazo, aunque ya pasó."
+        "Also for any other medical emergency, like an arm that suddenly went weak, even if it got better.",
+        "También en cualquier otra emergencia médica, como debilidad repentina en un brazo, aun si ya pasó.",
+        "O tuvo debilidad repentina en un brazo, aun si ya pasó."
       ],
       "source": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
       "verified_on": "2026-12-27",
@@ -732,10 +734,10 @@
     {
       "id": "fall-hit-the-head",
       "claim": "CDC: an older person who falls and hits the head should see a doctor right away, above all with a blood thinner. Danger signs can take days to appear, and need 911 or an emergency department: a headache that gets worse and doesn't go away, repeated vomiting, confusion, unusual behavior, passing out, being very sleepy, and others (https://www.cdc.gov/still-going-strong/caregivers/index.html). CDC counts clopidogrel (Plavix) and aspirin as blood thinners too. Any other fall: tell the doctor (https://www.cdc.gov/still-going-strong/older-adults/).",
-      "value": "They should see a doctor right away.",
+      "value": "They should see a doctor right away, even if they seem fine.",
       "match": [
-        "They should see a doctor right away. Call 911 if they pass out, get confused or very sleepy, keep vomiting, or have a headache that gets worse. These signs can take days to show.",
-        "Hay que ver a un médico de inmediato. Llame al 911 si hay desmayo, confusión, mucho sueño, vómitos repetidos o un dolor de cabeza que empeora. Estas señales pueden tardar días en aparecer."
+        "They should see a doctor right away, even if they seem fine. This matters even more if they take a blood thinner. Call 911 if they pass out, get confused or very sleepy, keep vomiting, or have a headache that gets worse. These signs can take days to show.",
+        "Hay que ver a un médico de inmediato, aunque parezca estar bien. Es aún más importante si toma un anticoagulante (medicina que diluye la sangre). Llame al 911 si hay desmayo, confusión, mucho sueño, vómitos repetidos o un dolor de cabeza que empeora. Estas señales pueden tardar días en aparecer."
       ],
       "source": "https://www.cdc.gov/falls/data-research/facts-stats/index.html",
       "verified_on": "2026-12-27",
@@ -752,7 +754,9 @@
         "dial 211 from the area where help is needed",
         "marque 211 desde la zona donde se necesita la ayuda",
         "Dial 211 (for the area you call from)",
-        "Marque 211 (para la zona desde donde llama)"
+        "Marque 211 (para la zona desde donde llama)",
+        "Dial 211 from that area",
+        "Marque 211 desde esa zona"
       ],
       "source": "https://www.govinfo.gov/content/pkg/FR-2024-05-29/pdf/2024-11761.pdf",
       "verified_on": "2026-12-27",
@@ -760,16 +764,17 @@
       "files": [
         "apps/web/src/i18n/strings.ts",
         "apps/web/src/data/contacts.ts",
+        "apps/web/src/data/programs.ts",
         "apps/web/src/data/content.es.ts"
       ]
     },
     {
       "id": "aps-number-on-locator-site",
-      "claim": "ACL: the Eldercare Locator's website has the number for reporting abuse to Adult Protective Services in each state. After a search for a town with its state, it is under the kind of service \"Elder Abuse Prevention\", at any hour and in English (tried in a browser for one town in every state). A town alone can open another state, and so can the first suggestion for a ZIP code. With a browser in Spanish, the list is empty in places whose offices are listed by county, such as in California.",
+      "claim": "ACL: the Eldercare Locator's website has the number for reporting abuse to Adult Protective Services in each state. After a search for a town with its state, it is under the kind of service \"Elder Abuse Prevention\", at any hour and in English (tried in a browser for one town in every state). A town alone can open another state, and so can the first suggestion for a ZIP code. \"+ Expand\" beside an office shows its hours. Where several offices are listed, the first is often not the one that takes reports about abuse at home. The right one has \"Adult Protective Services\" in its name (Cambridge, Toledo, Phoenix, Los Angeles). With a browser in Spanish, the list is empty in places whose offices are listed by county, such as Los Angeles and San Diego.",
       "value": "Elder Abuse Prevention",
       "match": [
-        "type the town and state where help is needed. Then choose \"Elder Abuse Prevention\" in the list",
-        "escriba la ciudad y el estado donde se necesita la ayuda. Luego elija «Elder Abuse Prevention» en la lista"
+        "type the city and state where help is needed. Scroll down to \"Filter By Service Type\" and choose \"Elder Abuse Prevention\". Several offices? Look for \"Adult Protective Services\". Press \"Expand\" for the hours. None open now? Dial 211 from that area, or call the Eldercare Locator when it opens.",
+        "escriba la ciudad y el estado donde se necesita la ayuda. Baje en la página hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Adult Protective Services» (APS). Presione «Expand» para ver el horario. ¿Ninguna abierta ahora? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra."
       ],
       "source": "https://acl.gov/programs/protection-and-advocacy-systems/what-if-i-suspect-abuse-neglect-or-exploitation",
       "verified_on": "2026-12-27",
@@ -783,10 +788,10 @@
     {
       "id": "mo-adult-abuse-online-hours",
       "claim": "Missouri: reports of adult abuse can be made online at any hour, but staff read them only while the hotline is open, from 7 a.m. to 8 p.m., 365 days a year.",
-      "value": "nobody reads the reports between 8pm and 7am",
+      "value": "staff read the reports only from 7am to 8pm CT",
       "match": [
-        "Open day and night, but nobody reads the reports between 8pm and 7am.",
-        "Abierto día y noche, pero nadie lee las denuncias entre las 8pm y las 7am."
+        "Open day and night, but staff read the reports only from 7am to 8pm CT.",
+        "Abierto día y noche, pero el personal lee las denuncias solo de 7am a 8pm CT."
       ],
       "source": "https://moapss.health.mo.gov",
       "verified_on": "2026-12-27",

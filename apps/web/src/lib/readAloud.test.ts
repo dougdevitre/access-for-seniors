@@ -93,13 +93,17 @@ describe("collectSpeechBlocks", () => {
 });
 
 describe("speakable", () => {
-  it("reads 911 and 988 digit by digit, but not longer numbers that contain them", () => {
+  it("reads 911, 988 and 211 digit by digit, but not longer numbers that contain them", () => {
     expect(speakable("Call 911 or call or text 988.")).toBe("Call 9 1 1 or call or text 9 8 8.");
-    expect(speakable("Call 1-800-988-1234 or 9111.")).toBe("Call 1-800-988-1234 or 9111.");
+    expect(speakable("Dial 211 from that area.")).toBe("Dial 2 1 1 from that area.");
+    expect(speakable("Call 1-800-988-1234, 1-816-211-3000 or 9111.")).toBe("Call 1-800-988-1234, 1-816-211-3000 or 9111.");
   });
 
   it("drops decorative arrows and symbols", () => {
     expect(speakable("▶ Next → step • two")).toBe("Next step two");
+    // What is left of a Spanish sentence after words that an English voice reads.
+    expect(speakable("». Presione «")).toBe("Presione");
+    expect(speakable("», elija «")).toBe("elija");
   });
 });
 

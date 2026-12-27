@@ -67,7 +67,7 @@ export function ResultsPage() {
       {abuse && ask.length > 0 && <p className="hidden print:block print:break-before-page">{r.emptyPage}</p>}
 
       {result.showSafetyFirst && (
-        <section aria-labelledby="safety-first" className={`card may-split space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5 print:py-2 ${!abuse ? "no-print" : ask.length ? "print:break-before-page" : ""}`}>
+        <section aria-labelledby="safety-first" className={`card may-split space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5 ${!abuse ? "no-print" : ask.length ? "print:break-before-page" : ""}`}>
           <h2 id="safety-first" className="text-[1.4rem] font-bold text-danger">
             <WithIcon icon="alert">{r.safetyTitle}</WithIcon>
           </h2>
@@ -91,7 +91,7 @@ export function ResultsPage() {
       )}
 
       {ask.length > 0 && (
-        <section aria-labelledby="who-to-call" className="card space-y-2 rounded-xl border-2 border-brand bg-brand-soft p-5 print:py-2">
+        <section aria-labelledby="who-to-call" className="card space-y-2 rounded-xl border-2 border-brand bg-brand-soft p-5">
           <h2 id="who-to-call" className="text-[1.4rem] font-bold">
             <WithIcon icon="phone">{r.whoToCall}</WithIcon>
           </h2>

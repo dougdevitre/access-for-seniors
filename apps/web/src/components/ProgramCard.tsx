@@ -12,6 +12,7 @@ import { Fold } from "./Fold";
 import { Icon } from "./Icon";
 import { NewTabLink } from "./NewTabLink";
 import { formatMonthYear } from "../lib/format";
+import { Words } from "./Ask";
 
 interface Props {
   program: Program;
@@ -61,7 +62,9 @@ export function ProgramCard({ program: raw, match, headingLevel = 3 }: Props) {
       <SubHeading level={headingLevel}>{t.card.howToStart}</SubHeading>
       <ol className="ml-6 list-decimal space-y-1">
         {program.howToStart.map((step) => (
-          <li key={step}>{step}</li>
+          <li key={step}>
+            <Words text={step} />
+          </li>
         ))}
       </ol>
 

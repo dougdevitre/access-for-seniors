@@ -15,7 +15,7 @@ import { NEEDS } from "./needs";
 import { CONTENT_LAST_VERIFIED, PROGRAMS } from "./programs";
 import { STATES } from "./states";
 import { CONTACTS_ES, NEEDS_ES, PROGRAMS_ES } from "./content.es";
-import { STRINGS } from "../i18n/strings";
+import { STRINGS, type Strings } from "../i18n/strings";
 
 const repoRoot = resolve(__dirname, "../../../..");
 const ledger = JSON.parse(readFileSync(resolve(repoRoot, "facts/ledger.json"), "utf8")) as {
@@ -102,14 +102,45 @@ describe("program catalogue", () => {
 it("never says that a report online in Missouri helps at night", () => {
   const { MO_ADULT_ABUSE_ONLINE } = contacts;
   expect([MO_ADULT_ABUSE_ONLINE, CONTACTS_ES[MO_ADULT_ABUSE_ONLINE.id]!].map(({ label, note }) => [label, note])).toEqual([
-    ["Report online (Missouri)", "Open day and night, but nobody reads the reports between 8pm and 7am."],
-    ["Denuncie en línea (Missouri)", "Abierto día y noche, pero nadie lee las denuncias entre las 8pm y las 7am."],
+    ["Report online (Missouri)", "Open day and night, but staff read the reports only from 7am to 8pm CT."],
+    ["Denuncie en línea (Missouri)", "Abierto día y noche, pero el personal lee las denuncias solo de 7am a 8pm CT."],
   ]);
   const steps = [PROGRAMS.find((p) => p.id === "mo-abuse-hotline")!, PROGRAMS_ES["mo-abuse-hotline"]!].map((p) => p.howToStart[1]);
   expect(steps).toEqual([
-    "If there is no danger now, call the hotline (daily, 7am–8pm) or report online.",
-    "Si no hay peligro ahora, llame a la línea (todos los días, de 7am a 8pm) o haga la denuncia en línea.",
+    "If there is no danger now, call the hotline (daily, 7am–8pm CT) or report online.",
+    "Si no hay peligro ahora, llame a la línea (todos los días, de 7am a 8pm CT) o haga la denuncia en línea.",
   ]);
+});
+
+// Word for word in both languages: nothing else notices a lost "not", or a sign that is missing in one of them.
+it("says when to call 911, and whom to ask when there is no danger", () => {
+  const ids = ["aps", "ombudsman", "mo-abuse-hotline"];
+  const words = ({ screener, helpNow: h }: Strings, card: (id: string) => { howToStart: string[] }) =>
+    [screener.dangerHint, h.dangerTitle, h.dangerBody, h.signsTitle, h.fall[0], h.abuseBody, h.closed[1], ...ids.map((id) => card(id).howToStart[0]), card("aps").howToStart[1]];
+  expect(words(STRINGS.en, (id) => PROGRAMS.find((p) => p.id === id)!)).toEqual([
+    "For example: someone is hurt, fell, is being harmed, or is thinking about suicide. Or an arm suddenly went weak, even if it got better.",
+    "If someone is in danger right now",
+    "Call 911 if someone is hurt, can't breathe, has chest pain, is being harmed, or fell and can't get up. Also for any other medical emergency, like an arm that suddenly went weak, even if it got better. If someone hit their head, see the signs below.",
+    "Signs of a stroke, or a hit on the head",
+    "Did someone fall and hit their head?",
+    "You do not need proof to ask for help. If there is danger right now, call 911. If there is no danger now, contact Adult Protective Services in the state where help is needed.",
+    'On eldercare.acl.gov, type the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Adult Protective Services". Press "Expand" for the hours. None open now? Dial 211 from that area, or call the Eldercare Locator when it opens.',
+    ...ids.map(() => "If there is danger right now, call 911."),
+    "If there is no danger now, call the Eldercare Locator and ask for the APS line in the state where help is needed.",
+  ]);
+  expect(words(STRINGS.es, (id) => PROGRAMS_ES[id]!)).toEqual([
+    "Por ejemplo: está herido, se cayó, le hacen daño o piensa en el suicidio. O tuvo debilidad repentina en un brazo, aun si ya pasó.",
+    "Si alguien está en peligro ahora mismo",
+    "Llame al 911 si alguien está herido, no puede respirar, tiene dolor en el pecho, le hacen daño, o se cayó y no puede levantarse. También en cualquier otra emergencia médica, como debilidad repentina en un brazo, aun si ya pasó. Si alguien se golpeó la cabeza, vea las señales más abajo.",
+    "Señales de derrame cerebral o golpe en la cabeza",
+    "¿Alguien se cayó y se golpeó la cabeza?",
+    "No necesita pruebas para pedir ayuda. Si hay peligro ahora mismo, llame al 911. Si no hay peligro ahora, comuníquese con los Servicios de Protección para Adultos (APS) del estado donde se necesita la ayuda.",
+    "En eldercare.acl.gov (en inglés), escriba la ciudad y el estado donde se necesita la ayuda. Baje en la página hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Adult Protective Services» (APS). Presione «Expand» para ver el horario. ¿Ninguna abierta ahora? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra.",
+    ...ids.map(() => "Si hay peligro ahora mismo, llame al 911."),
+    "Si no hay peligro ahora, llame al Eldercare Locator y pida la línea de APS del estado donde se necesita la ayuda.",
+  ]);
+  // The cards about abuse start with 911, so their first big button is 911 too.
+  expect(["aps", "mo-abuse-hotline"].map((id) => PROGRAMS.find((p) => p.id === id)!.contacts[0]!.value)).toEqual(["911", "911"]);
 });
 
 describe("words for someone who helps from another city or state", () => {

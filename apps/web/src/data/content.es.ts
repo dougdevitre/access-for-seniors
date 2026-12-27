@@ -78,10 +78,10 @@ export const CONTACTS_ES: Record<string, ContactText> = {
   "family-caregiver-alliance-web": { label: "Family Caregiver Alliance (alianza de cuidadores familiares)" },
   "mo-adult-abuse-hotline": {
     label: "Línea de Missouri para denunciar abuso y descuido de adultos",
-    hours: "todos los días, 7am–8pm",
+    hours: "todos los días, 7am–8pm CT (hora del Centro)",
     note: "En una emergencia, llame al 911.",
   },
-  "mo-adult-abuse-online": { label: "Denuncie en línea (Missouri)", note: "Abierto día y noche, pero nadie lee las denuncias entre las 8pm y las 7am." },
+  "mo-adult-abuse-online": { label: "Denuncie en línea (Missouri)", note: "Abierto día y noche, pero el personal lee las denuncias solo de 7am a 8pm CT." },
   "mo-ship-phone": { label: "Llame a Missouri SHIP", note: "Asesoría gratuita sobre Medicare en Missouri." },
   "mo-ship-web": { label: "Sitio web de Missouri SHIP" },
   "mo-dhss-web": { label: "División de Servicios para Personas Mayores y con Discapacidad de Missouri" },
@@ -113,7 +113,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (en inglés, Area Agency on Aging). Es el centro local para comidas, transporte, ayuda en casa, apoyo para cuidadores y asesoría sobre beneficios. El Eldercare Locator, que es gratuito, le conecta con la que corresponde.",
     whoItsFor: "Personas mayores, sus familias y cuidadores. La mayoría de los servicios son para personas de 60 años o más.",
     howToStart: [
-      "Llame al Eldercare Locator o busque en su sitio web con un código postal.",
+      "Llame al Eldercare Locator, o busque en su sitio web (en inglés) la ciudad y el estado donde se necesita la ayuda.",
       "Pida la Agencia del Área sobre el Envejecimiento que atiende esa dirección.",
       "Explique qué ayuda se necesita. Pueden revisar varios programas a la vez.",
     ],
@@ -242,7 +242,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor:
       "Personas con Medicaid, o que podrían calificar, que necesitan ayuda con el cuidado diario. Las reglas de ingresos y bienes cambian según el estado.",
     howToStart: [
-      "Comuníquese con la agencia de Medicaid o la oficina de servicios sociales del lugar donde se necesita la ayuda.",
+      "Comuníquese con la agencia de Medicaid o la oficina de servicios sociales de la zona donde se necesita la ayuda.",
       "Pregunte por los servicios en el hogar y la comunidad (HCBS) y cómo obtener una evaluación.",
     ],
     haveReady: [...INCOME, "Una lista de problemas de salud y necesidades de cuidado diario"],
@@ -285,7 +285,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Piense en lo que más le importa y hable con las personas cercanas a usted.",
       "Hable con su médico. Medicare cubre esta conversación como parte de su visita anual de bienestar.",
       "Elija a alguien de confianza para tomar decisiones de salud por usted si usted no puede, y cuéntele sus deseos.",
-      "Llene los formularios del estado y lea las instrucciones con cuidado. Algunos formularios necesitan un testigo o un notario.",
+      "Llene los formularios del estado en que vive y lea las instrucciones con cuidado. Algunos formularios necesitan un testigo o un notario.",
       "Dé copias a esa persona, a sus médicos y a su familia. Revise los formularios cada año, y después de cambios importantes, como mudarse a otro estado.",
     ],
   },
@@ -305,7 +305,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary:
       "Ayuda para pagar las facturas de servicios públicos, y a veces ayuda de emergencia si están por cortarle el servicio. LIHEAP nunca cobra una tarifa. Si alguien le pide dinero para recibirla, es una estafa.",
     whoItsFor:
-      "Hogares con ingresos limitados. El programa da atención especial a los hogares con una persona mayor. La forma de solicitarla depende de la zona.",
+      "Hogares con ingresos limitados. El programa da atención especial a los hogares con una persona mayor. La forma de solicitar la ayuda depende de la zona.",
     howToStart: [
       "Llame a la línea nacional de referencias para ayuda con la energía o marque 211 para saber cómo solicitarla. Diga si tiene un aviso de corte.",
     ],
@@ -336,7 +336,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     howToStart: [
       IN_DANGER,
       "Si no hay peligro ahora, llame al Eldercare Locator y pida la línea de APS del estado donde se necesita la ayuda.",
-      "¿Está cerrado ahora? En el sitio web (en inglés), escriba la ciudad y el estado donde se necesita la ayuda. Luego elija «Elder Abuse Prevention» en la lista. ¿No sale nada? Marque 211 desde esa zona.",
+      "¿Está cerrado ahora? En eldercare.acl.gov (en inglés), escriba la ciudad y el estado donde se necesita la ayuda. Baje en la página hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Adult Protective Services» (APS). Presione «Expand» para ver el horario. ¿Ninguna abierta ahora? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra.",
     ],
     haveReady: ["Lo que vio o escuchó, y cuándo", "La dirección de la persona, si la sabe"],
   },
@@ -416,7 +416,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Línea de Missouri para denunciar abuso y descuido de adultos",
     summary: "Denuncie abuso, descuido o explotación financiera de una persona mayor o de un adulto con discapacidad en Missouri.",
     whoItsFor: "Cualquier persona preocupada por un adulto en Missouri. No necesita pruebas para hacer una denuncia.",
-    howToStart: [IN_DANGER, "Si no hay peligro ahora, llame a la línea (todos los días, de 7am a 8pm) o haga la denuncia en línea."],
+    howToStart: [IN_DANGER, "Si no hay peligro ahora, llame a la línea (todos los días, de 7am a 8pm CT) o haga la denuncia en línea."],
     haveReady: ["Lo que vio o escuchó, y cuándo", "La dirección de la persona, si la sabe"],
   },
   "mo-dsds": {

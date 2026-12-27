@@ -78,12 +78,14 @@ describe("crisis help is always one tap away", () => {
     }
   });
 
-  it.each([["en", "thinking about suicide", "Or an arm suddenly went weak, even if it got better."], ["es", "piensa en el suicidio", "O de repente sintió débil un brazo, aunque ya pasó."]])(
+  it.each([["en", "thinking about suicide", "Or an arm suddenly went weak, even if it got better."], ["es", "piensa en el suicidio", "O tuvo debilidad repentina en un brazo, aun si ya pasó."]])(
     "names suicide and a sign of a stroke in the first question, about danger (%s)",
     (lang, ...words) => {
       if (lang === "es") spanish();
       renderAt("/find-help");
-      for (const w of words) expect(screen.getByRole("main")).toHaveTextContent(w);
+      // A screen reader says them with the question too, to someone who goes from the heading to the answers with the Tab key.
+      const question = screen.getByRole("group", { name: STRINGS[lang as "en" | "es"].screener.dangerTitle });
+      for (const w of words) expect(question).toHaveAccessibleDescription(expect.stringContaining(w));
     },
   );
 
@@ -118,7 +120,7 @@ describe("crisis help is always one tap away", () => {
     const { unmount } = renderAt("/help-now", { ...EMPTY_ANSWERS, state: "MO" });
     expect(screen.getByText("Missouri only")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /1-800-392-0210/ })).toBeInTheDocument();
-    expect(screen.getByText(/Daily, 7am–8pm/)).toBeInTheDocument();
+    expect(screen.getByText(/Daily, 7am–8pm CT/)).toBeInTheDocument();
     expect(screen.queryByText(/to find the adult protective services number/i)).not.toBeInTheDocument();
     // Missouri is an answer about one person. The next worry can be about someone in another state.
     const other = screen.getByText("Is help needed outside Missouri? Ask the Eldercare Locator for the right Adult Protective Services number:");
@@ -126,19 +128,31 @@ describe("crisis help is always one tap away", () => {
     expect(locator).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
     // Nobody answers at night and on weekends. Then its website has the number.
     const closed = locator.nextElementSibling!;
-    expect(closed).toHaveTextContent('Closed now? On its website, type the town and state where help is needed. Then choose "Elder Abuse Prevention" in the list. Nothing there? Dial 211 from that area.');
-    expect(closed.nextElementSibling).toHaveTextContent("Eldercare Locator website (eldercare.acl.gov)");
-    // "Ask the Eldercare Locator for the Long-Term Care Ombudsman" is of no use without its number, which is right above it.
-    expect(closed.nextElementSibling!.nextElementSibling).toBe(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i));
+    expect(closed).toHaveTextContent('Closed now? On eldercare.acl.gov, type the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Adult Protective Services". Press "Expand" for the hours. None open now? Dial 211 from that area, or call the Eldercare Locator when it opens.Eldercare Locator website (eldercare.acl.gov)');
+    // "Ask the Eldercare Locator for the Long-Term Care Ombudsman" is of no use without its number, which comes right after it.
+    const numberAfterOmbudsman = () =>
+      expect(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i).nextElementSibling).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
+    numberAfterOmbudsman();
     const abuse = within(screen.getByRole("region", { name: /worried about abuse, neglect or scams/i }));
     // 211 answers for the place someone calls from, not for another state.
-    expect(abuse.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["tel:18003920210", "https://moapss.health.mo.gov", "tel:18006771116", "https://eldercare.acl.gov", "tel:18778082468"]);
+    expect(abuse.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["tel:18003920210", "https://moapss.health.mo.gov", "tel:18006771116", "https://eldercare.acl.gov", "tel:18006771116", "tel:18778082468"]);
     unmount();
     renderAt("/help-now", { ...EMPTY_ANSWERS, state: "TX" });
     expect(screen.queryByText(/is help needed outside missouri/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /1-800-392-0210/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Missouri only")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /1-800-677-1116/ })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: /1-800-677-1116/ })).toHaveLength(2);
+    numberAfterOmbudsman();
+  });
+
+  it.each(["/help-now", "/programs#need=safety"])("marks the words to look for on an English website as English in Spanish (%s)", (path) => {
+    const { unmount } = renderAt(path);
+    // Not in English, where "Read aloud" would get spaces between these words and the quotation marks.
+    expect(screen.getByText(/ choose "Elder Abuse Prevention"\. Several offices\? /)).toBeInTheDocument();
+    unmount();
+    spanish();
+    renderAt(path);
+    for (const words of ["Filter By Service Type", "Elder Abuse Prevention", "Adult Protective Services", "Expand"]) expect(screen.getByText(words), words).toHaveAttribute("lang", "en");
   });
 
   it("says in Spanish too whom to ask when help is needed outside Missouri", () => {
@@ -153,7 +167,7 @@ describe("crisis help is always one tap away", () => {
     expect(screen.queryByText(/is help needed outside missouri/i)).not.toBeInTheDocument();
     const abuse = screen.getByRole("region", { name: /worried about abuse, neglect or scams/i });
     const at = (words: string) => abuse.textContent!.indexOf(words);
-    const order = ["To find the Adult Protective Services number for the state where help is needed:", "1-800-677-1116", "Closed now?", "eldercare.acl.gov", "Missouri only", "1-800-392-0210", "Report online (Missouri)", "nobody reads the reports between 8pm and 7am"].map(at);
+    const order = ["To find the Adult Protective Services number for the state where help is needed:", "1-800-677-1116", "Closed now?", "eldercare.acl.gov", "Missouri only", "1-800-392-0210", "Report online (Missouri)", "staff read the reports only from 7am to 8pm CT"].map(at);
     expect(order[0]).toBeGreaterThan(0);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     // Missouri's numbers stand between the Eldercare Locator's and the advice to ask it about a nursing home.
@@ -167,7 +181,7 @@ describe("crisis help is always one tap away", () => {
       expect(screen.queryAllByText("Missouri only"), path).toHaveLength(shown);
       // The hotline closes at 8pm. The online form doesn't, but nobody reads it at night.
       const online = screen.queryAllByRole("link", { name: /report online \(missouri\)/i });
-      expect(online.map((a) => a.nextElementSibling?.textContent), path).toEqual(shown ? ["Open day and night, but nobody reads the reports between 8pm and 7am."] : []);
+      expect(online.map((a) => a.nextElementSibling?.textContent), path).toEqual(shown ? ["Open day and night, but staff read the reports only from 7am to 8pm CT."] : []);
       unmount();
     }
   });
@@ -582,7 +596,7 @@ describe("the numbers at the top of the help plan", () => {
         expect(words.indexOf(first), first).toBeLessThan(words.indexOf("1-833-372-8311"));
       }
       expect(words).toContain(lang === "es" ? "Horario: lunes a viernes, 10am–6pm ET (hora del Este)" : "Hours: Mon–Fri, 10am–6pm ET");
-      if (state === "MO") expect(words).toContain(lang === "es" ? "Horario: todos los días, 7am–8pm" : "Hours: Daily, 7am–8pm");
+      if (state === "MO") expect(words).toContain(lang === "es" ? "Horario: todos los días, 7am–8pm CT (hora del Centro)" : "Hours: Daily, 7am–8pm CT");
       expect(follows(red(lang), box)).toBe(true);
       expect(box).toHaveTextContent(lang === "es" ? "Diga con qué necesita ayuda: Comida." : "Say what you need help with: Food or meals.");
       cleanup();

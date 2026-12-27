@@ -42,7 +42,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 17 | Measurable plain language | ✅ | CI fails above grade 8 on average, 9.5 per longer card, or 25 words per sentence. | a11y |
 | 18 | Forgiving forms | ✅ | No timeouts or CAPTCHAs; answers kept for the tab session. Only two answers are required (danger, kind of help). Each has error text tied to its question, and the error goes away as soon as it is answered. All other questions can be skipped or answered "not sure". | a11y |
 | 19 | Usability testing with 5–8 older adults per release | 🟡 🔒 | The guide has been ready since 2026-12-26: [`try-it-with-older-adults.md`](try-it-with-older-adults.md) has two pages to read first and one notes page for each person, in English and Spanish, with PDFs to print. People say yes out loud instead of signing a form, so no name is written down. No session has been held yet. Start with three to five people. Done when 5–8 people have tried the website and what happened is in the table under "After the sessions" on that page. The planned platform needs its own sessions. Needs people to try it. | a11y |
-| 20 | Old devices and slow networks | ✅ | Reflow tested at 320px. CI fails when the gzipped build exceeds `apps/web/size-budget.json` (JS 115 kB, CSS 8 kB, total 121 kB). | a11y |
+| 20 | Old devices and slow networks | ✅ | Reflow tested at 320px. CI fails when the gzipped build exceeds the limits in `apps/web/size-budget.json`. | a11y |
 
 ## C. Content depth (reference specs)
 

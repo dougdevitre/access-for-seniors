@@ -207,7 +207,7 @@ export const MO_ADULT_ABUSE_HOTLINE: Contact = {
   label: "Missouri Adult Abuse and Neglect Hotline",
   kind: "phone",
   value: "1-800-392-0210",
-  hours: "Daily, 7am–8pm",
+  hours: "Daily, 7am–8pm CT",
   note: "Call 911 in an emergency.",
 };
 
@@ -216,7 +216,7 @@ export const MO_ADULT_ABUSE_ONLINE: Contact = {
   label: "Report online (Missouri)",
   kind: "web",
   value: "https://moapss.health.mo.gov",
-  note: "Open day and night, but nobody reads the reports between 8pm and 7am.",
+  note: "Open day and night, but staff read the reports only from 7am to 8pm CT.",
 };
 
 export const MO_SHIP_PHONE: Contact = {

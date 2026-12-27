@@ -87,16 +87,16 @@ export function Layout({ children }: { children: ReactNode }) {
 
       {lang === "es" && !SPANISH_REVIEWED && (
         <div ref={noticeRef} className="border-b border-line bg-accent-soft" role="note">
-          <p className="mx-auto max-w-5xl px-4 py-1 text-accent-ink">{t.translationNotice}</p>
+          <p className="mx-auto max-w-5xl px-4 py-1 text-accent-ink print:py-0">{t.translationNotice}</p>
         </div>
       )}
 
-      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-3 pb-8 focus:outline-none sm:pt-8 print:pt-2">
+      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-3 pb-8 focus:outline-none sm:pt-8 print:py-0">
         {children}
       </main>
 
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto max-w-5xl space-y-2 px-4 py-6 text-[0.95rem] text-muted">
+        <div className="mx-auto max-w-5xl space-y-2 px-4 py-6 text-[0.95rem] text-muted print:py-2">
           <p>
             <strong className="text-ink">{t.footer.disclaimerLead}</strong> {t.footer.disclaimerBody}{" "}
             <strong className="text-ink">{t.footer.disclaimerSafety}</strong> {t.footer.disclaimerConfirm}

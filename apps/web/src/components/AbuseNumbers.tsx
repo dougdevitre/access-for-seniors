@@ -31,8 +31,14 @@ export function FindAps({ lead, prominent }: { lead: string; prominent?: boolean
     <>
       <p>{lead}</p>
       <ContactLink contact={ELDERCARE_LOCATOR_PHONE} prominent={prominent} />
-      <Ask words={t.helpNow.closed} />
-      <ContactLink contact={ELDERCARE_LOCATOR_WEB} />
+      {/* In a box of their own, so that a printed page may end after them. */}
+      <div className="space-y-2">
+        <Ask words={t.helpNow.closed} />
+        {/* Not on paper: the words already name the website, and a link can't be pressed there. */}
+        <div className="no-print">
+          <ContactLink contact={ELDERCARE_LOCATOR_WEB} />
+        </div>
+      </div>
     </>
   );
 }

@@ -102,11 +102,13 @@ export function ScreenerPage() {
       </div>
 
       {step === "danger" && (
-        <fieldset {...fieldsetProps} className="space-y-3">
+        <fieldset {...fieldsetProps} aria-describedby={error ? errorId : "danger-hint"} className="space-y-3">
           <h1 id="step-title" tabIndex={-1}>
             {q.dangerTitle}
           </h1>
-          <p className="text-muted">{q.dangerHint}</p>
+          <p id="danger-hint" className="text-muted">
+            {q.dangerHint}
+          </p>
           <Choice type="radio" name="danger" value="yes" checked={answers.danger === "yes"} onChange={() => updateAnswers({ danger: "yes" })} label={q.dangerYes} hint={q.dangerYesHint} />
           <Choice type="radio" name="danger" value="no" checked={answers.danger === "no"} onChange={() => updateAnswers({ danger: "no" })} label={q.dangerNo} />
         </fieldset>
