@@ -4,6 +4,18 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (phone numbers on the first printed page, 2026-12-27)
+
+- **Printed help plan:** a list of phone numbers now comes right under the title. It has 911, 988, the local agency, the Eldercare Locator, 211 and the plan's other numbers. Each is there once, with what it is for, and its hours if we have them. With half-inch margins the whole list fits on page 1, even with ten topics. Before, page 1 of most plans showed one number, and 911 was on the last page. The list is only on paper. On the screen, the cards' numbers are buttons. Missouri's line is there only after a ZIP code search, and 211 only with some topics.
+- **Less paper:** a line above "Print or save as PDF" says that the phone numbers come first. Many people need only page 1. Printed whole, a plan takes as many pages as before, or one more. With "Abuse, neglect or scams" and other topics, it takes one or two more. The line "Based on" and, outside Missouri, the note that these are national programs aren't printed any more, because they often stood alone on page 2.
+- **The topic "Abuse, neglect or scams" stays off page 1,** because that page may hang where others see it. If someone chose this topic and others, the red "Safety first" box with those numbers starts on page 3. Page 2 stays empty, and says so, because it can be the back of page 1. The line above "Print or save as PDF" then says that page 1 leaves these numbers out. If it is the only topic, there is no list, and the red box comes first, as before. A red box that only repeats 911 and 988 isn't printed any more.
+- **Local agency:** the list has the agency that a ZIP code found. In Missouri without one, it has the Missouri Senior Resource Line. If someone says that the home is outside Missouri, it has neither, and the ZIP code search no longer gives Missouri's line there either.
+- **"Urgent help":** someone who chose Missouri now also sees whom to ask when help is needed outside Missouri: the Eldercare Locator, for the right Adult Protective Services number. Before, the page gave only Missouri's hotline.
+- **Words for helpers:** a daughter who looks for her mother may live somewhere else. So the ZIP code search and the Missouri Senior Resource Line now ask for "the ZIP code where help is needed", not "your ZIP code". When a ZIP code crosses a county or state line, they ask "In which county is help needed?" or "Where is help needed?", not "Where do you live?". And they ask "Wrong county?", not "Not your county?" If a number on the list doesn't work, the list says to dial 211 from the area where help is needed, because 211 answers for the place someone calls from.
+- **Facts:** the page where the Eldercare Locator gave its hours is gone. The number and the hours (Monday to Friday, 8am to 9pm Eastern) were checked again on [a page of the agency that funds it](https://acl.gov/nwd/find-help), dated September 15, 2026. An older page of the same agency still says 9am to 8pm.
+- Tests: `phoneList.test.tsx` is new. It follows the local number through every kind of ZIP code. The browser tests also check that the list ends on page 1 with ten topics, that abuse and scams start on page 3, and that its letters are 12 points or more.
+- Size: 113.5 of 114 kB of code, and 119.2 of 120 kB in all.
+
 ### Added (a guide for trying the site with older adults, 2026-12-26)
 
 - **Guide:** `docs/try-it-with-older-adults.md` has two pages to read first and one notes page for each person, in English and Spanish. A helper without training sits with an older adult who looks for help for a made-up neighbor. So nobody has to tell or type anything about themselves.

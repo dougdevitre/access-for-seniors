@@ -196,7 +196,7 @@ When a resident or family member expresses a need, the Access For Seniors assist
 - **ACL (Administration for Community Living):** [acl.gov](https://acl.gov)
 - **Medicare.gov:** [medicare.gov](https://medicare.gov)
 - **CMS (Medicaid):** [cms.gov](https://cms.gov) · [medicaid.gov](https://medicaid.gov) · [each state's Medicaid office](https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip)
-- **Eldercare Locator:** [eldercare.acl.gov](https://eldercare.acl.gov) — 1-800-677-1116 (Mon–Fri, 8am–9pm ET)
+- **Eldercare Locator:** [eldercare.acl.gov](https://eldercare.acl.gov) — 1-800-677-1116 (Mon–Fri, 8am–9pm ET, [acl.gov](https://acl.gov/nwd/find-help))
 - **SHIP (State Health Insurance Assistance):** [shiphelp.org](https://shiphelp.org)
 - **Family Caregiver Alliance:** [caregiver.org](https://caregiver.org)
 - **National Institute on Aging (caregiving, advance care planning):** [nia.nih.gov](https://www.nia.nih.gov/health/caregiving) · **CDC caregiving:** [cdc.gov](https://www.cdc.gov/caregiving/)

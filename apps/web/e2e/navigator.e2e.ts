@@ -568,9 +568,10 @@ test.describe("Area Agency on Aging finder: 320px, largest text, every result st
         await zip.fill("63673");
         await press(submit);
         await expect(page.locator("input[name=aaa-county]").first()).toBeVisible();
+        await pause(page);
         await page.locator("input[name=aaa-county]").first().check();
         await check();
-        // One county, then "Not your county?" and the county list.
+        // One county, then "Wrong county?" and the county list.
         await zip.fill("63103");
         await press(submit);
         await press(page.locator("#local-agency ~ div button"));
@@ -681,6 +682,68 @@ test.describe("printing the help plan", () => {
         }
         await page.emulateMedia({ media: "screen" });
       }
+    }
+  });
+});
+
+test.describe("the phone list on the first printed page", () => {
+  const LIST = '[aria-labelledby="phone-list"]';
+  const WHO = '[aria-labelledby="who-to-call"]';
+  const RED = '[aria-labelledby="safety-first"]';
+  const open = async (page: Page, lang: Lang, answers: object) => {
+    await seed(page, { lang, answers: { ...MISSOURI_ANSWERS, ...answers } });
+    await page.goto("about:blank"); // the same address again wouldn't load the page again
+    await page.goto("/results");
+  };
+  /** How many pages it takes to print the title, the list, the empty page after it if there is one, and this part, and nothing else (not even the white after them). One means that they end on page 1. */
+  const pages = async (page: Page, part = LIST) => {
+    const style = await page.addStyleTag({ content: `@media print { main > div > :not(h1, ${LIST}, ${LIST} + p, ${part}), ${RED} > :not(h2), footer { display: none !important } main { padding-bottom: 0 !important } main > div > ${part} { margin-bottom: 0 !important } }` });
+    const margin = { top: "0.5in", bottom: "0.5in", left: "0.5in", right: "0.5in" };
+    const pdf = await page.pdf({ format: "Letter", margin });
+    await style.evaluate((e) => (e as HTMLElement).remove());
+    return pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)!.length;
+  };
+
+  test("ends there even with ten topics, and in a plan about meals and rides, what to say on the phone is there too", async ({ page }) => {
+    const ten = ["food", "rides", "medicare", "medicine", "home", "caregiver", "bills", "care-facility", "connection", "planning"];
+    for (const lang of LANGS) {
+      await open(page, lang, { needs: ten });
+      expect(await pages(page), lang).toBe(1);
+    }
+    // In Spanish, the box with what to say is on page 2 if the computer has very wide letters, as GitHub's has.
+    await open(page, "en", { needs: ["food", "rides"] });
+    expect(await pages(page, WHO)).toBe(1);
+  });
+
+  test("leaves abuse and scams to the next sheet, and a red box with only 911 and 988 isn't printed again", async ({ page }) => {
+    for (const lang of LANGS) {
+      await open(page, lang, { needs: ["food", "safety"] });
+      expect(await pages(page), lang).toBe(2); // the list, and the empty page
+      expect(await pages(page, RED), lang).toBe(3); // only the title of the red box is printed here: the whole box can be longer than a page
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator(RED)).toHaveCSS("break-before", "page");
+      await expect(page.locator("main").locator("..")).toHaveCSS("display", "block"); // some browsers may not start a new page inside a flex box
+      await page.emulateMedia({ media: null });
+      await open(page, lang, { needs: ["food"], danger: "yes" });
+      await expect(page.locator(RED)).toBeVisible();
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator(RED)).toBeHidden();
+      await page.emulateMedia({ media: null }); // "screen" would stay for the next PDF
+    }
+  });
+
+  test("isn't on the screen, and its letters are 12 points or more on paper, with larger numbers", async ({ page }) => {
+    for (const lang of LANGS) {
+      await open(page, lang, { needs: ["food", "bills"] });
+      await expect(page.locator(LIST)).toBeHidden();
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator(LIST)).toBeVisible();
+      await expect(page.locator(WHO)).toBeVisible();
+      await expect(page.locator(`${LIST} li`).first()).toHaveCSS("break-inside", "avoid"); // a number stays with its words
+      const points = await page.locator(`${LIST} :is(h2, a, p, strong)`).evaluateAll((all) => all.map((e) => parseFloat(getComputedStyle(e).fontSize) * 0.75));
+      expect(Math.min(...points)).toBeGreaterThanOrEqual(12);
+      for (const a of await page.locator(`${LIST} a`).all()) expect(await a.evaluate((e) => parseFloat(getComputedStyle(e).fontSize) * 0.75)).toBeGreaterThanOrEqual(16);
+      await page.emulateMedia({ media: null }); // "screen" would stay for the next PDF
     }
   });
 });

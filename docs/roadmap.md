@@ -1,6 +1,6 @@
 # Roadmap
 
-The 50 highest-value improvements identified for this repo, with their status as of **2026-12-26**. Each item says what "done" means, so it can be copied into a GitHub issue.
+The 50 highest-value improvements identified for this repo, with their status as of **2026-12-27**. Each item says what "done" means, so it can be copied into a GitHub issue.
 
 **Status key:** ✅ done · 🟡 partly done · ⬜ not started · 🔒 needs a decision or access from a maintainer
 
@@ -21,8 +21,8 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 1 | Monorepo scaffold | 🟡 | `apps/web` and `infra/` exist in npm workspaces. Still to add: `apps/api` and `packages/shared-types`. | web-app |
 | 2 | Public "Find Help" navigator (Module 28) | ✅ | Shipped in `apps/web`: no login, no PHI. | web-app |
 | 3 | Guided needs screener | ✅ | 5 steps, with "why this matches" and "what to have ready" on each card. Since 2026-12-26 a card shows the first step and its number, and the rest opens with a tap. | web-app |
-| 4 | ZIP → local AAA lookup | 🟡 | Built 2026-12-17. On the results page for Missouri, a ZIP code shows its most likely county and local agency, with "Not your county?". A ZIP that crosses agency or state lines asks which county, and an unknown ZIP shows the Missouri Senior Resource Line (1-800-235-5503, which routes callers by ZIP) and the Eldercare Locator. Other states keep the Eldercare Locator. Data: the Census 2020 ZCTA–county file plus Table 1 of the Missouri DHSS SFY 2027 Senior Programs Directory (10 agencies, 114 counties and St. Louis city). Before ✅, a person spot-checks the pack (step 5 in `apps/web/data-sources/aaa/README.md`); 11 ZIPs were checked against the agency addresses during the build. The Eldercare Locator's own results page needs state plus city or county, so it can't be linked from a ZIP alone. | web-app |
-| 5 | Printable "My Help Plan" | 🟡 | Print and save-as-PDF work, with the folded parts of the cards opened. Email is not built; it would need a server and a privacy review. | web-app |
+| 4 | ZIP → local AAA lookup | 🟡 | Built 2026-12-17. On the results page for Missouri, a ZIP code shows its most likely county and local agency, with "Wrong county?". A ZIP that crosses agency or state lines asks which county, and an unknown ZIP shows the Missouri Senior Resource Line (1-800-235-5503, which routes callers by ZIP) and the Eldercare Locator. Other states keep the Eldercare Locator. Data: the Census 2020 ZCTA–county file plus Table 1 of the Missouri DHSS SFY 2027 Senior Programs Directory (10 agencies, 114 counties and St. Louis city). Before ✅, a person spot-checks the pack (step 5 in `apps/web/data-sources/aaa/README.md`); 11 ZIPs were checked against the agency addresses during the build. The Eldercare Locator's own results page needs state plus city or county, so it can't be linked from a ZIP alone. | web-app |
+| 5 | Printable "My Help Plan" | 🟡 | Print and save-as-PDF work, with the folded parts of the cards opened. Since 2026-12-27, a list of the plan's phone numbers comes first, on page 1. Email is not built; it would need a server and a privacy review. | web-app |
 | 6 | Caregiver dashboard MVP (demo data only) | ⬜ | Resident list, detail and alert inbox per `references/caregiver-dashboard.md`, on synthetic data. Depends on 23. | web-app |
 | 7 | Family portal MVP (Module 26) | ⬜ | Reminders, suggested messages, shared calendar. | web-app |
 | 8 | Demo tenant with synthetic residents | ⬜ | A seed script; no real PHI anywhere in demos or QA. | web-app |

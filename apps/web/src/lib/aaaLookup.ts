@@ -12,7 +12,7 @@
  * A ZCTA only approximates a USPS ZIP code: a few addresses near a county line
  * can sit in a neighbouring ZCTA. So even a one-county result is the most
  * likely county, not a certain one. Rules for any screen that uses this:
- * - "match": show the county name and always offer "Not your county?"
+ * - "match": show the county name and always offer "Wrong county?"
  *   (a county list, or the Eldercare Locator).
  * - "choose-county": ask which county; never pick one for the person.
  * - "unknown" or "invalid": show the Eldercare Locator phone number.

@@ -9,8 +9,8 @@
       "id": "eldercare-locator-phone",
       "claim": "Eldercare Locator phone number",
       "value": "1-800-677-1116",
-      "source": "https://eldercare.acl.gov/Public/About/Contact_Info/Index.aspx",
-      "verified_on": "2026-10-24",
+      "source": "https://acl.gov/nwd/find-help",
+      "verified_on": "2026-12-27",
       "recheck_days": 180,
       "files": [
         "docs/glossary.md",
@@ -24,8 +24,8 @@
       "id": "eldercare-locator-hours",
       "claim": "Eldercare Locator hours: Monday–Friday, 8 a.m. to 9 p.m. ET",
       "value": "8am–9pm ET",
-      "source": "https://eldercare.acl.gov/Public/About/Contact_Info/Index.aspx",
-      "verified_on": "2026-10-24",
+      "source": "https://acl.gov/nwd/find-help",
+      "verified_on": "2026-12-27",
       "recheck_days": 180,
       "files": [
         "references/aging-services.md",
@@ -36,8 +36,8 @@
       "id": "eldercare-locator-hours-spoken",
       "claim": "Eldercare Locator hours as spoken by the companion: Monday to Friday, 8am to 9pm Eastern",
       "value": "8am to 9pm Eastern",
-      "source": "https://eldercare.acl.gov/Public/About/Contact_Info/Index.aspx",
-      "verified_on": "2026-10-24",
+      "source": "https://acl.gov/nwd/find-help",
+      "verified_on": "2026-12-27",
       "recheck_days": 180,
       "files": [
         "references/conversation-engine.md"

@@ -844,7 +844,7 @@ const CLEAR: Claim[] = [
     doc: [
       "If you printed your help plan or saved it as a PDF, take the pages with you and delete the file.",
       "The plan shows the state and topics you picked.",
-      'It can also show a ZIP code you looked up, and a "no" to the questions about age, Medicare and Medicaid.',
+      "It can also show a ZIP code you looked up, and your answers about age, Medicare and Medicaid.",
     ],
   },
   {

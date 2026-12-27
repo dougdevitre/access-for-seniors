@@ -70,9 +70,9 @@ Each state has three files:
 ## Safety rules
 
 - Never pick a county for the person when the data shows more than one. A ZIP
-  code that crosses county or state lines asks which county they live in.
+  code that crosses county or state lines asks where help is needed.
 - Even a one-county result is only the most likely county. Show the county name
-  and always offer "Not your county?".
+  and always offer "Wrong county?".
 - The lookup returns "unknown" when it can't place a ZIP. The screen must then
   show the Eldercare Locator phone number. The Missouri screen also shows the
   Missouri Senior Resource Line, which routes callers by ZIP code.

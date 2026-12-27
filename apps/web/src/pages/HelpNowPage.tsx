@@ -61,9 +61,16 @@ export function HelpNowPage() {
         </h2>
         <p>{h.abuseBody}</p>
         <AbuseNumbers />
+        {/* The state is an answer about one person. The next worry can be about someone in another state. */}
+        {answers.state === "MO" && (
+          <>
+            <p>{h.otherState}</p>
+            <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />
+          </>
+        )}
         <p>{h.ombudsman}</p>
-        {/* In Missouri, its number is nowhere else in this box. Without a state, Missouri's numbers come in between. */}
-        {(!answers.state || answers.state === "MO") && <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />}
+        {/* Without a state, Missouri's numbers come between this and the number above. */}
+        {!answers.state && <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />}
         <p>{h.smp}</p>
         <ContactLink contact={SENIOR_MEDICARE_PATROL} />
       </section>
