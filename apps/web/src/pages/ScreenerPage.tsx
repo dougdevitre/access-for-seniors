@@ -83,7 +83,7 @@ export function ScreenerPage() {
   } as const;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="max-w-3xl space-y-4 sm:space-y-6">
+    <form onSubmit={onSubmit} noValidate className="max-w-3xl space-y-4">
       <div className="flex items-center gap-4">
         <p className="shrink-0 font-semibold text-muted" aria-live="polite">
           {q.progress(index + 1, STEPS.length)}

@@ -1,23 +1,18 @@
-import { DIAL_211, ELDERCARE_LOCATOR_PHONE, MO_ADULT_ABUSE_HOTLINE, MO_ADULT_ABUSE_ONLINE } from "../data/contacts";
+import { ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB, MO_ADULT_ABUSE_HOTLINE, MO_ADULT_ABUSE_ONLINE } from "../data/contacts";
 import { useNavigator, useT } from "../lib/NavigatorContext";
+import { Ask } from "./Ask";
 import { ContactLink } from "./ContactLink";
 
 /**
- * Where to report abuse or neglect: in Missouri the state's own hotline, elsewhere the two numbers that give out the
- * right one. Someone who didn't choose a state sees both, because they may well be in Missouri.
+ * Where to report abuse or neglect: in Missouri the state's own hotline, elsewhere the service that gives out the right
+ * number. Someone who didn't choose a state sees both, because they may well be in Missouri.
  */
 export function AbuseNumbers({ prominent }: { prominent?: boolean }) {
   const { t } = useT();
   const { state } = useNavigator().answers;
   return (
     <>
-      {state !== "MO" && (
-        <>
-          <p>{t.helpNow.findAps}</p>
-          <ContactLink contact={ELDERCARE_LOCATOR_PHONE} prominent={prominent} />
-          <ContactLink contact={DIAL_211} prominent={prominent} />
-        </>
-      )}
+      {state !== "MO" && <FindAps lead={t.helpNow.findAps} prominent={prominent} />}
       {(!state || state === "MO") && (
         <>
           <MissouriOnly />
@@ -25,6 +20,19 @@ export function AbuseNumbers({ prominent }: { prominent?: boolean }) {
           <ContactLink contact={MO_ADULT_ABUSE_ONLINE} />
         </>
       )}
+    </>
+  );
+}
+
+/** The number for any state. Its website is for nights and weekends, when nobody answers the phone. Not 211: that goes by where the caller is. */
+export function FindAps({ lead, prominent }: { lead: string; prominent?: boolean }) {
+  const { t } = useT();
+  return (
+    <>
+      <p>{lead}</p>
+      <ContactLink contact={ELDERCARE_LOCATOR_PHONE} prominent={prominent} />
+      <Ask words={t.helpNow.closed} />
+      <ContactLink contact={ELDERCARE_LOCATOR_WEB} />
     </>
   );
 }

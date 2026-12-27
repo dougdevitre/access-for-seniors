@@ -13,6 +13,7 @@ import { App } from "../App";
 import { PROGRAMS } from "../data/programs";
 import { TRUST_PAGES } from "../data/trustPages";
 import { localizeProgram } from "../i18n/localize";
+import { STRINGS } from "../i18n/strings";
 import { EMPTY_ANSWERS, matchPrograms, type Answers } from "../lib/match";
 import { NavigatorProvider } from "../lib/NavigatorContext";
 import { translatePage } from "./translatePage";
@@ -70,18 +71,21 @@ describe("crisis help is always one tap away", () => {
       await user.click(screen.getByRole("button", { name: /continue/i }));
       expect(refused).toHaveBeenCalled();
       const main = within(screen.getByRole("main"));
-      expect(main.getByRole("link", { name: /call 911/i })).toHaveAttribute("href", "tel:911");
+      expect(main.getAllByRole("link", { name: /call 911/i })[0]).toHaveAttribute("href", "tel:911");
       expect(main.getByRole("link", { name: /call or text 988/i })).toHaveAttribute("href", "tel:988");
     } finally {
       refused.mockRestore();
     }
   });
 
-  it.each([["en", "suicide"], ["es", "suicidio"]])("names suicide in the first question, about danger (%s)", (lang, word) => {
-    if (lang === "es") spanish();
-    renderAt("/find-help");
-    expect(screen.getByRole("main")).toHaveTextContent(word);
-  });
+  it.each([["en", "thinking about suicide", "Or an arm suddenly went weak, even if it got better."], ["es", "piensa en el suicidio", "O de repente sintió débil un brazo, aunque ya pasó."]])(
+    "names suicide and a sign of a stroke in the first question, about danger (%s)",
+    (lang, ...words) => {
+      if (lang === "es") spanish();
+      renderAt("/find-help");
+      for (const w of words) expect(screen.getByRole("main")).toHaveTextContent(w);
+    },
+  );
 
   it("sends a 'yes, someone may be in danger' answer straight to 911 and 988", async () => {
     const user = userEvent.setup();
@@ -91,6 +95,23 @@ describe("crisis help is always one tap away", () => {
     expect(screen.getByRole("heading", { level: 1, name: /urgent help/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /if someone is in danger right now/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /continue finding services/i })).toBeInTheDocument();
+  });
+
+  it.each(["en", "es"] as const)("has 911 first, then 988, then the signs of a stroke and of a hit on the head (%s)", (lang) => {
+    if (lang === "es") spanish();
+    renderAt("/help-now");
+    const h = STRINGS[lang].helpNow;
+    const main = screen.getByRole("main");
+    const calls = [...main.querySelectorAll<HTMLAnchorElement>('a[href="tel:911"], a[href="tel:988"]')];
+    // The signs say to call 911, so its button is there again.
+    expect(calls.map((a) => a.getAttribute("href"))).toEqual(["tel:911", "tel:988", "tel:911"]);
+    const [danger, crisis, signs] = [h.dangerTitle, h.crisisTitle, h.signsTitle].map((name) => screen.getByRole("region", { name }));
+    expect(danger!.textContent).toBe([calls[0]!.textContent, h.dangerTitle, h.dangerBody].join(""));
+    expect(crisis).toContainElement(calls[1]!);
+    expect(signs!.textContent).toBe([h.signsTitle, h.stroke.join(" "), h.fall.join(" "), calls[2]!.textContent].join(""));
+    expect([...main.querySelectorAll("section")].slice(0, 3)).toEqual([danger, crisis, signs]);
+    // The questions are in bold letters, by which people find their own case.
+    expect([...signs!.querySelectorAll("strong")].map((s) => s.textContent)).toEqual([h.stroke[0], h.fall[0]]);
   });
 
   it("shows the Missouri hotline with its hours only for Missouri", () => {
@@ -103,11 +124,15 @@ describe("crisis help is always one tap away", () => {
     const other = screen.getByText("Is help needed outside Missouri? Ask the Eldercare Locator for the right Adult Protective Services number:");
     const locator = other.nextElementSibling!;
     expect(locator).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
+    // Nobody answers at night and on weekends. Then its website has the number.
+    const closed = locator.nextElementSibling!;
+    expect(closed).toHaveTextContent('Closed now? On its website, type the town and state where help is needed. Then choose "Elder Abuse Prevention" in the list. Nothing there? Dial 211 from that area.');
+    expect(closed.nextElementSibling).toHaveTextContent("Eldercare Locator website (eldercare.acl.gov)");
     // "Ask the Eldercare Locator for the Long-Term Care Ombudsman" is of no use without its number, which is right above it.
-    expect(locator.nextElementSibling).toBe(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i));
+    expect(closed.nextElementSibling!.nextElementSibling).toBe(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i));
     const abuse = within(screen.getByRole("region", { name: /worried about abuse, neglect or scams/i }));
     // 211 answers for the place someone calls from, not for another state.
-    expect(abuse.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["tel:18003920210", "https://moapss.health.mo.gov", "tel:18006771116", "tel:18778082468"]);
+    expect(abuse.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["tel:18003920210", "https://moapss.health.mo.gov", "tel:18006771116", "https://eldercare.acl.gov", "tel:18778082468"]);
     unmount();
     renderAt("/help-now", { ...EMPTY_ANSWERS, state: "TX" });
     expect(screen.queryByText(/is help needed outside missouri/i)).not.toBeInTheDocument();
@@ -128,7 +153,7 @@ describe("crisis help is always one tap away", () => {
     expect(screen.queryByText(/is help needed outside missouri/i)).not.toBeInTheDocument();
     const abuse = screen.getByRole("region", { name: /worried about abuse, neglect or scams/i });
     const at = (words: string) => abuse.textContent!.indexOf(words);
-    const order = ["To find the Adult Protective Services number for the state where help is needed:", "1-800-677-1116", "Dial 211", "Missouri only", "1-800-392-0210", "Report online (Missouri, 24/7)"].map(at);
+    const order = ["To find the Adult Protective Services number for the state where help is needed:", "1-800-677-1116", "Closed now?", "eldercare.acl.gov", "Missouri only", "1-800-392-0210", "Report online (Missouri)", "nobody reads the reports between 8pm and 7am"].map(at);
     expect(order[0]).toBeGreaterThan(0);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     // Missouri's numbers stand between the Eldercare Locator's and the advice to ask it about a nursing home.
@@ -140,8 +165,9 @@ describe("crisis help is always one tap away", () => {
       const { unmount } = renderAt(path);
       expect(hotline(), path).toHaveLength(shown);
       expect(screen.queryAllByText("Missouri only"), path).toHaveLength(shown);
-      // The hotline closes at 8pm. The online form doesn't.
-      expect(screen.queryAllByRole("link", { name: /report online \(missouri, 24\/7\)/i }), path).toHaveLength(shown);
+      // The hotline closes at 8pm. The online form doesn't, but nobody reads it at night.
+      const online = screen.queryAllByRole("link", { name: /report online \(missouri\)/i });
+      expect(online.map((a) => a.nextElementSibling?.textContent), path).toEqual(shown ? ["Open day and night, but nobody reads the reports between 8pm and 7am."] : []);
       unmount();
     }
   });
@@ -534,7 +560,7 @@ describe("the numbers at the top of the help plan", () => {
   const numbers = (lang?: "en" | "es") => within(red(lang)).getAllByRole("link").map((a) => a.getAttribute("href"));
   const [CRISIS, LOCATOR, MISSOURI, FRAUD] = [
     ["tel:911", "tel:988"],
-    ["tel:18006771116", "tel:211"],
+    ["tel:18006771116", "https://eldercare.acl.gov"],
     ["tel:18003920210", "https://moapss.health.mo.gov"],
     ["tel:18333728311"],
   ];
@@ -550,7 +576,7 @@ describe("the numbers at the top of the help plan", () => {
       expect(words.includes(lang === "es" ? "del estado donde se necesita la ayuda:" : "for the state where help is needed:"), String(state)).toBe(state !== "MO");
       // For a scam, whoever moved the money comes before any number, and a label says so: "Missouri only" can stand right above it.
       const scam = words.indexOf(lang === "es" ? "Después de una estafa: Si se envió dinero" : "After a scam: If money");
-      expect(scam).toBeGreaterThan(words.indexOf(state === "OH" ? "Dial 211" : "moapss.health.mo.gov"));
+      expect(scam).toBeGreaterThan(words.indexOf(state === "OH" ? "eldercare.acl.gov" : "moapss.health.mo.gov"));
       for (const first of lang === "es" ? ["enseguida con el banco", "tarjeta de crédito", "tarjeta de regalo", "aplicación de pagos", "transferencia", "criptomonedas"] : ["contact the bank", "credit card", "gift card", "payment app", "wire transfer", "cryptocurrency"]) {
         expect(words.indexOf(first), first).toBeGreaterThan(scam);
         expect(words.indexOf(first), first).toBeLessThan(words.indexOf("1-833-372-8311"));

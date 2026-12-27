@@ -98,6 +98,38 @@ describe("program catalogue", () => {
   });
 });
 
+// The state's own page: reports can be made online at any time, but staff read them only while the hotline is open, from 7am to 8pm.
+it("never says that a report online in Missouri helps at night", () => {
+  const { MO_ADULT_ABUSE_ONLINE } = contacts;
+  expect([MO_ADULT_ABUSE_ONLINE, CONTACTS_ES[MO_ADULT_ABUSE_ONLINE.id]!].map(({ label, note }) => [label, note])).toEqual([
+    ["Report online (Missouri)", "Open day and night, but nobody reads the reports between 8pm and 7am."],
+    ["Denuncie en línea (Missouri)", "Abierto día y noche, pero nadie lee las denuncias entre las 8pm y las 7am."],
+  ]);
+  const steps = [PROGRAMS.find((p) => p.id === "mo-abuse-hotline")!, PROGRAMS_ES["mo-abuse-hotline"]!].map((p) => p.howToStart[1]);
+  expect(steps).toEqual([
+    "If there is no danger now, call the hotline (daily, 7am–8pm) or report online.",
+    "Si no hay peligro ahora, llame a la línea (todos los días, de 7am a 8pm) o haga la denuncia en línea.",
+  ]);
+});
+
+describe("words for someone who helps from another city or state", () => {
+  it("no card starts with 211, which goes by where the caller is, and its button says so", () => {
+    expect(PROGRAMS.filter((p) => p.contacts[0]!.value === "211").map((p) => p.id)).toEqual([]);
+    expect([contacts.DIAL_211.label, CONTACTS_ES["dial-211"]!.label]).toEqual(["Dial 211 (for the area you call from)", "Marque 211 (para la zona desde donde llama)"]);
+  });
+
+  it("the card about abuse says how to find the number at night in the same words as Urgent help, without a button for 211", () => {
+    const aps = PROGRAMS.find((p) => p.id === "aps")!;
+    expect([aps.howToStart[2], PROGRAMS_ES.aps!.howToStart[2]]).toEqual([STRINGS.en.helpNow.closed.join(" "), STRINGS.es.helpNow.closed.join(" ")]);
+    expect(aps.contacts.map((c) => c.value)).toEqual(["911", "1-800-677-1116", "https://eldercare.acl.gov"]);
+  });
+
+  it('no card says "your state" or "nearby"', () => {
+    expect(JSON.stringify([PROGRAMS, allContacts])).not.toMatch(/\byour (local|state|area)\b|\bnearby\b|\bnear you\b|\bwhere you live\b/i);
+    expect(JSON.stringify([PROGRAMS_ES, CONTACTS_ES])).not.toMatch(/\bsu (estado|zona|agencia)\b|\bcerca de usted|\bcercan[ao]s?\b(?! a usted)|\bdonde (usted )?vive\b/i);
+  });
+});
+
 describe("Spanish content", () => {
   it("every need, contact and program has a Spanish translation", () => {
     for (const n of NEEDS) expect(NEEDS_ES[n.id], n.id).toBeDefined();

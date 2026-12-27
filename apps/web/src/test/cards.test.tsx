@@ -50,6 +50,7 @@ const WHOLE = ["988", "aps", "mo-abuse-hotline", "ombudsman", "report-scam", "sm
 const NAMED: Record<string, RegExp> = {
   "eldercare-locator-phone": /Eldercare Locator|Area Agency on Aging|Agencia del Área/,
   "dial-211": /211/,
+  "energy-assistance-referral": /National Energy Assistance Referral|línea nacional de referencias/,
   "ship-web": /SHIP/,
   "mo-ship-phone": /Missouri SHIP/,
   "medicaid-web": /Medicaid/, // also for the number on someone's own Medicaid card, which this site can't know

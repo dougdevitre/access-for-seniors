@@ -57,7 +57,7 @@ export function ResultsPage() {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 print:space-y-4">
+    <div className="space-y-6 sm:space-y-8 print:space-y-2">
       <h1>{r.title}</h1>
 
       {/* Only on paper, where the first page is often the only one. The state's line by ZIP code stands in for the ZIP code search. */}
@@ -67,7 +67,7 @@ export function ResultsPage() {
       {abuse && ask.length > 0 && <p className="hidden print:block print:break-before-page">{r.emptyPage}</p>}
 
       {result.showSafetyFirst && (
-        <section aria-labelledby="safety-first" className={`card may-split space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5 ${!abuse ? "no-print" : ask.length ? "print:break-before-page" : ""}`}>
+        <section aria-labelledby="safety-first" className={`card may-split space-y-2 rounded-xl border-2 border-danger bg-danger-soft p-5 print:py-2 ${!abuse ? "no-print" : ask.length ? "print:break-before-page" : ""}`}>
           <h2 id="safety-first" className="text-[1.4rem] font-bold text-danger">
             <WithIcon icon="alert">{r.safetyTitle}</WithIcon>
           </h2>

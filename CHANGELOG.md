@@ -4,6 +4,21 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed (911, 211, strokes, falls and abuse, 2026-12-27)
+
+- **Strokes:** "Urgent help" now has the signs, and says to call 911 even if they go away. A button for 911 stands right under them. The first question of the help plan names one of the signs. Before, the site didn't mention strokes.
+- **Falls:** "Urgent help" now says that an older person who falls and hits their head should see a doctor right away, and with which signs to call 911, because they can take days to show. The main sentence there says "fell and can't get up", not "has fallen".
+- **211 goes by where the caller is.** Someone who dials it for a parent in another state gets help for the wrong area. Six cards started with 211. Now five start with the Eldercare Locator, and "Help with heating and cooling bills" starts with the National Energy Assistance Referral line. 211 comes second, and its button says "for the area you call from". "Home energy repairs" had no other number before.
+- **Cards no longer say "your state", "your area" or "nearby":** someone who helps from another state would look up their own.
+- **Abuse in another state, at night or on a weekend:** the Eldercare Locator's phone is closed then. The card about abuse, "Urgent help" and the red "Safety first" box now say how to find the right number on its website. They no longer have a button for 211.
+- **Missouri's online form for abuse:** the site said "24/7". The form is open day and night, but the state says that staff read the reports only while the hotline is open, from 7am to 8pm ([moapss.health.mo.gov](https://moapss.health.mo.gov)). Now the link says that too.
+- **911 button on "Urgent help":** it now comes before the heading of its box. In Spanish, it was below the first screen of the smallest phones.
+- **First question:** on computers, it has as much space above it as on phones. That makes room for the longer example, so that 911 and 988 stay in sight in Spanish too.
+- **On paper:** the longer lines about abuse and 211 need no extra page. The printed plan has smaller gaps, and the Spanish note for 211 is shorter. Of 78 printed plans in both languages, none got longer and two got shorter.
+- **Facts:** five new ones in `facts/ledger.json`, from the CDC, the FCC, the Administration for Community Living and Missouri's own page. The hours of Missouri's hotline were checked again.
+- Tests: the order and the words on "Urgent help" in both languages, that no card starts with 211 or says "your state", that the note about Missouri's online reports is there wherever the link is, that no Spanish sentence about danger has more than 25 words, and, in a browser, that the button for 911 is on the first screen of small phones.
+- Size: 114.2 kB of code and 120.0 kB in all. Both limits went up by 1 kB, to 115 and 121 kB, because every word is there in two languages.
+
 ### Added (phone numbers on the first printed page, 2026-12-27)
 
 - **Printed help plan:** a list of phone numbers now comes right under the title. It has 911, 988, the local agency, the Eldercare Locator, 211 and the plan's other numbers. Each is there once, with what it is for, and its hours if we have them. With half-inch margins the whole list fits on page 1, even with ten topics. Before, page 1 of most plans showed one number, and 911 was on the last page. The list is only on paper. On the screen, the cards' numbers are buttons. Missouri's line is there only after a ZIP code search, and 211 only with some topics.

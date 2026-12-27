@@ -94,6 +94,17 @@ for (const lang of LANGS) {
     await expect(page.locator("main label").first()).toBeInViewport({ ratio: 0.5 });
   });
 
+  test(`"Urgent help", opened from the red bar, shows the big button for 911 without scrolling (${lang})`, async ({ page }) => {
+    await seed(page, { lang });
+    for (const [width, height] of [[390, 664], [375, 553], [320, 568]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await press(page.locator('.crisis-bar a[href="/help-now"]'));
+      await expect(page.locator("main h1")).toBeFocused();
+      await expect(page.locator('main a[href="tel:911"]').first(), `${width} by ${height}`).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test(`a "yes" to it shows a number to call without scrolling, on the button or in the red bar (${lang})`, async ({ page }) => {
     for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [320, 568, lang === "es" ? "large" : "larger"]] as const) {
       await page.setViewportSize({ width, height });
@@ -109,7 +120,7 @@ for (const lang of LANGS) {
       expect(inSight, `${width} by ${height}, ${textSize} text`).toBeGreaterThan(0);
     }
     // With text this large, the red bar has scrolled away by the time the heading is in view. Then it has to be the button.
-    await expect(page.locator('main a[href="tel:911"]')).toBeInViewport({ ratio: 0.9 });
+    await expect(page.locator('main a[href="tel:911"]').first()).toBeInViewport({ ratio: 0.9 });
   });
 }
 
@@ -513,7 +524,7 @@ test("a phone number is on one line on a phone with the largest text, and underl
 test("every number to call or text is at least 44px high on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   for (const lang of LANGS) {
-    // "Dial 211" has the shortest words. It isn't on "Urgent help" for people in Missouri.
+    // Which numbers a page has depends on the state.
     for (const state of ["MO", null]) {
       await seed(page, { lang, answers: { ...MISSOURI_ANSWERS, state } });
       for (const path of ["/", "/results", "/programs", "/help-now"]) {
@@ -710,9 +721,11 @@ test.describe("the phone list on the first printed page", () => {
       await open(page, lang, { needs: ten });
       expect(await pages(page), lang).toBe(1);
     }
-    // In Spanish, the box with what to say is on page 2 if the computer has very wide letters, as GitHub's has.
-    await open(page, "en", { needs: ["food", "rides"] });
-    expect(await pages(page, WHO)).toBe(1);
+    // Not in Spanish for Missouri, whose own line makes the list longer: there the box with what to say is on page 2 if the computer has very wide letters, as GitHub's has.
+    for (const [lang, state] of [["en", "MO"], ["en", "OH"], ["es", "OH"]] as const) {
+      await open(page, lang, { needs: ["food", "rides"], state });
+      expect(await pages(page, WHO), `${lang} ${state}`).toBe(1);
+    }
   });
 
   test("leaves abuse and scams to the next sheet, and a red box with only 911 and 988 isn't printed again", async ({ page }) => {

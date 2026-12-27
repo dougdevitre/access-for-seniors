@@ -93,10 +93,10 @@
     },
     {
       "id": "mo-adult-abuse-hotline",
-      "claim": "Missouri Adult Abuse and Neglect Hotline, 7 days a week 7:00 a.m. to 8:00 p.m.; online reporting any time. (A seasonal cold-weather banner on the same page says to call \"anytime\"; the page's Hours box is what this skill follows.)",
+      "claim": "Missouri Adult Abuse and Neglect Hotline, 7 days a week 7:00 a.m. to 8:00 p.m.; online reporting any time, but staff read those reports only in the same hours (see mo-adult-abuse-online-hours). (A seasonal cold-weather banner on the same page says to call \"anytime\"; the page's Hours box is what this skill follows.)",
       "value": "1-800-392-0210",
       "source": "https://health.mo.gov/report-adult-abuse/stop-adult-abuse",
-      "verified_on": "2026-12-18",
+      "verified_on": "2026-12-27",
       "recheck_days": 180,
       "files": [
         "references/aging-services.md",
@@ -708,6 +708,92 @@
       "recheck_days": 180,
       "files": [
         "docs/compliance/incident-runbook.md"
+      ]
+    },
+    {
+      "id": "stroke-call-911",
+      "claim": "CDC: signs of a stroke come suddenly: trouble walking, dizziness, loss of balance, trouble seeing, numbness or weakness in the face, arm or leg, confusion, trouble speaking, or a severe headache with no known cause. Call 9-1-1 right away. Don't drive to the hospital or let someone else drive you, and note when it began. A TIA, whose signs go away after a short time, is a medical emergency, just like a major stroke (https://www.cdc.gov/stroke/about/index.html).",
+      "value": "It can be a stroke. Call 911, even if it goes away. Don't go by car.",
+      "match": [
+        "A suddenly weak or numb arm, leg or face?",
+        "Or sudden trouble speaking, seeing or walking, sudden confusion, or a sudden, very bad headache? It can be a stroke. Call 911, even if it goes away. Don't go by car.",
+        "¿De repente hay debilidad o adormecimiento en la cara, un brazo o una pierna?",
+        "¿O de repente hay confusión, problemas para hablar, ver o caminar, o un dolor de cabeza muy fuerte? Puede ser un derrame cerebral. Llame al 911, aunque las señales desaparezcan. No vaya en auto.",
+        "Or an arm suddenly went weak, even if it got better.",
+        "O de repente sintió débil un brazo, aunque ya pasó."
+      ],
+      "source": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+      "verified_on": "2026-12-27",
+      "recheck_days": 365,
+      "files": [
+        "apps/web/src/i18n/strings.ts"
+      ]
+    },
+    {
+      "id": "fall-hit-the-head",
+      "claim": "CDC: an older person who falls and hits the head should see a doctor right away, above all with a blood thinner. Danger signs can take days to appear, and need 911 or an emergency department: a headache that gets worse and doesn't go away, repeated vomiting, confusion, unusual behavior, passing out, being very sleepy, and others (https://www.cdc.gov/still-going-strong/caregivers/index.html). CDC counts clopidogrel (Plavix) and aspirin as blood thinners too. Any other fall: tell the doctor (https://www.cdc.gov/still-going-strong/older-adults/).",
+      "value": "They should see a doctor right away.",
+      "match": [
+        "They should see a doctor right away. Call 911 if they pass out, get confused or very sleepy, keep vomiting, or have a headache that gets worse. These signs can take days to show.",
+        "Hay que ver a un médico de inmediato. Llame al 911 si hay desmayo, confusión, mucho sueño, vómitos repetidos o un dolor de cabeza que empeora. Estas señales pueden tardar días en aparecer."
+      ],
+      "source": "https://www.cdc.gov/falls/data-research/facts-stats/index.html",
+      "verified_on": "2026-12-27",
+      "recheck_days": 365,
+      "files": [
+        "apps/web/src/i18n/strings.ts"
+      ]
+    },
+    {
+      "id": "211-goes-by-the-caller",
+      "claim": "211 connects a caller to the center for the area where the caller is (calls to N11 services such as 211 are routed by the location of the cell tower).",
+      "value": "dial 211 from the area where help is needed",
+      "match": [
+        "dial 211 from the area where help is needed",
+        "marque 211 desde la zona donde se necesita la ayuda",
+        "Dial 211 (for the area you call from)",
+        "Marque 211 (para la zona desde donde llama)"
+      ],
+      "source": "https://www.govinfo.gov/content/pkg/FR-2024-05-29/pdf/2024-11761.pdf",
+      "verified_on": "2026-12-27",
+      "recheck_days": 365,
+      "files": [
+        "apps/web/src/i18n/strings.ts",
+        "apps/web/src/data/contacts.ts",
+        "apps/web/src/data/content.es.ts"
+      ]
+    },
+    {
+      "id": "aps-number-on-locator-site",
+      "claim": "ACL: the Eldercare Locator's website has the number for reporting abuse to Adult Protective Services in each state. After a search for a town with its state, it is under the kind of service \"Elder Abuse Prevention\", at any hour and in English (tried in a browser for one town in every state). A town alone can open another state, and so can the first suggestion for a ZIP code. With a browser in Spanish, the list is empty in places whose offices are listed by county, such as in California.",
+      "value": "Elder Abuse Prevention",
+      "match": [
+        "type the town and state where help is needed. Then choose \"Elder Abuse Prevention\" in the list",
+        "escriba la ciudad y el estado donde se necesita la ayuda. Luego elija «Elder Abuse Prevention» en la lista"
+      ],
+      "source": "https://acl.gov/programs/protection-and-advocacy-systems/what-if-i-suspect-abuse-neglect-or-exploitation",
+      "verified_on": "2026-12-27",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/src/i18n/strings.ts",
+        "apps/web/src/data/programs.ts",
+        "apps/web/src/data/content.es.ts"
+      ]
+    },
+    {
+      "id": "mo-adult-abuse-online-hours",
+      "claim": "Missouri: reports of adult abuse can be made online at any hour, but staff read them only while the hotline is open, from 7 a.m. to 8 p.m., 365 days a year.",
+      "value": "nobody reads the reports between 8pm and 7am",
+      "match": [
+        "Open day and night, but nobody reads the reports between 8pm and 7am.",
+        "Abierto día y noche, pero nadie lee las denuncias entre las 8pm y las 7am."
+      ],
+      "source": "https://moapss.health.mo.gov",
+      "verified_on": "2026-12-27",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/src/data/contacts.ts",
+        "apps/web/src/data/content.es.ts"
       ]
     }
   ]

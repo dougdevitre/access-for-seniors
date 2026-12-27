@@ -22,7 +22,7 @@ export function PhoneList({ groups, local }: { groups: NeedGroup[]; local: Conta
   const all = [EMERGENCY_911, CRISIS_988_CALL, ...(local ? [local] : []), ELDERCARE_LOCATOR_PHONE, DIAL_211, ...cards];
   const numbers = new Map(all.filter((c) => c.kind === "phone").map((c) => [c.value, localizeContact(c, lang)]));
   return (
-    <section aria-labelledby="phone-list" className="hidden rounded-xl border px-5 py-3 print:block">
+    <section aria-labelledby="phone-list" className="hidden rounded-xl border px-5 py-2 print:block">
       <h2 id="phone-list" className="text-[1.4rem] font-bold">
         <WithIcon icon="phone">{t.results.phoneList}</WithIcon>
       </h2>

@@ -130,12 +130,13 @@ export const ENERGY_ASSISTANCE_REFERRAL: Contact = {
   kind: "phone",
   value: "1-866-674-6327",
   hours: "Mon–Fri, 9am–7pm ET",
-  note: "A free, toll-free line that tells you where and how to apply for energy help in your area.",
+  note: "A free, toll-free line that tells you where and how to apply for energy help.",
 };
 
+/** A call to 211 goes by where the caller is, so it is never the first number on a card. People may call for someone in another state. */
 export const DIAL_211: Contact = {
   id: "dial-211",
-  label: "Dial 211",
+  label: "Dial 211 (for the area you call from)",
   kind: "phone",
   value: "211",
   note: "Free help finding local food, housing, utility and other services.",
@@ -151,7 +152,7 @@ export const SENIOR_MEDICARE_PATROL: Contact = {
 
 export const SHIP_WEB: Contact = {
   id: "ship-web",
-  label: "Find your State Health Insurance Assistance Program (SHIP)",
+  label: "Find the State Health Insurance Assistance Program (SHIP)",
   kind: "web",
   value: "https://shiphelp.org",
 };
@@ -165,7 +166,7 @@ export const MEALS_ON_WHEELS_WEB: Contact = {
 
 export const MEDICAID_WEB: Contact = {
   id: "medicaid-web",
-  label: "Find your state's Medicaid office",
+  label: "Find the state's Medicaid office",
   kind: "web",
   // Medicare's booklet "Medicaid: Getting Started" (April 2026) names this page for it.
   value: "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip",
@@ -212,9 +213,10 @@ export const MO_ADULT_ABUSE_HOTLINE: Contact = {
 
 export const MO_ADULT_ABUSE_ONLINE: Contact = {
   id: "mo-adult-abuse-online",
-  label: "Report online (Missouri, 24/7)",
+  label: "Report online (Missouri)",
   kind: "web",
   value: "https://moapss.health.mo.gov",
+  note: "Open day and night, but nobody reads the reports between 8pm and 7am.",
 };
 
 export const MO_SHIP_PHONE: Contact = {
