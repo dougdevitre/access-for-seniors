@@ -15,3 +15,9 @@
 # full when the link was added. Read it again when the National Elder Fraud Hotline is due
 # for its re-check in facts/ledger.json.
 ^https?://consumer\.ftc\.gov
+
+# This one page of fna.usda.gov (SNAP amounts) answers lychee on GitHub with 301 Moved Permanently,
+# but opens normally at the same address elsewhere (checked 2026-12-28, with the amounts that
+# references/aging-services.md cites). Open it by hand when the SNAP facts are due for their
+# re-check in facts/ledger.json.
+^https?://www\.fna\.usda\.gov/snap/allotment/cola$
