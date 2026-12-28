@@ -313,10 +313,10 @@ describe("screener", () => {
 
     const age = screen.getByRole("group", { name: /60 or older/i });
     await user.click(within(age).getByLabelText("Yes"));
-    await user.click(screen.getByRole("button", { name: /see my results/i }));
+    await user.click(screen.getByRole("button", { name: /see my help plan/i }));
 
     expect(screen.getByRole("heading", { level: 1, name: /your help plan/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Not sure who to call?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Do these first" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Food or meals" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Medicare questions" })).toBeInTheDocument();
     // Missouri-only program is shown and labelled.
@@ -374,7 +374,7 @@ describe("forgiving forms", () => {
 
     await user.click(screen.getByRole("button", { name: /continue/i }));
     // The last step has no required answers: people can go straight to results.
-    await user.click(screen.getByRole("button", { name: /see my results/i }));
+    await user.click(screen.getByRole("button", { name: /see my help plan/i }));
     expect(screen.getByRole("heading", { level: 1, name: /your help plan/i })).toBeInTheDocument();
   });
 });
@@ -557,7 +557,7 @@ describe("the numbers at the top of the help plan", () => {
   const plan = (needs: Answers["needs"], lang: "en" | "es" = "en", state: string | null = "MO") => {
     if (lang === "es") spanish();
     renderAt("/results", { ...EMPTY_ANSWERS, danger: "no", helping: "family", state, needs });
-    return screen.queryByRole("region", { name: lang === "es" ? "¿No sabe a quién llamar?" : "Not sure who to call?" });
+    return screen.queryByRole("region", { name: lang === "es" ? "Haga esto primero" : "Do these first" });
   };
   const follows = (a: Element, b: Element) => a.compareDocumentPosition(b) === Node.DOCUMENT_POSITION_FOLLOWING;
 
@@ -567,12 +567,12 @@ describe("the numbers at the top of the help plan", () => {
     expect(box).toHaveTextContent("Hours: Mon–Fri, 8am–9pm ET");
     expect(box).toHaveTextContent("Say what you need help with: Food or meals, Rides.");
     expect(box).toHaveTextContent("What to have ready: The ZIP code or city where help is needed");
-    // Many cards further down say "Ask the Area Agency on Aging", so the plan has to say first what that is.
-    expect(box).toHaveTextContent("Every area of the country has an Area Agency on Aging. It is the local hub for");
+    expect(within(box).getAllByRole("listitem")).toHaveLength(3);
     expect(within(box).getByRole("link", { name: /eldercare locator website/i })).toHaveAttribute("href", "https://eldercare.acl.gov");
     const main = screen.getByRole("main");
     // The phone list between them is only on paper.
-    expect(main.querySelector("h1 + .hidden + *")).toBe(box);
+    expect(main.querySelector("div:has(> h1) + .hidden + *")).toBe(box);
+    expect(main.querySelector("h1 + p")).toHaveTextContent("Your plan is ready: 2 topics for Missouri.");
     for (const next of [screen.getByText(/programs decide who qualifies/i), screen.getByRole("heading", { level: 2, name: "Food or meals" })]) expect(follows(box, next)).toBe(true);
   });
 
@@ -581,7 +581,43 @@ describe("the numbers at the top of the help plan", () => {
     expect(box).toHaveTextContent("Horario: lunes a viernes, 8am–9pm ET (hora del Este)");
     expect(box).toHaveTextContent("Diga con qué necesita ayuda: Comida, Transporte.");
     expect(box).toHaveTextContent("Qué tener a mano: El código postal o la ciudad donde se necesita la ayuda");
-    expect(box).toHaveTextContent("Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (en inglés, Area Agency on Aging).");
+    expect(screen.getByRole("main").querySelector("h1 + p")).toHaveTextContent("Su plan está listo: 2 temas para Missouri.");
+  });
+
+  it("say what an Area Agency on Aging is before the cards mention it: here, or in the ZIP code search that comes next", () => {
+    expect(plan(["food"])).not.toHaveTextContent("Every area of the country");
+    expect(screen.getByRole("main")).toHaveTextContent("Your Area Agency on Aging is the local office for meals, rides,");
+    cleanup();
+    expect(plan(["food"], "en", "OH")).toHaveTextContent("Every area of the country has an Area Agency on Aging. It is the local hub for");
+    cleanup();
+    expect(plan(["food"], "es", "OH")).toHaveTextContent("Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (en inglés, Area Agency on Aging).");
+  });
+
+  it("ask for one or two things at the start of a call, not for all of a long list", () => {
+    expect(plan(["food", "rides", "medicare"])).toHaveTextContent("Say what you need help with: Food or meals, Rides, Medicare questions.");
+    cleanup();
+    const box = plan(["food", "rides", "medicare", "home", "safety"]);
+    expect(box).toHaveTextContent("Say what you need help with. Start with one or two things.");
+    expect(box).not.toHaveTextContent("Medicare questions");
+  });
+
+  it.each(["en", "es"] as const)("come before the topics, each of which opens with a tap when there is more than one (%s)", async (lang) => {
+    const user = userEvent.setup();
+    plan(["food", "rides"], lang);
+    const topic = screen.getByRole("button", { name: lang === "es" ? "Comida" : "Food or meals" });
+    const programs = document.getElementById(topic.getAttribute("aria-controls")!)!;
+    expect(topic).toHaveAttribute("aria-expanded", "false");
+    // Closed on the screen, never on paper.
+    expect(programs).toHaveClass("hidden", "print:block");
+    await user.click(topic);
+    expect(topic).toHaveAttribute("aria-expanded", "true");
+    expect(programs).not.toHaveClass("hidden");
+    // The other one stays as it is.
+    expect(document.getElementById("need-rides-programs")).toHaveClass("hidden");
+    cleanup();
+    expect(plan(["food"], lang)).not.toHaveTextContent(/one or two topics|uno o dos temas/);
+    expect(screen.queryByRole("button", { name: lang === "es" ? "Comida" : "Food or meals" })).toBeNull();
+    expect(document.getElementById("need-food-programs")).not.toHaveClass("hidden");
   });
 
   const red = (lang: "en" | "es" = "en") => screen.getByRole("region", { name: lang === "es" ? "La seguridad primero" : "Safety first" });
@@ -600,10 +636,11 @@ describe("the numbers at the top of the help plan", () => {
       // A website can wait. A number can't: it is a big button.
       for (const call of within(red(lang)).getAllByRole("link").filter((a) => a.getAttribute("href")!.startsWith("tel:"))) expect(call).toHaveClass("btn");
       const words = red(lang).textContent!;
+      expect(words).toContain(lang === "es" ? "Para español, llame al 988 y marque 2." : "For Spanish, call 988 and press 2.");
       // Not "your state": the helper may live in another one. Not "the person" either: nobody has been named yet, and in a plan for "Myself" it could be read as the one who does harm.
       expect(words.includes(lang === "es" ? "del estado donde se necesita la ayuda:" : "for the state where help is needed:"), String(state)).toBe(state !== "MO");
-      // For a scam, whoever moved the money comes before any number, and a label says so: "Missouri only" can stand right above it.
-      const scam = words.indexOf(lang === "es" ? "Después de una estafa: Si se envió dinero" : "After a scam: If money");
+      // For a scam, whoever moved the money comes before any number, and the words to tap say so: "Missouri only" can stand right above them.
+      const scam = words.indexOf(lang === "es" ? "Después de una estafa: qué hacer primeroSi se envió dinero" : "After a scam: what to do firstIf money");
       expect(scam).toBeGreaterThan(words.indexOf(state === "OH" ? "eldercare.acl.gov" : "moapss.health.mo.gov"));
       for (const first of lang === "es" ? ["enseguida con el banco", "tarjeta de crédito", "tarjeta de regalo", "aplicación de pagos", "transferencia", "criptomonedas"] : ["contact the bank", "credit card", "gift card", "payment app", "wire transfer", "cryptocurrency"]) {
         expect(words.indexOf(first), first).toBeGreaterThan(scam);
@@ -780,7 +817,7 @@ describe("Spanish", () => {
     await user.click(screen.getByRole("button", { name: /continuar/i }));
     const age = screen.getByRole("group", { name: /tiene usted 60 años o más/i });
     await user.click(within(age).getByLabelText("Sí"));
-    await user.click(screen.getByRole("button", { name: /ver mis resultados/i }));
+    await user.click(screen.getByRole("button", { name: /ver mi plan de ayuda/i }));
 
     expect(screen.getByRole("heading", { level: 1, name: /su plan de ayuda/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /la seguridad primero/i })).toBeInTheDocument();

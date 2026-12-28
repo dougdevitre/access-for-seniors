@@ -10,7 +10,7 @@ import { NavigatorProvider } from "../lib/NavigatorContext";
 
 type Lang = "en" | "es";
 const TITLE = { en: "Phone numbers", es: "Números de teléfono" };
-const WHO = { en: "Not sure who to call?", es: "¿No sabe a quién llamar?" };
+const WHO = { en: "Do these first", es: "Haga esto primero" };
 const RED = { en: "Safety first", es: "La seguridad primero" };
 const HINT = /print only page 1|imprima solo la página 1/;
 const WITH_ABUSE = /page 1 leaves out the numbers for abuse and scams|la página 1 no tiene los teléfonos para abuso y estafas/;
@@ -111,7 +111,8 @@ describe("the phone list of a printed help plan", () => {
     expect(numbers()).toEqual(["911", "988", "1-800-677-1116", "211"]);
     expect(screen.queryByRole("link", { name: new RegExp(MISSOURI_LINE) })).not.toBeInTheDocument();
     // The list has no row that says what an Area Agency on Aging is, so the box under it does.
-    expect(areaAgency()).not.toHaveClass("no-print");
+    // Only on paper: on the screen, the page would move under the finger.
+    expect(areaAgency()).toHaveClass("hidden", "print:block");
     await user.click(screen.getByLabelText("Perry County"));
     expect(numbers()).toEqual(["911", "988", "1-800-392-8771", "1-800-677-1116", "211"]);
     // A ZIP code the site doesn't know, such as this one for P.O. boxes in Jefferson City: the screen gives Missouri's line, and so does the paper.
@@ -122,10 +123,10 @@ describe("the phone list of a printed help plan", () => {
 
   it.each(["en", "es"] as const)("comes first, and a red box that only repeats 911 and 988 stays off the paper (%s)", (lang) => {
     plan({ state: "MO", danger: "yes" }, lang);
-    expect(screen.getByRole("main").querySelector("h1 + *")).toBe(list(lang));
+    expect(screen.getByRole("main").querySelector("div:has(> h1) + *")).toBe(list(lang));
     expect(list(lang).nextElementSibling).toBe(screen.getByRole("region", { name: RED[lang] }));
     expect(screen.getByRole("region", { name: RED[lang] })).toHaveClass("no-print");
-    expect(screen.getByText(HINT)).toHaveClass("no-print");
+    expect(screen.getByText(HINT).closest(".no-print")).not.toBeNull();
     expect(screen.queryByText(EMPTY)).not.toBeInTheDocument();
   });
 
@@ -142,27 +143,27 @@ describe("the phone list of a printed help plan", () => {
     expect(red).not.toHaveClass("no-print");
     // Page 1 leaves out numbers this person needs. So nobody is told to print only that page, and the screen says what is missing there.
     expect(screen.queryByText(HINT)).not.toBeInTheDocument();
-    expect(screen.getByText(WITH_ABUSE)).toHaveClass("no-print");
+    expect(screen.getByText(WITH_ABUSE).closest(".no-print")).not.toBeNull();
   });
 
   it("isn't there for abuse and scams alone: the red box has those numbers, right under the title", () => {
     plan({ state: "MO", needs: ["safety"] });
     expect(screen.queryByRole("region", { name: TITLE.en })).not.toBeInTheDocument();
     const red = screen.getByRole("region", { name: RED.en });
-    expect(screen.getByRole("main").querySelector("h1 + *")).toBe(red);
+    expect(screen.getByRole("main").querySelector("div:has(> h1) + *")).toBe(red);
     expect(red).not.toHaveClass("no-print");
     expect(red).not.toHaveClass("print:break-before-page");
     for (const text of [HINT, WITH_ABUSE, EMPTY]) expect(screen.queryByText(text)).not.toBeInTheDocument();
   });
 
-  it("lets the box under it leave out on paper what the list has just said, but only in Missouri", () => {
+  it("lets the box under it leave out what the list has just said, but only in Missouri", () => {
     const { unmount } = plan({ state: "MO" });
-    expect(areaAgency()).toHaveClass("no-print");
+    expect(within(screen.getByRole("region", { name: WHO.en })).queryByText(/every area of the country/i)).toBeNull();
     unmount();
     plan({ state: "TX" });
     expect(areaAgency()).not.toHaveClass("no-print");
     // The note about national programs would often stand alone on page 2.
     expect(screen.getByText(/so these are national programs/)).toHaveClass("no-print");
-    expect(screen.getByText(/^Based on:/)).toHaveClass("no-print");
+    expect(screen.getByText(/^Your plan is ready:/)).toHaveClass("no-print");
   });
 });

@@ -47,7 +47,7 @@ export function ProgramCard({ program: raw, match, headingLevel = 3 }: Props) {
     }
   };
   const reqList = (reqs: (keyof Strings["requirement"])[]) => reqs.map((r) => t.requirement[r]).join(t.card.and);
-  // Nothing waits behind a tap where someone may be hurt, cheated or in crisis. (The Eldercare Locator is about every topic.)
+  // Nothing in these cards waits behind a tap where someone may be hurt, cheated or in crisis. (The Eldercare Locator is about every topic.)
   const whole = raw.needs.includes("safety") && raw.needs.length < NEEDS.length;
 
   const all = (

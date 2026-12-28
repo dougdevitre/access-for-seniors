@@ -79,7 +79,7 @@ describe("the questions", () => {
     note();
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(screen.getByLabelText(/yes/i, { selector: "input[name=medicare]" }));
-    await user.click(screen.getByRole("button", { name: /see my results/i }));
+    await user.click(screen.getByRole("button", { name: /see my help plan/i }));
     note();
 
     expect(screen.getByRole("heading", { level: 1, name: /your help plan/i })).toBeInTheDocument();

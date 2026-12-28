@@ -1,5 +1,5 @@
 import { devices, expect, type Locator, type Page } from "@playwright/test";
-import { axeViolations, MISSOURI_ANSWERS, PAGES, pause, press, ROUTES, seed, sideways, tapTwice, test, type Lang } from "./helpers";
+import { axeViolations, MISSOURI_ANSWERS, openTopics, PAGES, pause, press, ROUTES, seed, sideways, tapTwice, test, type Lang } from "./helpers";
 
 const LANGS: Lang[] = ["en", "es"];
 
@@ -410,7 +410,13 @@ test("a double tap counts as one tap in the questions and on a program card", as
   await expect(page).toHaveURL(/#step=about$/);
 
   await page.goto("/results");
-  const fold = page.locator("main details").first();
+  // A topic opens, and doesn't close again.
+  const topic = page.locator("h2[id^=need-] button").first();
+  await topic.scrollIntoViewIfNeeded();
+  await tapTwice(topic);
+  await expect(topic).toHaveAttribute("aria-expanded", "true");
+  const fold = page.locator("main article details").first();
+  await pause(page);
   await fold.scrollIntoViewIfNeeded();
   await tapTwice(fold.locator("summary"));
   await expect(fold).toHaveAttribute("open", "");
@@ -480,6 +486,22 @@ test.describe("reflow: 320px wide with the largest text", () => {
   }
 });
 
+test("a help plan about every topic says at the top that it is ready, and stays short enough to use on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  const needs = ["food", "rides", "medicare", "medicine", "home", "caregiver", "bills", "safety", "care-facility", "connection", "planning"];
+  for (const lang of LANGS) {
+    await seed(page, { lang, answers: { ...MISSOURI_ANSWERS, needs } });
+    await page.goto("about:blank"); // the same address again wouldn't load the page again
+    await page.goto("/results");
+    await expect(page.locator("main h1 + p")).toBeInViewport({ ratio: 1 });
+    // It was 39 screens long, and the button to keep the plan was on the fifth.
+    const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+    expect(screens, lang).toBeLessThan(12);
+    const print = page.getByRole("button", { name: lang === "es" ? "Imprimir o guardar como PDF" : "Print or save as PDF" });
+    expect(await print.evaluate((e) => (e.getBoundingClientRect().bottom + scrollY) / innerHeight), lang).toBeLessThan(4);
+  }
+});
+
 test("on a computer, ticking the first topic doesn't move the page under the hand", async ({ page }) => {
   for (const lang of LANGS) {
     for (const [width, textSize] of [[640, "normal"], [768, "large"], [1024, "larger"], [1280, "normal"]] as const) {
@@ -505,6 +527,7 @@ test("a phone number is on one line on a phone with the largest text, and underl
     await page.goto(path);
     await expect(page.locator("main h1")).toBeVisible();
     if (path === "/results") {
+      await openTopics(page);
       // The number of the agency that a search finds is in a box inside a box.
       await page.locator("#zip").fill("63501");
       await press(page.locator("#local-agency ~ form button[type=submit]"));
@@ -537,6 +560,7 @@ test("every number to call or text is at least 44px high on a phone", async ({ p
       for (const path of ["/", "/results", "/programs", "/help-now"]) {
         await page.goto(path);
         await expect(page.locator("main h1")).toBeVisible();
+        if (path === "/results") await openTopics(page);
         const heights = await page.evaluate(() => {
           document.querySelectorAll("details").forEach((d) => (d.open = true));
           return [...document.querySelectorAll('main a[href^="tel:"], main a[href^="sms:"]')]
@@ -674,7 +698,7 @@ test.describe("printing the help plan", () => {
     await expect(page.getByRole("navigation").first()).toBeHidden();
     for (const d of await details.all()) {
       await expect(d).toHaveAttribute("open", "");
-      await expect(d.locator("li").first()).toBeVisible();
+      await expect(d.locator("li, p").first()).toBeVisible();
     }
 
     await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
@@ -693,7 +717,7 @@ test.describe("printing the help plan", () => {
         await expect(box).toHaveCSS("break-inside", "auto");
         for (const part of await box.locator(":scope > *").all()) await expect(part).toHaveCSS("break-inside", "avoid");
         const words = box.locator(":scope > :is(h2, h3, p)");
-        expect(await words.count()).toBeGreaterThan(4);
+        expect(await words.count()).toBeGreaterThan(3);
         for (const part of await words.all()) {
           await expect(part).toHaveCSS("break-after", "avoid");
           await expect(part).toHaveCSS("display", "block"); // "break-after" does nothing on the small "Missouri only" label otherwise
@@ -714,7 +738,7 @@ test.describe("printing the help plan", () => {
       expect(await headings.count()).toBeGreaterThan(20);
       for (const heading of await headings.all()) await expect(heading).toHaveCSS("break-after", "avoid");
       // A browser carries the rest of a grid's gap over to the next page. A card as long as a page then moves on by one more, and leaves an empty sheet.
-      const lists = page.locator("section:has(> h2[id^=need-]) > div");
+      const lists = page.locator("[id^=need-][id$=-programs] > div:has(> article)");
       expect(await lists.count()).toBeGreaterThan(4);
       for (const list of await lists.all()) await expect(list).toHaveCSS("display", "block");
       await page.goto("/programs#need=food");
@@ -726,7 +750,7 @@ test.describe("printing the help plan", () => {
 
 test.describe("the phone list on the first printed page", () => {
   const LIST = '[aria-labelledby="phone-list"]';
-  const WHO = '[aria-labelledby="who-to-call"]';
+  const WHO = '[aria-labelledby="do-first"]';
   const RED = '[aria-labelledby="safety-first"]';
   const open = async (page: Page, lang: Lang, answers: object) => {
     await seed(page, { lang, answers: { ...MISSOURI_ANSWERS, ...answers } });
@@ -917,7 +941,7 @@ test.describe("choices stay out of what the host receives", () => {
     await page.goForward();
     await expect(page).toHaveURL(/#step=about$/);
     await expect(lastStep).toBeFocused();
-    await press(page.getByRole("button", { name: /see my results/i }));
+    await press(page.getByRole("button", { name: /see my help plan/i }));
     await expect(page).toHaveURL(/\/results$/);
     await press(page.getByRole("link", { name: /change my answers/i }));
     await expect(page).toHaveURL(/\/find-help#step=needs$/);
@@ -1086,6 +1110,7 @@ test.describe("read aloud", () => {
     await fakeSpeech(page);
     await seed(page, { answers: MISSOURI_ANSWERS });
     await page.goto("/results");
+    await openTopics(page);
     const button = page.getByRole("banner").getByRole("button", { name: "Read aloud", exact: true });
     const box = await button.boundingBox();
     expect(box?.height).toBeGreaterThanOrEqual(44);
@@ -1099,7 +1124,7 @@ test.describe("read aloud", () => {
     expect(spoken[0]).toBe(h1);
     expect(spoken).toContain("Who it's for, steps, contacts and what to have ready");
     // What is in it is not read: its last list says what to have ready.
-    const hiddenItem = (await page.locator("main details").first().locator("li").last().textContent())?.trim() ?? "";
+    const hiddenItem = (await page.locator("main article details").first().locator("li").last().textContent())?.trim() ?? "";
     expect(hiddenItem.length).toBeGreaterThan(0);
     expect(spoken.join(" ")).not.toContain(hiddenItem);
 

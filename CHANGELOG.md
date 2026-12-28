@@ -4,6 +4,30 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (a help plan that looks like a plan, 2026-12-28)
+
+Someone ticked every kind of help and couldn't tell that the page was a plan: it opened with a red box, was 39 phone screens long (393 by 760), and the button to save it was on the fifth screen.
+
+- **It says so at the top:** "Your plan is ready: 11 topics for Missouri." The last button of the questions now says "See my help plan".
+- **"Do these first"** takes the place of "Not sure who to call?": three numbered steps with who to call, what to say, and which topics to open. Someone with more than three topics is told to start with one or two.
+- **"Print or save as PDF"** comes right after those steps.
+- **Topics open with a tap** when there is more than one. All of them are still printed, open or not. The page about every topic is now about 8 of the same screens long.
+- **A shorter red box:** 911, 988, the numbers to report abuse and Missouri's online form stay in sight. What to do after a scam opens with a tap.
+- The size limits went up by 1 kB, to 116 kB of JavaScript and 122 kB in total. The user guide and its PDFs have the new words.
+
+### Fixed (AI skill: 211, abuse, falls and strokes, 2026-12-28)
+
+The skill now says what the website and the guide say.
+
+- **211 goes by where the caller is.** The skill told people to call 211 "for your state's number". Now it starts with the Eldercare Locator, which works from any state, and asks in which state help is needed.
+- **Abuse in another state:** the steps to find the right office online when the Eldercare Locator's phone line is closed.
+- **Missouri's online form for abuse:** open day and night, but staff read the reports only from 7am to 8pm CT. The AI companion's reply for Missouri says so too, and the test cases follow. The hotline also takes calls about someone who has no food, heat or medicine when nobody is harming them.
+- **Falls and strokes:** the signs of a stroke, what to do after a hit on the head, and when a fall means 911. Before, the skill didn't mention strokes.
+- **Abuse in a nursing home or assisted living:** the skill named only the ombudsman. Now it also gives the hotline or Adult Protective Services.
+- **Money:** Medicare does not pay for long-term care. Not only strangers rush people.
+- No new facts. The seven facts are in `facts/ledger.json` already, and it now watches these lines in the skill too. Seven new content checks: four keep old lines about 211 and online reports from coming back, three make sure that the new lines about strokes, a hit on the head and online reports stay.
+- **Not in the skill yet:** a sentence about 911 for families in another city or state (a person has to read 911.gov's page first), and signs of a stroke in the AI companion's own instructions and word list, which need new test cases.
+
 ### Changed (the printed guide has a cover, colors and drawings, 2026-12-28)
 
 - **A cover** for the PDF of the whole guide, in English and Spanish, with a drawing of a neighborhood and a QR code that opens the website. Behind it, one page has 911, 988 and the Eldercare Locator in large numbers. The contents follow, with a drawing for each chapter.

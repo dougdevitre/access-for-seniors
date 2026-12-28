@@ -66,6 +66,7 @@ In QMB, Medicare providers may not bill the person for Medicare-covered services
 
 ### Medicaid — medicaid.gov
 
+- **Medicare does not pay for long-term care,** at home or in a nursing home ([medicare.gov](https://www.medicare.gov/coverage/long-term-care)). Medicaid may pay, if the person meets their state's rules. SHIP gives free Medicare counseling
 - **LTSS (Long-Term Services and Supports):** Home and community-based services (HCBS) waivers, nursing facility care
 - **Dual eligibility:** Seniors on both Medicare and Medicaid get additional support
 - **Eligibility:** State-specific; generally income + asset limits
@@ -81,7 +82,7 @@ In QMB, Medicare providers may not bill the person for Medicare-covered services
 ### Aging and Disability Resource Centers (ADRC)
 - Single entry point for aging AND disability services
 - No wrong door — can screen for multiple programs at once
-- Access via 211 or local AAA
+- Access via the Eldercare Locator or the local AAA
 
 ### Long-Term Care Ombudsman
 - Advocate for residents in nursing homes and assisted living
@@ -150,12 +151,33 @@ General information, not legal advice. Laws and forms differ by state. Sources: 
 | Situation | Resource | Number |
 |-----------|----------|--------|
 | Immediate danger | Emergency services | Call 911 |
-| Elder abuse (in-home) | State APS hotline | Varies by state; call 211 or the Eldercare Locator (1-800-677-1116, Mon–Fri, 8am–9pm ET) for your state's number |
-| Elder abuse (facility) | Long-Term Care Ombudsman | State-specific |
+| Elder abuse or neglect (at home or in a facility) | Adult Protective Services (APS) in the state where the older adult lives | Missouri: see "Missouri only" below. Other states: ask the Eldercare Locator (1-800-677-1116, Mon–Fri, 8am–9pm ET) for APS in that state. Closed? See "Abuse in another state" below |
+| Problems with care in a nursing home or assisted living | Long-Term Care Ombudsman | State-specific; ask the Eldercare Locator (1-800-677-1116, Mon–Fri, 8am–9pm ET) for the one where the facility is |
 | Crisis / suicide | 988 Suicide & Crisis Lifeline | Call or text 988 |
-| General help | 211 | Dial 211 |
+| General help | Eldercare Locator, then 211 | 1-800-677-1116 (Mon–Fri, 8am–9pm ET). For food, housing and other local services, dial 211 from the area where help is needed |
 | Medicare fraud | Senior Medicare Patrol | 1-877-808-2468 |
 | Fraud or scams against someone 60+ | National Elder Fraud Hotline (U.S. Department of Justice, Office for Victims of Crime) | 1-833-372-8311 (1-833-FRAUD-11), Mon–Fri, 10am–6pm ET |
+
+**211 goes by where the caller is.** It connects a caller to the center for the area the call comes from (source: [FCC, 2024](https://www.govinfo.gov/content/pkg/FR-2024-05-29/pdf/2024-11761.pdf)). Someone who asks for a parent in another state would get help for the wrong area. Start with the Eldercare Locator, which works from any state. For the same reason, say "the state where help is needed", not "your state".
+
+### Medical emergencies and falls
+
+General information, not medical advice.
+
+- **Signs of a stroke** come suddenly, and one is enough to call: a weak or numb face, arm or leg, trouble speaking, seeing or walking, confusion, dizziness or loss of balance, or a very bad headache with no known cause. Call 911 right away. Don't go to the hospital by car. Signs that go away are an emergency too. Write down when it began (sources: CDC on [the signs](https://www.cdc.gov/stroke/signs-symptoms/index.html) and on [signs that go away](https://www.cdc.gov/stroke/about/index.html)).
+- **Fell, and is hurt or can't get up:** call 911.
+- **Fell and hit the head:** see a doctor right away, even if they feel fine. It matters even more with a blood thinner, Plavix or aspirin ([CDC](https://www.cdc.gov/falls/data-research/facts-stats/index.html)). Danger signs can take days to show. Call 911 for a headache that gets worse, vomiting again and again, weakness, numbness, slurred speech, confusion, unusual behavior, a seizure, one pupil bigger than the other, passing out, or being very sleepy ([CDC](https://www.cdc.gov/still-going-strong/caregivers/index.html)).
+- **Any other fall,** also some days ago: tell the doctor ([CDC](https://www.cdc.gov/still-going-strong/older-adults/)).
+
+### Abuse in another state
+
+If someone is in danger now, call 911 first. When the Eldercare Locator's phone line is closed, its website works at any hour: [eldercare.acl.gov](https://eldercare.acl.gov).
+
+1. On that website, search for the city and state where help is needed. Not the ZIP code: its first suggestion can be in another state.
+2. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention".
+3. Several offices? Look for "Protective" or "Abuse" in the name. Press "Expand" to see who they help.
+4. Call at any hour. The hours on the page can be office hours only.
+5. No answer, or no office in the list? Dial 211 from that area, or call the Eldercare Locator when it opens. If the browser is not in English, some offices are missing.
 
 ### Scam warning signs
 
@@ -169,6 +191,8 @@ From the Consumer Financial Protection Bureau ([consumerfinance.gov](https://www
 
 What to do (warning-signs answer): don't pay or share account details; contact the organization or person yourself, using an official number you know is theirs; talk with someone you trust. If money or account details were shared, contact the bank right away, and the credit card, gift card, payment app, wire transfer or cryptocurrency company if one was used or its details were shared. The FTC says to contact each of them "immediately" and to ask for the money back ([What To Do if You Were Scammed](https://consumer.ftc.gov/articles/what-do-if-you-were-scammed), dated June 2026, read 2026-12-26). The CFPB says "contact your bank or the company you used right away" ([en-2092](https://www.consumerfinance.gov/ask-cfpb/what-are-some-common-types-of-fraud-and-scams-en-2092/), last reviewed 2026-08-28), which also fits a prepaid card. Use a phone number or website you know is real (the "who do I contact" answer: contact "financial institutions using trusted websites and phone numbers"). Report scams to the FTC at [reportfraud.ftc.gov](https://reportfraud.ftc.gov) or to the FBI's Internet Crime Complaint Center at [ic3.gov](https://www.ic3.gov), per the CFPB's "Who do I contact for help with a scam or fraud?" answer ([en-1777](https://www.consumerfinance.gov/ask-cfpb/who-do-i-contact-for-help-with-a-scam-or-fraud-en-1777/), last reviewed 2026-08-28). The National Elder Fraud Hotline is for fraud against anyone 60 or older; the caller can be any age.
 
+It is not only strangers. A care home, a builder or a relative can rush people too. Words to say: "Not today. I want to read this first." (This is our own advice, not the CFPB's.)
+
 Voice rules: describe what the call or message does, never the person who was targeted. Scams can happen to anyone; never imply blame.
 
 ## Missouri only
@@ -177,7 +201,8 @@ Voice rules: describe what the call or message does, never the person who was ta
 - **Missouri Rx Plan (MoRx):** Part D drug-cost help for people with both Medicare and MO HealthNet (enrolled automatically) — dss.mo.gov/mhd/morx-general-faqs
 - **Missouri SHIP (formerly CLAIM):** missouriship.org or 1-800-390-3330 — Free Medicare counseling
 - **Missouri AAA map:** health.mo.gov
-- **Adult Abuse/Neglect Hotline:** 1-800-392-0210 (daily 7am–8pm; report online 24/7 at moapss.health.mo.gov; call 911 in an emergency)
+- **Adult Abuse/Neglect Hotline:** 1-800-392-0210 (daily, 7am–8pm CT; call 911 in an emergency). Online reports: [moapss.health.mo.gov](https://moapss.health.mo.gov), open day and night, but staff read the reports only from 7am to 8pm CT
+  - The same hotline takes this call too: an adult has no food, heat or medicine, or can't meet other basic needs, and nobody is harming them ([Missouri DHSS](https://health.mo.gov/sites/health/files/media/pdf/2026/03/aps-self-neglect.pdf))
 
 ## Integration Pattern
 

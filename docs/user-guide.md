@@ -166,7 +166,7 @@ The website and this guide give general information. They are not legal, medical
 These buttons are at the top of every page:
 
 - **Text size** has A+ (large), A++ (largest) and **High contrast**. The website keeps your choice on that phone or computer.
-- **Read aloud** reads the page to you. Press **Stop reading** to stop. On some phones, the words it reads go to a voice company.
+- **Read aloud** reads the page and any open topics to you. Press **Stop reading** to stop. On some phones, the words it reads go to a voice company.
 - **Español** shows the website in Spanish. **English** changes it back.
 
 ## Answer the five questions
@@ -179,7 +179,7 @@ You can press **Back** at any time. You can also change your answers later.
 | **Who are you looking for help for?** | Choose **Myself** or **A family member or friend**. For a neighbor, choose the second one. |
 | **Which state do you live in?** | For someone else, choose the state where they live. You can also press **Skip**. |
 | **What kind of help would make a difference?** | Choose as many as you like. **Continue** is at the end of the list. |
-| **A few quick questions** | They are about age, Medicare and Medicaid. **Not sure** is fine. Then press **See my results**. |
+| **A few quick questions** | They are about age, Medicare and Medicaid. **Not sure** is fine. Then press **See my help plan**. |
 
 This is what you can choose, and what you may find:
 
@@ -201,12 +201,12 @@ This is what you can choose, and what you may find:
 
 From top to bottom, the plan shows:
 
-1. **Not sure who to call?** This box has the number to call first, its hours and what to say.
+1. **Do these first**. This box has the number to call first, its hours and what to say.
 2. The buttons **Print or save as PDF**, **Change my answers** and **Start over and clear answers**.
 3. Only if you chose Missouri: **Your local Area Agency on Aging**. Type the **ZIP code** where help is needed, and press **Find my agency**.
-4. Programs that may fit. Each one shows **How to start**. Press **Who it's for, steps, contacts and what to have ready** to see more.
+4. Programs that may fit. Did you choose more than one topic? Press a topic to open it. Start with one or two. Each program shows **How to start**. Press **Who it's for, steps, contacts and what to have ready** to see more.
 
-Did you choose **Abuse, neglect or scams**? Then a red box with those numbers comes first. Is it your only topic? Then the red box takes the place of **Not sure who to call?**
+Did you choose **Abuse, neglect or scams**? Then a red box with those numbers comes first. Is it your only topic? Then the red box takes the place of **Do these first**. For what to do after someone sent money, press **After a scam: what to do first**.
 
 Did you leave the plan? It stays until you close the tab or clear your answers. To go back, press **Your help plan** at the top of the page. On a phone, press **Menu** first. Is it not there? Answer the questions to the end. They take about 3 minutes. Did a link open another website? It is in a new tab. Your plan is still in the first one.
 
@@ -441,7 +441,7 @@ El sitio web y esta guía dan información general. No son asesoramiento legal, 
 Estos botones están arriba en todas las páginas:
 
 - **Letra** o **Tamaño de letra** tiene A+ (letra grande), A++ (letra más grande) y **Alto contraste**. El sitio web guarda lo que elija en ese teléfono o computadora.
-- **Leer en voz alta** le lee la página. Presione **Dejar de leer** para parar. En algunos teléfonos, las palabras que se leen van a una empresa de voz.
+- **Leer en voz alta** le lee lo que está abierto. Presione **Dejar de leer** para parar. En algunos teléfonos, las palabras que se leen van a una empresa de voz.
 - **English** muestra el sitio web en inglés. **Español** vuelve al español.
 
 ## Responda las cinco preguntas
@@ -454,7 +454,7 @@ Puede presionar **Atrás** en cualquier momento. También puede cambiar sus resp
 | **¿Para quién busca ayuda?** | Elija **Para mí** o **Para un familiar o amigo**. Para un vecino, elija la segunda opción. |
 | **¿En qué estado vive usted?** | Si es para otra persona, elija el estado de esa persona. También puede presionar **Saltar**. |
 | **¿Qué tipo de ayuda haría una diferencia?** | Elija todas las que quiera. **Continuar** está al final de la lista. |
-| **Unas preguntas rápidas** | Son sobre la edad, Medicare y Medicaid. Puede responder **No estoy seguro**. Luego presione **Ver mis resultados**. |
+| **Unas preguntas rápidas** | Son sobre la edad, Medicare y Medicaid. Puede responder **No estoy seguro**. Luego presione **Ver mi plan de ayuda**. |
 
 Esto es lo que puede elegir, y lo que puede encontrar:
 
@@ -476,12 +476,12 @@ Esto es lo que puede elegir, y lo que puede encontrar:
 
 De arriba abajo, el plan muestra:
 
-1. **¿No sabe a quién llamar?** Este cuadro tiene el número al que llamar primero, su horario y qué decir.
+1. **Haga esto primero**. Este cuadro tiene el número al que llamar primero, su horario y qué decir.
 2. Los botones **Imprimir o guardar como PDF**, **Cambiar mis respuestas** y **Empezar de nuevo y borrar respuestas**.
 3. Solo si eligió Missouri: **Su Agencia del Área sobre el Envejecimiento (Area Agency on Aging)**. Escriba el **Código postal (ZIP)** donde se necesita la ayuda y presione **Buscar mi agencia**.
-4. Programas que podrían servirle. Cada uno muestra **Cómo empezar**. Presione **Para quién es, pasos, contactos y qué tener a mano** para ver más.
+4. Programas que podrían servirle. Presione un tema para abrirlo. Empiece con uno o dos. Cada programa muestra **Cómo empezar**. Presione **Para quién es, pasos, contactos y qué tener a mano** para ver más.
 
-¿Eligió **Abuso, descuido o estafas**? Entonces aparece primero un cuadro rojo con esos números. ¿Es su único tema? Entonces el cuadro rojo ocupa el lugar de **¿No sabe a quién llamar?**
+¿Eligió **Abuso, descuido o estafas**? Entonces aparece primero un cuadro rojo con esos números. ¿Es su único tema? Entonces el cuadro rojo ocupa el lugar de **Haga esto primero**. ¿Alguien envió dinero? Presione **Después de una estafa: qué hacer primero**.
 
 ¿Salió del plan? Sigue ahí hasta que usted cierre la pestaña o borre sus respuestas. Para volver, presione **Su plan de ayuda** en la parte de arriba. En un teléfono, presione antes **Menú**. ¿No está ahí? Responda las preguntas hasta el final. Toman unos 3 minutos. ¿Un enlace abrió otro sitio web? Está en una pestaña nueva. Su plan sigue en la primera.
 
@@ -703,7 +703,7 @@ Short on time? Call the Eldercare Locator together: 1-800-677-1116 (Mon–Fri, 8
 1. Press **Start finding help**. If the first answer is **Yes, someone may be in danger**, stop and get help first.
 2. At **Who are you looking for help for?**, choose **Someone I support at work**, also if you are a volunteer. The next questions then say "the person".
 3. The person can skip the state, but then the plan has only national programs. **Not sure** is fine for age, Medicare and Medicaid.
-4. In **Your help plan**, start with the first box. It says **Safety first** or **Not sure who to call?** Pick one or two calls, not ten. Danger comes first. Then what is missing today, such as food, medicine or heat. Then anything with a date.
+4. In **Your help plan**, start with the first box. It says **Safety first** or **Do these first**. Pick one or two calls, not ten. Danger comes first. Then what is missing today, such as food, medicine or heat. Then anything with a date.
 5. If you chose Missouri, type the **ZIP code** where help is needed. Press **Find my agency**.
 
 ### Then call
