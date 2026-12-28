@@ -52,7 +52,7 @@ for (const lang of LANGS) {
   });
 
   test(`the danger question shows both answers without scrolling (${lang})`, async ({ page }) => {
-    for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [360, 640, "large"], [412, 732, "larger"], [320, 568, "large"]] as const) {
+    for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [360, 640, "large"], [412, 732, "larger"], [320, 568, "large"], [375, 553, "larger"], [360, 560, "larger"], [320, 504, "large"], [667, 375, "larger"]] as const) {
       await page.setViewportSize({ width, height });
       await seed(page, { lang, textSize });
       await page.goto("/");
@@ -63,6 +63,13 @@ for (const lang of LANGS) {
       // With only "Yes, someone may be in danger" on the screen, it is not clear that there is a "No".
       await expect(page.locator("main label").nth(1), `the second one, ${width} by ${height}, ${textSize} text`).toBeInViewport({ ratio: 0.7 });
     }
+
+    // A phone of 360 by 640 with the browser's zoom at 200 %: the question grows too, and stays larger than the words under it.
+    await page.setViewportSize({ width: 180, height: 320 });
+    await seed(page, { lang, textSize: "larger" });
+    await page.goto("/find-help");
+    const size = (selector: string) => page.locator(selector).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    expect(await size("main h1")).toBeGreaterThan(await size("#danger-hint"));
 
     // Opened by its address, or loaded again, the page stays at its top, with 911 and 988. The answer shows there too.
     await page.setViewportSize({ width: 390, height: 664 });
@@ -94,6 +101,17 @@ for (const lang of LANGS) {
     await expect(page.locator("main label").first()).toBeInViewport({ ratio: 0.5 });
   });
 
+  test(`"Urgent help", opened from the red bar, shows the big button for 911 without scrolling (${lang})`, async ({ page }) => {
+    await seed(page, { lang });
+    for (const [width, height] of [[390, 664], [375, 553], [320, 568]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await press(page.locator('.crisis-bar a[href="/help-now"]'));
+      await expect(page.locator("main h1")).toBeFocused();
+      await expect(page.locator('main a[href="tel:911"]').first(), `${width} by ${height}`).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test(`a "yes" to it shows a number to call without scrolling, on the button or in the red bar (${lang})`, async ({ page }) => {
     for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [320, 568, lang === "es" ? "large" : "larger"]] as const) {
       await page.setViewportSize({ width, height });
@@ -109,7 +127,7 @@ for (const lang of LANGS) {
       expect(inSight, `${width} by ${height}, ${textSize} text`).toBeGreaterThan(0);
     }
     // With text this large, the red bar has scrolled away by the time the heading is in view. Then it has to be the button.
-    await expect(page.locator('main a[href="tel:911"]')).toBeInViewport({ ratio: 0.9 });
+    await expect(page.locator('main a[href="tel:911"]').first()).toBeInViewport({ ratio: 0.9 });
   });
 }
 
@@ -513,7 +531,7 @@ test("a phone number is on one line on a phone with the largest text, and underl
 test("every number to call or text is at least 44px high on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   for (const lang of LANGS) {
-    // "Dial 211" has the shortest words. It isn't on "Urgent help" for people in Missouri.
+    // Which numbers a page has depends on the state.
     for (const state of ["MO", null]) {
       await seed(page, { lang, answers: { ...MISSOURI_ANSWERS, state } });
       for (const path of ["/", "/results", "/programs", "/help-now"]) {
@@ -684,6 +702,26 @@ test.describe("printing the help plan", () => {
       }
     }
   });
+
+  test("988 stays with its hours in the box for families, a heading in a card with the words under it, and the cards aren't in a grid", async ({ page }) => {
+    for (const lang of LANGS) {
+      await seed(page, { lang, answers: MISSOURI_ANSWERS });
+      await page.goto("about:blank"); // the same address again wouldn't load the page again
+      await page.goto("/results");
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator('[aria-labelledby="talk-title"] div:has(> p):has(a[href="tel:988"])')).toHaveCSS("break-inside", "avoid");
+      const headings = page.locator("main .card :is(h3, h4, h5)");
+      expect(await headings.count()).toBeGreaterThan(20);
+      for (const heading of await headings.all()) await expect(heading).toHaveCSS("break-after", "avoid");
+      // A browser carries the rest of a grid's gap over to the next page. A card as long as a page then moves on by one more, and leaves an empty sheet.
+      const lists = page.locator("section:has(> h2[id^=need-]) > div");
+      expect(await lists.count()).toBeGreaterThan(4);
+      for (const list of await lists.all()) await expect(list).toHaveCSS("display", "block");
+      await page.goto("/programs#need=food");
+      await expect(page.locator("main div:has(> article)")).toHaveCSS("display", "block");
+      await page.emulateMedia({ media: "screen" });
+    }
+  });
 });
 
 test.describe("the phone list on the first printed page", () => {
@@ -710,9 +748,11 @@ test.describe("the phone list on the first printed page", () => {
       await open(page, lang, { needs: ten });
       expect(await pages(page), lang).toBe(1);
     }
-    // In Spanish, the box with what to say is on page 2 if the computer has very wide letters, as GitHub's has.
-    await open(page, "en", { needs: ["food", "rides"] });
-    expect(await pages(page, WHO)).toBe(1);
+    // Not in Spanish for Missouri, whose own line makes the list longer: there the box with what to say is on page 2 if the computer has very wide letters, as GitHub's has.
+    for (const [lang, state] of [["en", "MO"], ["en", "OH"], ["es", "OH"]] as const) {
+      await open(page, lang, { needs: ["food", "rides"], state });
+      expect(await pages(page, WHO), `${lang} ${state}`).toBe(1);
+    }
   });
 
   test("leaves abuse and scams to the next sheet, and a red box with only 911 and 988 isn't printed again", async ({ page }) => {

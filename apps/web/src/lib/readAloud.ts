@@ -124,15 +124,17 @@ export function collectSpeechBlocks(roots: Element | readonly Element[]): Speech
 }
 
 /**
- * Text as it should be spoken. Emergency numbers are read digit by digit
- * ("9 1 1", "9 8 8") the way people say them, and arrows and other
- * decorative symbols are dropped.
+ * Text as it should be spoken. Short numbers are read digit by digit
+ * ("9 1 1", "9 8 8", "2 1 1") the way people say them. Arrows and other
+ * decorative symbols are dropped, and so is a comma or period that is left at
+ * the start, after a word in the other language.
  */
 export function speakable(text: string): string {
   return text
     // Only a number on its own: "1-800-988-1234" stays a phone number.
-    .replace(/(^|[^\d-])(911|988)(?![\d-])/g, (_m, before: string, n: string) => before + n.split("").join(" "))
+    .replace(/(^|[^\d-])(211|911|988)(?![\d-])/g, (_m, before: string, n: string) => before + n.split("").join(" "))
     .replace(/[→←↑↓›‹»«•·▸▶■]/g, " ")
+    .replace(/^[\s.,;:]+/, "")
     .replace(/\s+/g, " ")
     .trim();
 }

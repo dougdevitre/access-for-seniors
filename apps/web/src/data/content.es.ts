@@ -66,22 +66,22 @@ export const CONTACTS_ES: Record<string, ContactText> = {
   "energy-assistance-referral": {
     label: "Llame a la línea nacional de referencias para ayuda con la energía (National Energy Assistance Referral)",
     hours: "lunes a viernes, 9am–7pm ET (hora del Este)",
-    note: "Una línea gratuita que le dice dónde y cómo solicitar ayuda con la energía en su zona.",
+    note: "Una línea gratuita que le dice dónde y cómo solicitar ayuda con la energía.",
   },
-  "dial-211": { label: "Marque 211", note: "Ayuda gratuita para encontrar comida, vivienda, servicios públicos y otros servicios locales." },
+  "dial-211": { label: "Marque 211 (para la zona desde donde llama)", note: "Ayuda gratuita con comida, vivienda, luz y más." },
   "senior-medicare-patrol": { label: "Llame a la Senior Medicare Patrol (SMP)", note: "Ayuda gratuita con fraude, errores y estafas de Medicare." },
-  "ship-web": { label: "Encuentre el Programa Estatal de Asistencia sobre Seguros de Salud (SHIP) de su estado" },
+  "ship-web": { label: "Encuentre el Programa Estatal de Asistencia sobre Seguros de Salud (SHIP)" },
   "meals-on-wheels-web": { label: "Meals on Wheels America" },
-  "medicaid-web": { label: "Busque la oficina de Medicaid de su estado" },
+  "medicaid-web": { label: "Busque la oficina de Medicaid del estado" },
   "medicare-web": { label: "Medicare.gov" },
   "arch-respite-web": { label: "ARCH National Respite Network (red nacional de relevo)" },
   "family-caregiver-alliance-web": { label: "Family Caregiver Alliance (alianza de cuidadores familiares)" },
   "mo-adult-abuse-hotline": {
     label: "Línea de Missouri para denunciar abuso y descuido de adultos",
-    hours: "todos los días, 7am–8pm",
+    hours: "todos los días, 7am–8pm CT (hora del Centro)",
     note: "En una emergencia, llame al 911.",
   },
-  "mo-adult-abuse-online": { label: "Denuncie en línea (Missouri, las 24 horas)" },
+  "mo-adult-abuse-online": { label: "Denuncie en línea (Missouri)", note: "Abierto día y noche, pero el personal lee las denuncias solo de 7am a 8pm CT." },
   "mo-ship-phone": { label: "Llame a Missouri SHIP", note: "Asesoría gratuita sobre Medicare en Missouri." },
   "mo-ship-web": { label: "Sitio web de Missouri SHIP" },
   "mo-dhss-web": { label: "División de Servicios para Personas Mayores y con Discapacidad de Missouri" },
@@ -103,16 +103,17 @@ const INCOME = [
   "Estados de cuenta bancarios recientes",
   "Identificación con foto y número de Seguro Social",
 ];
+const IN_DANGER = "Si hay peligro ahora mismo, llame al 911.";
 
 /** Keys are Program.id values from programs.ts. */
 export const PROGRAMS_ES: Record<string, ProgramText> = {
   "eldercare-locator": {
-    name: "Encuentre su Agencia del Área sobre el Envejecimiento",
+    name: "Encuentre la Agencia del Área sobre el Envejecimiento",
     summary:
-      "Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (en inglés, Area Agency on Aging). Es el centro local para comidas, transporte, ayuda en casa, apoyo para cuidadores y asesoría sobre beneficios. El Eldercare Locator, que es gratuito, le conecta con la suya.",
+      "Cada zona del país tiene una Agencia del Área sobre el Envejecimiento (en inglés, Area Agency on Aging). Es el centro local para comidas, transporte, ayuda en casa, apoyo para cuidadores y asesoría sobre beneficios. El Eldercare Locator, que es gratuito, le conecta con la que corresponde.",
     whoItsFor: "Personas mayores, sus familias y cuidadores. La mayoría de los servicios son para personas de 60 años o más.",
     howToStart: [
-      "Llame al Eldercare Locator o busque en su sitio web con un código postal.",
+      "Llame al Eldercare Locator, o busque en su sitio web (en inglés) la ciudad y el estado donde se necesita la ayuda.",
       "Pida la Agencia del Área sobre el Envejecimiento que atiende esa dirección.",
       "Explique qué ayuda se necesita. Pueden revisar varios programas a la vez.",
     ],
@@ -134,7 +135,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary: "Comidas que se sirven en centros para personas mayores y otros lugares de la comunidad. Una buena forma de comer bien y ver a otras personas.",
     whoItsFor: "Normalmente para personas de 60 años o más. Muchos lugares piden una donación voluntaria en vez de un pago.",
     howToStart: [
-      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte por los lugares de comida cercanos.",
+      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte por los lugares de comida.",
       "Pregunte si hay que reservar.",
     ],
     haveReady: BASIC,
@@ -145,7 +146,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor:
       "Personas con ingresos limitados. Si alguien en el hogar tiene 60 años o más, se permiten más ahorros. Algunos gastos médicos que paga también pueden bajar el ingreso que se cuenta. Las reglas cambian según el estado.",
     howToStart: [
-      "Marque 211 o llame al Eldercare Locator, y pregunte cómo solicitarlo en su estado.",
+      "Llame al Eldercare Locator o marque 211, y pregunte cómo solicitar SNAP.",
       "Pregunte si hay una solicitud más sencilla para personas mayores.",
     ],
     haveReady: [...INCOME, "Recibos de los gastos médicos de la persona mayor que el seguro no paga"],
@@ -154,14 +155,14 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Caja mensual de alimentos",
     summary: "Un paquete mensual gratuito de alimentos saludables, normalmente para personas de 60 años o más con ingresos limitados.",
     whoItsFor: "Normalmente para personas de 60 años o más con ingresos limitados.",
-    howToStart: ["Marque 211 o llame al Eldercare Locator, y pregunte dónde se ofrece el CSFP cerca de usted."],
+    howToStart: ["Llame al Eldercare Locator o marque 211, y pregunte dónde se ofrece el CSFP."],
     haveReady: INCOME,
   },
   "farmers-market": {
     name: "Cupones para mercados de agricultores",
     summary: "Cupones para comprar frutas y verduras frescas en mercados de agricultores locales.",
     whoItsFor: "Personas mayores con ingresos limitados, donde se ofrece el programa.",
-    howToStart: ["Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte si el programa funciona en su zona esta temporada."],
+    howToStart: ["Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte si el programa funciona esta temporada."],
     haveReady: INCOME,
   },
   "oaa-transportation": {
@@ -189,7 +190,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Asesoría gratuita e imparcial sobre Medicare",
     summary: "Consejeros capacitados ayudan sin costo con opciones de Medicare, facturas y planes de medicamentos. No venden seguros.",
     whoItsFor: "Cualquier persona que tenga Medicare o esté por tenerlo, y sus familias.",
-    howToStart: ["Encuentre el SHIP de su estado en shiphelp.org.", "Pida una cita por teléfono o en persona."],
+    howToStart: ["En shiphelp.org, busque el SHIP del estado donde se necesita la ayuda.", "Pida una cita por teléfono o en persona."],
     haveReady: ["Tarjeta de Medicare", "Lista de medicinas actuales y sus dosis", "Cartas del plan o facturas sobre las que tenga preguntas"],
   },
   "medicare-basics": {
@@ -219,7 +220,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Algunos estados tienen sus propios programas para el costo de los medicamentos, y muchos fabricantes ofrecen medicinas gratis o a bajo costo a quienes califican.",
     whoItsFor: "Las reglas cambian según el estado y el fabricante. Muchos programas son para personas con ingresos limitados.",
     howToStart: [
-      "Pregunte a un consejero de SHIP qué programas estatales hay donde usted vive.",
+      "Pregunte a un consejero de SHIP qué programas tiene el estado.",
       "Pregunte al médico o al farmacéutico por el programa de ayuda del fabricante del medicamento.",
     ],
     haveReady: ["Lista de medicinas actuales y sus dosis", ...INCOME],
@@ -241,7 +242,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     whoItsFor:
       "Personas con Medicaid, o que podrían calificar, que necesitan ayuda con el cuidado diario. Las reglas de ingresos y bienes cambian según el estado.",
     howToStart: [
-      "Comuníquese con la agencia de Medicaid de su estado o con la oficina local de servicios sociales.",
+      "Comuníquese con la agencia de Medicaid o la oficina de servicios sociales de la zona donde se necesita la ayuda.",
       "Pregunte por los servicios en el hogar y la comunidad (HCBS) y cómo obtener una evaluación.",
     ],
     haveReady: [...INCOME, "Una lista de problemas de salud y necesidades de cuidado diario"],
@@ -250,7 +251,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Un solo lugar para preguntar por servicios para personas mayores y con discapacidad",
     summary: "Una oficina de «puerta abierta» que puede revisar muchos programas para personas mayores y con discapacidad a la vez.",
     whoItsFor: "Personas mayores y personas con discapacidad de cualquier edad, y sus familias.",
-    howToStart: ["Marque 211 o llame al Eldercare Locator, y pida el ADRC."],
+    howToStart: ["Llame al Eldercare Locator o marque 211, y pida el ADRC."],
     haveReady: BASIC,
   },
   "caregiver-support": {
@@ -273,7 +274,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Guías para cuidadores y recursos por estado",
     summary: "Guías gratuitas en internet y un directorio de programas para cuidadores en cada estado.",
     whoItsFor: "Cuidadores familiares.",
-    howToStart: ["Visite caregiver.org y busque su estado."],
+    howToStart: ["Visite caregiver.org y busque el estado donde se necesita la ayuda."],
   },
   "advance-care-planning": {
     name: "Planifique su atención médica futura",
@@ -284,18 +285,18 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Piense en lo que más le importa y hable con las personas cercanas a usted.",
       "Hable con su médico. Medicare cubre esta conversación como parte de su visita anual de bienestar.",
       "Elija a alguien de confianza para tomar decisiones de salud por usted si usted no puede, y cuéntele sus deseos.",
-      "Llene los formularios de su estado y lea las instrucciones con cuidado. Algunos formularios necesitan un testigo o un notario.",
+      "Llene los formularios del estado en que vive y lea las instrucciones con cuidado. Algunos formularios necesitan un testigo o un notario.",
       "Dé copias a esa persona, a sus médicos y a su familia. Revise los formularios cada año, y después de cambios importantes, como mudarse a otro estado.",
     ],
   },
   "planning-legal-help": {
     name: "Ayuda para planificar y con preguntas legales",
     summary:
-      "Su Agencia del Área sobre el Envejecimiento puede ayudarle a planificar. El colegio de abogados local puede ayudarle a encontrar ayuda legal gratuita donde vive. Esta aplicación da información general, no asesoría legal.",
+      "La Agencia del Área sobre el Envejecimiento puede ayudarle a planificar. El colegio de abogados local puede ayudarle a encontrar ayuda legal gratuita. Esta aplicación da información general, no asesoría legal.",
     whoItsFor: "Personas mayores y familias que quieren ayuda con documentos como un poder notarial, o para poner sus papeles en orden.",
     howToStart: [
-      "Llame al Eldercare Locator, pida su Agencia del Área sobre el Envejecimiento y diga que quiere ayuda para planificar.",
-      "Pregunte a una oficina estatal de ayuda legal o al colegio de abogados qué ayuda legal gratuita ofrece su estado.",
+      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y diga que quiere ayuda para planificar.",
+      "Pregunte a una oficina estatal de ayuda legal o al colegio de abogados qué ayuda legal gratuita ofrece el estado.",
       "Si contrata a un abogado, pregunte cuánto cobra antes de hacer una cita.",
     ],
   },
@@ -304,9 +305,9 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary:
       "Ayuda para pagar las facturas de servicios públicos, y a veces ayuda de emergencia si están por cortarle el servicio. LIHEAP nunca cobra una tarifa. Si alguien le pide dinero para recibirla, es una estafa.",
     whoItsFor:
-      "Hogares con ingresos limitados. El programa da atención especial a los hogares con una persona mayor. La forma de solicitarla depende de dónde vive.",
+      "Hogares con ingresos limitados. El programa da atención especial a los hogares con una persona mayor. La forma de solicitar la ayuda depende de la zona.",
     howToStart: [
-      "Marque 211 o llame a la línea nacional de referencias para ayuda con la energía para saber cómo solicitarla en su zona. Diga si tiene un aviso de corte.",
+      "Llame a la línea nacional de referencias para ayuda con la energía o marque 211 para saber cómo solicitarla. Diga si tiene un aviso de corte.",
     ],
     haveReady: [...INCOME, "Una factura reciente de servicios públicos", "Cualquier aviso de corte"],
   },
@@ -314,7 +315,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Reparaciones para ahorrar energía en casa",
     summary: "Reparaciones gratuitas que ayudan a que la casa gaste menos energía, como aislamiento o sellar corrientes de aire.",
     whoItsFor: "Hogares con ingresos limitados. Las personas mayores a menudo tienen prioridad. Es común que haya lista de espera.",
-    howToStart: ["Marque 211 y pida el programa local de climatización (weatherization)."],
+    howToStart: ["Llame al Eldercare Locator o marque 211, y pida el programa local de climatización (weatherization)."],
     haveReady: [...INCOME, "Comprobante de que es dueño de la casa, o permiso del propietario"],
   },
   "hud-202": {
@@ -322,7 +323,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary: "Apartamentos con renta más baja para personas mayores, muchas veces con servicios en el mismo edificio.",
     whoItsFor: "Normalmente para personas de 62 años o más con ingresos muy bajos. Es común que haya lista de espera.",
     howToStart: [
-      "Marque 211 o llame al Eldercare Locator, y pregunte por los edificios de la Sección 202 cercanos.",
+      "Llame al Eldercare Locator o marque 211, y pregunte por los edificios de la Sección 202.",
       "Pida que le pongan en más de una lista de espera.",
     ],
     haveReady: INCOME,
@@ -330,11 +331,12 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   aps: {
     name: "Denuncie abuso, descuido o explotación en el hogar",
     summary:
-      "Cada estado tiene una oficina de Servicios de Protección para Adultos (APS) que investiga denuncias de abuso, descuido o explotación financiera. Si alguien está en peligro ahora mismo, llame primero al 911.",
+      "Cada estado tiene una oficina de Servicios de Protección para Adultos (APS) que investiga denuncias de abuso, descuido o explotación financiera.",
     whoItsFor: "Cualquier persona preocupada por una persona mayor o un adulto con discapacidad. No necesita pruebas para hacer una denuncia.",
     howToStart: [
-      "Si hay peligro ahora mismo, llame al 911.",
-      "Si no, llame al Eldercare Locator o marque 211. Pida la línea de APS del estado donde se necesita la ayuda.",
+      IN_DANGER,
+      "Si no hay peligro ahora, llame al Eldercare Locator y pida la línea de APS del estado donde se necesita la ayuda.",
+      "¿Está cerrado ahora? En eldercare.acl.gov (en inglés), busque la ciudad y el estado donde se necesita la ayuda. Baje hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Protective» o «Abuse» en el nombre. Presione «Expand» para ver a quién atienden. Llame a cualquier hora. ¿No contestan, o no aparece ninguna oficina? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra.",
     ],
     haveReady: ["Lo que vio o escuchó, y cuándo", "La dirección de la persona, si la sabe"],
   },
@@ -348,12 +350,12 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
   msp: {
     name: "Ayuda para pagar los costos de Medicare",
     summary:
-      "Su estado puede pagar su prima de la Parte B de Medicare y, a veces, sus deducibles y copagos. Si califica, también recibe Extra Help (Ayuda Adicional) para el costo de sus medicamentos.",
+      "El estado puede pagar su prima de la Parte B de Medicare y, a veces, sus deducibles y copagos. Si califica, también recibe Extra Help (Ayuda Adicional) para el costo de sus medicamentos.",
     whoItsFor:
       "Personas con Medicare que tienen ingresos y ahorros limitados. Los límites suben cada año, y algunos estados permiten más. Aunque crea que no califica, debería presentar la solicitud.",
     howToStart: [
       "Un consejero gratuito de SHIP puede revisar si podría calificar y ayudarle a presentar la solicitud.",
-      "Presente la solicitud en la oficina de Medicaid de su estado. Su estado decide qué programa le corresponde.",
+      "Presente la solicitud en la oficina de Medicaid del estado. El estado decide qué programa le corresponde.",
     ],
     haveReady: [...INCOME, "Tarjeta de Medicare"],
   },
@@ -374,7 +376,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     summary: "Un defensor gratuito y confidencial que ayuda a los residentes con problemas de cuidado, de derechos o si les piden que se vayan.",
     whoItsFor: "Personas que viven en centros de enfermería, residencias asistidas y lugares parecidos, y sus familias.",
     howToStart: [
-      "Si alguien está en peligro ahora mismo, llame al 911.",
+      IN_DANGER,
       "Llame al Eldercare Locator y pida el Ombudsman de Cuidado a Largo Plazo para ese centro.",
     ],
     haveReady: ["Nombre y dirección del centro", "Qué pasó y cuándo", "Con quién ya habló en el centro"],
@@ -385,7 +387,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
       "Los centros locales para personas mayores ofrecen comidas, tiempo social y clases, incluidos programas comprobados para mantenerse activo y prevenir caídas.",
     whoItsFor: "Normalmente para personas de 60 años o más. La mayoría de los programas son gratis o de bajo costo.",
     howToStart: [
-      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte por los centros y las clases cercanas.",
+      "Llame al Eldercare Locator, pida la Agencia del Área sobre el Envejecimiento y pregunte por los centros y las clases.",
       "Pregunte si hay transporte al centro.",
     ],
     haveReady: BASIC,
@@ -414,7 +416,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     name: "Línea de Missouri para denunciar abuso y descuido de adultos",
     summary: "Denuncie abuso, descuido o explotación financiera de una persona mayor o de un adulto con discapacidad en Missouri.",
     whoItsFor: "Cualquier persona preocupada por un adulto en Missouri. No necesita pruebas para hacer una denuncia.",
-    howToStart: ["Si hay peligro ahora mismo, llame al 911.", "Si no, llame a la línea (todos los días, de 7am a 8pm) o haga la denuncia en línea a cualquier hora del día o de la noche."],
+    howToStart: [IN_DANGER, "Si no hay peligro ahora, llame a la línea (todos los días, de 7am a 8pm CT) o haga la denuncia en línea."],
     haveReady: ["Lo que vio o escuchó, y cuándo", "La dirección de la persona, si la sabe"],
   },
   "mo-dsds": {

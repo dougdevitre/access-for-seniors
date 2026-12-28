@@ -9,11 +9,12 @@
  * limits below leave room for them.
  *
  * Spanish text is not scored: Flesch–Kincaid is an English formula. The Spanish
- * trust pages and privacy lines keep to the same sentence limit.
+ * trust pages, privacy lines and words about danger keep to the same sentence limit.
  * When a test fails, shorten sentences and use shorter words; do not raise
  * the limit without a reviewer agreeing.
  */
 import { describe, expect, it } from "vitest";
+import { PROGRAMS_ES } from "./content.es";
 import { NEEDS } from "./needs";
 import { PROGRAMS } from "./programs";
 import { STRINGS } from "../i18n/strings";
@@ -79,6 +80,12 @@ const tooLong = (texts: string[]): string[] =>
 describe("plain language (Spanish)", () => {
   it(`no sentence on the trust pages or in the privacy lines is longer than ${SENTENCE_MAX_WORDS} words`, () => {
     expect(tooLong(stringValues([STRINGS.es.trust, STRINGS.es.about.privacy]))).toEqual([]);
+  });
+
+  it(`no sentence about danger, a stroke, a fall or abuse is longer than ${SENTENCE_MAX_WORDS} words`, () => {
+    const { dangerBody, stroke, fall, abuseBody, closed } = STRINGS.es.helpNow;
+    const steps = ["aps", "mo-abuse-hotline", "ombudsman"].map((id) => PROGRAMS_ES[id]!.howToStart);
+    expect(tooLong(stringValues([STRINGS.es.screener.dangerHint, dangerBody, stroke, fall, abuseBody, closed, steps]))).toEqual([]);
   });
 });
 

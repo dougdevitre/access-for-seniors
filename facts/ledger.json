@@ -88,15 +88,22 @@
         "SKILL.md",
         "references/aging-services.md",
         "references/conversation-engine.md",
-        "apps/web/src/data/contacts.ts"
+        "apps/web/src/data/contacts.ts",
+        "docs/user-guide.md"
+      ],
+      "match": [
+        "AYUDA",
+        "day and night. For Spanish, call 988 and press 2",
+        "24 hours a day. For Spanish, call and press 2",
+        "marque 2 o envíe el texto AYUDA al 988"
       ]
     },
     {
       "id": "mo-adult-abuse-hotline",
-      "claim": "Missouri Adult Abuse and Neglect Hotline, 7 days a week 7:00 a.m. to 8:00 p.m.; online reporting any time. (A seasonal cold-weather banner on the same page says to call \"anytime\"; the page's Hours box is what this skill follows.)",
+      "claim": "Missouri Adult Abuse and Neglect Hotline, 7 days a week 7:00 a.m. to 8:00 p.m.; online reporting any time, but staff read those reports only in the same hours (see mo-adult-abuse-online-hours). (A seasonal cold-weather banner on the same page says to call \"anytime\"; the page's Hours box is what this skill follows.)",
       "value": "1-800-392-0210",
       "source": "https://health.mo.gov/report-adult-abuse/stop-adult-abuse",
-      "verified_on": "2026-12-18",
+      "verified_on": "2026-12-27",
       "recheck_days": 180,
       "files": [
         "references/aging-services.md",
@@ -116,13 +123,16 @@
       "value": "In Missouri, everyone must in some cases",
       "match": [
         "In Missouri, everyone must in some cases",
-        "En Missouri, todos deben hacerlo en algunos casos"
+        "En Missouri, todos deben hacerlo en algunos casos",
+        "Missouri law can require it",
+        "La ley de Missouri puede exigirlo"
       ],
       "source": "https://revisor.mo.gov/main/OneSection.aspx?section=192.2405",
       "verified_on": "2026-12-26",
       "recheck_on": "2027-08-28",
       "files": [
-        "docs/try-it-with-older-adults.md"
+        "docs/try-it-with-older-adults.md",
+        "docs/user-guide.md"
       ]
     },
     {
@@ -708,6 +718,141 @@
       "recheck_days": 180,
       "files": [
         "docs/compliance/incident-runbook.md"
+      ]
+    },
+    {
+      "id": "stroke-call-911",
+      "claim": "CDC: signs of a stroke come suddenly: trouble walking, dizziness, loss of balance, trouble seeing, numbness or weakness in the face, arm or leg, confusion, trouble speaking, or a severe headache with no known cause. Call 9-1-1 right away. Don't drive to the hospital or let someone else drive you, and note when it began. A TIA, whose signs go away after a short time, is a medical emergency, just like a major stroke (https://www.cdc.gov/stroke/about/index.html).",
+      "value": "It can be a stroke. Call 911, even if it goes away. Don't go to the hospital by car.",
+      "match": [
+        "A suddenly weak or numb arm, leg or face?",
+        "Or sudden trouble speaking, seeing or walking, sudden confusion, or a sudden, very bad headache? It can be a stroke. Call 911, even if it goes away. Don't go to the hospital by car.",
+        "¿Debilidad o adormecimiento repentinos en la cara, un brazo o una pierna?",
+        "¿O confusión repentina, problemas repentinos para hablar, ver o caminar, o un dolor de cabeza repentino y muy fuerte? Puede ser un derrame cerebral. Llame al 911, aunque las señales desaparezcan. No vaya al hospital en auto.",
+        "Or an arm suddenly went weak, even if it got better.",
+        "Also for any other medical emergency, like an arm that suddenly went weak, even if it got better.",
+        "También en cualquier otra emergencia médica, como debilidad repentina en un brazo, aun si ya pasó.",
+        "O tuvo debilidad repentina en un brazo, aun si ya pasó.",
+        "Call 911 right away. Don't go to the hospital by car. Signs that go away are an emergency too",
+        "Llame al 911 de inmediato. No vaya al hospital en auto. Las señales que desaparecen también son una emergencia"
+      ],
+      "source": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+      "verified_on": "2026-12-27",
+      "recheck_days": 365,
+      "files": [
+        "apps/web/src/i18n/strings.ts",
+        "docs/user-guide.md"
+      ]
+    },
+    {
+      "id": "fall-hit-the-head",
+      "claim": "CDC: an older person who falls and hits the head should see a doctor right away, above all with a blood thinner. Danger signs can take days to appear, and need 911 or an emergency department: a headache that gets worse and doesn't go away, repeated vomiting, confusion, unusual behavior, passing out, being very sleepy, and others (https://www.cdc.gov/still-going-strong/caregivers/index.html). CDC counts clopidogrel (Plavix) and aspirin as blood thinners too. Any other fall: tell the doctor (https://www.cdc.gov/still-going-strong/older-adults/).",
+      "value": "They should see a doctor right away, even if they seem fine.",
+      "match": [
+        "They should see a doctor right away, even if they seem fine. This matters even more if they take a blood thinner. Call 911 if they pass out, get confused or very sleepy, keep vomiting, or have a headache that gets worse. These signs can take days to show.",
+        "Hay que ver a un médico de inmediato, aunque parezca estar bien. Es aún más importante si toma un anticoagulante (medicina que diluye la sangre). Llame al 911 si hay desmayo, confusión, mucho sueño, vómitos repetidos o un dolor de cabeza que empeora. Estas señales pueden tardar días en aparecer.",
+        "See a doctor right away, even if they feel fine",
+        "Vaya al médico de inmediato, aunque se sienta bien"
+      ],
+      "source": "https://www.cdc.gov/falls/data-research/facts-stats/index.html",
+      "verified_on": "2026-12-27",
+      "recheck_days": 365,
+      "files": [
+        "apps/web/src/i18n/strings.ts",
+        "docs/user-guide.md"
+      ]
+    },
+    {
+      "id": "211-goes-by-the-caller",
+      "claim": "211 connects a caller to the center for the area where the caller is (calls to N11 services such as 211 are routed by the location of the cell tower).",
+      "value": "dial 211 from the area where help is needed",
+      "match": [
+        "dial 211 from the area where help is needed",
+        "marque 211 desde la zona donde se necesita la ayuda",
+        "Dial 211 (for the area you call from)",
+        "Marque 211 (para la zona desde donde llama)",
+        "Dial 211 from that area",
+        "Marque 211 desde esa zona"
+      ],
+      "source": "https://www.govinfo.gov/content/pkg/FR-2024-05-29/pdf/2024-11761.pdf",
+      "verified_on": "2026-12-27",
+      "recheck_days": 365,
+      "files": [
+        "apps/web/src/i18n/strings.ts",
+        "apps/web/src/data/contacts.ts",
+        "apps/web/src/data/programs.ts",
+        "apps/web/src/data/content.es.ts",
+        "docs/user-guide.md"
+      ]
+    },
+    {
+      "id": "aps-number-on-locator-site",
+      "claim": "ACL: the Eldercare Locator's website has the number for reporting abuse to Adult Protective Services in each state. After a search for a town with its state, it is under the kind of service \"Elder Abuse Prevention\", at any hour and in English (tried in a browser for one town in every state). A town alone can open another state, and so can the first suggestion for a ZIP code. \"+ Expand\" beside an office shows whom it helps, and its hours. Those can be office hours only: for Arkansas, Delaware, Maine, Rhode Island and Washington DC, the Locator's own record says that help or reporting is available after hours too. Where several offices are listed, the first is often not the one that takes reports about abuse at home. In 29 of 35 places with several offices, the right one has \"Protective\" or \"Abuse\" in its name, but not everywhere: in Kansas it is the \"Kansas Protection Report Center\". In Louisiana, \"Adult Protective Services\" is only for ages 18 to 59, and \"Elderly Protective Services\" is for people 60 and older. With a browser in Spanish, offices listed by county are missing. In Los Angeles and San Diego the list is then empty. In Phoenix and Trenton it shows one office, but not Adult Protective Services.",
+      "value": "Elder Abuse Prevention",
+      "match": [
+        "search its website for the city and state where help is needed",
+        "busque en su sitio web (en inglés) la ciudad y el estado donde se necesita la ayuda",
+        "search for the city and state where help is needed. Scroll down to \"Filter By Service Type\" and choose \"Elder Abuse Prevention\". Several offices? Look for \"Protective\" or \"Abuse\" in the name. Press \"Expand\" to see who they help. Call at any hour. No answer, or no office in the list? Dial 211 from that area, or call the Eldercare Locator when it opens.",
+        "busque la ciudad y el estado donde se necesita la ayuda. Baje hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Protective» o «Abuse» en el nombre. Presione «Expand» para ver a quién atienden. Llame a cualquier hora. ¿No contestan, o no aparece ninguna oficina? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra.",
+        "Elder Abuse Prevention"
+      ],
+      "source": "https://acl.gov/programs/protection-and-advocacy-systems/what-if-i-suspect-abuse-neglect-or-exploitation",
+      "verified_on": "2026-12-27",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/src/i18n/strings.ts",
+        "apps/web/src/data/programs.ts",
+        "apps/web/src/data/content.es.ts",
+        "docs/user-guide.md"
+      ]
+    },
+    {
+      "id": "mo-adult-abuse-online-hours",
+      "claim": "Missouri: reports of adult abuse can be made online at any hour, but staff read them only while the hotline is open, from 7 a.m. to 8 p.m., 365 days a year.",
+      "value": "staff read the reports only from 7am to 8pm CT",
+      "match": [
+        "Open day and night, but staff read the reports only from 7am to 8pm CT.",
+        "Abierto día y noche, pero el personal lee las denuncias solo de 7am a 8pm CT."
+      ],
+      "source": "https://moapss.health.mo.gov",
+      "verified_on": "2026-12-27",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/src/data/contacts.ts",
+        "apps/web/src/data/content.es.ts"
+      ]
+    },
+    {
+      "id": "medicare-long-term-care",
+      "claim": "Medicare does not pay for long-term care, at home or in a nursing home. Medicaid may pay for it, for people who meet their state's rules.",
+      "value": "It does not pay for a long stay in a nursing home",
+      "match": [
+        "It does not pay for a long stay in a nursing home",
+        "No paga una estadía larga en un centro de enfermería",
+        "Medicaid may pay, if the person meets their state's rules",
+        "Medicaid podría pagar ese cuidado, si la persona cumple las reglas de su estado"
+      ],
+      "source": "https://www.medicare.gov/coverage/long-term-care",
+      "verified_on": "2026-12-27",
+      "recheck_days": 365,
+      "files": [
+        "docs/user-guide.md"
+      ]
+    },
+    {
+      "id": "mo-hotline-unmet-needs",
+      "claim": "Missouri's Adult Abuse and Neglect Hotline also takes reports about adults who can't meet their own basic needs, such as food, heat or medicine, when nobody is harming them.",
+      "value": "The same hotline takes this call",
+      "match": [
+        "The same hotline takes this call",
+        "Alguien en Missouri no tiene comida, calefacción o medicinas, y nadie le hace daño | Llame a la misma línea",
+        "the hotline for abuse takes this call too"
+      ],
+      "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/03/aps-self-neglect.pdf",
+      "verified_on": "2026-12-27",
+      "recheck_days": 365,
+      "files": [
+        "docs/user-guide.md"
       ]
     }
   ]

@@ -151,6 +151,20 @@ html.hc .btn {
   }
 }
 
+/* On small phones with larger letters, the title, lines and boxes of the first question stand closer together. Otherwise
+   "No" would be out of sight below "Yes". */
+@media (width < 24rem), (height < 24rem) {
+  html[data-text-size^="large"] fieldset:has(#danger-hint) {
+    line-height: 1.4;
+  }
+  html[data-text-size^="large"] fieldset:has(#danger-hint) > * {
+    margin-bottom: 8px;
+  }
+  html[data-text-size^="large"] fieldset:has(#danger-hint) > h1 {
+    font-size: clamp(1.35rem, 10vw, 1.65rem);
+  }
+}
+
 /* Print: a clean "My Help Plan" page. */
 .noscript-msg {
   font-size: 20px;
@@ -172,9 +186,12 @@ html.hc .btn {
     break-inside: avoid;
     border: 1px solid #000 !important;
     box-shadow: none !important;
+    /* Smaller gaps than on the screen: a long card still fits on one page, and people print fewer pages. */
+    --spacing: 0.17rem;
+    padding-block: 0.5rem;
   }
-  /* The red box of a help plan can be longer than the rest of the page. It goes on on the next one, but a number keeps
-     its hours and the words that lead to it. */
+  /* A long box, like the red one of a help plan, goes on on the next page, but a number keeps its hours and the words that
+     lead to it. */
   .may-split {
     break-inside: auto;
   }
@@ -183,6 +200,10 @@ html.hc .btn {
   }
   .may-split > :is(h2, h3, p) {
     display: block; /* "break-after" does nothing on the small "Missouri only" label otherwise. */
+    break-after: avoid;
+  }
+  /* A heading in a card stays with the words under it. */
+  .card :is(h3, h4, h5) {
     break-after: avoid;
   }
   /* The rest of the card says the first step and number again. It is open on paper, so once is enough. */

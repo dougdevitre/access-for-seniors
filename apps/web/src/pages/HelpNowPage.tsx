@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router";
-import { AbuseNumbers } from "../components/AbuseNumbers";
+import { AbuseNumbers, FindAps } from "../components/AbuseNumbers";
+import { Ask } from "../components/Ask";
 import { ContactLink } from "../components/ContactLink";
 import { WithIcon } from "../components/Icon";
 import { NewTabLink } from "../components/NewTabLink";
@@ -34,15 +35,15 @@ export function HelpNowPage() {
   const fromScreener = marked && answers.danger === "yes";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 print:space-y-2">
       <h1>{h.title}</h1>
 
       <section aria-labelledby="danger-title" className="card space-y-3 rounded-xl border-2 border-danger bg-danger-soft p-5">
+        {/* The number comes before all words, so that it is on the first screen of a small phone too. */}
+        <ContactLink contact={EMERGENCY_911} first />
         <h2 id="danger-title" className="text-[1.4rem] font-bold text-danger">
           <WithIcon icon="alert">{h.dangerTitle}</WithIcon>
         </h2>
-        {/* The number comes before the sentence, so that it is on the first screen of a small phone too. */}
-        <ContactLink contact={EMERGENCY_911} prominent />
         <p>{h.dangerBody}</p>
       </section>
 
@@ -55,27 +56,35 @@ export function HelpNowPage() {
         <ContactLink contact={CRISIS_988_SPANISH_TEXT} />
       </section>
 
-      <section aria-labelledby="abuse-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
+      {/* After 988, so that both numbers stay near the top. */}
+      <section aria-labelledby="signs-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
+        <h2 id="signs-title" className="text-[1.4rem] font-bold">
+          <WithIcon icon="alert">{h.signsTitle}</WithIcon>
+        </h2>
+        <Ask words={h.stroke} />
+        <Ask words={h.fall} />
+        {/* Again, because on a phone the button at the top is out of sight here. Not on paper: the words above it already name 911. */}
+        <div className="no-print">
+          <ContactLink contact={EMERGENCY_911} first />
+        </div>
+      </section>
+
+      <section aria-labelledby="abuse-title" className="card may-split space-y-3 rounded-xl border border-line bg-surface p-5">
         <h2 id="abuse-title" className="text-[1.4rem] font-bold">
           <WithIcon icon="shield">{h.abuseTitle}</WithIcon>
         </h2>
         <p>{h.abuseBody}</p>
         <AbuseNumbers />
         {/* The state is an answer about one person. The next worry can be about someone in another state. */}
-        {answers.state === "MO" && (
-          <>
-            <p>{h.otherState}</p>
-            <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />
-          </>
-        )}
+        {answers.state === "MO" && <FindAps lead={h.otherState} />}
         <p>{h.ombudsman}</p>
-        {/* Without a state, Missouri's numbers come between this and the number above. */}
-        {!answers.state && <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />}
+        {/* Again, because "Closed now?" and other numbers come between this and the number above. */}
+        <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />
         <p>{h.smp}</p>
         <ContactLink contact={SENIOR_MEDICARE_PATROL} />
       </section>
 
-      <section aria-labelledby="scam-title" className="card space-y-3 rounded-xl border border-line bg-surface p-5">
+      <section aria-labelledby="scam-title" className="card may-split space-y-3 rounded-xl border border-line bg-surface p-5">
         <h2 id="scam-title" className="text-[1.4rem] font-bold">
           <WithIcon icon="dollar">{h.scamTitle}</WithIcon>
         </h2>

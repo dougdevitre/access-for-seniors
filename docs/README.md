@@ -1,11 +1,12 @@
 # Access For Seniors — Docs
 
-This folder is for humans working **on** or **with** the skill. The skill runtime itself only ships `SKILL.md` + `references/`.
+This folder is for people: those who use the website, and those who work **on** or **with** the skill. The skill runtime itself only ships `SKILL.md` + `references/`.
 
 ## Start here
 
 | If you want to… | Read |
 |---|---|
+| Find help with the website, for yourself or for someone else | [`user-guide.md`](user-guide.md): a part for older adults and families, in English and Spanish, and one for people who help others find services (with PDFs to print) |
 | Install the skill in Claude | [`installation.md`](installation.md) |
 | Try it out in five minutes | [`quick-start.md`](quick-start.md) |
 | Understand how the pieces fit together | [`architecture.md`](architecture.md) |

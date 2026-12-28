@@ -320,14 +320,14 @@ describe("the footer", () => {
         "This site does not send your answers to anyone. It has no ads, no tracking and no sign-in.",
         "How we handle information and AI",
         "How to clear your answers",
-        "Part of Access To, open-source tools for the access gaps that matter most. About and privacy",
+        "Part of Access To (opens in a new tab), open-source tools for the access gaps that matter most. About and privacy",
       ],
       es: [
         "Solo información educativa. Access for Seniors no ofrece asesoramiento legal, médico, de salud mental, financiero ni de seguridad, y usarlo no crea ninguna relación profesional. ¿Está en peligro ahora? Llame al 911. Para apoyo en crisis, llame o envíe un texto al 988. Confirme todo lo importante con la fuente oficial o con un profesional con licencia.",
         "Este sitio no envía a nadie lo que usted responde. No tiene anuncios, no rastrea y no pide iniciar sesión.",
         "Cómo manejamos la información y la IA",
         "Cómo borrar sus respuestas",
-        "Parte de Access To, herramientas de código abierto para las brechas de acceso que más importan. Acerca de este sitio y la privacidad",
+        "Parte de Access To (se abre en una pestaña nueva), herramientas de código abierto para las brechas de acceso que más importan. Acerca de este sitio y la privacidad",
       ],
     };
     renderAt("/trust", lang);

@@ -83,7 +83,7 @@ export function ScreenerPage() {
   } as const;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="max-w-3xl space-y-4 sm:space-y-6">
+    <form onSubmit={onSubmit} noValidate className="max-w-3xl space-y-4">
       <div className="flex items-center gap-4">
         <p className="shrink-0 font-semibold text-muted" aria-live="polite">
           {q.progress(index + 1, STEPS.length)}
@@ -102,11 +102,13 @@ export function ScreenerPage() {
       </div>
 
       {step === "danger" && (
-        <fieldset {...fieldsetProps} className="space-y-3">
+        <fieldset {...fieldsetProps} aria-describedby={error ? errorId : "danger-hint"} className="space-y-3">
           <h1 id="step-title" tabIndex={-1}>
             {q.dangerTitle}
           </h1>
-          <p className="text-muted">{q.dangerHint}</p>
+          <p id="danger-hint" className="text-muted">
+            {q.dangerHint}
+          </p>
           <Choice type="radio" name="danger" value="yes" checked={answers.danger === "yes"} onChange={() => updateAnswers({ danger: "yes" })} label={q.dangerYes} hint={q.dangerYesHint} />
           <Choice type="radio" name="danger" value="no" checked={answers.danger === "no"} onChange={() => updateAnswers({ danger: "no" })} label={q.dangerNo} />
         </fieldset>

@@ -38,8 +38,11 @@ export function TalkAboutHelp() {
         </ul>
       </Fold>
       <p>{k.selfCare}</p>
-      <p className="font-bold">{k.crisis}</p>
-      <ContactLink contact={CRISIS_988_CALL} />
+      {/* On paper, the number stays with its hours and the words that lead to it. */}
+      <div className="space-y-3 break-inside-avoid">
+        <p className="font-bold">{k.crisis}</p>
+        <ContactLink contact={CRISIS_988_CALL} />
+      </div>
       <ul className="space-y-1 text-muted">
         <li>
           <NewTabLink href={TALK_SOURCE_NIA} className="inline-flex align-top">

@@ -57,7 +57,7 @@ export function ResultsPage() {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 print:space-y-4">
+    <div className="space-y-6 sm:space-y-8 print:space-y-2">
       <h1>{r.title}</h1>
 
       {/* Only on paper, where the first page is often the only one. The state's line by ZIP code stands in for the ZIP code search. */}
@@ -91,7 +91,7 @@ export function ResultsPage() {
       )}
 
       {ask.length > 0 && (
-        <section aria-labelledby="who-to-call" className="card space-y-2 rounded-xl border-2 border-brand bg-brand-soft p-5 print:py-2">
+        <section aria-labelledby="who-to-call" className="card space-y-2 rounded-xl border-2 border-brand bg-brand-soft p-5">
           <h2 id="who-to-call" className="text-[1.4rem] font-bold">
             <WithIcon icon="phone">{r.whoToCall}</WithIcon>
           </h2>
@@ -165,7 +165,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
       {group.top.length === 0 ? (
         <p>{t.results.noProgram}</p>
       ) : (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="space-y-4">
           {group.top.map((m) => (
             <ProgramCard key={m.program.id} program={m.program} match={m} headingLevel={3} />
           ))}
@@ -183,7 +183,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
           >
             {showMore ? t.results.showFewer : t.results.showMore(group.more.length)}
           </button>
-          <div id={`${id}-more`} className={`grid grid-cols-1 gap-4 ${showMore ? "" : "hidden print:grid"}`}>
+          <div id={`${id}-more`} className={`space-y-4 ${showMore ? "" : "hidden print:block"}`}>
             {group.more.map((m) => (
               <ProgramCard key={m.program.id} program={m.program} match={m} headingLevel={3} />
             ))}

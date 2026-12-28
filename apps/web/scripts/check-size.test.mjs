@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
 import { dirname } from "node:path";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -119,4 +119,11 @@ test("command line: a build with no JavaScript fails", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// The README gives the reason next to the numbers, so whoever raises a limit has to come past it.
+test("the README names the limits that CI checks", () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  const { js, css, total } = JSON.parse(read("size-budget.json")).gzipKB;
+  assert.ok(read("README.md").includes(`JavaScript ${js} kB, CSS ${css} kB, and ${total} kB for HTML, CSS and JavaScript together`));
 });

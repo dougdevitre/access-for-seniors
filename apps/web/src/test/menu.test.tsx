@@ -1,5 +1,5 @@
 /**
- * The main menu, and the drawings (SVG icons) next to words.
+ * The main menu, the links that leave the site, and the drawings (SVG icons) next to words.
  *
  * These tests don't load the CSS, so they check the class that hides the menu's list on phones and shows it on
  * wider screens. The browser tests (e2e/navigator.e2e.ts) check what people see on real phone sizes.
@@ -426,10 +426,25 @@ describe("the menu", () => {
   });
 });
 
-describe("the drawings", () => {
-  const answers: Answers = { ...EMPTY_ANSWERS, danger: "yes", helping: "family", state: "MO", needs: NEEDS.map((n) => n.id) };
-  const PAGES = ["/", "/find-help#step=needs", "/results", "/programs", "/help-now", "/about", "/trust", ...TRUST_PAGES.map(({ id }) => `/trust/${id}`)];
+const answers: Answers = { ...EMPTY_ANSWERS, danger: "yes", helping: "family", state: "MO", needs: NEEDS.map((n) => n.id) };
+const PAGES = ["/", "/find-help#step=needs", "/results", "/programs", "/help-now", "/about", "/trust", ...TRUST_PAGES.map(({ id }) => `/trust/${id}`)];
 
+describe("links to other websites", () => {
+  it.each(["en", "es"] as const)("open in a new tab and say so on every page, so that a help plan stays open (%s)", (lang) => {
+    for (const path of PAGES) {
+      const { container, unmount } = renderAt(path, { lang, answers });
+      const links = [...container.querySelectorAll('a[href^="http"]')];
+      expect(links.length, path).toBeGreaterThan(0);
+      for (const a of links) {
+        expect(a, path).toHaveAttribute("target", "_blank");
+        expect(a, path).toHaveTextContent(STRINGS[lang].contact.newTab);
+      }
+      unmount();
+    }
+  });
+});
+
+describe("the drawings", () => {
   it("are skipped by screen readers, are next to words, and have a size without the style sheet", async () => {
     const user = userEvent.setup();
     for (const path of PAGES) {
