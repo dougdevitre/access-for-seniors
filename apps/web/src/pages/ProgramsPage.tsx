@@ -87,7 +87,7 @@ export function ProgramsPage() {
       <p aria-live="polite" className="font-semibold">
         {pg.showing(list.length)}
       </p>
-      <div className="grid grid-cols-1 gap-4">
+      <div className="space-y-4">
         {list.map((p) => (
           <ProgramCard key={p.id} program={p} headingLevel={2} />
         ))}

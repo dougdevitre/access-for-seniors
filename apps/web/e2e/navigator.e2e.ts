@@ -64,6 +64,13 @@ for (const lang of LANGS) {
       await expect(page.locator("main label").nth(1), `the second one, ${width} by ${height}, ${textSize} text`).toBeInViewport({ ratio: 0.7 });
     }
 
+    // A phone of 360 by 640 with the browser's zoom at 200 %: the question grows too, and stays larger than the words under it.
+    await page.setViewportSize({ width: 180, height: 320 });
+    await seed(page, { lang, textSize: "larger" });
+    await page.goto("/find-help");
+    const size = (selector: string) => page.locator(selector).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    expect(await size("main h1")).toBeGreaterThan(await size("#danger-hint"));
+
     // Opened by its address, or loaded again, the page stays at its top, with 911 and 988. The answer shows there too.
     await page.setViewportSize({ width: 390, height: 664 });
     await seed(page, { lang });
@@ -710,6 +717,8 @@ test.describe("printing the help plan", () => {
       const lists = page.locator("section:has(> h2[id^=need-]) > div");
       expect(await lists.count()).toBeGreaterThan(4);
       for (const list of await lists.all()) await expect(list).toHaveCSS("display", "block");
+      await page.goto("/programs#need=food");
+      await expect(page.locator("main div:has(> article)")).toHaveCSS("display", "block");
       await page.emulateMedia({ media: "screen" });
     }
   });

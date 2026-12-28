@@ -161,7 +161,7 @@ html.hc .btn {
     margin-bottom: 8px;
   }
   html[data-text-size^="large"] fieldset:has(#danger-hint) > h1 {
-    font-size: min(1.65rem, 10vw);
+    font-size: clamp(1.35rem, 10vw, 1.65rem);
   }
 }
 
