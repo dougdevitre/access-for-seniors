@@ -741,7 +741,8 @@
       "recheck_days": 365,
       "files": [
         "apps/web/src/i18n/strings.ts",
-        "docs/user-guide.md"
+        "docs/user-guide.md",
+        "references/aging-services.md"
       ]
     },
     {
@@ -752,14 +753,16 @@
         "They should see a doctor right away, even if they seem fine. This matters even more if they take a blood thinner. Call 911 if they pass out, get confused or very sleepy, keep vomiting, or have a headache that gets worse. These signs can take days to show.",
         "Hay que ver a un médico de inmediato, aunque parezca estar bien. Es aún más importante si toma un anticoagulante (medicina que diluye la sangre). Llame al 911 si hay desmayo, confusión, mucho sueño, vómitos repetidos o un dolor de cabeza que empeora. Estas señales pueden tardar días en aparecer.",
         "See a doctor right away, even if they feel fine",
-        "Vaya al médico de inmediato, aunque se sienta bien"
+        "Vaya al médico de inmediato, aunque se sienta bien",
+        "see a doctor right away, even if they feel fine. It matters even more with a blood thinner"
       ],
       "source": "https://www.cdc.gov/falls/data-research/facts-stats/index.html",
       "verified_on": "2026-12-27",
       "recheck_days": 365,
       "files": [
         "apps/web/src/i18n/strings.ts",
-        "docs/user-guide.md"
+        "docs/user-guide.md",
+        "references/aging-services.md"
       ]
     },
     {
@@ -772,7 +775,8 @@
         "Dial 211 (for the area you call from)",
         "Marque 211 (para la zona desde donde llama)",
         "Dial 211 from that area",
-        "Marque 211 desde esa zona"
+        "Marque 211 desde esa zona",
+        "**211 goes by where the caller is.**"
       ],
       "source": "https://www.govinfo.gov/content/pkg/FR-2024-05-29/pdf/2024-11761.pdf",
       "verified_on": "2026-12-27",
@@ -782,7 +786,8 @@
         "apps/web/src/data/contacts.ts",
         "apps/web/src/data/programs.ts",
         "apps/web/src/data/content.es.ts",
-        "docs/user-guide.md"
+        "docs/user-guide.md",
+        "references/aging-services.md"
       ]
     },
     {
@@ -803,7 +808,8 @@
         "apps/web/src/i18n/strings.ts",
         "apps/web/src/data/programs.ts",
         "apps/web/src/data/content.es.ts",
-        "docs/user-guide.md"
+        "docs/user-guide.md",
+        "references/aging-services.md"
       ]
     },
     {
@@ -812,14 +818,18 @@
       "value": "staff read the reports only from 7am to 8pm CT",
       "match": [
         "Open day and night, but staff read the reports only from 7am to 8pm CT.",
-        "Abierto día y noche, pero el personal lee las denuncias solo de 7am a 8pm CT."
+        "Abierto día y noche, pero el personal lee las denuncias solo de 7am a 8pm CT.",
+        "staff read the reports only from 7am to 8pm CT",
+        "The state reads those reports in the same hours"
       ],
       "source": "https://moapss.health.mo.gov",
       "verified_on": "2026-12-27",
       "recheck_days": 180,
       "files": [
         "apps/web/src/data/contacts.ts",
-        "apps/web/src/data/content.es.ts"
+        "apps/web/src/data/content.es.ts",
+        "references/aging-services.md",
+        "references/conversation-engine.md"
       ]
     },
     {
@@ -830,13 +840,15 @@
         "It does not pay for a long stay in a nursing home",
         "No paga una estadía larga en un centro de enfermería",
         "Medicaid may pay, if the person meets their state's rules",
-        "Medicaid podría pagar ese cuidado, si la persona cumple las reglas de su estado"
+        "Medicaid podría pagar ese cuidado, si la persona cumple las reglas de su estado",
+        "**Medicare does not pay for long-term care,**"
       ],
       "source": "https://www.medicare.gov/coverage/long-term-care",
       "verified_on": "2026-12-27",
       "recheck_days": 365,
       "files": [
-        "docs/user-guide.md"
+        "docs/user-guide.md",
+        "references/aging-services.md"
       ]
     },
     {
@@ -846,13 +858,15 @@
       "match": [
         "The same hotline takes this call",
         "Alguien en Missouri no tiene comida, calefacción o medicinas, y nadie le hace daño | Llame a la misma línea",
-        "the hotline for abuse takes this call too"
+        "the hotline for abuse takes this call too",
+        "The same hotline takes this call too"
       ],
       "source": "https://health.mo.gov/sites/health/files/media/pdf/2026/03/aps-self-neglect.pdf",
       "verified_on": "2026-12-27",
       "recheck_days": 365,
       "files": [
-        "docs/user-guide.md"
+        "docs/user-guide.md",
+        "references/aging-services.md"
       ]
     }
   ]

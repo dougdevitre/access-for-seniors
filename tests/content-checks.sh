@@ -136,6 +136,16 @@ assert_grep "911 listed for immediate danger" \
   "Call 911" references/aging-services.md
 assert_no_grep "Missouri Adult Abuse hotline not described as 24/7 (it is daily 7am-8pm)" \
   "392-0210 \(24/7\)" references/aging-services.md
+assert_no_grep "Online abuse reports not described as read 24/7 (staff read them 7am-8pm CT)" \
+  "online (24/7|any time)" references/aging-services.md
+assert_no_grep "No one is sent to 211 or 'your state' for abuse (211 goes by where the caller is)" \
+  "[Cc]all 211|your state's number" references/aging-services.md
+assert_no_grep "211 is never the first or only route" \
+  "via 211|\| Dial 211 \|" references/aging-services.md
+assert_grep "Signs of a stroke mean 911, also when they go away" \
+  "Signs of a stroke.*Call 911 right away.*Signs that go away are an emergency too" references/aging-services.md
+assert_grep "A hit on the head after a fall means a doctor right away" \
+  "hit the head:\*\* see a doctor right away" references/aging-services.md
 assert_no_grep "Retired program names gone (SenioRx, CLAIM site claimmo.org)" \
   "SenioRx|claimmo\.org" references/aging-services.md
 
@@ -214,6 +224,10 @@ assert_grep "Abuse reply gives 911 for immediate danger" \
   "If you are in danger right now, please call 911" "$CE"
 assert_grep "Abuse reply gives the Missouri APS hotline with its real hours" \
   "1-800-392-0210, every day from 7am to 8pm" "$CE"
+assert_no_grep "Abuse reply doesn't say online reports are read at any time" \
+  "any time at moapss" "$CE"
+assert_grep "Abuse reply says when online reports are read" \
+  "The state reads those reports in the same hours" "$CE"
 assert_grep "Abuse reply gives the Eldercare Locator for other states" \
   "Eldercare Locator at 1-800-677-1116" "$CE"
 assert_no_grep "Retired reply: emergencies no longer answered with check-in only" \

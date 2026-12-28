@@ -226,7 +226,7 @@ tenants can set it to, for example, "press your medical alert button".
 3. `{apsLineText}`, the Adult Protective Services line for the tenant's state:
    - Missouri: "You can call Missouri's Adult Abuse and Neglect Hotline at
      1-800-392-0210, every day from 7am to 8pm. You can also report online
-     any time at moapss.health.mo.gov."
+     at moapss.health.mo.gov. The state reads those reports in the same hours."
    - Other states: the tenant's configured state APS line if set, otherwise:
      "The Eldercare Locator at 1-800-677-1116 can give you your state's Adult
      Protective Services number. They answer Monday to Friday, 8am to 9pm Eastern."
