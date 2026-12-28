@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { fingerprint } from "./print-guide.mjs";
-import { guideHtml, madeFrom, pagesIn, pdfsOf, sectionsOf, toHtml } from "./print-user-guide.mjs";
+import { chapterNames, guideHtml, madeFrom, pagesIn, pdfsOf, sectionsOf, toHtml, TOPICS } from "./print-user-guide.mjs";
 
 const DOCS = resolve(import.meta.dirname, "../../../docs");
 const AGAIN = 'Run "npm run print:user-guide -w apps/web".';
@@ -42,7 +42,8 @@ test("no word of the guide gets lost on the way to paper", () => {
       .replace(/^\|---.*$/gm, "")
       .replace(/^(#+|>|-|\d+\.) |\*\*|\|/gm, "")
       .replace(/\[(.+?)\]\(.+?\)/g, "$1");
-    const paper = guideHtml(parts).match(/<body.*?>(.*)<\/body>/s)[1];
+    // The cover and the page behind it only repeat words of the guide: see the next test.
+    const paper = guideHtml(parts).match(/<body.*?>(.*)<\/body>/s)[1].replace(/<aside.*?<\/aside>/gs, "");
     const html = paper.replace(/ \(<span class="at">.*?<\/span>\)|<span class="number">\d+<\/span>/g, "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
     const [onPaper, inGuide] = [plain(html), plain(words)];
     const at = [...inGuide].findIndex((sign, i) => sign !== onPaper[i]);
@@ -51,12 +52,31 @@ test("no word of the guide gets lost on the way to paper", () => {
   }
 });
 
-test("in the PDF of the whole guide, every part starts on its own page, after two front pages", () => {
+test("the cover and the page behind it say only what the guide says, and only the whole guide has them", () => {
+  const plain = (text) => text.replace(/\[(.+?)\]\(.+?\)/g, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ");
+  const [cover, numbers, ...more] = guideHtml(pdfs[0][1]).match(/<aside.*?<\/aside>/gs);
+  assert.equal(more.length, 0);
+  const texts = (html) => html.replace(/<svg.*?<\/svg>/gs, "").replace(/<span class="together">(.*?)<\/span>/g, "$1").split(/<[^>]*>/).map((text) => text.trim()).filter(Boolean);
+  for (const text of [...texts(cover), ...texts(numbers)]) assert.ok(plain(guide).includes(text.replace(/\.$/, "")), `The guide doesn't say "${text}".`);
+  assert.deepEqual([...numbers.matchAll(/class="number.*?">(.*?)</g)].map((m) => m[1]), ["911", "988", "1-800-677-1116"]);
+  for (const [name, parts] of pdfs.slice(1)) assert.ok(!guideHtml(parts).includes("<aside"), name);
+});
+
+test("every chapter and every kind of help has its drawing, in both languages", () => {
+  const headings = [...guide.replace(/<!-- \/print -->.*?(?=^# |$(?![\s\S]))/gms, "").matchAll(/^## (.+)$/gm)].map((m) => m[1]).filter((heading) => !/^(For|Para) /.test(heading));
+  assert.deepEqual(headings.toSorted(), chapterNames.toSorted());
+  for (const [, parts] of pdfs.slice(1, 3)) {
+    const drawn = guideHtml(parts).match(/class="topic-name"/g)?.length;
+    assert.equal(drawn, TOPICS.length);
+  }
+});
+
+test("in the PDF of the whole guide, every part starts on its own page, after the cover, the numbers and two front pages", () => {
   const { pages, total } = pagesIn(readFileSync(resolve(DOCS, "print/access-for-seniors-guide.pdf")));
   const alone = pdfs.slice(1).map(([name]) => pagesIn(readFileSync(resolve(DOCS, `print/${name}.pdf`))).total);
   const starts = ["guide-to-access-for-seniors", "guia-de-access-for-seniors", "part-1", "parte-2", "part-3"].map((start) => [...pages].find(([id]) => id.startsWith(start))?.[1]);
-  assert.deepEqual(starts, [1, 2, 3, 3 + alone[0], 3 + alone[0] + alone[1]]);
-  assert.equal(total, 2 + alone[0] + alone[1] + alone[2], "A part has more or fewer pages in the whole guide than alone.");
+  assert.deepEqual(starts, [3, 4, 5, 5 + alone[0], 5 + alone[0] + alone[1]]);
+  assert.equal(total, 4 + alone[0] + alone[1] + alone[2], "A part has more or fewer pages in the whole guide than alone.");
   assert.deepEqual(starts.slice(2).filter((page) => page % 2 === 0), [], "This part would start on the back of another one if both sides are printed. Make the text before it shorter.");
 });
 

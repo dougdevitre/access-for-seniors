@@ -4,6 +4,14 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (the printed guide has a cover, colors and drawings, 2026-12-28)
+
+- **A cover** for the PDF of the whole guide, in English and Spanish, with a drawing of a neighborhood and a QR code that opens the website. Behind it, one page has 911, 988 and the Eldercare Locator in large numbers. The contents follow, with a drawing for each chapter.
+- **Each part has its color:** blue for families in English, green for families in Spanish, plum for people who help others. On the first page of a part for families, danger, a crisis, a person to talk to and the website each have a box of their own.
+- **Easier to find on the page:** steps with numbers in circles, words to say in speech bubbles, boxes to tick before a call, a red box for the signs of a stroke, an amber one for the signs of a scam, and the website's own drawings next to the kinds of help.
+- **The words are the same.** All of them still come from `docs/user-guide.md`, those on the cover too. The parts keep their letters of 14 and 12 points, now in Public Sans, whose license is in `apps/web/scripts/fonts/`.
+- The whole guide has 34 pages. The PDFs of the single parts have no cover, to save ink. Each part still starts on the front of a sheet when both sides are printed.
+
 ### Added (link to the guide, 2026-12-28)
 
 - **The website now links to its guide:** "Guide to this website" at the bottom of every page, in English and Spanish. It opens the guide on GitHub in a new tab, and in Spanish at the first page in Spanish. The guide is where people find how to print their plan, what to say on the phone, and when Missouri's hotline can help someone who has no food, heat or medicine.
