@@ -165,7 +165,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
       {group.top.length === 0 ? (
         <p>{t.results.noProgram}</p>
       ) : (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="space-y-4">
           {group.top.map((m) => (
             <ProgramCard key={m.program.id} program={m.program} match={m} headingLevel={3} />
           ))}
@@ -183,7 +183,7 @@ function NeedSection({ group }: { group: NeedGroup }) {
           >
             {showMore ? t.results.showFewer : t.results.showMore(group.more.length)}
           </button>
-          <div id={`${id}-more`} className={`grid grid-cols-1 gap-4 ${showMore ? "" : "hidden print:grid"}`}>
+          <div id={`${id}-more`} className={`space-y-4 ${showMore ? "" : "hidden print:block"}`}>
             {group.more.map((m) => (
               <ProgramCard key={m.program.id} program={m.program} match={m} headingLevel={3} />
             ))}

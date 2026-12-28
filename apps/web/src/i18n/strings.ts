@@ -135,7 +135,7 @@ const en = {
       "You do not need proof to ask for help. If there is danger right now, call 911. If there is no danger now, contact Adult Protective Services in the state where help is needed.",
     missouriOnly: "Missouri only",
     findAps: "To find the Adult Protective Services number for the state where help is needed:",
-    closed: ["Closed now?", 'On eldercare.acl.gov, type the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Adult Protective Services". Press "Expand" for the hours. None open now? Dial 211 from that area, or call the Eldercare Locator when it opens.'],
+    closed: ["Closed now?", 'On eldercare.acl.gov, search for the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Protective" or "Abuse" in the name. Press "Expand" to see who they help and when. None open now? Dial 211 from that area, or call the Eldercare Locator when it opens.'],
     otherState: "Is help needed outside Missouri? Ask the Eldercare Locator for the right Adult Protective Services number:",
     ombudsman: "For problems in a nursing home or assisted living, ask the Eldercare Locator for the Long-Term Care Ombudsman.",
     smp: "For Medicare fraud or scams:",
@@ -627,7 +627,7 @@ const es: Strings = {
       "No necesita pruebas para pedir ayuda. Si hay peligro ahora mismo, llame al 911. Si no hay peligro ahora, comuníquese con los Servicios de Protección para Adultos (APS) del estado donde se necesita la ayuda.",
     missouriOnly: "Solo en Missouri",
     findAps: "Para encontrar el número de los Servicios de Protección para Adultos del estado donde se necesita la ayuda:",
-    closed: ["¿Está cerrado ahora?", "En eldercare.acl.gov (en inglés), escriba la ciudad y el estado donde se necesita la ayuda. Baje en la página hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Adult Protective Services» (APS). Presione «Expand» para ver el horario. ¿Ninguna abierta ahora? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra."],
+    closed: ["¿Está cerrado ahora?", "En eldercare.acl.gov (en inglés), busque la ciudad y el estado donde se necesita la ayuda. Baje hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Protective» o «Abuse» en el nombre. Presione «Expand» para ver a quién atienden y cuándo. ¿Ninguna abierta ahora? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra."],
     otherState: "¿Se necesita ayuda fuera de Missouri? Pida al Eldercare Locator el número correcto de los Servicios de Protección para Adultos:",
     ombudsman:
       "Para problemas en un centro de enfermería (nursing home) o una residencia asistida, pida al Eldercare Locator el contacto del Ombudsman de Cuidado a Largo Plazo.",

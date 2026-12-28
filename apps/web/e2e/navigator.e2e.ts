@@ -52,7 +52,7 @@ for (const lang of LANGS) {
   });
 
   test(`the danger question shows both answers without scrolling (${lang})`, async ({ page }) => {
-    for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [360, 640, "large"], [412, 732, "larger"], [320, 568, "large"]] as const) {
+    for (const [width, height, textSize] of [[390, 664, "normal"], [375, 553, "normal"], [360, 640, "large"], [412, 732, "larger"], [320, 568, "large"], [375, 553, "larger"], [360, 560, "larger"], [320, 504, "large"], [667, 375, "larger"]] as const) {
       await page.setViewportSize({ width, height });
       await seed(page, { lang, textSize });
       await page.goto("/");
@@ -693,6 +693,24 @@ test.describe("printing the help plan", () => {
         }
         await page.emulateMedia({ media: "screen" });
       }
+    }
+  });
+
+  test("988 stays with its hours in the box for families, a heading in a card with the words under it, and the cards aren't in a grid", async ({ page }) => {
+    for (const lang of LANGS) {
+      await seed(page, { lang, answers: MISSOURI_ANSWERS });
+      await page.goto("about:blank"); // the same address again wouldn't load the page again
+      await page.goto("/results");
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator('[aria-labelledby="talk-title"] div:has(> p):has(a[href="tel:988"])')).toHaveCSS("break-inside", "avoid");
+      const headings = page.locator("main .card :is(h3, h4, h5)");
+      expect(await headings.count()).toBeGreaterThan(20);
+      for (const heading of await headings.all()) await expect(heading).toHaveCSS("break-after", "avoid");
+      // A browser carries the rest of a grid's gap over to the next page. A card as long as a page then moves on by one more, and leaves an empty sheet.
+      const lists = page.locator("section:has(> h2[id^=need-]) > div");
+      expect(await lists.count()).toBeGreaterThan(4);
+      for (const list of await lists.all()) await expect(list).toHaveCSS("display", "block");
+      await page.emulateMedia({ media: "screen" });
     }
   });
 });

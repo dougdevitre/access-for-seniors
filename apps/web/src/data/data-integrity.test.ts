@@ -116,15 +116,18 @@ it("never says that a report online in Missouri helps at night", () => {
 it("says when to call 911, and whom to ask when there is no danger", () => {
   const ids = ["aps", "ombudsman", "mo-abuse-hotline"];
   const words = ({ screener, helpNow: h }: Strings, card: (id: string) => { howToStart: string[] }) =>
-    [screener.dangerHint, h.dangerTitle, h.dangerBody, h.signsTitle, h.fall[0], h.abuseBody, h.closed[1], ...ids.map((id) => card(id).howToStart[0]), card("aps").howToStart[1]];
+    [screener.dangerHint, h.dangerTitle, h.dangerBody, h.signsTitle, ...h.stroke, ...h.fall, h.abuseBody, h.closed[1], ...ids.map((id) => card(id).howToStart[0]), card("aps").howToStart[1]];
   expect(words(STRINGS.en, (id) => PROGRAMS.find((p) => p.id === id)!)).toEqual([
     "For example: someone is hurt, fell, is being harmed, or is thinking about suicide. Or an arm suddenly went weak, even if it got better.",
     "If someone is in danger right now",
     "Call 911 if someone is hurt, can't breathe, has chest pain, is being harmed, or fell and can't get up. Also for any other medical emergency, like an arm that suddenly went weak, even if it got better. If someone hit their head, see the signs below.",
     "Signs of a stroke, or a hit on the head",
+    "A suddenly weak or numb arm, leg or face?",
+    "Or sudden trouble speaking, seeing or walking, sudden confusion, or a sudden, very bad headache? It can be a stroke. Call 911, even if it goes away. Don't go to the hospital by car.",
     "Did someone fall and hit their head?",
+    "They should see a doctor right away, even if they seem fine. This matters even more if they take a blood thinner. Call 911 if they pass out, get confused or very sleepy, keep vomiting, or have a headache that gets worse. These signs can take days to show.",
     "You do not need proof to ask for help. If there is danger right now, call 911. If there is no danger now, contact Adult Protective Services in the state where help is needed.",
-    'On eldercare.acl.gov, type the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Adult Protective Services". Press "Expand" for the hours. None open now? Dial 211 from that area, or call the Eldercare Locator when it opens.',
+    'On eldercare.acl.gov, search for the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Protective" or "Abuse" in the name. Press "Expand" to see who they help and when. None open now? Dial 211 from that area, or call the Eldercare Locator when it opens.',
     ...ids.map(() => "If there is danger right now, call 911."),
     "If there is no danger now, call the Eldercare Locator and ask for the APS line in the state where help is needed.",
   ]);
@@ -133,9 +136,12 @@ it("says when to call 911, and whom to ask when there is no danger", () => {
     "Si alguien está en peligro ahora mismo",
     "Llame al 911 si alguien está herido, no puede respirar, tiene dolor en el pecho, le hacen daño, o se cayó y no puede levantarse. También en cualquier otra emergencia médica, como debilidad repentina en un brazo, aun si ya pasó. Si alguien se golpeó la cabeza, vea las señales más abajo.",
     "Señales de derrame cerebral o golpe en la cabeza",
+    "¿Debilidad o adormecimiento repentinos en la cara, un brazo o una pierna?",
+    "¿O confusión repentina, problemas repentinos para hablar, ver o caminar, o un dolor de cabeza repentino y muy fuerte? Puede ser un derrame cerebral. Llame al 911, aunque las señales desaparezcan. No vaya al hospital en auto.",
     "¿Alguien se cayó y se golpeó la cabeza?",
+    "Hay que ver a un médico de inmediato, aunque parezca estar bien. Es aún más importante si toma un anticoagulante (medicina que diluye la sangre). Llame al 911 si hay desmayo, confusión, mucho sueño, vómitos repetidos o un dolor de cabeza que empeora. Estas señales pueden tardar días en aparecer.",
     "No necesita pruebas para pedir ayuda. Si hay peligro ahora mismo, llame al 911. Si no hay peligro ahora, comuníquese con los Servicios de Protección para Adultos (APS) del estado donde se necesita la ayuda.",
-    "En eldercare.acl.gov (en inglés), escriba la ciudad y el estado donde se necesita la ayuda. Baje en la página hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Adult Protective Services» (APS). Presione «Expand» para ver el horario. ¿Ninguna abierta ahora? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra.",
+    "En eldercare.acl.gov (en inglés), busque la ciudad y el estado donde se necesita la ayuda. Baje hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Protective» o «Abuse» en el nombre. Presione «Expand» para ver a quién atienden y cuándo. ¿Ninguna abierta ahora? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra.",
     ...ids.map(() => "Si hay peligro ahora mismo, llame al 911."),
     "Si no hay peligro ahora, llame al Eldercare Locator y pida la línea de APS del estado donde se necesita la ayuda.",
   ]);

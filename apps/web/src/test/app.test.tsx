@@ -112,6 +112,10 @@ describe("crisis help is always one tap away", () => {
     expect(crisis).toContainElement(calls[1]!);
     expect(signs!.textContent).toBe([h.signsTitle, h.stroke.join(" "), h.fall.join(" "), calls[2]!.textContent].join(""));
     expect([...main.querySelectorAll("section")].slice(0, 3)).toEqual([danger, crisis, signs]);
+    // Off paper stay the second button for 911 and the Locator's website, because the words above them say the same, and the way on to the questions.
+    const offPaper = [...main.querySelectorAll(".no-print")].flatMap((e) => [...e.children]).map((e) => e.querySelector("a")?.getAttribute("href") ?? e.textContent);
+    expect(offPaper).toEqual(["tel:911", "https://eldercare.acl.gov", h.nextTitle, h.nextBody, h.findServices]);
+    expect(calls[2]!.closest(".no-print")).not.toBeNull();
     // The questions are in bold letters, by which people find their own case.
     expect([...signs!.querySelectorAll("strong")].map((s) => s.textContent)).toEqual([h.stroke[0], h.fall[0]]);
   });
@@ -128,7 +132,7 @@ describe("crisis help is always one tap away", () => {
     expect(locator).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
     // Nobody answers at night and on weekends. Then its website has the number.
     const closed = locator.nextElementSibling!;
-    expect(closed).toHaveTextContent('Closed now? On eldercare.acl.gov, type the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Adult Protective Services". Press "Expand" for the hours. None open now? Dial 211 from that area, or call the Eldercare Locator when it opens.Eldercare Locator website (eldercare.acl.gov)');
+    expect(closed).toHaveTextContent('Closed now? On eldercare.acl.gov, search for the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Protective" or "Abuse" in the name. Press "Expand" to see who they help and when. None open now? Dial 211 from that area, or call the Eldercare Locator when it opens.Eldercare Locator website (eldercare.acl.gov)');
     // "Ask the Eldercare Locator for the Long-Term Care Ombudsman" is of no use without its number, which comes right after it.
     const numberAfterOmbudsman = () =>
       expect(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i).nextElementSibling).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
@@ -152,7 +156,17 @@ describe("crisis help is always one tap away", () => {
     unmount();
     spanish();
     renderAt(path);
-    for (const words of ["Filter By Service Type", "Elder Abuse Prevention", "Adult Protective Services", "Expand"]) expect(screen.getByText(words), words).toHaveAttribute("lang", "en");
+    for (const words of ["Filter By Service Type", "Elder Abuse Prevention", "Protective", "Abuse", "Expand"]) expect(screen.getByText(words), words).toHaveAttribute("lang", "en");
+  });
+
+  it.each(["/help-now", "/results"])("keeps the page, with 911, when someone changes the language after the browser translated it (%s)", async (path) => {
+    spanish();
+    const user = userEvent.setup();
+    renderAt(path, { ...EMPTY_ANSWERS, danger: "no", helping: "family", needs: ["safety"] });
+    translatePage();
+    await user.click(screen.getByRole("button", { name: "View this page in English" }));
+    expect(screen.getByText("Closed now?").parentElement).toHaveTextContent(STRINGS.en.helpNow.closed.join(" "));
+    expect(within(screen.getByRole("main")).getAllByRole("link", { name: /call 911/i })[0]).toHaveAttribute("href", "tel:911");
   });
 
   it("says in Spanish too whom to ask when help is needed outside Missouri", () => {
