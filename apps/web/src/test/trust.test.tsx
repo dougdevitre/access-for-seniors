@@ -312,12 +312,28 @@ describe("the way to the trust pages", () => {
 });
 
 describe("the footer", () => {
+  it.each([
+    ["en", "# Guide to Access for Seniors", ""],
+    ["es", "# Guía de Access for Seniors", "#guía-de-access-for-seniors"],
+  ] as const)("links to the guide's first page in the reader's language, on every page (%s)", (lang, heading, jump) => {
+    // GitHub makes the end of the address from the heading. When the heading changes, the link must change too.
+    expect(readFileSync(resolve(REPO_ROOT, "docs/user-guide.md"), "utf8").split("\n")).toContain(heading);
+    for (const path of ["/", "/results", "/help-now"]) {
+      const { unmount } = renderAt(path, lang);
+      const link = within(screen.getByRole("contentinfo")).getByRole("link", { name: new RegExp(`^${STRINGS[lang].footer.guide}`) });
+      expect(link, path).toHaveAttribute("href", `https://github.com/dougdevitre/access-for-seniors/blob/main/docs/user-guide.md${jump}`);
+      expect(link, path).toHaveAttribute("target", "_blank");
+      unmount();
+    }
+  });
+
   it.each(["en", "es"] as const)("makes these promises, and no others (%s)", (lang) => {
     // The footer is on every page. When docs/trust.md changes on one of these points, change the footer too.
     const words = {
       en: [
         "Educational information only. Access for Seniors is not legal, medical, mental health, financial or safety advice, and using it creates no professional relationship. In danger now? Call 911. For crisis support, call or text 988. Confirm anything important with the official source or a licensed professional.",
         "This site does not send your answers to anyone. It has no ads, no tracking and no sign-in.",
+        "Guide to this website (opens in a new tab)",
         "How we handle information and AI",
         "How to clear your answers",
         "Part of Access To (opens in a new tab), open-source tools for the access gaps that matter most. About and privacy",
@@ -325,6 +341,7 @@ describe("the footer", () => {
       es: [
         "Solo información educativa. Access for Seniors no ofrece asesoramiento legal, médico, de salud mental, financiero ni de seguridad, y usarlo no crea ninguna relación profesional. ¿Está en peligro ahora? Llame al 911. Para apoyo en crisis, llame o envíe un texto al 988. Confirme todo lo importante con la fuente oficial o con un profesional con licencia.",
         "Este sitio no envía a nadie lo que usted responde. No tiene anuncios, no rastrea y no pide iniciar sesión.",
+        "Guía del sitio web (se abre en una pestaña nueva)",
         "Cómo manejamos la información y la IA",
         "Cómo borrar sus respuestas",
         "Parte de Access To (se abre en una pestaña nueva), herramientas de código abierto para las brechas de acceso que más importan. Acerca de este sitio y la privacidad",

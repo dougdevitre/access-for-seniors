@@ -69,6 +69,7 @@ const en = {
     partOf: "Part of",
     partOfRest: ", open-source tools for the access gaps that matter most.",
     aboutLink: "About and privacy",
+    guide: "Guide to this website",
   },
 
   contact: { hours: "Hours:", newTab: "(opens in a new tab)" },
@@ -564,6 +565,7 @@ const es: Strings = {
     partOf: "Parte de",
     partOfRest: ", herramientas de código abierto para las brechas de acceso que más importan.",
     aboutLink: "Acerca de este sitio y la privacidad",
+    guide: "Guía del sitio web",
   },
 
   contact: { hours: "Horario:", newTab: "(se abre en una pestaña nueva)" },

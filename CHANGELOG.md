@@ -4,6 +4,11 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (link to the guide, 2026-12-28)
+
+- **The website now links to its guide:** "Guide to this website" at the bottom of every page, in English and Spanish. It opens the guide on GitHub in a new tab, and in Spanish at the first page in Spanish. The guide is where people find how to print their plan, what to say on the phone, and when Missouri's hotline can help someone who has no food, heat or medicine.
+- The JavaScript is now 114.99 kB, right at the limit of 115 kB. The next change with new words needs a decision about the limit.
+
 ### Added (user guide, 2026-12-28)
 
 - **One guide to the website:** `docs/user-guide.md`. It starts with a page in English and one in Spanish that say what is where. Then come three parts, and each works on its own.

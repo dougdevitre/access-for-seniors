@@ -105,6 +105,15 @@ export function Layout({ children }: { children: ReactNode }) {
           <p>{t.footer.privacy}</p>
           <ul className="no-print">
             <li>
+              {/* The guide is one file. The Spanish link goes to its first page in Spanish. */}
+              <NewTabLink
+                href={`https://github.com/dougdevitre/access-for-seniors/blob/main/docs/user-guide.md${lang === "es" ? "#guía-de-access-for-seniors" : ""}`}
+                className="inline-flex min-h-11 items-center"
+              >
+                {t.footer.guide}
+              </NewTabLink>
+            </li>
+            <li>
               <Link to="/trust" className="inline-flex min-h-11 items-center">
                 {t.trust.title}
               </Link>
