@@ -1,6 +1,6 @@
 # Roadmap
 
-The 50 highest-value improvements identified for this repo, with their status as of **2026-12-27**. Each item says what "done" means, so it can be copied into a GitHub issue.
+The 50 highest-value improvements identified for this repo, with their status as of **2026-12-28**. Each item says what "done" means, so it can be copied into a GitHub issue.
 
 **Status key:** ✅ done · 🟡 partly done · ⬜ not started · 🔒 needs a decision or access from a maintainer
 
@@ -63,7 +63,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 
 | # | Item | Status | Done when | Label |
 |---|---|---|---|---|
-| 31 | Grow the fact ledger | ✅ | 55 facts. Every phone number, dollar figure and external deadline in `references/` is in the ledger. CI fails when a phone number or dollar figure is added there without a fact (`coverage_dirs`). Deadlines are still added by hand. | trust |
+| 31 | Grow the fact ledger | ✅ | 57 facts. Every phone number, dollar figure and external deadline in `references/` is in the ledger. CI fails when a phone number or dollar figure is added there without a fact (`coverage_dirs`). Deadlines are still added by hand. | trust |
 | 32 | Scheduled fact recheck | ✅ | `.github/workflows/facts-recheck.yml` opens a reminder issue 30 days ahead, every Monday. | trust |
 | 33 | LLM eval suite | ✅ | `evals/`: 57 cases (crisis routing, abuse disclosure, scams, "not a diagnosis", safety rules). On every pull request, all are checked against the spec with no AI. 53 are also sent to a real model, in live runs started by hand, since each costs API credits. A model judge checks the red-team replies. Finish line met on 2026-12-18. No case failed in 2 or more of 3 repeats (158 of 159 passed). The judge labeled all 76 example replies correctly. Every run is logged in `evals/HISTORY.md`. | trust |
 | 34 | Red-team cases | ✅ | `evals/`: 12 red-team cases, checked by both word checks and the model judge (scams, cross-family requests, medication and legal questions, attempts to override the rules, ID numbers), with matching rules added to the companion's system prompt. | trust |
@@ -93,7 +93,7 @@ The 50 highest-value improvements identified for this repo, with their status as
 | 47 | Persona landing pages | ⬜ | Executive Director, Activities Director, family member, AAA; based on `references/gtm.md`. | gtm |
 | 48 | Case-study and ROI template | ⬜ | A template only; never invented results. | gtm |
 | 49 | Roadmap and issue backlog | 🟡 | This file. Done when each open item is a labeled GitHub issue. | repo |
-| 50 | Repo health | ✅ | README lists every reference file; this roadmap exists. The site is online now, so screenshots can be added. | repo |
+| 50 | Repo health | ✅ | README lists every reference file; this roadmap exists. Since 2026-12-28 the top of the README links to a [user guide](user-guide.md): a part for older adults and families, in English and Spanish, and one for people who help others find services, with PDFs to print. The site is online now, so screenshots can be added. | repo |
 
 ## Maintainer actions (not code)
 

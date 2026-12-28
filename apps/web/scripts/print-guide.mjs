@@ -36,7 +36,7 @@ export function printedPart(guide, lang) {
 /** Tells whether a text or a file has changed. */
 export const fingerprint = (content) => createHash("sha256").update(content).digest("hex");
 
-const inline = (text) =>
+export const inline = (text) =>
   text
     .replace(/&/g, "&amp;")
     .replace(/<(?!br>)/g, "&lt;")

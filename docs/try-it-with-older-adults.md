@@ -8,6 +8,7 @@ pages to read first, and one notes page for each person.
 - Español, para imprimir: [hoja 1](print/espanol-1-antes.pdf), [hoja 2](print/espanol-2-juntos.pdf) y la
   [hoja de notas](print/espanol-3-notas.pdf). O [léalas aquí](#pruebe-el-sitio-con-una-persona-mayor).
 - [For the project: what to do with the notes](#for-the-project)
+- To help someone find services, not to test the site, use [Part 3 of the user guide](user-guide.md#part-3-help-someone-find-services).
 
 **Before you print:** On GitHub, download each PDF and print that file, not the GitHub page. Never put your notes online.
 Nobody gave you this guide? First [ask the project](../README.md#contact) who collects the notes.

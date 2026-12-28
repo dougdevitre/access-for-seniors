@@ -4,6 +4,17 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (user guide, 2026-12-28)
+
+- **One guide to the website:** `docs/user-guide.md`. It starts with a page in English and one in Spanish that say what is where. Then come three parts, and each works on its own.
+- **For older adults and families:** Part 1, in English, and Parte 2, the same in Spanish. The first page is enough to start: who to call, what to say, and five steps for the website. The rest covers the five questions, the help plan, phone calls, printing, privacy on a shared device, abuse and scams, signs of a stroke, what to do after a fall, and helping a family member. The last page has room for notes about calls.
+- **For people who help others find services,** such as librarians, senior center staff and social workers: Part 3, in English. It covers what the website can't do, how to sit down together, helping without deciding for someone, shared computers, and what to do when someone tells about harm.
+- **What it leaves out:** the AI companion and the staff dashboard, because both are only planned.
+- **New facts, each from an official page opened on 2026-12-27:** Medicare and long-term care, and Missouri's hotline when someone has no food, heat or medicine. They are in `facts/ledger.json`, with their sources and a date for the next check.
+- **To print:** a PDF of the whole guide, with page numbers in its contents, and one of each part alone, in `docs/print/`. The parts for older adults have letters of 14 points, the one for helpers 12. `npm run print:user-guide -w apps/web` makes them again after a change to the text.
+- **Where:** linked from the top of the project's main page and from `docs/README.md`.
+- Tests: `apps/web/src/test/userGuide.test.ts` fails when a button, a question, a topic, a phone number or its hours changes on the site while the guide still has the old one, when the guide has a number that the site doesn't have or gives a number after another service's name, when a page with the contents misses a heading, when a link to the site, or to one of the guide's headings or PDFs, leads somewhere else than it says, and when the two languages don't have the same parts and numbers. `apps/web/scripts/print-user-guide.test.mjs` fails when a PDF was not made from today's text and layout, or when a part doesn't start on the front of a sheet.
+
 ### Fixed (911, 211, strokes, falls and abuse, 2026-12-27)
 
 - **Strokes:** "Urgent help" now has the signs, and says to call 911 even if they go away. A button for 911 stands right under them. The red box at the top and the first question of the help plan name one of the signs. Before, the site didn't mention strokes.

@@ -9,8 +9,10 @@ name: Web app
 # ledger and reference file are watched here too.
 # docs/trust.md is watched because a test fails when it and the public trust pages
 # (/trust) stop saying the same thing. docs/try-it-with-older-adults.md (the paper
-# guide for trying the site) and its PDFs in docs/print/ are watched because tests hold
-# its labels equal to the site's, and the PDFs equal to its text.
+# guide for trying the site), docs/user-guide.md and their PDFs in docs/print/ are
+# watched because tests hold the guides' labels equal to the site's, and the PDFs equal
+# to the guides' text. README.md is watched because its table links to each part of the
+# guide and to its PDF.
 # vercel.json (the Vercel hosting settings) is watched too: an infra test holds
 # its headers and route rule equal to the AWS stack's.
 on:
@@ -22,8 +24,10 @@ on:
       - "package-lock.json"
       - "facts/ledger.json"
       - "references/aging-services.md"
+      - "README.md"
       - "docs/trust.md"
       - "docs/try-it-with-older-adults.md"
+      - "docs/user-guide.md"
       - "docs/print/**"
       - "vercel.json"
       - ".github/workflows/web.yml"
@@ -36,8 +40,10 @@ on:
       - "package-lock.json"
       - "facts/ledger.json"
       - "references/aging-services.md"
+      - "README.md"
       - "docs/trust.md"
       - "docs/try-it-with-older-adults.md"
+      - "docs/user-guide.md"
       - "docs/print/**"
       - "vercel.json"
       - ".github/workflows/web.yml"
@@ -77,7 +83,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Test the scripts (size check, agency list, printed guide)
+      - name: Test the scripts (size check, agency list, printed guides)
         run: npm run test:scripts -w apps/web
 
       - name: Check the bundle-size budget (apps/web/size-budget.json)

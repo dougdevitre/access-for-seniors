@@ -10,7 +10,15 @@
 
 Access For Seniors is designed to help senior living communities, home health agencies, health systems, and AAAs detect isolation early, keep families connected, and route older adults to the programs and benefits they've earned.
 
-**Online today: the [public navigator](#public-navigator-web-app).** The full platform, with an AI companion, is only a plan, and no one uses it yet. See [`docs/trust.md`](docs/trust.md).
+**Online today: [seniors.dougdevitre.org](https://seniors.dougdevitre.org), a free website that helps older adults and their families find services** (the [public navigator](#public-navigator-web-app)). The full platform, with an AI companion, is only a plan, and no one uses it yet. See [`docs/trust.md`](docs/trust.md).
+
+**New here? Start with the [guide to Access for Seniors](docs/user-guide.md),** or [print it (PDF)](docs/print/access-for-seniors-guide.pdf?raw=true). It has three parts:
+
+| You are... | Read this |
+|---|---|
+| An older adult, or a family member or friend | [Part 1: Find help with Access for Seniors](docs/user-guide.md#part-1-find-help-with-access-for-seniors), or [print only this part (PDF)](docs/print/english-guide-for-families.pdf?raw=true) |
+| Una persona mayor, o un familiar o amigo | [Parte 2: Encuentre ayuda con Access for Seniors](docs/user-guide.md#parte-2-encuentre-ayuda-con-access-for-seniors), o [imprima solo esta parte (PDF)](docs/print/espanol-guia-para-familias.pdf?raw=true) |
+| Someone who helps people find services: a librarian, senior center staff, a social worker, a volunteer | [Part 3: Help someone find services](docs/user-guide.md#part-3-help-someone-find-services), or [print only this part (PDF)](docs/print/english-guide-for-helpers.pdf?raw=true) |
 
 ## Contents
 
