@@ -498,7 +498,8 @@ test("a help plan about every topic says at the top that it is ready, and stays 
     const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
     expect(screens, lang).toBeLessThan(12);
     const print = page.getByRole("button", { name: lang === "es" ? "Imprimir o guardar como PDF" : "Print or save as PDF" });
-    expect(await print.evaluate((e) => (e.getBoundingClientRect().bottom + scrollY) / innerHeight), lang).toBeLessThan(4);
+    // The numbers about abuse stay in sight above it, never behind a tap. The hotline for domestic violence took it past 4 in Spanish.
+    expect(await print.evaluate((e) => (e.getBoundingClientRect().bottom + scrollY) / innerHeight), lang).toBeLessThan(4.5);
   }
 });
 

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { AbuseNumbers, FindAps } from "../components/AbuseNumbers";
+import { AbuseNumbers, FindAps, PartnerHelp } from "../components/AbuseNumbers";
 import { Ask } from "../components/Ask";
 import { ContactLink } from "../components/ContactLink";
 import { WithIcon } from "../components/Icon";
@@ -77,6 +77,7 @@ export function HelpNowPage() {
         <AbuseNumbers />
         {/* The state is an answer about one person. The next worry can be about someone in another state. */}
         {answers.state === "MO" && <FindAps lead={h.otherState} />}
+        <PartnerHelp />
         <p>{h.ombudsman}</p>
         {/* Again, because "Closed now?" and other numbers come between this and the number above. */}
         <ContactLink contact={ELDERCARE_LOCATOR_PHONE} />

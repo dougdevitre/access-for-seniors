@@ -60,6 +60,10 @@ export const CONTACTS_ES: Record<string, ContactText> = {
     hours: "lunes a viernes, 10am–6pm ET (hora del Este)",
     note: "Gratis, del Departamento de Justicia de EE. UU., para fraudes contra personas de 60 años o más. Un encargado de casos le ayuda a denunciarlo y a encontrar ayuda.",
   },
+  "domestic-violence-hotline": {
+    label: "Llame a la Línea Nacional contra la Violencia Doméstica",
+    note: "O envíe START por texto al 88788. También ayudan en español.",
+  },
   "report-fraud-ftc": { label: "Denuncie una estafa ante la Comisión Federal de Comercio (FTC)" },
   "report-fraud-ic3": { label: "Denuncie una estafa por internet ante el FBI" },
   "medicare-savings-web": { label: "Programas de Ahorros de Medicare en Medicare.gov" },

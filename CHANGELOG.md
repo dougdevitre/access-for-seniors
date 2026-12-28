@@ -4,6 +4,13 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Added (National Domestic Violence Hotline, 2026-12-28)
+
+- **1-800-799-7233, or text START to 88788,** for someone whose partner or ex-partner hurts or scares them. It is on the Urgent help page, in the red box of a help plan about abuse, and in the user guide, in English and Spanish. The website adds: "If they check your phone, use another one."
+- **On paper,** it is on page 3 when the plan has other topics too, like the other numbers about abuse, because others in the home may see page 1. When abuse is the only topic, those numbers are on page 1.
+- The source is a page of the Centers for Disease Control and Prevention (CDC). It gives no hours, so the website gives none.
+- In a plan about every topic, "Print or save as PDF" is now up to half a phone screen further down. Its test allows 4.5 screens of a small phone (390 by 664), was 4: this number stays in sight, like the others about abuse.
+
 ### Changed (a help plan that looks like a plan, 2026-12-28)
 
 Someone ticked every kind of help and couldn't tell that the page was a plan: it opened with a red box, was 39 phone screens long (393 by 760), and the button to save it was on the fifth screen.

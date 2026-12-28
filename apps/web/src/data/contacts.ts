@@ -110,6 +110,15 @@ export const ELDER_FRAUD_HOTLINE: Contact = {
   note: "Free, from the U.S. Department of Justice, for fraud against anyone 60 or older. A case manager helps you report it and find help.",
 };
 
+/** No hours: the official page we read (cdc.gov) doesn't give them. */
+export const DOMESTIC_VIOLENCE_HOTLINE: Contact = {
+  id: "domestic-violence-hotline",
+  label: "Call the National Domestic Violence Hotline",
+  kind: "phone",
+  value: "1-800-799-7233",
+  note: "Or text START to 88788. Help in Spanish too.",
+};
+
 export const REPORT_FRAUD_FTC: Contact = {
   id: "report-fraud-ftc",
   label: "Report a scam to the Federal Trade Commission",

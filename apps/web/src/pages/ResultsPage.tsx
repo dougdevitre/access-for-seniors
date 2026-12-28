@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { AbuseNumbers } from "../components/AbuseNumbers";
+import { AbuseNumbers, PartnerHelp } from "../components/AbuseNumbers";
 import { ContactLink } from "../components/ContactLink";
 import { Fold } from "../components/Fold";
 import { Icon, WithIcon } from "../components/Icon";
@@ -88,6 +88,7 @@ export function ResultsPage() {
             <>
               <h3 className="text-[1.2rem] font-bold">{t.helpNow.abuseTitle}</h3>
               <AbuseNumbers prominent />
+              <PartnerHelp prominent />
               {/* After a scam, the bank comes before any number on this page. This is the scam card's own first step. */}
               <Fold title={r.scam}>
                 <p className="mt-3">{program("report-scam").howToStart[0]}</p>

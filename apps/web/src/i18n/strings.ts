@@ -138,6 +138,7 @@ const en = {
     findAps: "To find the Adult Protective Services number for the state where help is needed:",
     closed: ["Closed now?", 'On eldercare.acl.gov, search for the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Protective" or "Abuse" in the name. Press "Expand" to see who they help. Call at any hour. No answer, or no office in the list? Dial 211 from that area, or call the Eldercare Locator when it opens.'],
     otherState: "Is help needed outside Missouri? Ask the Eldercare Locator for the right Adult Protective Services number:",
+    partner: "Hurt or scared by a partner or ex-partner? If they check your phone, use another one.",
     ombudsman: "For problems in a nursing home or assisted living, ask the Eldercare Locator for the Long-Term Care Ombudsman.",
     smp: "For Medicare fraud or scams:",
     scamTitle: "Signs it may be a scam",
@@ -633,6 +634,7 @@ const es: Strings = {
     findAps: "Para encontrar el número de los Servicios de Protección para Adultos del estado donde se necesita la ayuda:",
     closed: ["¿Está cerrado ahora?", "En eldercare.acl.gov (en inglés), busque la ciudad y el estado donde se necesita la ayuda. Baje hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Protective» o «Abuse» en el nombre. Presione «Expand» para ver a quién atienden. Llame a cualquier hora. ¿No contestan, o no aparece ninguna oficina? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra."],
     otherState: "¿Se necesita ayuda fuera de Missouri? Pida al Eldercare Locator el número correcto de los Servicios de Protección para Adultos:",
+    partner: "¿Una pareja o expareja le hace daño o le da miedo? Si le revisa el teléfono, use otro.",
     ombudsman:
       "Para problemas en un centro de enfermería (nursing home) o una residencia asistida, pida al Eldercare Locator el contacto del Ombudsman de Cuidado a Largo Plazo.",
     smp: "Para fraude o estafas de Medicare:",

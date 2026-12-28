@@ -59,7 +59,7 @@ describe("the phone list of a printed help plan", () => {
     };
     const all = NEEDS.map((n) => n.id);
     // The last one is the Senior Medicare Patrol: "fraud, errors and scams". Its card is also in the topic Medicare.
-    expect(missing(all)).toEqual(["tel:18003920210", "tel:18333728311", "tel:18778082468"]);
+    expect(missing(all)).toEqual(["tel:18003920210", "tel:18007997233", "tel:18333728311", "tel:18778082468"]);
     expect(missing(all.filter((n) => n !== "safety"))).toEqual([]);
   });
 
