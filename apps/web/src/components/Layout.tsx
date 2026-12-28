@@ -6,6 +6,7 @@ import { useSkipSecondTap } from "../lib/secondTap";
 import { HelpNowBar } from "./HelpNowBar";
 import { DisplaySettings, LanguageSwitch } from "./DisplaySettings";
 import { MainMenu } from "./MainMenu";
+import { NewTabLink } from "./NewTabLink";
 import { ReadAloud } from "./ReadAloud";
 
 /**
@@ -115,7 +116,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </li>
           </ul>
           <p className="no-print">
-            {t.footer.partOf} <a href="https://dougdevitre.org">Access To</a>
+            {t.footer.partOf} <NewTabLink href="https://dougdevitre.org">Access To</NewTabLink>
             {t.footer.partOfRest} <Link to="/about">{t.footer.aboutLink}</Link>
           </p>
         </div>

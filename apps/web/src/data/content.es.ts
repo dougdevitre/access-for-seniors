@@ -336,7 +336,7 @@ export const PROGRAMS_ES: Record<string, ProgramText> = {
     howToStart: [
       IN_DANGER,
       "Si no hay peligro ahora, llame al Eldercare Locator y pida la línea de APS del estado donde se necesita la ayuda.",
-      "¿Está cerrado ahora? En eldercare.acl.gov (en inglés), busque la ciudad y el estado donde se necesita la ayuda. Baje hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Protective» o «Abuse» en el nombre. Presione «Expand» para ver a quién atienden. Llame a cualquier hora. ¿No contestan? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra.",
+      "¿Está cerrado ahora? En eldercare.acl.gov (en inglés), busque la ciudad y el estado donde se necesita la ayuda. Baje hasta «Filter By Service Type» y elija «Elder Abuse Prevention». ¿Hay varias oficinas? Busque «Protective» o «Abuse» en el nombre. Presione «Expand» para ver a quién atienden. Llame a cualquier hora. ¿No contestan, o no aparece ninguna oficina? Marque 211 desde esa zona, o llame al Eldercare Locator cuando abra.",
     ],
     haveReady: ["Lo que vio o escuchó, y cuándo", "La dirección de la persona, si la sabe"],
   },

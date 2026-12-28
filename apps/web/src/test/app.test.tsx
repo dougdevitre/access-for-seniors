@@ -132,7 +132,7 @@ describe("crisis help is always one tap away", () => {
     expect(locator).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");
     // Nobody answers at night and on weekends. Then its website has the number.
     const closed = locator.nextElementSibling!;
-    expect(closed).toHaveTextContent('Closed now? On eldercare.acl.gov, search for the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Protective" or "Abuse" in the name. Press "Expand" to see who they help. Call at any hour. No answer? Dial 211 from that area, or call the Eldercare Locator when it opens.Eldercare Locator website (eldercare.acl.gov)');
+    expect(closed).toHaveTextContent('Closed now? On eldercare.acl.gov, search for the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Protective" or "Abuse" in the name. Press "Expand" to see who they help. Call at any hour. No answer, or no office in the list? Dial 211 from that area, or call the Eldercare Locator when it opens.Eldercare Locator website (eldercare.acl.gov)');
     // "Ask the Eldercare Locator for the Long-Term Care Ombudsman" is of no use without its number, which comes right after it.
     const numberAfterOmbudsman = () =>
       expect(screen.getByText(/ask the eldercare locator for the long-term care ombudsman/i).nextElementSibling).toHaveTextContent("Call the Eldercare Locator: 1-800-677-1116Hours: Mon–Fri, 8am–9pm ET");

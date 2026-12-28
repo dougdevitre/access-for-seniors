@@ -187,7 +187,7 @@ html.hc .btn {
     border: 1px solid #000 !important;
     box-shadow: none !important;
     /* Smaller gaps than on the screen: a long card still fits on one page, and people print fewer pages. */
-    --spacing: 0.2rem;
+    --spacing: 0.17rem;
     padding-block: 0.5rem;
   }
   /* A long box, like the red one of a help plan, goes on on the next page, but a number keeps its hours and the words that

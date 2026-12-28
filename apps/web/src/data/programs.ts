@@ -524,7 +524,7 @@ export const PROGRAMS: readonly Program[] = [
     howToStart: [
       IN_DANGER,
       "If there is no danger now, call the Eldercare Locator and ask for the APS line in the state where help is needed.",
-      'Closed now? On eldercare.acl.gov, search for the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Protective" or "Abuse" in the name. Press "Expand" to see who they help. Call at any hour. No answer? Dial 211 from that area, or call the Eldercare Locator when it opens.',
+      'Closed now? On eldercare.acl.gov, search for the city and state where help is needed. Scroll down to "Filter By Service Type" and choose "Elder Abuse Prevention". Several offices? Look for "Protective" or "Abuse" in the name. Press "Expand" to see who they help. Call at any hour. No answer, or no office in the list? Dial 211 from that area, or call the Eldercare Locator when it opens.',
     ],
     contacts: [EMERGENCY_911, ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB],
     haveReady: ["What you saw or heard, and when", "The person's address, if you know it"],
