@@ -99,6 +99,12 @@ export const press = async (target: Locator) => {
   await target.click();
 };
 
+/** Opens every topic of a help plan. With more than one topic, each waits behind its name. */
+export const openTopics = async (page: Page) => {
+  const closed = page.locator("h2[id^=need-] button[aria-expanded=false]");
+  while (await closed.count()) await press(closed.first());
+};
+
 /** Two quick taps in the middle of something. Gives back the words that the second one landed on. */
 export const tapTwice = (target: Locator) =>
   target.evaluate(async (first) => {

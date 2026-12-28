@@ -4,6 +4,17 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (a help plan that looks like a plan, 2026-12-28)
+
+Someone ticked every kind of help and couldn't tell that the page was a plan: it opened with a red box, was 39 phone screens long (393 by 760), and the button to save it was on the fifth screen.
+
+- **It says so at the top:** "Your plan is ready: 11 topics for Missouri." The last button of the questions now says "See my help plan".
+- **"Do these first"** takes the place of "Not sure who to call?": three numbered steps with who to call, what to say, and which topics to open. Someone with more than three topics is told to start with one or two.
+- **"Print or save as PDF"** comes right after those steps.
+- **Topics open with a tap** when there is more than one. All of them are still printed, open or not. The page about every topic is now about 8 of the same screens long.
+- **A shorter red box:** 911, 988, the numbers to report abuse and Missouri's online form stay in sight. What to do after a scam opens with a tap.
+- The size limits went up by 1 kB, to 116 kB of JavaScript and 122 kB in total. The user guide and its PDFs have the new words.
+
 ### Fixed (AI skill: 211, abuse, falls and strokes, 2026-12-28)
 
 The skill now says what the website and the guide say.

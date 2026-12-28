@@ -71,7 +71,7 @@ describe("two quick taps count as one", () => {
     expect(topic(/food or meals/i)).not.toBeChecked();
     tap(topic(/food or meals/i));
     tap(screen.getByRole("button", { name: /continue/i }));
-    tap(screen.getByRole("button", { name: /see my results/i }), { after: 490 });
+    tap(screen.getByRole("button", { name: /see my help plan/i }), { after: 490 });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/a few quick questions/i);
   });
 
@@ -90,9 +90,9 @@ describe("two quick taps count as one", () => {
     expect(topic(/rides/i)).not.toBeChecked();
     tap(screen.getByRole("button", { name: /continue/i }));
     expect(heading()).toMatch(/a few quick questions/i);
-    tap(screen.getByRole("button", { name: /see my results/i }), { after: 600 });
+    tap(screen.getByRole("button", { name: /see my help plan/i }), { after: 600 });
     expect(heading()).toMatch(/a few quick questions/i);
-    tap(screen.getByRole("button", { name: /see my results/i }), { after: 720 });
+    tap(screen.getByRole("button", { name: /see my help plan/i }), { after: 720 });
     expect(heading()).toBe("Your help plan");
     history.replaceState(null, "", "/");
   });

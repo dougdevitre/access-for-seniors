@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { AbuseNumbers } from "../components/AbuseNumbers";
 import { ContactLink } from "../components/ContactLink";
-import { WithIcon } from "../components/Icon";
+import { Fold } from "../components/Fold";
+import { Icon, WithIcon } from "../components/Icon";
 import { AAA_PACK_STATES, agencyPhone, LocalAgencyFinder } from "../components/LocalAgencyFinder";
 import { PhoneList } from "../components/PhoneList";
 import { LastChecked, ProgramCard } from "../components/ProgramCard";
@@ -51,6 +52,9 @@ export function ResultsPage() {
   const finds = AAA_PACK_STATES.includes(answers.state ?? "");
   const hasLocal = answers.state !== null && STATES_WITH_LOCAL_CONTENT.includes(answers.state);
 
+  // One topic is in sight at once. More would make a list of 30 phone screens, so each waits behind its name.
+  const fold = result.groups.length > 1;
+
   const startOver = () => {
     resetAnswers();
     navigate("/find-help");
@@ -58,7 +62,10 @@ export function ResultsPage() {
 
   return (
     <div className="space-y-6 sm:space-y-8 print:space-y-2">
-      <h1>{r.title}</h1>
+      <div className="space-y-2">
+        <h1>{r.title}</h1>
+        <p className="no-print text-[1.1rem] font-semibold">{r.ready(answers.needs.length, state)}</p>
+      </div>
 
       {/* Only on paper, where the first page is often the only one. The state's line by ZIP code stands in for the ZIP code search. */}
       {ask.length > 0 && <PhoneList groups={result.groups} local={agency ? agencyPhone(agency, t.localAgency) : finds && agency !== null ? MO_SENIOR_RESOURCE_LINE : null} />}
@@ -72,8 +79,9 @@ export function ResultsPage() {
             <WithIcon icon="alert">{r.safetyTitle}</WithIcon>
           </h2>
           <p>{r.safetyBody}</p>
-          <div className="flex flex-wrap gap-3">
-            <ContactLink contact={EMERGENCY_911} prominent />
+          <div className="flex flex-wrap gap-x-3">
+            <ContactLink contact={EMERGENCY_911} first />
+            {/* With its note: how to get help in Spanish. */}
             <ContactLink contact={CRISIS_988_CALL} prominent />
           </div>
           {abuse && (
@@ -81,41 +89,51 @@ export function ResultsPage() {
               <h3 className="text-[1.2rem] font-bold">{t.helpNow.abuseTitle}</h3>
               <AbuseNumbers prominent />
               {/* After a scam, the bank comes before any number on this page. This is the scam card's own first step. */}
-              <p>
-                <strong>{t.helpNow.afterScam}</strong> {program("report-scam").howToStart[0]}
-              </p>
-              <ContactLink contact={ELDER_FRAUD_HOTLINE} prominent />
+              <Fold title={r.scam}>
+                <p className="mt-3">{program("report-scam").howToStart[0]}</p>
+                <ContactLink contact={ELDER_FRAUD_HOTLINE} prominent />
+              </Fold>
             </>
           )}
         </section>
       )}
 
       {ask.length > 0 && (
-        <section aria-labelledby="who-to-call" className="card space-y-2 rounded-xl border-2 border-brand bg-brand-soft p-5">
-          <h2 id="who-to-call" className="text-[1.4rem] font-bold">
-            <WithIcon icon="phone">{r.whoToCall}</WithIcon>
+        <section aria-labelledby="do-first" className="card space-y-2 rounded-xl border-2 border-brand bg-brand-soft p-5">
+          <h2 id="do-first" className="text-[1.4rem] font-bold">
+            <WithIcon icon="clipboard">{r.doFirst}</WithIcon>
           </h2>
-          <ContactLink contact={ELDERCARE_LOCATOR_PHONE} first />
-          <p>
-            {r.sayWhat} <strong>{ask.map((n) => localizeNeed(n, lang).label).join(", ")}</strong>.
-          </p>
-          <p>
-            {t.card.haveReady}: <strong>{program(FOR_EVERY_NEED).haveReady![0]}</strong>
-          </p>
-          <p className={finds && agency !== null ? "no-print" : ""}>{program(FOR_EVERY_NEED).summary}</p>
+          <ol className="ml-6 list-decimal space-y-2">
+            <li>
+              {t.card.haveReady}: <strong>{program(FOR_EVERY_NEED).haveReady![0]}</strong>
+              {/* As wide as the box, so that the number stays on one line with the largest text. */}
+              <div className="-ml-6">
+                <ContactLink contact={ELDERCARE_LOCATOR_PHONE} first />
+              </div>
+            </li>
+            <li>
+              {/* Nobody can say ten things at the start of a call. */}
+              {ask.length > 3 ? (
+                r.sayOneOrTwo
+              ) : (
+                <>
+                  {r.sayWhat} <strong>{ask.map((n) => localizeNeed(n, lang).label).join(", ")}</strong>.
+                </>
+              )}
+            </li>
+            {/* Not on paper, where every topic is open. */}
+            {fold && <li className="no-print">{r.openTopics}</li>}
+          </ol>
+          {/* Where the ZIP code search or the phone list says what an Area Agency on Aging is, once is enough. If it is outside the
+              state, only on paper: on the screen, the page would move under the finger that has just said so. */}
+          {(!finds || agency === null) && <p className={finds ? "hidden print:block" : ""}>{program(FOR_EVERY_NEED).summary}</p>}
           <ContactLink contact={ELDERCARE_LOCATOR_WEB} />
         </section>
       )}
 
-      <div className="space-y-3">
-        <p className="max-w-3xl text-[1.1rem]">{r.intro}</p>
-        {/* Not on paper: the box above it already names the topics, and this line often stood alone on page 2. */}
-        <p className="no-print text-muted">
-          {r.basedOn} {answers.needs.map((n) => localizeNeed(n, lang).label).join(", ")}
-          {state ? ` · ${state}` : ""}
-        </p>
-        {ask.length > 0 && <p className="no-print">{abuse ? r.printWithAbuse : r.printFirst}</p>}
-        <div className="no-print flex flex-wrap gap-3">
+      <div className="no-print space-y-3">
+        {ask.length > 0 && <p>{abuse ? r.printWithAbuse : r.printFirst}</p>}
+        <div className="flex flex-wrap gap-3">
           <button type="button" onClick={() => window.print()} className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-5 text-left font-bold text-brand-ink">
             <WithIcon icon="print">{r.print}</WithIcon>
           </button>
@@ -137,9 +155,13 @@ export function ResultsPage() {
 
       {finds && <LocalAgencyFinder state={answers.state!} onAgency={setAgency} />}
 
-      {result.groups.map((g) => (
-        <NeedSection key={g.need} group={g} />
-      ))}
+      <p className="max-w-3xl text-[1.1rem]">{r.intro}</p>
+
+      <div className="space-y-3">
+        {result.groups.map((g) => (
+          <NeedSection key={g.need} group={g} fold={fold} />
+        ))}
+      </div>
 
       {/* Family framing: shown to family members and friends, and to people who
           care for someone themselves; not to people helping someone at work. */}
@@ -153,43 +175,60 @@ export function ResultsPage() {
   );
 }
 
-function NeedSection({ group }: { group: NeedGroup }) {
+function NeedSection({ group, fold }: { group: NeedGroup; fold: boolean }) {
   const { t, lang } = useT();
   const [showMore, setShowMore] = useState(false);
+  const [open, setOpen] = useState(!fold);
   const id = `need-${group.need}`;
   return (
     <section aria-labelledby={id} className="space-y-3">
-      <h2 id={id} className="text-[1.6rem] font-bold print:break-after-avoid">
-        <WithIcon icon={NEED_ICONS[group.need]}>{localizeNeed(group.need, lang).label}</WithIcon>
-      </h2>
-      {group.top.length === 0 ? (
-        <p>{t.results.noProgram}</p>
-      ) : (
-        <div className="space-y-4">
-          {group.top.map((m) => (
-            <ProgramCard key={m.program.id} program={m.program} match={m} headingLevel={3} />
-          ))}
-        </div>
-      )}
-      {group.more.length > 0 && (
-        <>
-          {/* Extra options are always printed, but collapsed on screen to keep the list short. */}
+      <h2 id={id} className="text-[1.4rem] font-bold print:break-after-avoid">
+        {fold ? (
           <button
             type="button"
-            aria-expanded={showMore}
-            aria-controls={`${id}-more`}
-            onClick={() => setShowMore((s) => !s)}
-            className="no-print btn min-h-12 rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand"
+            aria-expanded={open}
+            aria-controls={`${id}-programs`}
+            onClick={() => setOpen((o) => !o)}
+            className="btn flex min-h-14 w-full items-center justify-between gap-3 rounded-lg border-2 border-brand bg-surface px-4 py-2 text-left font-bold text-brand print:border-0! print:px-0"
           >
-            {showMore ? t.results.showFewer : t.results.showMore(group.more.length)}
+            <WithIcon icon={NEED_ICONS[group.need]}>{localizeNeed(group.need, lang).label}</WithIcon>
+            <Icon name="down" className={`no-print ${open ? "rotate-180" : ""}`} />
           </button>
-          <div id={`${id}-more`} className={`space-y-4 ${showMore ? "" : "hidden print:block"}`}>
-            {group.more.map((m) => (
+        ) : (
+          <WithIcon icon={NEED_ICONS[group.need]}>{localizeNeed(group.need, lang).label}</WithIcon>
+        )}
+      </h2>
+      {/* Always on paper, whatever is open on the screen, and also in a browser that opens nothing before it prints. */}
+      <div id={`${id}-programs`} className={`space-y-3 ${open ? "" : "hidden print:block"}`}>
+        {group.top.length === 0 ? (
+          <p>{t.results.noProgram}</p>
+        ) : (
+          <div className="space-y-4">
+            {group.top.map((m) => (
               <ProgramCard key={m.program.id} program={m.program} match={m} headingLevel={3} />
             ))}
           </div>
-        </>
-      )}
+        )}
+        {group.more.length > 0 && (
+          <>
+            {/* Extra options are always printed, but collapsed on screen to keep the list short. */}
+            <button
+              type="button"
+              aria-expanded={showMore}
+              aria-controls={`${id}-more`}
+              onClick={() => setShowMore((s) => !s)}
+              className="no-print btn min-h-12 rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand"
+            >
+              {showMore ? t.results.showFewer : t.results.showMore(group.more.length)}
+            </button>
+            <div id={`${id}-more`} className={`space-y-4 ${showMore ? "" : "hidden print:block"}`}>
+              {group.more.map((m) => (
+                <ProgramCard key={m.program.id} program={m.program} match={m} headingLevel={3} />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     </section>
   );
 }

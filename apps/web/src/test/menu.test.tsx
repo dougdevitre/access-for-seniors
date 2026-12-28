@@ -143,7 +143,7 @@ describe("the menu", () => {
     cleanup();
     renderAt("/find-help#step=needs", { answers: { ...EMPTY_ANSWERS, danger: "no", helping: "self", needs: ["food"] } });
     expect(document.querySelector('a[href="/results"]')).toBeNull();
-    // On the last question, "See my results" leads there.
+    // On the last question, "See my help plan" leads there.
   });
 
   describe("takes a double tap as one tap, because some people tap everything twice", () => {
