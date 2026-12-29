@@ -1,4 +1,4 @@
-import { ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB, MO_ADULT_ABUSE_HOTLINE, MO_ADULT_ABUSE_ONLINE } from "../data/contacts";
+import { DOMESTIC_VIOLENCE_HOTLINE, ELDERCARE_LOCATOR_PHONE, ELDERCARE_LOCATOR_WEB, MO_ADULT_ABUSE_HOTLINE, MO_ADULT_ABUSE_ONLINE } from "../data/contacts";
 import { useNavigator, useT } from "../lib/NavigatorContext";
 import { Ask } from "./Ask";
 import { ContactLink } from "./ContactLink";
@@ -40,6 +40,17 @@ export function FindAps({ lead, prominent }: { lead: string; prominent?: boolean
         </div>
       </div>
     </>
+  );
+}
+
+/** For any state, and at any age. Never in the phone list on page 1 of a printed plan: a partner may see that page. */
+export function PartnerHelp({ prominent }: { prominent?: boolean }) {
+  const { t } = useT();
+  return (
+    <div>
+      <p>{t.helpNow.partner}</p>
+      <ContactLink contact={DOMESTIC_VIOLENCE_HOTLINE} prominent={prominent} />
+    </div>
   );
 }
 

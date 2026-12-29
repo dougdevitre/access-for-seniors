@@ -202,7 +202,7 @@ This is what you can choose, and what you may find:
 From top to bottom, the plan shows:
 
 1. **Do these first**. This box has the number to call first, its hours and what to say.
-2. The buttons **Print or save as PDF**, **Change my answers** and **Start over and clear answers**.
+2. The buttons **Print or save as PDF**, **Print all details (many pages)**, **Change my answers** and **Start over and clear answers**.
 3. Only if you chose Missouri: **Your local Area Agency on Aging**. Type the **ZIP code** where help is needed, and press **Find my agency**.
 4. Programs that may fit. Did you choose more than one topic? Press a topic to open it. Start with one or two. Each program shows **How to start**. Press **Who it's for, steps, contacts and what to have ready** to see more.
 
@@ -262,7 +262,7 @@ Did someone call you and ask for them? Hang up. Then call the office yourself, a
 
 ## Print or save your plan
 
-1. On **Your help plan**, press **Print or save as PDF**.
+1. On **Your help plan**, press **Print or save as PDF**. This is the short plan: the best matches for each topic, and who to call.
 2. To save paper, print only page 1 of the plan. It has the phone numbers.
 3. Keep the page where you will see it, for example next to the phone.
 
@@ -295,6 +295,7 @@ You do not need proof to ask for help. If someone is in danger now, call 911 fir
 | Abuse or neglect in Missouri, or someone you know takes your money | Missouri Adult Abuse and Neglect Hotline: 1-800-392-0210 (daily, 7am–8pm CT). You can report online too, but staff read it only in those hours: [moapss.health.mo.gov](https://moapss.health.mo.gov) |
 | Someone in Missouri has no food, heat or medicine, and nobody is harming them | The same hotline takes this call. Talk with the person first, if you can. Could they come to serious harm? Call right away, even if they say no. Missouri law can require it. They can usually still say no to the help. |
 | Abuse, neglect, or any other worry above, in another state | Eldercare Locator: 1-800-677-1116 (Mon–Fri, 8am–9pm ET). Ask for Adult Protective Services in that state. Is it closed? See the steps after this table. |
+| A partner or ex-partner hurts or scares someone | National Domestic Violence Hotline: 1-800-799-7233, or text START to 88788. In Spanish too. |
 | Care in a nursing home or assisted living | Eldercare Locator: 1-800-677-1116 (Mon–Fri, 8am–9pm ET). Ask for the Long-Term Care Ombudsman. This is a free, confidential advocate. |
 | A scam | If money or account details were shared, call your bank first. Then call the National Elder Fraud Hotline: 1-833-372-8311 (Mon–Fri, 10am–6pm ET). |
 | Medicare fraud | Senior Medicare Patrol: 1-877-808-2468 |
@@ -477,7 +478,7 @@ Esto es lo que puede elegir, y lo que puede encontrar:
 De arriba abajo, el plan muestra:
 
 1. **Haga esto primero**. Este cuadro tiene el número al que llamar primero, su horario y qué decir.
-2. Los botones **Imprimir o guardar como PDF**, **Cambiar mis respuestas** y **Empezar de nuevo y borrar respuestas**.
+2. Los botones **Imprimir o guardar como PDF**, **Imprimir todos los detalles (muchas páginas)**, **Cambiar mis respuestas** y **Empezar de nuevo y borrar respuestas**.
 3. Solo si eligió Missouri: **Su Agencia del Área sobre el Envejecimiento (Area Agency on Aging)**. Escriba el **Código postal (ZIP)** donde se necesita la ayuda y presione **Buscar mi agencia**.
 4. Programas que podrían servirle. Presione un tema para abrirlo. Empiece con uno o dos. Cada programa muestra **Cómo empezar**. Presione **Para quién es, pasos, contactos y qué tener a mano** para ver más.
 
@@ -537,7 +538,7 @@ El sitio web nunca le pide su nombre, sus datos bancarios ni su número de Segur
 
 ## Imprima o guarde su plan
 
-1. En **Su plan de ayuda**, presione **Imprimir o guardar como PDF**.
+1. En **Su plan de ayuda**, presione **Imprimir o guardar como PDF**. Es el plan corto, con las mejores opciones de cada tema.
 2. Para ahorrar papel, imprima solo la página 1 del plan. Ahí están los teléfonos.
 3. Ponga la hoja donde la vea, por ejemplo junto al teléfono.
 
@@ -570,6 +571,7 @@ No necesita pruebas para pedir ayuda. Si hay peligro ahora, llame primero al 911
 | Abuso o descuido en Missouri, o alguien que usted conoce le quita dinero | Línea de Missouri para denunciar abuso y descuido de adultos: 1-800-392-0210, todos los días, 7am–8pm CT (hora del Centro). También puede denunciar en línea, pero solo lo leen a esas horas: [moapss.health.mo.gov](https://moapss.health.mo.gov) |
 | Alguien en Missouri no tiene comida, calefacción o medicinas, y nadie le hace daño | Llame a la misma línea. Si puede, hable antes con la persona. ¿Podría sufrir un daño grave? Llame de inmediato, aunque diga que no. La ley de Missouri puede exigirlo. La persona casi siempre puede rechazar la ayuda. |
 | Abuso, descuido o cualquier otro problema de arriba, en otro estado | Eldercare Locator: 1-800-677-1116, lunes a viernes, 8am–9pm ET (hora del Este). Pida los Servicios de Protección para Adultos ("Adult Protective Services") de ese estado. ¿Está cerrado? Vea los pasos después de esta tabla. |
+| Una pareja o expareja hace daño o da miedo | Línea Nacional contra la Violencia Doméstica: 1-800-799-7233, o envíe START por texto al 88788. También en español. |
 | El cuidado en un centro de enfermería o una residencia asistida | Eldercare Locator: 1-800-677-1116, lunes a viernes, 8am–9pm ET (hora del Este). Pida el contacto del Ombudsman de Cuidado a Largo Plazo. Es un defensor gratuito y confidencial. |
 | Una estafa | Si se envió dinero o se dieron datos de cuentas, llame primero a su banco. Luego llame a la Línea Nacional contra el Fraude a Personas Mayores: 1-833-372-8311, lunes a viernes, 10am–6pm ET (hora del Este). |
 | Fraude de Medicare | Senior Medicare Patrol: 1-877-808-2468 |
@@ -792,11 +794,12 @@ Did the person choose **Abuse, neglect or scams**? Their plan names it. Page 1 l
 | Eldercare Locator | 1-800-677-1116 (Mon–Fri, 8am–9pm ET) |
 | Food, housing and other local services | 211, from the area where help is needed |
 | National Elder Fraud Hotline | 1-833-372-8311 (Mon–Fri, 10am–6pm ET) |
-| Senior Medicare Patrol, for Medicare fraud | 1-877-808-2468 |
-| National Energy Assistance Referral line, for heating and cooling bills | 1-866-674-6327 (Mon–Fri, 9am–7pm ET) |
+| National Domestic Violence Hotline | 1-800-799-7233, or text START to 88788 |
+| Senior Medicare Patrol (fraud) | 1-877-808-2468 |
+| National Energy Assistance Referral line (energy bills) | 1-866-674-6327 (Mon–Fri, 9am–7pm ET) |
 | Missouri Adult Abuse and Neglect Hotline | 1-800-392-0210 (daily, 7am–8pm CT) |
 | Missouri Senior Resource Line, for the local Area Agency on Aging | 1-800-235-5503 |
-| Missouri SHIP, for free Medicare counseling | 1-800-390-3330 |
+| Missouri SHIP (Medicare help) | 1-800-390-3330 |
 
 <!-- /print -->
 

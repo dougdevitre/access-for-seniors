@@ -184,7 +184,7 @@ describe.each(PARTS)("$name of docs/user-guide.md", ({ name: part, section, lang
   });
 
   it("has no number that the site doesn't have", () => {
-    const known = ["911", "988", "211", "65101", "10", "24", "60", "78", ...phones.map((c) => c.value)];
+    const known = ["911", "988", "211", "65101", "88788", "10", "24", "60", "78", ...phones.map((c) => c.value)];
     expect((seen(section).match(/\d[\d-]*\d/g) ?? []).filter((n) => !known.includes(n)), "Is a digit wrong, missing or too much?").toEqual([]);
   });
 
@@ -193,7 +193,9 @@ describe.each(PARTS)("$name of docs/user-guide.md", ({ name: part, section, lang
     expect(after(/(?:dial|marque) (\d{3})/gi)).toEqual(["211"]);
     // It goes by where the caller is, so it matters from where.
     for (const [, from] of text.matchAll(/(?:dial|marque) 211(?=(.*))/gi)) expect(from).toMatch(/^ (from (the area where help is needed|that area)|desde (la zona donde se necesita la ayuda|esa zona))\./);
-    expect(after(/text(?:o al)? (\d{3})/gi)).toEqual(["988"]);
+    expect(after(/text(?:o al)? (\d{3})\b/gi)).toEqual(["988"]);
+    // Another word or number would reach nobody.
+    expect(text).toMatch(/1-800-799-7233, (or text START to|o envíe START por texto al) 88788/);
     expect(after(/(?:call|llame(?: primero)? al) (\d{3})/gi)).not.toContain("211");
   });
 

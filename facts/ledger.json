@@ -391,6 +391,21 @@
       ]
     },
     {
+      "id": "national-domestic-violence-hotline",
+      "claim": "National Domestic Violence Hotline 1-800-799-SAFE (1-800-799-7233), or text START to 88788; services are also available in Spanish. The page gives no hours, so the site gives none",
+      "value": "1-800-799-7233",
+      "source": "https://www.cdc.gov/mental-health/caring/index.html",
+      "verified_on": "2026-12-28",
+      "recheck_days": 180,
+      "files": [
+        "apps/web/src/data/contacts.ts",
+        "docs/user-guide.md"
+      ],
+      "match": [
+        "1-800-799-7233"
+      ]
+    },
+    {
       "id": "national-elder-fraud-hotline-hours",
       "claim": "National Elder Fraud Hotline hours: Monday–Friday, 10 a.m. to 6 p.m. ET (from the FBI's page on elder fraud, which gives the same number)",
       "value": "10am–6pm ET",

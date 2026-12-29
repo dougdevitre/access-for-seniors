@@ -210,6 +210,17 @@ html.hc .btn {
   .card:has([open]) .first-step {
     display: none;
   }
+  /* A help plan prints short unless someone asks for all details: the first programs of each topic, with the first step and
+     whom to call. The cards about abuse and scams have no such step, so they keep their steps and numbers. */
+  .short-print :is([id$="-more"], [aria-labelledby="talk-title"], article details, article > ul, article > .border-t) {
+    display: none !important;
+  }
+  .short-print article > :has(+ ul) {
+    display: none;
+  }
+  .short-print .card:has([open]) .first-step {
+    display: block;
+  }
   /* Browsers leave out the dark background, which would leave white words and a white icon on white paper. And nobody
      taps a button on paper: without its height, a card about abuse fits on one page in Spanish too. */
   .btn {

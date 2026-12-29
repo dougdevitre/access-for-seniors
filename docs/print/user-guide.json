@@ -2,20 +2,20 @@
   "note": "Written by apps/web/scripts/print-user-guide.mjs: what each PDF was made from, and which PDF it is.",
   "pdfs": {
     "access-for-seniors-guide": {
-      "from": "f33b75b76a7b2ced4eb633102afaf59b6a3b1c8c4738d17dd3b2c405a23e1ac0",
-      "file": "26326a92f5b1c89f7004d48676666ede4867be6f93d17a99dee34fb1d356d032"
+      "from": "b87d90d65cd652da4a7c3fb343b039602b91d4deb7c2096dc5240d927ca95cf6",
+      "file": "9d1c6847721114ad22f8ae9509f64e7b443bf12b61cb0ce90e4d234951afd3fe"
     },
     "english-guide-for-families": {
-      "from": "0d0c2337606fb9efcac7e47752d1bce5c485095dcb490f2b1d46f3c0834d5bff",
-      "file": "29297d4b15105ad31684121c86f6a4c13618c4de4edc6dfa58c025535aba2255"
+      "from": "ec857f8193e04f85e8bccb15f1d92fbbde2893b801a0060a4137f9debf5fc662",
+      "file": "0f8ddcd26d2390a33ae19e48f58dd715d5ebbe7c4a0dc66821cc07f00e48a961"
     },
     "espanol-guia-para-familias": {
-      "from": "86d64cba22c6008bc4d9a49884c8f8844ad74791fd012f37dd28d524019c5a41",
-      "file": "9f0a90bf2a02ec069a18c948e112300084240a2133fa59f61b0428ac0edbaaa7"
+      "from": "bcd087381d86e054672c60d3a9aecd46d2e573dea67a6599af6dd942133904dd",
+      "file": "402c3d400af1d8205da360c09f6a967da0030f8beea35141a7a4c99ab6a4bb88"
     },
     "english-guide-for-helpers": {
-      "from": "50745f24ce329f798782c7babed66807fabbfc86199da7f50d2b28204d6a2ff9",
-      "file": "3e5271e79ed42fc3a702cb3a8a4b40c473b69e2dba9a8cb43d92bff943bc5675"
+      "from": "41e8d9e4874e25e88c720f9b4b8f5fb55b64dffc6678f788c2449be3db0300e7",
+      "file": "454977cd718dd44a8b3aaacb14ec36767ec57f9cf77ff7a21a9900e678760972"
     }
   }
 }

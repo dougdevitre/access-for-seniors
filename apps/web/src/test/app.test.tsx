@@ -139,7 +139,7 @@ describe("crisis help is always one tap away", () => {
     numberAfterOmbudsman();
     const abuse = within(screen.getByRole("region", { name: /worried about abuse, neglect or scams/i }));
     // 211 answers for the place someone calls from, not for another state.
-    expect(abuse.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["tel:18003920210", "https://moapss.health.mo.gov", "tel:18006771116", "https://eldercare.acl.gov", "tel:18006771116", "tel:18778082468"]);
+    expect(abuse.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["tel:18003920210", "https://moapss.health.mo.gov", "tel:18006771116", "https://eldercare.acl.gov", "tel:18007997233", "tel:18006771116", "tel:18778082468"]);
     unmount();
     renderAt("/help-now", { ...EMPTY_ANSWERS, state: "TX" });
     expect(screen.queryByText(/is help needed outside missouri/i)).not.toBeInTheDocument();
@@ -218,6 +218,28 @@ describe("scams", () => {
     // Describes what a call or message does; never blames the person who was targeted.
     expect(section.textContent).not.toMatch(/\b(fell for|gullible|naive|careless|should have known)\b/i);
     await expectNoAxeViolations(container);
+  });
+
+  it.each(["en", "es"] as const)("gives the National Domestic Violence Hotline where abuse is the topic, and only there (%s)", (lang) => {
+    if (lang === "es") spanish();
+    const hotline = () => screen.queryAllByRole("link", { name: /1-800-799-7233/ });
+    const base: Answers = { ...EMPTY_ANSWERS, danger: "no", helping: "self" };
+    for (const [path, answers] of [
+      ["/help-now", base],
+      ["/help-now", { ...base, state: "MO" }],
+      ["/results", { ...base, state: "MO", needs: ["safety"] }],
+      ["/results", { ...base, state: "TX", needs: ["food", "safety"] }],
+    ] as const) {
+      const { unmount } = renderAt(path, { ...answers, needs: [...answers.needs] });
+      expect(hotline(), path).toHaveLength(1);
+      expect(hotline()[0]).toHaveAttribute("href", "tel:18007997233");
+      expect(screen.getByText(/START.* 88788/)).toBeInTheDocument();
+      expect(screen.getByText(lang === "es" ? /Si le revisa el teléfono, use otro/ : /If they check your phone, use another one/)).toBeInTheDocument();
+      unmount();
+    }
+    // Others in the home may see a plan about food.
+    renderAt("/results", { ...base, state: "MO", danger: "yes", needs: ["food"] });
+    expect(hotline()).toEqual([]);
   });
 
   // The advice is stored twice in each language. Only "your bank" and "the bank" may differ, and "Urgent help" ends with one more sentence.
@@ -632,7 +654,7 @@ describe("the numbers at the top of the help plan", () => {
   it.each(["en", "es"] as const)("are 911, 988, the ones about abuse and the one about scams, for someone who is worried about either (%s)", (lang) => {
     for (const [state, abuse] of [["MO", MISSOURI], ["OH", LOCATOR], [null, [...LOCATOR!, ...MISSOURI!]]] as const) {
       const box = plan(["food", "safety"], lang, state)!;
-      expect(numbers(lang), String(state)).toEqual([...CRISIS!, ...abuse!, ...FRAUD!]);
+      expect(numbers(lang), String(state)).toEqual([...CRISIS!, ...abuse!, "tel:18007997233", ...FRAUD!]);
       // A website can wait. A number can't: it is a big button.
       for (const call of within(red(lang)).getAllByRole("link").filter((a) => a.getAttribute("href")!.startsWith("tel:"))) expect(call).toHaveClass("btn");
       const words = red(lang).textContent!;

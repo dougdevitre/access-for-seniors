@@ -301,7 +301,7 @@ describe("the app's source", () => {
 
   it("uses no package but React and React Router, and adds no other script", () => {
     const packages = hits(/\b(from|import)\s*\(?\s*["'`][^."'`][^"'`]*["'`]/g).map((hit) => hit.split(/["'`]/)[1]);
-    expect([...new Set(packages)].sort()).toEqual(["react", "react-dom/client", "react-router"]);
+    expect([...new Set(packages)].sort()).toEqual(["react", "react-dom", "react-dom/client", "react-router"]);
     expect(hits(/<script|["'`]script["'`]/g)).toEqual([]);
     const page = readFileSync(join(SRC, "../index.html"), "utf8");
     expect(page.match(/<script.*?>/g)).toEqual(['<script type="module" src="/src/main.tsx">']);

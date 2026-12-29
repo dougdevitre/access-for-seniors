@@ -108,8 +108,8 @@ describe("two quick taps count as one", () => {
     const fold = document.querySelector("main summary")!;
     expect(tap(fold)).toBe(true);
     expect(tap(fold, { after: 150 })).toBe(false);
-    tap(screen.getByRole("button", { name: /print/i }));
-    tap(screen.getByRole("button", { name: /print/i }), { after: 150 });
+    tap(screen.getByRole("button", { name: /print or save/i }));
+    tap(screen.getByRole("button", { name: /print or save/i }), { after: 150 });
     expect(print).toHaveBeenCalledTimes(1);
     print.mockRestore();
   });
