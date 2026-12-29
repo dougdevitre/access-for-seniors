@@ -4,6 +4,12 @@ All notable changes to Access For Seniors will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (a shorter plan on paper, 2026-12-29)
+
+- **"Print or save as PDF" now prints a short plan:** the phone numbers, "Do these first", and for each topic the best matches with the first step and who to call. A plan about all eleven topics in Missouri took 47 pages (US Letter) and now takes 15. One about meals and rides took 10 and now takes 3.
+- **"Print all details (many pages)"** is a new button for everything that the first one leaves out: more programs, every step, what to have ready, sources, and the tips for a talk with family.
+- Page 1 is the same. The numbers about abuse and scams still stay off it when the plan has other topics too.
+
 ### Added (National Domestic Violence Hotline, 2026-12-28)
 
 - **1-800-799-7233, or text START to 88788,** for someone whose partner or ex-partner hurts or scares them. It is on the Urgent help page, in the red box of a help plan about abuse, and in the user guide, in English and Spanish. The website adds: "If they check your phone, use another one."

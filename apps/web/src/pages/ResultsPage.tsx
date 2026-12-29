@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link, useNavigate } from "react-router";
 import { AbuseNumbers, PartnerHelp } from "../components/AbuseNumbers";
 import { ContactLink } from "../components/ContactLink";
@@ -28,6 +29,12 @@ export function ResultsPage() {
   const result = useMemo(() => matchPrograms(answers), [answers]);
   const who = answers.helping === "self" ? "self" : "other";
   const [agency, setAgency] = useState<Agency | null>();
+  // Every detail of a plan about all topics took 47 pages. So paper gets the best matches and whom to call (index.css), also from the browser's own menu.
+  const [allOnPaper, setAllOnPaper] = useState(false);
+  const print = (all: boolean) => {
+    flushSync(() => setAllOnPaper(all));
+    window.print();
+  };
 
   if (!isComplete(answers)) {
     return (
@@ -61,7 +68,7 @@ export function ResultsPage() {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 print:space-y-2">
+    <div className={`${allOnPaper ? "" : "short-print "}space-y-6 sm:space-y-8 print:space-y-2`}>
       <div className="space-y-2">
         <h1>{r.title}</h1>
         <p className="no-print text-[1.1rem] font-semibold">{r.ready(answers.needs.length, state)}</p>
@@ -135,8 +142,11 @@ export function ResultsPage() {
       <div className="no-print space-y-3">
         {ask.length > 0 && <p>{abuse ? r.printWithAbuse : r.printFirst}</p>}
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => window.print()} className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-5 text-left font-bold text-brand-ink">
+          <button type="button" onClick={() => print(false)} className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-brand px-5 text-left font-bold text-brand-ink">
             <WithIcon icon="print">{r.print}</WithIcon>
+          </button>
+          <button type="button" onClick={() => print(true)} className="btn min-h-12 rounded-lg border-2 border-brand bg-surface px-5 text-left font-bold text-brand">
+            {r.printAll}
           </button>
           <Link to={choicesLink("/find-help", { step: "needs" })} className="btn inline-flex min-h-12 items-center rounded-lg border-2 border-brand bg-surface px-5 font-bold text-brand no-underline hover:underline">
             {r.change}

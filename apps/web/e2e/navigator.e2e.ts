@@ -676,10 +676,47 @@ test.describe("keyboard", () => {
   });
 });
 
+/** The second print button of a help plan. Paper then has everything, until the first one is pressed. */
+const allDetails = (page: Page, lang: Lang = "en") => page.getByRole("button", { name: lang === "es" ? "Imprimir todos los detalles (muchas páginas)" : "Print all details (many pages)" }).click();
+
 test.describe("printing the help plan", () => {
-  test("hides the site chrome and prints what is folded on the screen", async ({ page }) => {
+  test("is short unless someone asks for all details", async ({ page }) => {
+    const needs = ["food", "rides", "medicare", "medicine", "home", "caregiver", "bills", "safety", "care-facility", "connection", "planning"];
+    const pages = async () => (await page.pdf({ format: "Letter" })).toString("latin1").match(/\/Type\s*\/Page\b/g)!.length;
+    for (const lang of LANGS) {
+      await seed(page, { lang, answers: { ...MISSOURI_ANSWERS, needs } });
+      await page.goto("about:blank"); // the same address again wouldn't load the page again
+      await page.goto("/results");
+      await expect(page.locator("#phone-list")).toBeAttached();
+      // It was 47 pages.
+      expect(await pages(), lang).toBeLessThan(20);
+      await page.emulateMedia({ media: "print" });
+      await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+      // Of each program shown: its name, and a number or website. Of each topic: at least one program.
+      for (const need of needs) {
+        const cards = page.locator(`#need-${need}-programs article`).filter({ visible: true });
+        expect(await cards.count(), need).toBeGreaterThan(0);
+        for (const card of await cards.all()) {
+          await expect(card.getByRole("heading", { level: 3 })).toBeVisible();
+          expect(await card.locator("a").filter({ visible: true }).count(), need).toBeGreaterThan(0);
+        }
+      }
+      // What to do after a scam is in the red box, folded on the screen.
+      await expect(page.locator('[aria-labelledby="safety-first"] a[href="tel:18333728311"]')).toBeVisible();
+      await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+      await page.emulateMedia({ media: null }); // "screen" would stay for the next PDF
+      await allDetails(page, lang);
+      expect(await pages(), lang).toBeGreaterThan(35);
+      await pause(page);
+      await page.getByRole("button", { name: lang === "es" ? "Imprimir o guardar como PDF" : "Print or save as PDF" }).click();
+      expect(await pages(), lang).toBeLessThan(20);
+    }
+  });
+
+  test("hides the site chrome and, with all details, prints what is folded on the screen", async ({ page }) => {
     await seed(page, { answers: MISSOURI_ANSWERS });
     await page.goto("/results");
+    await allDetails(page);
     const details = page.locator("main details");
     expect(await details.count()).toBeGreaterThan(0);
     await expect(details.first()).not.toHaveAttribute("open", "");
@@ -733,6 +770,7 @@ test.describe("printing the help plan", () => {
       await seed(page, { lang, answers: MISSOURI_ANSWERS });
       await page.goto("about:blank"); // the same address again wouldn't load the page again
       await page.goto("/results");
+      await allDetails(page, lang);
       await page.emulateMedia({ media: "print" });
       await expect(page.locator('[aria-labelledby="talk-title"] div:has(> p):has(a[href="tel:988"])')).toHaveCSS("break-inside", "avoid");
       const headings = page.locator("main .card :is(h3, h4, h5)");

@@ -202,7 +202,7 @@ This is what you can choose, and what you may find:
 From top to bottom, the plan shows:
 
 1. **Do these first**. This box has the number to call first, its hours and what to say.
-2. The buttons **Print or save as PDF**, **Change my answers** and **Start over and clear answers**.
+2. The buttons **Print or save as PDF**, **Print all details (many pages)**, **Change my answers** and **Start over and clear answers**.
 3. Only if you chose Missouri: **Your local Area Agency on Aging**. Type the **ZIP code** where help is needed, and press **Find my agency**.
 4. Programs that may fit. Did you choose more than one topic? Press a topic to open it. Start with one or two. Each program shows **How to start**. Press **Who it's for, steps, contacts and what to have ready** to see more.
 
@@ -262,7 +262,7 @@ Did someone call you and ask for them? Hang up. Then call the office yourself, a
 
 ## Print or save your plan
 
-1. On **Your help plan**, press **Print or save as PDF**.
+1. On **Your help plan**, press **Print or save as PDF**. This is the short plan: the best matches for each topic, and who to call.
 2. To save paper, print only page 1 of the plan. It has the phone numbers.
 3. Keep the page where you will see it, for example next to the phone.
 
@@ -478,7 +478,7 @@ Esto es lo que puede elegir, y lo que puede encontrar:
 De arriba abajo, el plan muestra:
 
 1. **Haga esto primero**. Este cuadro tiene el número al que llamar primero, su horario y qué decir.
-2. Los botones **Imprimir o guardar como PDF**, **Cambiar mis respuestas** y **Empezar de nuevo y borrar respuestas**.
+2. Los botones **Imprimir o guardar como PDF**, **Imprimir todos los detalles (muchas páginas)**, **Cambiar mis respuestas** y **Empezar de nuevo y borrar respuestas**.
 3. Solo si eligió Missouri: **Su Agencia del Área sobre el Envejecimiento (Area Agency on Aging)**. Escriba el **Código postal (ZIP)** donde se necesita la ayuda y presione **Buscar mi agencia**.
 4. Programas que podrían servirle. Presione un tema para abrirlo. Empiece con uno o dos. Cada programa muestra **Cómo empezar**. Presione **Para quién es, pasos, contactos y qué tener a mano** para ver más.
 
@@ -538,7 +538,7 @@ El sitio web nunca le pide su nombre, sus datos bancarios ni su número de Segur
 
 ## Imprima o guarde su plan
 
-1. En **Su plan de ayuda**, presione **Imprimir o guardar como PDF**.
+1. En **Su plan de ayuda**, presione **Imprimir o guardar como PDF**. Es el plan corto, con las mejores opciones de cada tema.
 2. Para ahorrar papel, imprima solo la página 1 del plan. Ahí están los teléfonos.
 3. Ponga la hoja donde la vea, por ejemplo junto al teléfono.
 
